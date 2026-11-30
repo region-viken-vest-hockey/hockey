@@ -220,3 +220,6 @@ repro-tmp/
 
 # Local operate application state (lock, bootstrap token)
 .operate/
+
+# Pi-installed packages (nested git repos)
+.pi/git/
