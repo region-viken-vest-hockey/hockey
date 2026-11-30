@@ -23,7 +23,11 @@ run = "mise install"
 
 [tasks.install]
 description = "Alias for dependency convergence"
-depends = ["tools", "sync"]
+depends = ["tools", "sync", "orca:skills-install"]
+
+[tasks."orca:skills-install"]
+description = "Install official Orca skills locally for this project"
+run = "orca skills install --all --local"
 
 [tasks.check]
 description = "Run canonical repository verification"
