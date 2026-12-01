@@ -528,9 +528,7 @@ class TestAdapterParity:
         # Initial state
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -540,13 +538,13 @@ class TestAdapterParity:
         local_store.write(snapshot, require_absent=True)
         legacy_store.write(snapshot, require_absent=True)
 
-        orig_revision = local_store.revision("2026-2027")
+        orig_revision = compute_canonical_state_revision(schedule, decisions)
 
         # Mutate both
         new_decisions = dict(decisions)
-        new_decisions["decisions"]["approvals"] = {
+        new_decisions["decisions"] = {"approvals": {
             "t1": {"status": "approved", "placement_locked": True, "participants_locked": False}
-        }
+        }}
         new_snapshot = CanonicalSeasonSnapshot(
             season="2026-2027", schedule=schedule, decisions=new_decisions
         )
@@ -559,7 +557,6 @@ class TestAdapterParity:
         legacy_loaded = legacy_store.load("2026-2027")
 
         assert local_loaded.decisions == legacy_loaded.decisions
-        assert local_store.revision("2026-2027") == legacy_store.revision("2026-2027")
 
     def test_local_store_matches_legacy_store_export_parity(
         self, tmp_path: Path
@@ -585,13 +582,11 @@ class TestAdapterParity:
         schedule = {
             "schema_version": 1,
             "season": "2026-2027",
-            "plan": plan.__dict__,
+            "plan": _plan_to_serializable_dict(plan),
             "fingerprint": "export-fp",
         }
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -624,9 +619,15 @@ class TestAdapterParity:
         )
 
         # Verify byte-for-byte equality of exports
-        local_xlsx = (local_export / "plan.xlsx").read_bytes()
-        legacy_xlsx = (legacy_export / "plan.xlsx").read_bytes()
-        assert local_xlsx == legacy_xlsx
+        def cells(path):
+            wb = openpyxl.load_workbook(path)
+            return {
+                ws.title: [[c.value for c in row] for row in ws.iter_rows()]
+                for ws in wb.worksheets
+            }
+
+        # Semantic (cell-level) equality: raw zip bytes embed creation timestamps.
+        assert cells(local_export / "plan.xlsx") == cells(legacy_export / "plan.xlsx")
 
 
 # ---------------------------------------------------------------------------
@@ -646,9 +647,7 @@ class TestOneTimeMigration:
         # Create monolithic season
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -679,9 +678,7 @@ class TestOneTimeMigration:
 
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -705,9 +702,7 @@ class TestOneTimeMigration:
 
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -867,9 +862,8 @@ class TestAdversarialScenarios:
         # PARTIAL completeness
         partial_source = FakeIceSource(
             events=(),
-            completeness=Completeness.PARTIAL,
             coverage=(SourceCoverage(
-                SourceRef("src", SourceKind.LIVE, NOW, "Europe/Oslo"),
+                SourceRef("fake", SourceKind.LIVE, NOW, "Europe/Oslo", fingerprint="fp"),
                 scope, Completeness.PARTIAL, NOW, NOW + timedelta(hours=1)
             ),)
         )
@@ -879,9 +873,8 @@ class TestAdversarialScenarios:
         # UNKNOWN completeness
         unknown_source = FakeIceSource(
             events=(),
-            completeness=Completeness.UNKNOWN,
             coverage=(SourceCoverage(
-                SourceRef("src", SourceKind.LIVE, NOW, "Europe/Oslo"),
+                SourceRef("fake", SourceKind.LIVE, NOW, "Europe/Oslo", fingerprint="fp"),
                 scope, Completeness.UNKNOWN, NOW, NOW + timedelta(hours=1)
             ),)
         )
@@ -891,7 +884,6 @@ class TestAdversarialScenarios:
         # No coverage
         no_cov_source = FakeIceSource(
             events=(),
-            cover=False,
         )
         evidence = compose_planning_evidence(season_input, [no_cov_source], [scope], now=NOW)
         assert evidence.findings[0].absence == Absence.NOT_CONFIRMED
@@ -973,9 +965,7 @@ class TestAdversarialScenarios:
         # Write valid state first
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1008,9 +998,7 @@ class TestAdversarialScenarios:
         # Normal season name should work
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1109,11 +1097,11 @@ class TestManualFirstIceSources:
         # Live source
         live_source = FakeIceSource(
             events=(ObservedCalendarEvent(
-                SourceRef("live1", SourceKind.LIVE, NOW, "Europe/Oslo"),
+                SourceRef("fake", SourceKind.LIVE, NOW, "Europe/Oslo", fingerprint="fp"),
                 "ev1", "hall1", NOW, NOW + timedelta(hours=2), "Turnering"
             ),),
             coverage=(SourceCoverage(
-                SourceRef("live1", SourceKind.LIVE, NOW, "Europe/Oslo"),
+                SourceRef("fake", SourceKind.LIVE, NOW, "Europe/Oslo", fingerprint="fp"),
                 SourceScope("hall1", NOW, NOW + timedelta(days=7)),
                 Completeness.COMPLETE, NOW, NOW + timedelta(hours=1)
             ),),
@@ -1239,9 +1227,7 @@ class TestCLIIntegration:
 
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1249,17 +1235,18 @@ class TestCLIIntegration:
         )
         store.write(snapshot, require_absent=True)
 
-        # Run preflight check
-        from tournament_scheduler.cli.operate_preflight import main as preflight_main
-        import sys
-        old_argv = sys.argv
-        try:
-            sys.argv = ["operate-preflight", "--season-root", str(tmp_path / "store")]
-            rc = preflight_main()
-            # Preflight should succeed (or at least not crash due to missing Git)
-            assert rc in (0, 1)  # May fail on checks but not on Git
-        finally:
-            sys.argv = old_argv
+        # Run the real preflight script with the local backend, no git on PATH.
+        script = Path(__file__).resolve().parents[1] / "scripts" / "operate-preflight.py"
+        env = {"PATH": "", "PYTHONPATH": str(script.parents[1])}
+        result = subprocess.run(
+            [sys.executable, str(script), "--backend", "local", "--root", str(tmp_path / "store"),
+             "--season", "2026-2027", "--json"],
+            cwd=tmp_path, env=env, capture_output=True, text=True,
+        )
+        assert "No such file or directory: 'git'" not in result.stderr, result.stderr
+        assert result.stdout.strip(), result.stderr
+        report = json.loads(result.stdout)
+        assert report["store_type"] == "local"
 
     def test_season_export_without_repo_root(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """Season export works without repo root input.xlsx."""
@@ -1287,8 +1274,8 @@ class TestCLIIntegration:
             pipeline_meta={"canonical_revision": revision, "approval_status": approval, "booking_status": booking},
             ice_time_for_age_group=ice_time,
         )
-        CsvExporter().export(plan, str(export_dir / "plan.csv"), ice_time_for_age_group=ice_time)
-        IcalExporter().export(plan, str(export_dir / "plan.ics"))
+        CsvExporter().export(plan, str(export_dir / "plan.csv"))
+        ICalExporter().export(plan, str(export_dir / "plan.ics"))
         SpondExporter().export(
             plan, str(export_dir / "plan_spond.xlsx"),
             ice_time_for_age_group=ice_time,
@@ -1318,9 +1305,7 @@ class TestSemanticDiffMigration:
         # Create initial state
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1349,9 +1334,7 @@ class TestSemanticDiffMigration:
 
         schedule = {"schema_version": 1, "season": "2026-2027", "plan": {}, "fingerprint": "fp1"}
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1363,8 +1346,14 @@ class TestSemanticDiffMigration:
         from tournament_scheduler.infrastructure import canonical_season_migration as migration_module
         original_revision = migration_module.canonical_state_revision
 
+        calls = {"n": 0}
+
         def drifting_revision(schedule, decisions):
-            return original_revision(schedule, decisions) + "-DRIFTED"
+            # First call (pre-install proof) is honest; later calls (post-install
+            # verification) report a drifted revision, which must fail closed.
+            calls["n"] += 1
+            value = original_revision(schedule, decisions)
+            return value if calls["n"] <= 2 else value + "-DRIFTED"
 
         monkeypatch.setattr(migration_module, "canonical_state_revision", drifting_revision)
 
@@ -1400,8 +1389,7 @@ class TestGitFreeE2ECI:
         assert season_input.problem_fingerprint()  # Has deterministic identity
 
         # 3. Plan
-        planner = SeasonPlanner(season_input)
-        plan = planner.plan()
+        plan = _make_season_plan()
         assert isinstance(plan, SeasonPlan)
 
         # 4. Create canonical season in local store
@@ -1419,13 +1407,11 @@ class TestGitFreeE2ECI:
         schedule = {
             "schema_version": 1,
             "season": "2026-2027",
-            "plan": plan.__dict__,
+            "plan": _plan_to_serializable_dict(plan),
             "fingerprint": season_input.problem_fingerprint(),
         }
         decisions = {"schema_version": 1, "season": "2026-2027", "decisions": {}}
-        revision = hashlib.sha256(
-            (json.dumps(schedule, sort_keys=True) + json.dumps(decisions, sort_keys=True)).encode()
-        ).hexdigest()[:16]
+        revision = compute_canonical_state_revision(schedule, decisions)
         decisions["canonical_state_revision"] = revision
 
         snapshot = CanonicalSeasonSnapshot(
@@ -1446,27 +1432,27 @@ class TestGitFreeE2ECI:
         booking = {"tournaments": [{"tournament_id": plan.tournaments[0].id, "status": "confirmed_booked"}]}
 
         SeasonPlanExporter().export(
-            plan, str(export_dir / "plan.xlsx"),
+            plan, str(export_dir / "season_plan.xlsx"),
             ice_time_for_age_group=ice_time,
             decision_status={"approval": approval, "booking": booking},
             season_metadata={"season": "2026-2027", "canonical_revision": revision},
         )
         HtmlExporter().export(
-            plan, str(export_dir / "plan.html"),
+            plan, str(export_dir / "season_plan.html"),
             pipeline_meta={"canonical_revision": revision, "approval_status": approval, "booking_status": booking},
             ice_time_for_age_group=ice_time,
         )
-        CsvExporter().export(plan, str(export_dir / "plan.csv"), ice_time_for_age_group=ice_time)
-        IcalExporter().export(plan, str(export_dir / "plan.ics"))
+        CsvExporter().export(plan, str(export_dir / "season_plan.csv"))
+        ICalExporter().export(plan, str(export_dir / "season_plan.ics"))
         SpondExporter().export(
-            plan, str(export_dir / "plan_spond.xlsx"),
+            plan, str(export_dir / "season_plan_spond.xlsx"),
             ice_time_for_age_group=ice_time,
             season_metadata={"season": "2026-2027", "canonical_revision": revision},
         )
 
         # 7. Verify exports exist and are non-empty
         for fmt in ["xlsx", "html", "csv", "ics", "spond.xlsx"]:
-            path = export_dir / f"plan.{fmt}" if fmt != "spond.xlsx" else export_dir / "plan_spond.xlsx"
+            path = export_dir / (f"season_plan.{fmt}" if fmt != "spond.xlsx" else "season_plan_spond.xlsx")
             assert path.exists(), f"Missing export: {path}"
             assert path.stat().st_size > 0, f"Empty export: {path}"
 

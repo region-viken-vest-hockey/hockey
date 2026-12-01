@@ -86,6 +86,7 @@ Quick/PR tier phases:
   reproducibility    deterministic planner reproducibility fixture
   cli-smoke          integration-marked CLI smoke test
   cli-contracts      public CLI contract suite (subprocess, hermetic)
+  portability        Git-free/offline acceptance (#961): local store, exports, adapter parity
   rules-report       regenerate/check rules report documentation
   rule-catalog       check canonical rule catalog doc + conformance guards
   architecture-docs  validate semantic architecture diagrams and owner links
@@ -159,6 +160,9 @@ run_named_phase() {
     cli-contracts)
       run_phase "Public CLI contract suite" "$PYTHON_CMD" -m pytest --no-cov -q -m integration tests/test_cli_contract.py
       ;;
+    portability)
+      run_phase "Git-free portability acceptance" env -u GITHUB_TOKEN -u GH_TOKEN -u GIT_DIR "$PYTHON_CMD" -m pytest --no-cov -q -p no:randomly tests/test_portability_acceptance.py
+      ;;
     slow)
       run_phase "Hermetic slow tests (canonical workbook/planner)" "$PYTHON_CMD" -m pytest --no-cov -q -m slow
       ;;
@@ -227,7 +231,7 @@ run_named_phase() {
 }
 
 run_all() {
-  local phases=(dependency-lock lint file-length tracked-paths quick operator reproducibility cli-smoke cli-contracts rules-report rule-catalog architecture-docs)
+  local phases=(dependency-lock lint file-length tracked-paths quick operator reproducibility cli-smoke cli-contracts portability rules-report rule-catalog architecture-docs)
   for named_phase in "${phases[@]}"; do
     run_named_phase "$named_phase"
   done
