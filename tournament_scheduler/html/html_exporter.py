@@ -46,6 +46,7 @@ from .data_computation import (
     compute_display_age_groups,
 )
 from .renderers.heatmap import build_club_color_maps
+from .script_json import script_json as _script_json
 from .renderers.rules_table import render_rules_sections_html
 from ..rules.model import build_rules_model
 
@@ -191,13 +192,6 @@ class HtmlExporter:
             compute_display_age_groups(cancelled_plan, None) if cancelled_plan is not None else []
         )
 
-        # Count unique teams (active tournaments only)
-        all_teams: set[str] = set()
-        for t in active_plan.tournaments:
-            for g in t.games:
-                all_teams.add(g.home.label)
-                all_teams.add(g.away.label)
-
         # Team game counts
         team_game_counts = compute_team_game_counts(active_plan)
         label_to_identities: dict[str, set[tuple[str, str]]] = {}
@@ -207,28 +201,28 @@ class HtmlExporter:
                     identity = (getattr(team_obj, "club", ""), getattr(team_obj, "age_group", ""))
                     label_to_identities.setdefault(team_obj.label, set()).add(identity)
         duplicate_labels = {label for label, ids in label_to_identities.items() if len(ids) > 1}
-        team_game_counts_json = json.dumps(team_game_counts, ensure_ascii=False)
+        team_game_counts_json = _script_json(team_game_counts)
 
         # Travel info
         team_travel, most_travel_team, most_travel_km, total_travel_km, travel_count_estimate_html = (
             compute_team_travel_info(active_plan)
         )
-        team_travel_json = json.dumps(team_travel, ensure_ascii=False)
+        team_travel_json = _script_json(team_travel)
 
         # Heatmap data
         heatmap, heatmap_weeks, heatmap_clubs = compute_heatmap_data(active_plan, booking_by_tournament=booking_by_tournament)
-        heatmap_json = json.dumps(heatmap, ensure_ascii=False)
-        heatmap_weeks_json = json.dumps(heatmap_weeks, ensure_ascii=False)
-        heatmap_clubs_json = json.dumps(heatmap_clubs, ensure_ascii=False)
+        heatmap_json = _script_json(heatmap)
+        heatmap_weeks_json = _script_json(heatmap_weeks)
+        heatmap_clubs_json = _script_json(heatmap_clubs)
 
         # Club colours
         club_color_maps = build_club_color_maps(heatmap_clubs)
-        heatmap_club_colors_json = json.dumps(club_color_maps, ensure_ascii=False)
+        heatmap_club_colors_json = _script_json(club_color_maps)
 
         # Club stats
         club_stats, all_clubs_list = compute_club_stats(active_plan, team_travel)
-        club_stats_json = json.dumps(club_stats, ensure_ascii=False)
-        all_clubs_json = json.dumps(all_clubs_list, ensure_ascii=False)
+        club_stats_json = _script_json(club_stats)
+        all_clubs_json = _script_json(all_clubs_list)
 
         season_label_str = season_label(active_plan)
         display_age_groups = compute_display_age_groups(active_plan, age_groups)
@@ -686,7 +680,7 @@ class HtmlExporter:
                         ],
                     }
             data.append(entry)
-        return json.dumps(data, ensure_ascii=False)
+        return _script_json(data)
 
 
 # ---------------------------------------------------------------------------

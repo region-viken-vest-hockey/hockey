@@ -9,21 +9,24 @@ from typing import Any
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.excel.plan_exporter import SeasonPlanExporter
 from tournament_scheduler.application.ports.formats import Format, FormatterResult
-from tournament_scheduler.application.formatters import formatter_capabilities
+from tournament_scheduler.application.formatters.capabilities import xlsx_capabilities
 from tournament_scheduler.application.formatters.base import FormatterContext
 from tournament_scheduler.application.ports.common import PortCapabilities
+from tournament_scheduler.application.formatters.filenames import get_localized_filename, parse_locale
 
 
 class XlsxFormatter:
     """Formatter that produces XLSX workbook from a SeasonPlan."""
 
-    def __init__(self) -> None:
+    def __init__(self, locale: str = "nb-NO") -> None:
         self._exporter = SeasonPlanExporter()
         self._adapter_id = "xlsx-formatter"
+        self._locale = parse_locale(locale)
 
     def format(self, plan: SeasonPlan, **kwargs: Any) -> FormatterResult:
         """Export plan to XLSX and return FormatterResult with file content."""
         context = FormatterContext(**kwargs) if kwargs else FormatterContext()
+        locale = parse_locale(getattr(context, "locale", self._locale.value))
 
         with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as tmp:
             tmp_path = Path(tmp.name)
@@ -47,8 +50,8 @@ class XlsxFormatter:
             format=Format.XLSX,
             content=content,
             mime_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            file_name="season_plan.xlsx",
+            file_name=get_localized_filename(Format.XLSX, locale),
         )
 
     def capabilities(self) -> PortCapabilities:
-        return formatter_capabilities(self._adapter_id)
+        return xlsx_capabilities(self._adapter_id)

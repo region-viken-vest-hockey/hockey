@@ -12,6 +12,7 @@ class DestinationKind(str, Enum):
     LOCAL_DIRECTORY = "local"
     GITHUB_PAGES = "github_pages"
     WORDPRESS = "wordpress"
+    ZIP = "zip"
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,10 @@ class WriteResult:
     artifacts_written: tuple[str, ...]
     failed_artifacts: tuple[str, ...]
 
+    @property
+    def success(self) -> bool:
+        return len(self.failed_artifacts) == 0
+
 
 @runtime_checkable
 class DestinationAdapter(Protocol):
@@ -40,6 +45,7 @@ class DestinationAdapter(Protocol):
 LOCAL_FEATURES = frozenset({"local_write", "dry_run", "parity_check"})
 GITHUB_PAGES_FEATURES = frozenset({"github_pages_write", "dry_run", "stale_export_refusal"})
 WORDPRESS_FEATURES = frozenset({"wordpress_embed", "no_mutable_write"})
+ZIP_FEATURES = frozenset({"zip_write", "dry_run", "parity_check", "self_contained"})
 
 
 def local_capabilities(adapter_id: str, *, features: frozenset[str] | None = None) -> PortCapabilities:
@@ -61,6 +67,13 @@ def wordpress_capabilities(adapter_id: str, *, features: frozenset[str] | None =
     if unknown:
         raise ValueError(f"unknown wordpress port features: {sorted(unknown)}")
     return PortCapabilities(adapter_id=adapter_id, features=frozenset(features or WORDPRESS_FEATURES))
+
+
+def zip_capabilities(adapter_id: str, *, features: frozenset[str] | None = None) -> PortCapabilities:
+    unknown = (features or ZIP_FEATURES) - ZIP_FEATURES
+    if unknown:
+        raise ValueError(f"unknown zip port features: {sorted(unknown)}")
+    return PortCapabilities(adapter_id=adapter_id, features=frozenset(features or ZIP_FEATURES))
 
 
 def validate_destination_kind(kind: str) -> None:

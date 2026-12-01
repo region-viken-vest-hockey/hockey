@@ -42,6 +42,10 @@ class FormatterContext:
     history_url: str | None = None
     # Output files manifest for cross-linking (e.g., HTML download links)
     output_files: dict[str, str] | None = None
+    # Locale for filename generation
+    locale: str = "nb-NO"
+    # ISO timestamp of export generation
+    generated_at: str | None = None
 
 
 def write_artifact_to_temp(result: FormatterResult) -> tuple[Path, str, int]:
