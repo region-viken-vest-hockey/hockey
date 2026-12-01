@@ -9,6 +9,7 @@ contract. It delegates to the current canonical store/repo sync behavior.
 from __future__ import annotations
 
 import os
+import json
 import subprocess
 from pathlib import Path
 from typing import Any, Mapping
@@ -24,7 +25,6 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     LAYOUT_MONOLITHIC,
     LAYOUT_PARTITIONED,
-    detect_layout,
 )
 from tournament_scheduler.infrastructure.canonical_season_migration import migrate_season_to_partitioned
 from tournament_scheduler.infrastructure.canonical_revision_history import (
@@ -35,7 +35,6 @@ from tournament_scheduler.infrastructure.canonical_compaction_backup import (
     create_compaction_backup,
     list_compaction_backups,
     load_compaction_backup,
-    backup_dir,
 )
 from tournament_scheduler.season.state import canonical_state_revision
 

@@ -11,7 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping
 
-from tournament_scheduler.application.ports.store import CanonicalStorePort
 from tournament_scheduler.infrastructure.canonical_season_store import (
     CanonicalSeasonSnapshot,
     CanonicalSeasonStore,
@@ -21,7 +20,6 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     LAYOUT_MONOLITHIC,
     LAYOUT_PARTITIONED,
-    detect_layout,
 )
 from tournament_scheduler.infrastructure.canonical_season_migration import migrate_season_to_partitioned
 from tournament_scheduler.infrastructure.canonical_revision_history import (

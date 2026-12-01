@@ -26,21 +26,18 @@ import shutil
 import tempfile
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
 from tournament_scheduler.application.ports.store import LocalStoreConfig
 from tournament_scheduler.infrastructure.canonical_season_layout import (
-    DECISIONS_SCHEMA_VERSION,
     LAYOUT_MONOLITHIC,
     LAYOUT_PARTITIONED,
     MANIFEST_FILE_NAME,
     MONOLITHIC_DECISIONS_FILE_NAME,
-    PARTITIONED_LAYOUT_VERSION,
     SCHEDULE_FILE_NAME,
-    SEASON_STATE_SCHEMA_VERSION,
     SeasonStateError,
     decode_layout,
     detect_layout,
@@ -51,12 +48,10 @@ from tournament_scheduler.infrastructure.canonical_season_layout import (
     validate_schedule_payload,
 )
 from tournament_scheduler.infrastructure.canonical_season_store import (
-    CanonicalCommitDurabilityError,
-    CanonicalRevisionConflictError,
     CanonicalSeasonSnapshot,
     EVIDENCE_DIR_NAME,
 )
-from tournament_scheduler.season.state import canonical_state_revision, compute_canonical_state_revision
+from tournament_scheduler.season.state import compute_canonical_state_revision
 
 try:  # pragma: no cover - platform dependent
     import fcntl
