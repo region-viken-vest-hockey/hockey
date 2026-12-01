@@ -136,6 +136,7 @@ class ExportOrchestrator:
             verification_status=verification_status,
             authorized_by=authorized_by,
             authorization_ref=authorization_ref,
+            destinations=((DestinationKind.LOCAL_DIRECTORY, str(output_dir)),),
         )
 
         try:

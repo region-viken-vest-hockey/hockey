@@ -192,6 +192,13 @@ class HtmlExporter:
             compute_display_age_groups(cancelled_plan, None) if cancelled_plan is not None else []
         )
 
+        # Count unique teams (active tournaments only)
+        all_teams: set[str] = set()
+        for t in active_plan.tournaments:
+            for g in t.games:
+                all_teams.add(g.home.label)
+                all_teams.add(g.away.label)
+
         # Team game counts
         team_game_counts = compute_team_game_counts(active_plan)
         label_to_identities: dict[str, set[tuple[str, str]]] = {}

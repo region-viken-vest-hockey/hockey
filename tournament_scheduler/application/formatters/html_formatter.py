@@ -83,83 +83,16 @@ class HtmlFormatter:
                 history_url=context.history_url,
             )
 
+            # Ship exactly the files the exporter wrote, under the names its
+            # navbar links use, so every relative link resolves in the bundle.
             results = {}
-            # Main HTML
-            results["html"] = FormatterResult(
-                format=Format.HTML,
-                content=html_path.read_bytes(),
-                mime_type="text/html",
-                file_name=html_filename,
-            )
-            # Report HTML
-            report_filename = get_localized_filename(Format.HTML, locale, "report")
-            report_path = tmpdir_path / report_filename
-            if report_path.exists():
-                results["html_report"] = FormatterResult(
+            for page in sorted(tmpdir_path.glob("*.html")):
+                key = "html" if page.name == html_filename else page.stem
+                results[key] = FormatterResult(
                     format=Format.HTML,
-                    content=report_path.read_bytes(),
+                    content=page.read_bytes(),
                     mime_type="text/html",
-                    file_name=report_filename,
-                )
-            # Cancelled tournaments
-            cancelled_path = tmpdir_path / CANCELLED_TOURNAMENTS_FILENAME
-            if cancelled_path.exists():
-                cancelled_filename = get_localized_filename(Format.HTML, locale, "cancelled")
-                results["cancelled_html"] = FormatterResult(
-                    format=Format.HTML,
-                    content=cancelled_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=cancelled_filename,
-                )
-            # Manual schedule
-            manual_path = tmpdir_path / MANUAL_SCHEDULE_FILENAME
-            if manual_path.exists():
-                manual_filename = get_localized_filename(Format.HTML, locale, "manual_schedule")
-                results["manual_schedule"] = FormatterResult(
-                    format=Format.HTML,
-                    content=manual_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=manual_filename,
-                )
-            # Changes
-            changes_path = tmpdir_path / SEASON_CHANGES_FILENAME
-            if changes_path.exists():
-                changes_filename = get_localized_filename(Format.HTML, locale, "changes")
-                results["changes_html"] = FormatterResult(
-                    format=Format.HTML,
-                    content=changes_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=changes_filename,
-                )
-            # Calendars
-            calendars_path = tmpdir_path / "calendars.html"
-            if calendars_path.exists():
-                calendars_filename = get_localized_filename(Format.HTML, locale, "calendars")
-                results["calendars_html"] = FormatterResult(
-                    format=Format.HTML,
-                    content=calendars_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=calendars_filename,
-                )
-            # Input
-            input_path = tmpdir_path / "input.html"
-            if input_path.exists():
-                input_filename = get_localized_filename(Format.HTML, locale, "input")
-                results["input_html"] = FormatterResult(
-                    format=Format.HTML,
-                    content=input_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=input_filename,
-                )
-            # Public history
-            history_path = tmpdir_path / "public_history.html"
-            if history_path.exists():
-                history_filename = get_localized_filename(Format.HTML, locale, "public_history")
-                results["public_history"] = FormatterResult(
-                    format=Format.HTML,
-                    content=history_path.read_bytes(),
-                    mime_type="text/html",
-                    file_name=history_filename,
+                    file_name=page.name,
                 )
 
         return results

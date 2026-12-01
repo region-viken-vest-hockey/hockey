@@ -118,8 +118,11 @@ class ZipDestination:
                     zf.writestr("README.md", readme_content.encode("utf-8"))
                     written.append("README.md")
 
-            # Atomic move
-            if opts.atomic:
+            # Never install a partial bundle: a failed artifact leaves any
+            # previous bundle untouched and removes the temp file.
+            if failed:
+                tmp_path.unlink(missing_ok=True)
+            elif opts.atomic:
                 tmp_path.replace(target_path)
             else:
                 target_path.write_bytes(tmp_path.read_bytes())
