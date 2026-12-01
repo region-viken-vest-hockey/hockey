@@ -9,7 +9,8 @@ from typing import Any
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.spond.spond_exporter import SpondExporter
 from tournament_scheduler.application.ports.formats import Format, FormatterResult
-from tournament_scheduler.application.formatters.base import FormatterAdapter, FormatterContext
+from tournament_scheduler.application.formatters import formatter_capabilities
+from tournament_scheduler.application.formatters.base import FormatterContext
 from tournament_scheduler.application.ports.common import PortCapabilities
 
 

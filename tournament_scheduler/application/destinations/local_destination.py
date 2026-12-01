@@ -3,20 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-import json
-import os
-import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from tournament_scheduler.application.ports.destinations import (
-    DestinationAdapter,
     DestinationKind,
     WriteArtifact,
     WriteResult,
-    LOCAL_FEATURES,
     local_capabilities,
 )
 from tournament_scheduler.application.ports.common import PortCapabilities

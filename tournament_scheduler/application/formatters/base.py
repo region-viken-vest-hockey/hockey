@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from tournament_scheduler.models import SeasonPlan
+from tournament_scheduler.application.ports.destinations import PortCapabilities
 from tournament_scheduler.application.ports.formats import (
-    Format,
     FormatterResult,
-    FORMATTER_FEATURES,
-    formatter_capabilities,
 )
 
 

@@ -5,12 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 from tournament_scheduler.models import SeasonPlan
-from tournament_scheduler.application.formatters.base import FormatterContext
 from tournament_scheduler.application.export.bundle import (
     ExportBundle,
     ExportManifest,
     PrivacyClassification,
-    VerificationStatus,
     build_export_bundle,
 )
 from tournament_scheduler.application.ports.formats import Format

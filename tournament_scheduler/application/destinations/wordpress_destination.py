@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from tournament_scheduler.application.ports.destinations import (
-    DestinationAdapter,
     DestinationKind,
     WriteArtifact,
     WriteResult,
-    WORDPRESS_FEATURES,
     wordpress_capabilities,
 )
 from tournament_scheduler.application.ports.common import PortCapabilities, PortError, PortErrorCode

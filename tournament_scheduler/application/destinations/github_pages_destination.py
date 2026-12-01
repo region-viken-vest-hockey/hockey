@@ -7,14 +7,11 @@ import json
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from tournament_scheduler.application.ports.destinations import (
-    DestinationAdapter,
     DestinationKind,
     WriteArtifact,
     WriteResult,
-    GITHUB_PAGES_FEATURES,
     github_pages_capabilities,
 )
 from tournament_scheduler.application.ports.common import PortCapabilities, PortError, PortErrorCode
