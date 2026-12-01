@@ -1,0 +1,26 @@
+[project]
+name = "rvv-miniputt-mcp"
+version = "2.0.0"
+description = "MCP server for RVV Miniputt tournament scheduler"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3.0",
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "openpyxl>=3.1",
+    "holidays>=0.38",
+    "playwright>=1.40",
+    "icalendar>=6.0",
+    "recurring-ical-events>=3.0",
+    "rich>=14.0",
+    "cryptography>=46.0",
+    "pydantic>=2.7",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+# This configuration is used when the MCPB is installed via the "uv" server type
+# Dependencies are declared in [project.dependencies] above

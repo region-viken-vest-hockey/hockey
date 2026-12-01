@@ -1,0 +1,258 @@
+"""Stable booking capability imports; implementation lives in focused domain owners.
+
+Calendar evidence and interval facts underpin association/manual authority.
+Status and assessment read models compose those facts without writing season state.
+Existing callers may keep importing this facade; implementation modules import
+one another directly, never back through this facade.
+"""
+
+from tournament_scheduler.booking.accepted_interval_evidence import (
+    accepted_booking_interval_evidence as accepted_booking_interval_evidence,
+)
+from tournament_scheduler.booking.accepted_provenance import (
+    accepted_association_provenance as accepted_association_provenance,
+)
+from tournament_scheduler.booking.accepted_provenance import accepted_manual_provenance as accepted_manual_provenance
+from tournament_scheduler.booking.accepted_provenance import with_acceptance_history as with_acceptance_history
+from tournament_scheduler.booking.assessment_candidates import (
+    ASSESSMENT_PRESUMED_UNSCHEDULED as ASSESSMENT_PRESUMED_UNSCHEDULED,
+)
+from tournament_scheduler.booking.assessment_candidates import RELATION_SAME_DATE_OVERLAP as RELATION_SAME_DATE_OVERLAP
+from tournament_scheduler.booking.assessment_candidates import assessment_candidate as assessment_candidate
+from tournament_scheduler.booking.assessment_candidates import assessment_candidate_rank as assessment_candidate_rank
+from tournament_scheduler.booking.assessment_candidates import (
+    source_supports_negative_absence as source_supports_negative_absence,
+)
+from tournament_scheduler.booking.assessment_tournament import _assessment_tournament_row as _assessment_tournament_row
+from tournament_scheduler.booking.booking_assessment import booking_assessment as booking_assessment
+from tournament_scheduler.booking.booking_authority_projection import governing_floor_finding as governing_floor_finding
+from tournament_scheduler.booking.booking_authority_projection import (
+    project_manual_assertions_into_problem as project_manual_assertions_into_problem,
+)
+from tournament_scheduler.booking.booking_authority_projection import (
+    valid_active_manual_assertions as valid_active_manual_assertions,
+)
+from tournament_scheduler.booking.booking_cancellation import _cancelled_tournament_ids as _cancelled_tournament_ids
+from tournament_scheduler.booking.booking_cancellation import (
+    release_booking_authority_for_new_cancellations as release_booking_authority_for_new_cancellations,
+)
+from tournament_scheduler.booking.booking_facts import _tournaments_by_id as _tournaments_by_id
+from tournament_scheduler.booking.booking_facts import tournament_booking_facts as tournament_booking_facts
+from tournament_scheduler.booking.booking_status_report import (
+    _cancelled_tournament_history as _cancelled_tournament_history,
+)
+from tournament_scheduler.booking.booking_status_report import _club_match_key as _club_match_key
+from tournament_scheduler.booking.booking_status_report import booking_status_report as booking_status_report
+from tournament_scheduler.booking.booking_vocabulary import (
+    _ABSENCE_ONLY_NEGATIVE_REASONS as _ABSENCE_ONLY_NEGATIVE_REASONS,
+)
+from tournament_scheduler.booking.booking_vocabulary import _ASSESSMENT_UNRESOLVED as _ASSESSMENT_UNRESOLVED
+from tournament_scheduler.booking.booking_vocabulary import _ATTENTION_BOOKING_STATUSES as _ATTENTION_BOOKING_STATUSES
+from tournament_scheduler.booking.booking_vocabulary import _MANUAL_CHOICE_TO_PROJECTION as _MANUAL_CHOICE_TO_PROJECTION
+from tournament_scheduler.booking.booking_vocabulary import _STATUS_BOOKED as _STATUS_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import _STATUS_NOT_BOOKED as _STATUS_NOT_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import ACTIVE as ACTIVE
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_AMBIGUOUS as ASSESSMENT_AMBIGUOUS
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_ASSOCIATED as ASSESSMENT_ASSOCIATED
+from tournament_scheduler.booking.booking_vocabulary import (
+    ASSESSMENT_COMPETING_CANDIDATES as ASSESSMENT_COMPETING_CANDIDATES,
+)
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_MANUALLY_ASSERTED as ASSESSMENT_MANUALLY_ASSERTED
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_NOT_CHECKABLE as ASSESSMENT_NOT_CHECKABLE
+from tournament_scheduler.booking.booking_vocabulary import (
+    ASSESSMENT_PROPOSED_CHANGED_SLOT as ASSESSMENT_PROPOSED_CHANGED_SLOT,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    ASSESSMENT_PROPOSED_UNCHANGED as ASSESSMENT_PROPOSED_UNCHANGED,
+)
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_SCHEMA_VERSION as ASSESSMENT_SCHEMA_VERSION
+from tournament_scheduler.booking.booking_vocabulary import ASSESSMENT_UNMATCHED as ASSESSMENT_UNMATCHED
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_AMBIGUOUS as BOOKING_AMBIGUOUS
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_AUTHORITY_CALENDAR as BOOKING_AUTHORITY_CALENDAR
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_AUTHORITY_MANUAL as BOOKING_AUTHORITY_MANUAL
+from tournament_scheduler.booking.booking_vocabulary import (
+    BOOKING_AUTHORITY_MANUAL_INTERPRETATION as BOOKING_AUTHORITY_MANUAL_INTERPRETATION,
+)
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_CONFIRMED_BOOKED as BOOKING_CONFIRMED_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_CONFIRMED_NOT_BOOKED as BOOKING_CONFIRMED_NOT_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_MANUAL_UNKNOWN as BOOKING_MANUAL_UNKNOWN
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_MANUALLY_BOOKED as BOOKING_MANUALLY_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_MANUALLY_NOT_BOOKED as BOOKING_MANUALLY_NOT_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_NOT_CHECKABLE as BOOKING_NOT_CHECKABLE
+from tournament_scheduler.booking.booking_vocabulary import BOOKING_UNKNOWN as BOOKING_UNKNOWN
+from tournament_scheduler.booking.booking_vocabulary import (
+    CALENDAR_ASSOCIATION_SUPERSEDED as CALENDAR_ASSOCIATION_SUPERSEDED,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    CALENDAR_BOOKING_ASSOCIATIONS_KEY as CALENDAR_BOOKING_ASSOCIATIONS_KEY,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    CLUB_BOOKING_SOURCE_ASSERTIONS_KEY as CLUB_BOOKING_SOURCE_ASSERTIONS_KEY,
+)
+from tournament_scheduler.booking.booking_vocabulary import CLUB_BOOKING_SOURCE_SCOPE as CLUB_BOOKING_SOURCE_SCOPE
+from tournament_scheduler.booking.booking_vocabulary import (
+    DEFAULT_ASSESSMENT_DATE_WINDOW_DAYS as DEFAULT_ASSESSMENT_DATE_WINDOW_DAYS,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    IDENTITY_DRIFT_ASSOCIATION_REASONS as IDENTITY_DRIFT_ASSOCIATION_REASONS,
+)
+from tournament_scheduler.booking.booking_vocabulary import MANUAL_ASSERTION_ACTIVE as MANUAL_ASSERTION_ACTIVE
+from tournament_scheduler.booking.booking_vocabulary import MANUAL_ASSERTION_REVOKED as MANUAL_ASSERTION_REVOKED
+from tournament_scheduler.booking.booking_vocabulary import MANUAL_ASSERTION_SCOPES as MANUAL_ASSERTION_SCOPES
+from tournament_scheduler.booking.booking_vocabulary import MANUAL_ASSERTION_SUPERSEDED as MANUAL_ASSERTION_SUPERSEDED
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_BOOKING_ASSERTIONS_KEY as MANUAL_BOOKING_ASSERTIONS_KEY,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_BOOKING_STATUS_CHOICES as MANUAL_BOOKING_STATUS_CHOICES,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_QUEUE_ACTION_BOOK_OR_RECONFIRM as MANUAL_QUEUE_ACTION_BOOK_OR_RECONFIRM,
+)
+from tournament_scheduler.booking.booking_vocabulary import MANUAL_QUEUE_CLEARS_WHEN as MANUAL_QUEUE_CLEARS_WHEN
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_QUEUE_EXPLICIT_REJECTION as MANUAL_QUEUE_EXPLICIT_REJECTION,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_QUEUE_HOST_CONFIRMATION_REQUIRED as MANUAL_QUEUE_HOST_CONFIRMATION_REQUIRED,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_QUEUE_MANUAL_PLACEMENT as MANUAL_QUEUE_MANUAL_PLACEMENT,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_QUEUE_RECONFIRMATION_REQUIRED as MANUAL_QUEUE_RECONFIRMATION_REQUIRED,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    MANUAL_SOURCE_CLUB_CONFIRMATION as MANUAL_SOURCE_CLUB_CONFIRMATION,
+)
+from tournament_scheduler.booking.booking_vocabulary import OPERATIONAL_ACTION_REQUIRED as OPERATIONAL_ACTION_REQUIRED
+from tournament_scheduler.booking.booking_vocabulary import OPERATIONAL_BOOKED as OPERATIONAL_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import (
+    OPERATIONAL_CHANGED_SLOT_REVIEW as OPERATIONAL_CHANGED_SLOT_REVIEW,
+)
+from tournament_scheduler.booking.booking_vocabulary import OPERATIONAL_NOT_BOOKED as OPERATIONAL_NOT_BOOKED
+from tournament_scheduler.booking.booking_vocabulary import (
+    OPERATIONAL_PRESUMED_UNSCHEDULED as OPERATIONAL_PRESUMED_UNSCHEDULED,
+)
+from tournament_scheduler.booking.booking_vocabulary import OPERATIONAL_UNKNOWN as OPERATIONAL_UNKNOWN
+from tournament_scheduler.booking.booking_vocabulary import (
+    REJECTED_BOOKING_EVIDENCE_KEY as REJECTED_BOOKING_EVIDENCE_KEY,
+)
+from tournament_scheduler.booking.booking_vocabulary import REJECTED_BOOKING_RESOLVED as REJECTED_BOOKING_RESOLVED
+from tournament_scheduler.booking.booking_vocabulary import REJECTED_BOOKING_UNRESOLVED as REJECTED_BOOKING_UNRESOLVED
+from tournament_scheduler.booking.booking_vocabulary import STALE as STALE
+from tournament_scheduler.booking.booking_vocabulary import (
+    TOURNAMENT_BOOKING_EVIDENCE_KEY as TOURNAMENT_BOOKING_EVIDENCE_KEY,
+)
+from tournament_scheduler.booking.booking_vocabulary import (
+    TOURNAMENT_CANCELLED_RELEASE_REASON as TOURNAMENT_CANCELLED_RELEASE_REASON,
+)
+from tournament_scheduler.booking.calendar_associations import _association_stale_reasons as _association_stale_reasons
+from tournament_scheduler.booking.calendar_associations import active_associations as active_associations
+from tournament_scheduler.booking.calendar_associations import (
+    associated_tournament_for_event as associated_tournament_for_event,
+)
+from tournament_scheduler.booking.calendar_associations import association_findings as association_findings
+from tournament_scheduler.booking.calendar_associations import new_association_record as new_association_record
+from tournament_scheduler.booking.calendar_associations import (
+    project_associations_into_problem as project_associations_into_problem,
+)
+from tournament_scheduler.booking.calendar_associations import valid_active_associations as valid_active_associations
+from tournament_scheduler.booking.calendar_evidence import (
+    _club_fabricated_interval_signal as _club_fabricated_interval_signal,
+)
+from tournament_scheduler.booking.calendar_evidence import (
+    club_calendar_evidence_trusted as club_calendar_evidence_trusted,
+)
+from tournament_scheduler.booking.calendar_evidence import club_calendar_fingerprint as club_calendar_fingerprint
+from tournament_scheduler.booking.calendar_evidence import (
+    club_calendar_positive_evidence_usable as club_calendar_positive_evidence_usable,
+)
+from tournament_scheduler.booking.calendar_evidence import club_calendar_status as club_calendar_status
+from tournament_scheduler.booking.calendar_evidence import find_event as find_event
+from tournament_scheduler.booking.calendar_evidence import iter_events as iter_events
+from tournament_scheduler.booking.calendar_evidence import with_event_fingerprint as with_event_fingerprint
+from tournament_scheduler.booking.calendar_observations import (
+    _booking_record_stale_reasons as _booking_record_stale_reasons,
+)
+from tournament_scheduler.booking.calendar_observations import _projected_calendar_status as _projected_calendar_status
+from tournament_scheduler.booking.calendar_observations import (
+    new_booking_evidence_record as new_booking_evidence_record,
+)
+from tournament_scheduler.booking.club_booking_sources import (
+    _club_booking_source_fingerprint as _club_booking_source_fingerprint,
+)
+from tournament_scheduler.booking.club_booking_sources import (
+    active_club_booking_source_assertions as active_club_booking_source_assertions,
+)
+from tournament_scheduler.booking.club_booking_sources import (
+    active_club_booking_source_for_club as active_club_booking_source_for_club,
+)
+from tournament_scheduler.booking.club_booking_sources import club_booking_source_by_id as club_booking_source_by_id
+from tournament_scheduler.booking.club_booking_sources import club_booking_source_id as club_booking_source_id
+from tournament_scheduler.booking.club_booking_sources import (
+    club_booking_source_record_by_id as club_booking_source_record_by_id,
+)
+from tournament_scheduler.booking.club_booking_sources import club_booking_source_records as club_booking_source_records
+from tournament_scheduler.booking.club_booking_sources import (
+    new_club_booking_source_record as new_club_booking_source_record,
+)
+from tournament_scheduler.booking.club_source_projection import (
+    _club_booking_source_projection as _club_booking_source_projection,
+)
+from tournament_scheduler.booking.club_source_projection import _scope_club_sources as _scope_club_sources
+from tournament_scheduler.booking.ice_resources import COVERAGE_DISJOINT as COVERAGE_DISJOINT
+from tournament_scheduler.booking.ice_resources import COVERAGE_PARTIAL as COVERAGE_PARTIAL
+from tournament_scheduler.booking.ice_resources import tournament_resource_footprint as tournament_resource_footprint
+from tournament_scheduler.booking.interval_facts import _event_fingerprint_payload as _event_fingerprint_payload
+from tournament_scheduler.booking.interval_facts import _game_round_count as _game_round_count
+from tournament_scheduler.booking.interval_facts import _parse_hhmm as _parse_hhmm
+from tournament_scheduler.booking.interval_facts import (
+    event_covers_tournament_interval as event_covers_tournament_interval,
+)
+from tournament_scheduler.booking.interval_facts import event_fingerprint as event_fingerprint
+from tournament_scheduler.booking.interval_facts import (
+    tournament_occupancy_interval_facts as tournament_occupancy_interval_facts,
+)
+from tournament_scheduler.booking.manual_assertions import active_manual_assertions as active_manual_assertions
+from tournament_scheduler.booking.manual_assertions import (
+    manual_assertion_for_tournament as manual_assertion_for_tournament,
+)
+from tournament_scheduler.booking.manual_assertions import (
+    manual_assertion_interval_follow_up as manual_assertion_interval_follow_up,
+)
+from tournament_scheduler.booking.manual_assertions import (
+    manual_assertion_projection_status as manual_assertion_projection_status,
+)
+from tournament_scheduler.booking.manual_assertions import manual_assertion_records as manual_assertion_records
+from tournament_scheduler.booking.manual_assertions import (
+    manual_assertion_stale_reasons as manual_assertion_stale_reasons,
+)
+from tournament_scheduler.booking.manual_assertions import new_manual_assertion_record as new_manual_assertion_record
+from tournament_scheduler.booking.manual_booking_queue import (
+    _action_required_reason_code as _action_required_reason_code,
+)
+from tournament_scheduler.booking.manual_booking_queue import _manual_work_alternatives as _manual_work_alternatives
+from tournament_scheduler.booking.manual_booking_queue import _manual_work_source as _manual_work_source
+from tournament_scheduler.booking.manual_booking_queue import manual_booking_work_item as manual_booking_work_item
+from tournament_scheduler.booking.manual_booking_queue import operational_booking_state as operational_booking_state
+from tournament_scheduler.booking.primary_observation import select_primary_observation as select_primary_observation
+from tournament_scheduler.booking.primary_observation import (
+    shared_event_fingerprints as shared_event_fingerprints_for,  # noqa: F401 - compatibility export
+)
+from tournament_scheduler.booking.rejected_booking_evidence import (
+    new_rejected_booking_evidence_record as new_rejected_booking_evidence_record,
+)
+from tournament_scheduler.booking.rejected_booking_evidence import (
+    rejected_booking_evidence_records as rejected_booking_evidence_records,
+)
+from tournament_scheduler.booking.rejected_booking_evidence import (
+    unresolved_rejected_booking_evidence as unresolved_rejected_booking_evidence,
+)
+from tournament_scheduler.booking.stated_intervals import _normalized_stated_interval as _normalized_stated_interval
+from tournament_scheduler.booking.stated_intervals import validate_stated_interval as validate_stated_interval
+from tournament_scheduler.booking.status_crosswalk import assessment_provenance_fields as assessment_provenance_fields
+from tournament_scheduler.booking.status_crosswalk import attach_interval_comparison as attach_interval_comparison
+from tournament_scheduler.booking.status_crosswalk import explicit_interval_fields as explicit_interval_fields
+from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256 as stable_payload_sha256
+from tournament_scheduler.pipeline.source_integrity import fabricated_interval_signal as fabricated_interval_signal
