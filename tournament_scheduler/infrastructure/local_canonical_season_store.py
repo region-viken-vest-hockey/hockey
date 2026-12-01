@@ -117,7 +117,7 @@ class StoreManifest:
 
 def _season_root(config: LocalStoreConfig, season: str) -> Path:
     """Get the season root directory, ensuring it exists."""
-    root = Path(config.root).resolve()
+    root = Path(config.data_root).resolve()
     season_dir = root / season
     season_dir.mkdir(parents=True, exist_ok=True)
     return season_dir
@@ -125,7 +125,7 @@ def _season_root(config: LocalStoreConfig, season: str) -> Path:
 
 def _revisions_dir(config: LocalStoreConfig, season: str) -> Path:
     """Get the revisions directory for a season."""
-    root = Path(config.root).resolve()
+    root = Path(config.data_root).resolve()
     rev_dir = root / REVISIONS_DIRNAME / season
     rev_dir.mkdir(parents=True, exist_ok=True)
     return rev_dir
@@ -133,7 +133,7 @@ def _revisions_dir(config: LocalStoreConfig, season: str) -> Path:
 
 def _backups_dir(config: LocalStoreConfig, season: str) -> Path:
     """Get the backups directory for a season."""
-    root = Path(config.root).resolve()
+    root = Path(config.data_root).resolve()
     backup_dir = root / BACKUP_DIRNAME / season
     backup_dir.mkdir(parents=True, exist_ok=True)
     return backup_dir
@@ -146,7 +146,7 @@ def _lock_path(config: LocalStoreConfig, season: str) -> Path:
 
 def _store_manifest_path(config: LocalStoreConfig) -> Path:
     """Get the store manifest path."""
-    return Path(config.root).resolve() / STORE_MANIFEST_FILENAME
+    return Path(config.data_root).resolve() / STORE_MANIFEST_FILENAME
 
 
 def _revision_snapshot_path(config: LocalStoreConfig, season: str, revision: str) -> Path:
@@ -172,6 +172,7 @@ def _compute_fingerprint(schedule: Mapping[str, Any]) -> str:
 def _ensure_store_manifest(config: LocalStoreConfig) -> StoreManifest:
     """Ensure the store manifest exists and return it."""
     path = _store_manifest_path(config)
+    path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))

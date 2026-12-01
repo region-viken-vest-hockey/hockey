@@ -18,12 +18,16 @@ class LocalStoreConfig:
     """Configuration for the local canonical season store."""
 
     data_root: str | os.PathLike[str]
+    layout: str = "partitioned"
+    schema_version: int = 1
     enable_revision_history: bool = True
     enable_evidence_archive: bool = True
     enable_recoverable_backups: bool = True
     enable_single_writer_lock: bool = True
     max_concurrent_readers: int = 10
     default_privacy_classification: str = "public"
+    lock_timeout: float = 30.0
+    max_history_entries: int = 10
 
 
 class CanonicalStorePort(Protocol):
