@@ -101,9 +101,11 @@ Unchanged by this issue, and intentionally *not* required on every PR:
 
 - **`.github/workflows/software-release.yml`** — manual dispatch only (nothing
   runs on push, tag or schedule); builds, smoke-tests and signs the
-  **Windows x64** PyInstaller candidate (`build-only` mode) and can publish a
-  software Release (`publish` mode). There is no macOS or Linux build yet
-  (tracked in #984).
+  **Windows x64** and **macOS universal2 (arm64 + x86_64)** PyInstaller candidates
+  (`build-only` mode) and can publish a software Release (`publish` mode) with
+  both platform artifacts. The macOS build includes code signing with hardened
+  runtime and Apple notarization for Gatekeeper compliance. There is no Linux
+  build yet.
 
 ### `scripts/check full` — the comprehensive hermetic lane
 

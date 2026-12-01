@@ -6,6 +6,8 @@ This document describes the self-contained Windows packaging of `rvv-miniputt`
 `scripts/rvv-miniputt`. Packaging adds no scheduling, verification or
 publication logic.
 
+For the macOS packaging, see ``docs/macos-distribution.md``.
+
 ## Chosen layout
 
 | Concern | Choice | Why |

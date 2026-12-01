@@ -1,4 +1,4 @@
-"""Structural invariants for the manual software-release workflow (epic #364, issue #622).
+"""Structural invariants for the manual software-release workflow (epic #364, issue #622, #984).
 
 These tests parse the workflow statically. They do not run GitHub Actions. They
 exist so that the release rules cannot regress silently: manual dispatch only,
@@ -74,14 +74,20 @@ def test_publish_is_gated_on_mode_smoke_and_signing():
     jobs = _load_workflow()["jobs"]
     publish = jobs["publish"]
     assert publish["if"] == "${{ inputs.mode == 'publish' }}"
-    assert set(publish["needs"]) == {"build", "sign"}
+    # Publish needs both Windows and macOS signing to complete
+    assert set(publish["needs"]) == {"sign-windows", "sign-notarize-macos"}
     assert publish["environment"] == "software-release"
-    # Smoke tests run inside the build job; signing needs the build job's output.
-    assert jobs["sign"]["needs"] == "build"
-    build_steps = [step.get("name", "") for step in jobs["build"]["steps"]]
-    smoke_index = next(i for i, name in enumerate(build_steps) if "Smoke-test" in name)
-    describe_index = next(i for i, name in enumerate(build_steps) if "Describe the release" in name)
-    assert smoke_index < describe_index
+    # Windows build -> sign-windows
+    assert jobs["sign-windows"]["needs"] == "build-windows"
+    # macOS build-arm64 -> build-x86_64 -> combine -> sign-notarize-macos
+    assert set(jobs["combine-macos-universal2"]["needs"]) == {"build-macos-arm64", "build-macos-x86_64"}
+    assert jobs["sign-notarize-macos"]["needs"] == "combine-macos-universal2"
+    # Smoke tests run inside each build job
+    for build_job in ["build-windows", "build-macos-arm64", "build-macos-x86_64"]:
+        build_steps = [step.get("name", "") for step in jobs[build_job]["steps"]]
+        smoke_index = next(i for i, name in enumerate(build_steps) if "Smoke-test" in name)
+        describe_index = next(i for i, name in enumerate(build_steps) if "Describe the release" in name)
+        assert smoke_index < describe_index, f"{build_job}: smoke test must run before describe"
 
 
 def test_only_the_publish_job_creates_releases_and_publish_requires_confirmation():
@@ -111,9 +117,9 @@ def test_software_tag_prefix_is_namespaced_and_matches_metadata_script():
 def test_signing_key_is_only_an_environment_secret_and_never_echoed():
     data = _load_workflow()
     text = WORKFLOW.read_text(encoding="utf-8")
-    sign = data["jobs"]["sign"]
+    sign = data["jobs"]["sign-windows"]
     assert sign["environment"] == "software-release"
-    sign_env = next(step["env"] for step in sign["steps"] if step.get("name") == "Sign the manifest")
+    sign_env = next(step["env"] for step in sign["steps"] if step.get("name") == "Sign the Windows manifest")
     assert sign_env["RVV_RELEASE_SIGNING_KEY"] == "${{ secrets.RVV_RELEASE_SIGNING_KEY }}"
     # The secret may only reach a process through env, never through an interpolated run script.
     for job in data["jobs"].values():
@@ -122,6 +128,31 @@ def test_signing_key_is_only_an_environment_secret_and_never_echoed():
             assert not re.search(r"echo[^\n]*RVV_RELEASE_SIGNING_KEY", script)
     assert text.count("secrets.RVV_RELEASE_SIGNING_KEY") == 1
     assert "set -x" not in text
+
+
+def test_apple_secrets_are_only_environment_secrets_and_never_echoed():
+    data = _load_workflow()
+    text = WORKFLOW.read_text(encoding="utf-8")
+    notarize = data["jobs"]["sign-notarize-macos"]
+    assert notarize["environment"] == "software-release"
+    # Check that Apple secrets are only referenced in the notarize job
+    notarize_steps = [step for step in notarize["steps"] if "env" in step]
+    env_vars = set()
+    for step in notarize_steps:
+        if "env" in step:
+            env_vars.update(step["env"].keys())
+    apple_secrets = {"APPLE_DEVELOPER_ID_CERTIFICATE", "APPLE_DEVELOPER_ID_PASSWORD",
+                     "APPLE_ID", "APPLE_TEAM_ID", "APPLE_APP_SPECIFIC_PASSWORD"}
+    assert apple_secrets.issubset(env_vars), f"Missing Apple secrets: {apple_secrets - env_vars}"
+    # Secrets should not appear in run scripts
+    for job in data["jobs"].values():
+        for script in _run_blocks(job):
+            for secret in apple_secrets:
+                assert f"secrets.{secret}" not in script
+                # Allow ::error:: messages that mention the secret name, but not echoing the value
+                # The pattern checks for echo followed by the variable expansion (e.g., echo "$SECRET")
+                pattern = r"echo[^\n]*\$\{?" + secret + r"\}?"
+                assert not re.search(pattern, script)
 
 
 def test_user_inputs_reach_scripts_through_env_not_interpolation():
@@ -142,23 +173,61 @@ def test_actions_use_major_version_tags_like_existing_workflows():
 
 
 def test_build_refuses_dirty_or_ambiguous_source():
-    build_steps = _load_workflow()["jobs"]["build"]["steps"]
-    assert any(step.get("run") == "scripts/software-release-source.sh" for step in build_steps)
+    for build_job in ["build-windows", "build-macos-arm64", "build-macos-x86_64"]:
+        build_steps = _load_workflow()["jobs"][build_job]["steps"]
+        assert any(step.get("run") == "scripts/software-release-source.sh" for step in build_steps), build_job
     source_text = (ROOT / "scripts" / "software-release-source.sh").read_text(encoding="utf-8")
     assert "refs/remotes/origin/" in source_text and "refs/tags/" in source_text
     assert "exactly one branch or tag" in source_text
     assert "source tree is dirty" in source_text
-    assert "the build modified the source tree" in "\n".join(_run_blocks(_load_workflow()["jobs"]["build"]))
-    assert "packaging/windows/rvv-miniputt.spec" in "\n".join(_run_blocks(_load_workflow()["jobs"]["build"]))
+    # Check that each build job checks for dirty tree
+    for build_job in ["build-windows", "build-macos-arm64", "build-macos-x86_64"]:
+        build_text = "\n".join(_run_blocks(_load_workflow()["jobs"][build_job]))
+        assert "the build modified the source tree" in build_text, build_job
+    # Check packaging specs
+    windows_text = "\n".join(_run_blocks(_load_workflow()["jobs"]["build-windows"]))
+    assert "packaging/windows/rvv-miniputt.spec" in windows_text
+    macos_arm64_text = "\n".join(_run_blocks(_load_workflow()["jobs"]["build-macos-arm64"]))
+    assert "packaging/macos/rvv-miniputt.spec" in macos_arm64_text
+    macos_x86_64_text = "\n".join(_run_blocks(_load_workflow()["jobs"]["build-macos-x86_64"]))
+    assert "packaging/macos/rvv-miniputt.spec" in macos_x86_64_text
 
 
 def test_release_metadata_comes_from_the_built_application_and_is_checked_before_publish():
-    build_text = "\n".join(_run_blocks(_load_workflow()["jobs"]["build"]))
-    assert 'rvv-miniputt.exe" version --json' in build_text
-    assert '"$exe" capabilities --json' in build_text
-    assert '"$exe" version --json' in build_text
-    assert "software-release-metadata.py describe" in build_text
+    for build_job in ["build-windows", "build-macos-arm64", "build-macos-x86_64"]:
+        build_text = "\n".join(_run_blocks(_load_workflow()["jobs"][build_job]))
+        # Each build job runs version --json and capabilities --json on its executable
+        assert "version --json" in build_text, build_job
+        assert "capabilities --json" in build_text, build_job
+        assert "software-release-metadata.py describe" in build_text, build_job
     publish_text = "\n".join(_run_blocks(_load_workflow()["jobs"]["publish"]))
     assert "sha256sum -c checksums.txt" in publish_text
     assert "update-manifest.json.sig" in publish_text
     assert "already exists" in publish_text
+
+
+def test_macos_universal2_combination_uses_lipo_and_verifies_architecture():
+    combine_job = _load_workflow()["jobs"]["combine-macos-universal2"]
+    combine_text = "\n".join(_run_blocks(combine_job))
+    assert "lipo -create" in combine_text
+    assert "Mach-O universal binary with 2 architectures" in combine_text
+    assert "x86_64:Mach-O 64-bit executable x86_64" in combine_text
+    assert "arm64:Mach-O 64-bit executable arm64" in combine_text
+
+
+def test_macos_code_signing_uses_hardened_runtime_and_entitlements():
+    notarize_job = _load_workflow()["jobs"]["sign-notarize-macos"]
+    notarize_text = "\n".join(_run_blocks(notarize_job))
+    assert "--options runtime" in notarize_text
+    assert "entitlements" in notarize_text
+    assert "packaging/macos/entitlements.plist" in notarize_text
+    assert "codesign --verify" in notarize_text
+    assert "Runtime Version" in notarize_text
+
+
+def test_macos_notarization_uses_notarytool_and_stapler():
+    notarize_job = _load_workflow()["jobs"]["sign-notarize-macos"]
+    notarize_text = "\n".join(_run_blocks(notarize_job))
+    assert "notarytool submit" in notarize_text
+    assert "--wait" in notarize_text
+    assert "stapler staple" in notarize_text

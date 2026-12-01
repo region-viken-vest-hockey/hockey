@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Archive, describe and verify the Windows software release for the software-release workflow.
+"""Archive, describe and verify the software release for the software-release workflow.
 
 Subcommands::
 
-    archive   zip the PyInstaller onedir application as ``rvv-miniputt/...``
+    archive   zip the PyInstaller onedir application
     describe  write update-manifest.json, release-metadata.json, checksums.txt
               and release-notes.md from the *built* application's own JSON
               (``version --json`` and ``capabilities --json`` run on the
@@ -13,6 +13,13 @@ Subcommands::
 
 Nothing here decides scheduling, verification or publication behaviour. The
 manifest format and signature rules belong to ``tournament_scheduler.distribution_update``.
+
+Platform configuration is passed via environment variables:
+  RVV_PACKAGE_NAME         (default: rvv-miniputt)
+  RVV_CHANNEL              (e.g., windows-stable, macos-stable)
+  RVV_ARCHIVE_PLATFORM     (e.g., windows-x64, macos-arm64, macos-x86_64, macos-universal2)
+  RVV_EXECUTABLE_NAME      (default: rvv-miniputt.exe on Windows, rvv-miniputt on macOS)
+  RVV_RELEASE_NOTES_TITLE  (default: RVV Miniputt {version} ({platform}))
 """
 
 from __future__ import annotations
@@ -20,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -28,9 +36,14 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE_NAME = "rvv-miniputt"
-CHANNEL = "windows-stable"
-ARCHIVE_PLATFORM = "windows-x64"
+
+# Platform configuration from environment (set by the workflow)
+PACKAGE_NAME = os.environ.get("RVV_PACKAGE_NAME", "rvv-miniputt")
+CHANNEL = os.environ.get("RVV_CHANNEL", "windows-stable")
+ARCHIVE_PLATFORM = os.environ.get("RVV_ARCHIVE_PLATFORM", "windows-x64")
+EXECUTABLE_NAME = os.environ.get("RVV_EXECUTABLE_NAME", "rvv-miniputt.exe")
+RELEASE_NOTES_TITLE = os.environ.get("RVV_RELEASE_NOTES_TITLE", f"RVV Miniputt {{version}} ({ARCHIVE_PLATFORM})")
+
 # Software tags are namespaced so they cannot collide with season publication
 # snapshots (#549), which use no tags, or with the maintenance tags in this repository.
 SOFTWARE_TAG_PREFIX = "rvv-miniputt-app-v"
@@ -102,11 +115,25 @@ def _artifact_name(version: str) -> str:
     return f"{PACKAGE_NAME}-{version}-{ARCHIVE_PLATFORM}.zip"
 
 
+def _is_macos() -> bool:
+    return ARCHIVE_PLATFORM.startswith("macos-")
+
+
+def _find_executable(app_dir: Path) -> Path:
+    """Find the executable in the app directory (Windows .exe or macOS app bundle)."""
+    if _is_macos():
+        exe = app_dir / "Contents" / "MacOS" / EXECUTABLE_NAME
+    else:
+        exe = app_dir / EXECUTABLE_NAME
+    return exe
+
+
 def archive(app_dir: Path, version_json: Path, out_dir: Path) -> Path:
     """Zip the onedir application folder. Entries sort by path and use a fixed timestamp."""
     version = _require_packaged_version(_load_json(version_json))
-    if not (app_dir / f"{PACKAGE_NAME}.exe").is_file():
-        raise ReleaseError(f"{app_dir} does not contain {PACKAGE_NAME}.exe")
+    exe = _find_executable(app_dir)
+    if not exe.is_file():
+        raise ReleaseError(f"{app_dir} does not contain executable {exe}")
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / _artifact_name(version)
     files = sorted(path for path in app_dir.rglob("*") if path.is_file())
@@ -221,7 +248,7 @@ def describe(args: argparse.Namespace) -> None:
     checksum_lines.sort(key=lambda line: line.split("  ")[1])
     (out / CHECKSUMS_NAME).write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
     (out / NOTES_NAME).write_text(
-        f"# RVV Miniputt {version} (Windows x64)\n\n"
+        f"# {RELEASE_NOTES_TITLE.format(version=version, platform=ARCHIVE_PLATFORM)}\n\n"
         f"- Source commit: `{commit}`\n"
         f"- Artifact: `{artifact.name}` ({artifact_block['size']} bytes, sha256 `{artifact_block['sha256']}`)\n"
         f"- Minimum version that may write canonical state: {write}\n"

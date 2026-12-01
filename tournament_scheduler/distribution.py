@@ -4,12 +4,16 @@ Used by the packaged Windows launcher (``packaging/windows``) and by tests.
 This module decides *where* files live. It never interprets scheduling,
 verification or publication rules; those stay in the application packages.
 
-Layout contract (see ``docs/windows-distribution.md``):
+Layout contract (see ``docs/windows-distribution.md`` and ``docs/macos-distribution.md``):
 
-* application files (replaceable on update): ``<install dir>`` under the
-  per-user ``%LOCALAPPDATA%\\Programs`` tree, no administrator rights needed;
+* application files (replaceable on update):
+  - Windows: ``<install dir>`` under the per-user ``%LOCALAPPDATA%\\Programs`` tree
+  - macOS: ``/Applications/rvv-miniputt.app`` or ``~/Applications/rvv-miniputt.app``
 * mutable operator data (canonical season state, exports, pipeline work
-  directory): ``<data root>`` under ``%LOCALAPPDATA%\\RVV Miniputt\\data``,
+  directory):
+  - Windows: ``%LOCALAPPDATA%\\RVV Miniputt\\data``
+  - macOS: ``~/Library/Application Support/RVV Miniputt/data``
+  - Other: ``~/.local/share/rvv-miniputt``
   or the directory named by ``RVV_MINIPUTT_DATA_DIR``.
 
 The data root must never be inside the application install directory, so an
@@ -37,13 +41,16 @@ def default_data_root(
     env: Mapping[str, str],
     *,
     windows: bool,
+    macos: bool,
     home: PurePath,
 ) -> PurePath:
     """Return the mutable data root for an operator on this platform.
 
-    An explicit ``RVV_MINIPUTT_DATA_DIR`` wins. Otherwise Windows uses
-    ``%LOCALAPPDATA%\\RVV Miniputt\\data`` (falling back to the profile's
-    ``AppData\\Local``) and other platforms use ``~/.local/share/rvv-miniputt``.
+    An explicit ``RVV_MINIPUTT_DATA_DIR`` wins. Otherwise:
+    - Windows uses ``%LOCALAPPDATA%\\RVV Miniputt\\data`` (falling back to
+      the profile's ``AppData\\Local``)
+    - macOS uses ``~/Library/Application Support/RVV Miniputt/data``
+    - Other platforms use ``~/.local/share/rvv-miniputt``
     """
     flavour = PureWindowsPath if windows else PurePosixPath
     override = env.get(DATA_ROOT_ENV_VAR)
@@ -52,6 +59,8 @@ def default_data_root(
     if windows:
         local_app_data = env.get("LOCALAPPDATA") or str(flavour(home) / "AppData" / "Local")
         return flavour(local_app_data) / APP_NAME / "data"
+    if macos:
+        return flavour(home) / "Library" / "Application Support" / APP_NAME / "data"
     return flavour(home) / ".local" / "share" / PACKAGE_NAME
 
 
@@ -60,7 +69,8 @@ UPDATE_CACHE_DIR_NAME = "update-cache"
 
 def default_update_cache_dir() -> Path:
     """Per-user cache of the last signature-verified release manifest (never season state)."""
-    root = default_data_root(os.environ, windows=os.name == "nt", home=Path.home())
+    import platform as _platform
+    root = default_data_root(os.environ, windows=os.name == "nt", macos=_platform.system() == "Darwin", home=Path.home())
     return Path(root) / UPDATE_CACHE_DIR_NAME
 
 
