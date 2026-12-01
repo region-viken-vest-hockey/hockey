@@ -1,0 +1,72 @@
+# Exclude development and test files
+.git/
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Exclude large data files at project root (not in src/)
+/season/
+/export/
+/.pipeline/
+/inputs/
+/existing_schedule/
+/debug/
+/changes_and_confirmations/
+
+# Exclude documentation (keep only essential)
+/docs/
+*.md
+!README.md
+
+# Exclude test files
+/tests/
+test_*.py
+*_test.py
+
+# Exclude packaging scripts
+/packaging/
+/scripts/
+/mise.toml
+/Makefile
+/requirements.txt
+/requirements.lock
+/uv.lock
+
+# Exclude IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Exclude OS files
+.DS_Store
+Thumbs.db
+
+# Exclude the MCPB source directory itself (we're packing from parent)
+/rvv-miniputt-mcpb/
+
+# Exclude node_modules if any
+/node_modules/
+
+# Exclude logs
+*.log
+
+# Exclude large dependency cache
+/src/lib/
+/src/venv/
+
+# Exclude test directories within tournament_scheduler
+/src/tournament_scheduler/testing/

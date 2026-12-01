@@ -1,0 +1,189 @@
+"""Persistence, schema validation, and staleness checks for the harness-led
+semantic safety-net audit result (issue #325 Phase 1).
+
+The audit result is a standalone sibling artifact next to the Stage 4 export
+(``audit_result.json``), schema-versioned the same way as
+:mod:`.evidence_bundle`, and pinned to the exact export it was produced
+against via Stage 4's own ``export_fingerprint`` (see
+``stage4_export.py``'s ``export_fingerprint = stable_payload_sha256(...)``).
+That fingerprint is recomputed fresh from the current Stage 4 checkpoint on
+every read, never trusted from a cached value, so a stale or mismatched
+audit is always detectable rather than silently reused (issue #325
+requirement: "stale audit fingerprints are invalid").
+
+The mutable workflow copy remains in the pipeline work directory. When Stage 4
+has a materialized export directory, a sanitized immutable projection is also
+written there by :mod:`.audit_export_artifact` so committed exports remain
+self-describing without making the export copy a second resume authority.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .audit_result_schema import structural_errors
+from .fingerprints import stable_payload_sha256
+from .state import PipelineState, StageName
+
+AUDIT_RESULT_SCHEMA_VERSION = 1
+
+_RESULT_FILENAME = "audit_result.json"
+
+# A partial/failed audit run must never silently read as PASS (issue #325).
+# INCOMPLETE is the explicit "audit ran but produced no trustworthy verdict"
+# state; it is treated identically to FAIL for publish-gating purposes.
+_BLOCKING_STATUSES = {"FAIL", "INCOMPLETE"}
+_REQUIRED_CHECKLIST_ITEM_IDS = set(range(1, 10))  # the 9-item checklist
+
+
+def audit_result_path(work_dir: "str | Path") -> Path:
+    return Path(work_dir) / _RESULT_FILENAME
+
+
+def current_export_fingerprint(work_dir: "str | Path") -> str | None:
+    """Return the Stage 4 export's own content fingerprint, recomputed fresh
+    from the live checkpoint on every call (never from a cached copy)."""
+    export_checkpoint = PipelineState(work_dir).read_stage(StageName.EXPORT)
+    fingerprint = export_checkpoint.get("export_fingerprint")
+    return str(fingerprint) if fingerprint else None
+
+
+def current_run_id(work_dir: "str | Path") -> str | None:
+    from .run_manifest import RunManifest
+
+    run_id = RunManifest(work_dir).read().get("run_id")
+    return str(run_id) if run_id else None
+
+
+def validate_audit_result(payload: dict[str, Any]) -> list[str]:
+    """Validate *payload*; returns human-readable errors (empty means valid).
+
+    Structure (field presence/types, status/severity/confidence vocabularies,
+    nested operator assessment) is delegated to the single Pydantic schema in
+    :mod:`.audit_result_schema`. Only domain rules live here: the supported
+    schema version and required nine-item checklist coverage. Freshness and
+    publication policy are decided elsewhere, never by the schema.
+    """
+    errors = structural_errors(payload)
+    if errors:
+        return errors
+
+    version = payload["schema_version"]
+    if version != AUDIT_RESULT_SCHEMA_VERSION:
+        errors.append(f"unsupported schema_version {version!r}; this build reads version {AUDIT_RESULT_SCHEMA_VERSION}")
+    found_ids = {item["item_id"] for item in payload["checklist_findings"]}
+    missing_ids = _REQUIRED_CHECKLIST_ITEM_IDS - found_ids
+    if missing_ids:
+        errors.append(f"checklist_findings missing item_id(s): {sorted(missing_ids)}")
+    return errors
+
+
+def read_audit_result(work_dir: "str | Path") -> dict[str, Any] | None:
+    path = audit_result_path(work_dir)
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def write_audit_result(work_dir: "str | Path", payload: dict[str, Any]) -> list[str]:
+    """Validate and persist *payload* as the current audit result.
+
+    Returns validation errors (empty on success); refuses to write an
+    invalid payload rather than persisting something a later reader would
+    have to re-validate to trust. A caller that omitted ``audit_id`` gets a
+    server-computed one (see :func:`with_resolved_audit_id`) so every stored
+    result carries the identity that scopes any later review approval to
+    this exact export.
+
+    When the Stage 4 checkpoint names a materialized export directory, the
+    sanitized immutable export projection is written first. A provenance or
+    I/O failure there rejects the submission instead of leaving the committed
+    export without the audit result that gates its publication.
+    """
+    payload = with_resolved_audit_id(payload)
+    errors = validate_audit_result(payload)
+    if errors:
+        return errors
+
+    try:
+        from .audit_export_artifact import materialize_audit_result
+
+        materialize_audit_result(work_dir, payload)
+    except (OSError, ValueError) as exc:
+        return [f"failed to materialize semantic audit in Stage 4 export: {exc}"]
+
+    path = audit_result_path(work_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    return []
+
+
+def build_audit_id(*, export_fingerprint: str, run_id: str, generated_at: str) -> str:
+    return stable_payload_sha256(
+        {"export_fingerprint": export_fingerprint, "run_id": run_id, "generated_at": generated_at}
+    )[:16]
+
+
+def with_resolved_audit_id(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return *payload* with a server-computed ``audit_id`` when the caller
+    omitted one.
+
+    ``audit_id`` is what keeps a REVIEW_REQUIRED operator approval scoped to
+    the export it was actually raised for. A harness submission is allowed
+    to leave it out; the server must still derive a stable, content-derived
+    id (from the export fingerprint, run and timestamp it already has to
+    provide) so two unrelated exports' review questions never collapse into
+    the same identity — and an old approval never silently covers new
+    content. Returns *payload* unchanged when an id is already present or a
+    required input is missing (the missing field is reported by validation).
+    """
+    if not isinstance(payload, dict) or payload.get("audit_id"):
+        return payload
+    export_fingerprint = payload.get("export_fingerprint")
+    run_id = payload.get("run_id")
+    generated_at = payload.get("generated_at")
+    if not export_fingerprint or run_id is None or generated_at in (None, ""):
+        return payload
+    resolved = dict(payload)
+    resolved["audit_id"] = build_audit_id(
+        export_fingerprint=str(export_fingerprint),
+        run_id=str(run_id),
+        generated_at=str(generated_at),
+    )
+    return resolved
+
+
+def now_iso() -> str:
+    return datetime.now(tz=timezone.utc).replace(microsecond=0).isoformat()
+
+
+def audit_is_fresh(work_dir: "str | Path") -> tuple[bool, dict[str, Any] | None]:
+    """Return ``(is_fresh, stored_result)``.
+
+    ``stored_result`` is the persisted audit result (or ``None`` if none
+    exists). ``is_fresh`` is ``True`` only when a result exists and its
+    recorded ``export_fingerprint``/``run_id`` match the *current* live
+    values — a regenerated export or a new run always invalidates a prior
+    audit, regardless of what status it recorded.
+    """
+    stored = read_audit_result(work_dir)
+    if stored is None:
+        return False, None
+    current_fp = current_export_fingerprint(work_dir)
+    current_run = current_run_id(work_dir)
+    if not current_fp or stored.get("export_fingerprint") != current_fp:
+        return False, stored
+    if current_run and stored.get("run_id") and stored.get("run_id") != current_run:
+        return False, stored
+    return True, stored
+
+
+def is_blocking_status(status: "str | None") -> bool:
+    """True for a status that must never be treated as clear-to-publish."""
+    return status is None or status in _BLOCKING_STATUSES

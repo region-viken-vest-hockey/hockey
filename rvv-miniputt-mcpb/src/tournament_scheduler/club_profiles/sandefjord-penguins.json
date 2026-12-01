@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "club": "Sandefjord Penguins",
+  "venues": [
+    {
+      "arena": "Bugården ishall",
+      "resources": [],
+      "tournament_requirements": {}
+    }
+  ],
+  "calendar_booking_presence": {
+    "publishes_tournament_bookings": false,
+    "evidence": {
+      "kind": "operator_decision",
+      "reference": "https://github.com/region-viken-vest-hockey/hockey/issues/853",
+      "summary": "Sandefjord Penguins does not enter its miniputt tournaments into its external calendar; its bookings are confirmed manually. The calendar can show conflicting ice use but is not evidence of tournament booking presence.",
+      "recorded_at": "2026-10-27"
+    }
+  },
+  "availability_policies": [
+    {
+      "id": "weekend-ice",
+      "authority": "club_controlled",
+      "planning_semantics": "available_for_internal_allocation",
+      "weekly_windows": [
+        {
+          "weekdays": [5, 6],
+          "start": "15:00",
+          "end": "18:00"
+        }
+      ],
+      "outside_semantics": "fixed_busy",
+      "evidence": {
+        "kind": "source_document",
+        "reference": "https://github.com/region-viken-vest-hockey/hockey/issues/261",
+        "summary": "Sandefjord Penguins' season ice-time plan (ISTIDER PLAN 26-27) assigns the club Saturday and Sunday ice from 15:00 to 18:00 for internal allocation.",
+        "recorded_at": "2026-09-03"
+      }
+    }
+  ]
+}
