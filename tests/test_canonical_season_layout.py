@@ -279,6 +279,9 @@ PERSISTENCE_BOUNDARY = {
     "infrastructure/canonical_season_migration.py",
     "infrastructure/canonical_season_evidence.py",
     "infrastructure/canonical_compaction_backup.py",
+    "infrastructure/local_canonical_season_store.py",
+    "infrastructure/legacy_canonical_season_store.py",
+    "infrastructure/git_canonical_season_store.py",
 }
 PARTITION_LITERALS = (
     '"decisions.json"',

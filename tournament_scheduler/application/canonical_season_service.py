@@ -9,7 +9,7 @@ Every production write to a promoted season goes through
       -> reconcile derived projections and decisions
       -> append history
       -> compute the canonical-state revision
-      -> write both files through CanonicalSeasonStore
+      -> write both files through the canonical store port
 
 Schedule-changing operations (``move_tournament`` / ``apply_candidate`` /
 ``promote``) and decision-only operations (``approve`` / ``unapprove`` /
@@ -40,6 +40,7 @@ from __future__ import annotations
 import os
 from typing import Any, Mapping
 
+from tournament_scheduler.application.ports.store import CanonicalStorePort
 from tournament_scheduler.infrastructure.canonical_season_store import (
     CanonicalSeasonSnapshot,
     CanonicalSeasonStore,
@@ -86,16 +87,27 @@ __all__ = [
 
 @gate_canonical_writes
 class CanonicalSeasonService:
-    """Application-layer mutation service over a canonical-season store."""
+    """Application-layer mutation service over a canonical-season store port."""
 
     def __init__(
         self,
-        store: CanonicalSeasonStore | None = None,
+        store: CanonicalStorePort | None = None,
         *,
         root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT,
         write_gate: WriteGate | None = None,
     ) -> None:
-        self.store = store or CanonicalSeasonStore(root)
+        # Backward compatibility: if a CanonicalSeasonStore is passed, wrap it
+        # in the port interface using its root. Otherwise, use the Git-backed adapter.
+        if store is None:
+            from tournament_scheduler.application.ports.store import make_git_store_adapter
+            self.store: CanonicalStorePort = make_git_store_adapter(root)
+        elif isinstance(store, CanonicalSeasonStore):
+            from tournament_scheduler.application.ports.store import make_git_store_adapter
+            # Use the store's root directory
+            store_root = getattr(store, 'root', root)
+            self.store = make_git_store_adapter(store_root)
+        else:
+            self.store = store
         self.write_gate: WriteGate = write_gate or production_write_gate()
 
     def load(self, season: str) -> CanonicalSeasonSnapshot:

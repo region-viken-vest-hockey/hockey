@@ -39,10 +39,11 @@ from tournament_scheduler.application.ports.readiness import (
 )
 from tournament_scheduler.application.ports.store import CanonicalStorePort
 import tournament_scheduler.infrastructure.canonical_season_store as store_module
-from tournament_scheduler.infrastructure.canonical_season_store import (
+from tournament_scheduler.infrastructure import (
     CanonicalRevisionConflictError,
     CanonicalSeasonSnapshot,
     CanonicalSeasonStore,
+    LegacyCanonicalSeasonStore,
     SeasonStateError,
 )
 from tournament_scheduler.season.state import canonical_state_revision
@@ -153,7 +154,7 @@ def _snapshot(marker: str) -> CanonicalSeasonSnapshot:
 
 
 def test_legacy_store_satisfies_the_store_port_unchanged(tmp_path: Path) -> None:
-    store = CanonicalSeasonStore(tmp_path / "season")
+    store = LegacyCanonicalSeasonStore(tmp_path / "season")
     assert isinstance(store, CanonicalStorePort)
     assert not store.has_state("2026-2027")
     first = _snapshot("a")
@@ -164,6 +165,8 @@ def test_legacy_store_satisfies_the_store_port_unchanged(tmp_path: Path) -> None
 
 
 def test_legacy_store_honours_port_write_semantics(tmp_path: Path, monkeypatch) -> None:
+    # This test verifies the raw legacy store behavior (not the adapter).
+    # The adapter translates exceptions to PortError; the raw store does not.
     store = CanonicalSeasonStore(tmp_path / "season")
     store.write(_snapshot("a"))
     base = store.load("2026-2027")

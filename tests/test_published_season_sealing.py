@@ -3004,8 +3004,9 @@ def test_seal_refuses_concurrent_canonical_change_before_commit(
     and leave the newer state unsealed and unmodified, not overwrite it (#564).
     """
     from tournament_scheduler.application.canonical_season import publication as publication_module
-    from tournament_scheduler.infrastructure.canonical_season_store import (
-        CanonicalRevisionConflictError,
+    from tournament_scheduler.application.ports.common import (
+        PortError,
+        PortErrorCode,
     )
 
     root = tmp_path / "season"
@@ -3028,7 +3029,7 @@ def test_seal_refuses_concurrent_canonical_change_before_commit(
         return original_build(**kwargs)
 
     monkeypatch.setattr(publication_module, "build_baseline_record", concurrent_writer_then_build)
-    with pytest.raises(CanonicalRevisionConflictError):
+    with pytest.raises(PortError) as exc:
         service.seal_published_season(
             season="2026-2027",
             publication_id="2026-09-21T0908",
@@ -3038,6 +3039,7 @@ def test_seal_refuses_concurrent_canonical_change_before_commit(
             publication_canonical_projection=projection,
             actor="tester",
         )
+    assert exc.value.code is PortErrorCode.REVISION_CONFLICT
     monkeypatch.undo()
 
     snapshot = service.load("2026-2027")
