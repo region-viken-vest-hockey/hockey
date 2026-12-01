@@ -99,8 +99,11 @@ and the absence of direct `gh-pages`/pipeline-module publishing logic.
 
 Unchanged by this issue, and intentionally *not* required on every PR:
 
-- **`.github/workflows/release.yml`** — triggers only on a `v*.*.*` tag;
-  builds and publishes the real macOS/Windows/Linux release artifacts.
+- **`.github/workflows/software-release.yml`** — manual dispatch only (nothing
+  runs on push, tag or schedule); builds, smoke-tests and signs the
+  **Windows x64** PyInstaller candidate (`build-only` mode) and can publish a
+  software Release (`publish` mode). There is no macOS or Linux build yet
+  (tracked in #984).
 
 ### `scripts/check full` — the comprehensive hermetic lane
 
