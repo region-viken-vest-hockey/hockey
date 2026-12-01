@@ -35,7 +35,7 @@ def run() -> int:
     app_dir = _application_dir()
     home = Path(os.path.expanduser("~"))
     data_root = Path(
-        distribution.default_data_root(os.environ, windows=os.name == "nt", home=home)
+        distribution.default_data_root(os.environ, windows=os.name == "nt", macos=False, home=home)
     )
     distribution.ensure_data_outside_application(app_dir, data_root)
     distribution.prepare_working_root(data_root, os.environ)

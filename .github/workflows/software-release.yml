@@ -1,4 +1,4 @@
-name: "Software release: build and publish RVV Miniputt (Windows x64)"
+name: "Software release: build and publish RVV Miniputt (Windows x64, macOS universal2)"
 
 # Software releases are operator-product events, separate from season
 # publication (#549). Manual dispatch only: nothing runs on push, tag or schedule.
@@ -50,8 +50,11 @@ env:
   ARTIFACT_SIGNED: software-release-signed
 
 jobs:
-  build:
-    name: "Build, smoke-test and describe the candidate"
+  # ---------------------------------------------------------------------------
+  # Windows x64 build (existing)
+  # ---------------------------------------------------------------------------
+  build-windows:
+    name: "Build Windows x64 candidate"
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -61,6 +64,8 @@ jobs:
       REQUESTED_REF: ${{ inputs.ref }}
       MIN_WRITE: ${{ inputs.minimum_write_version }}
       MIN_SUPPORTED: ${{ inputs.minimum_supported_version }}
+      PLATFORM: windows-x64
+      CHANNEL: windows-stable
     steps:
       - name: "Check out the workflow revision"
         uses: actions/checkout@v4
@@ -68,8 +73,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The runner context is not available at job level, so scratch paths are
-      # derived from RUNNER_TEMP here and exported to later steps.
       - name: "Set scratch paths"
         run: |
           {
@@ -149,21 +152,363 @@ jobs:
             --out-dir "$RELEASE_DIR"
           rm -f "$RELEASE_DIR/version-built.json"
 
-      - name: "Upload the unsigned candidate"
+      - name: "Upload the unsigned Windows candidate"
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_CANDIDATE }}
+          name: ${{ env.ARTIFACT_CANDIDATE }}-windows
           path: ${{ runner.temp }}/release
           if-no-files-found: error
           retention-days: 14
 
-  sign:
-    name: "Sign the update manifest"
-    needs: build
+  # ---------------------------------------------------------------------------
+  # macOS arm64 build
+  # ---------------------------------------------------------------------------
+  build-macos-arm64:
+    name: "Build macOS arm64 candidate"
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      REQUESTED_REF: ${{ inputs.ref }}
+      MIN_WRITE: ${{ inputs.minimum_write_version }}
+      MIN_SUPPORTED: ${{ inputs.minimum_supported_version }}
+      PLATFORM: macos-arm64
+      CHANNEL: macos-stable
+      ARCH: arm64
+    steps:
+      - name: "Check out the workflow revision"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: "Set scratch paths"
+        run: |
+          {
+            echo "RELEASE_DIR=$RUNNER_TEMP/release"
+            echo "BUILD_ROOT=$RUNNER_TEMP/rvv-build"
+            echo "SMOKE_ROOT=$RUNNER_TEMP/rvv-smoke"
+            echo "SMOKE_DATA_DIR=$RUNNER_TEMP/rvv-smoke-data"
+          } >> "$GITHUB_ENV"
+
+      - name: "Resolve and verify the source identity"
+        run: scripts/software-release-source.sh
+
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: "Install locked dependencies and PyInstaller"
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --upgrade "pip<26"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install "pyinstaller==${PYINSTALLER_VERSION}"
+
+      - name: "Build the onedir application from the packaging spec (arm64)"
+        run: |
+          set -euo pipefail
+          python -m PyInstaller --noconfirm \
+            --workpath "$BUILD_ROOT/work" \
+            --distpath "$BUILD_ROOT/dist" \
+            --target-arch=arm64 \
+            packaging/macos/rvv-miniputt.spec
+          test -f "$BUILD_ROOT/dist/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+            echo "::error::the build modified the source tree" >&2
+            exit 1
+          fi
+
+      - name: "Read the built application's own version report"
+        run: |
+          set -euo pipefail
+          "$BUILD_ROOT/dist/rvv-miniputt.app/Contents/MacOS/rvv-miniputt" version --json > "$BUILD_ROOT/version-built.json"
+          python scripts/software-release-metadata.py archive \
+            --app-dir "$BUILD_ROOT/dist/rvv-miniputt.app" \
+            --version-json "$BUILD_ROOT/version-built.json" \
+            --out-dir "$RELEASE_DIR"
+
+      - name: "Smoke-test the packaged artifact from a clean directory"
+        run: |
+          set -euo pipefail
+          rm -rf "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          mkdir -p "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          artifact="$(ls "$RELEASE_DIR"/rvv-miniputt-*-macos-arm64.zip)"
+          python -m zipfile -e "$artifact" "$SMOKE_ROOT"
+          exe="$SMOKE_ROOT/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          export RVV_MINIPUTT_DATA_DIR="$SMOKE_DATA_DIR"
+          "$exe" --help > "$RELEASE_DIR/smoke-help.txt"
+          "$exe" version --json > "$RELEASE_DIR/smoke-version.json"
+          "$exe" capabilities --json > "$RELEASE_DIR/smoke-capabilities.json"
+          "$exe" status > "$RELEASE_DIR/smoke-status.txt"
+          cmp -s "$BUILD_ROOT/version-built.json" "$RELEASE_DIR/smoke-version.json" \
+            || { echo "::error::version report differs between build output and extracted artifact" >&2; exit 1; }
+
+      - name: "Describe the release: manifest, metadata, checksums"
+        run: |
+          set -euo pipefail
+          artifact="$(ls "$RELEASE_DIR"/rvv-miniputt-*-macos-arm64.zip)"
+          python scripts/software-release-metadata.py describe \
+            --version-json "$RELEASE_DIR/smoke-version.json" \
+            --capabilities-json "$RELEASE_DIR/smoke-capabilities.json" \
+            --source-identity "$RELEASE_DIR/source-identity.json" \
+            --artifact "$artifact" \
+            --repository "$GITHUB_REPOSITORY" \
+            --minimum-write-version "$MIN_WRITE" \
+            --minimum-supported-version "$MIN_SUPPORTED" \
+            --out-dir "$RELEASE_DIR"
+          rm -f "$RELEASE_DIR/version-built.json"
+
+      - name: "Upload the unsigned macOS arm64 candidate"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-arm64
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # macOS x86_64 build
+  # ---------------------------------------------------------------------------
+  build-macos-x86_64:
+    name: "Build macOS x86_64 candidate"
+    runs-on: macos-13
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      REQUESTED_REF: ${{ inputs.ref }}
+      MIN_WRITE: ${{ inputs.minimum_write_version }}
+      MIN_SUPPORTED: ${{ inputs.minimum_supported_version }}
+      PLATFORM: macos-x86_64
+      CHANNEL: macos-stable
+      ARCH: x86_64
+    steps:
+      - name: "Check out the workflow revision"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: "Set scratch paths"
+        run: |
+          {
+            echo "RELEASE_DIR=$RUNNER_TEMP/release"
+            echo "BUILD_ROOT=$RUNNER_TEMP/rvv-build"
+            echo "SMOKE_ROOT=$RUNNER_TEMP/rvv-smoke"
+            echo "SMOKE_DATA_DIR=$RUNNER_TEMP/rvv-smoke-data"
+          } >> "$GITHUB_ENV"
+
+      - name: "Resolve and verify the source identity"
+        run: scripts/software-release-source.sh
+
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: "Install locked dependencies and PyInstaller"
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --upgrade "pip<26"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install "pyinstaller==${PYINSTALLER_VERSION}"
+
+      - name: "Build the onedir application from the packaging spec (x86_64)"
+        run: |
+          set -euo pipefail
+          python -m PyInstaller --noconfirm \
+            --workpath "$BUILD_ROOT/work" \
+            --distpath "$BUILD_ROOT/dist" \
+            --target-arch=x86_64 \
+            packaging/macos/rvv-miniputt.spec
+          test -f "$BUILD_ROOT/dist/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+            echo "::error::the build modified the source tree" >&2
+            exit 1
+          fi
+
+      - name: "Read the built application's own version report"
+        run: |
+          set -euo pipefail
+          "$BUILD_ROOT/dist/rvv-miniputt.app/Contents/MacOS/rvv-miniputt" version --json > "$BUILD_ROOT/version-built.json"
+          python scripts/software-release-metadata.py archive \
+            --app-dir "$BUILD_ROOT/dist/rvv-miniputt.app" \
+            --version-json "$BUILD_ROOT/version-built.json" \
+            --out-dir "$RELEASE_DIR"
+
+      - name: "Smoke-test the packaged artifact from a clean directory"
+        run: |
+          set -euo pipefail
+          rm -rf "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          mkdir -p "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          artifact="$(ls "$RELEASE_DIR"/rvv-miniputt-*-macos-x86_64.zip)"
+          python -m zipfile -e "$artifact" "$SMOKE_ROOT"
+          exe="$SMOKE_ROOT/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          export RVV_MINIPUTT_DATA_DIR="$SMOKE_DATA_DIR"
+          "$exe" --help > "$RELEASE_DIR/smoke-help.txt"
+          "$exe" version --json > "$RELEASE_DIR/smoke-version.json"
+          "$exe" capabilities --json > "$RELEASE_DIR/smoke-capabilities.json"
+          "$exe" status > "$RELEASE_DIR/smoke-status.txt"
+          cmp -s "$BUILD_ROOT/version-built.json" "$RELEASE_DIR/smoke-version.json" \
+            || { echo "::error::version report differs between build output and extracted artifact" >&2; exit 1; }
+
+      - name: "Describe the release: manifest, metadata, checksums"
+        run: |
+          set -euo pipefail
+          artifact="$(ls "$RELEASE_DIR"/rvv-miniputt-*-macos-x86_64.zip)"
+          python scripts/software-release-metadata.py describe \
+            --version-json "$RELEASE_DIR/smoke-version.json" \
+            --capabilities-json "$RELEASE_DIR/smoke-capabilities.json" \
+            --source-identity "$RELEASE_DIR/source-identity.json" \
+            --artifact "$artifact" \
+            --repository "$GITHUB_REPOSITORY" \
+            --minimum-write-version "$MIN_WRITE" \
+            --minimum-supported-version "$MIN_SUPPORTED" \
+            --out-dir "$RELEASE_DIR"
+          rm -f "$RELEASE_DIR/version-built.json"
+
+      - name: "Upload the unsigned macOS x86_64 candidate"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-x86_64
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Combine macOS arm64 + x86_64 into universal2
+  # ---------------------------------------------------------------------------
+  combine-macos-universal2:
+    name: "Combine macOS arm64 + x86_64 into universal2"
+    needs: [build-macos-arm64, build-macos-x86_64]
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      REQUESTED_REF: ${{ inputs.ref }}
+      MIN_WRITE: ${{ inputs.minimum_write_version }}
+      MIN_SUPPORTED: ${{ inputs.minimum_supported_version }}
+      PLATFORM: macos-universal2
+      CHANNEL: macos-stable
+    steps:
+      - name: "Check out the workflow revision"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: "Set scratch paths"
+        run: |
+          {
+            echo "RELEASE_DIR=$RUNNER_TEMP/release"
+            echo "BUILD_ROOT=$RUNNER_TEMP/rvv-build"
+            echo "SMOKE_ROOT=$RUNNER_TEMP/rvv-smoke"
+            echo "SMOKE_DATA_DIR=$RUNNER_TEMP/rvv-smoke-data"
+          } >> "$GITHUB_ENV"
+
+      - name: "Download macOS arm64 candidate"
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-arm64
+          path: release-arm64
+
+      - name: "Download macOS x86_64 candidate"
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-x86_64
+          path: release-x86_64
+
+      - name: "Extract both app bundles"
+        run: |
+          set -euo pipefail
+          mkdir -p "$BUILD_ROOT/arm64" "$BUILD_ROOT/x86_64" "$BUILD_ROOT/universal"
+          arm64_zip="$(ls release-arm64/rvv-miniputt-*-macos-arm64.zip)"
+          x86_64_zip="$(ls release-x86_64/rvv-miniputt-*-macos-x86_64.zip)"
+          python -m zipfile -e "$arm64_zip" "$BUILD_ROOT/arm64"
+          python -m zipfile -e "$x86_64_zip" "$BUILD_ROOT/x86_64"
+          # Copy arm64 bundle as the base for universal
+          cp -R "$BUILD_ROOT/arm64/rvv-miniputt.app" "$BUILD_ROOT/universal/"
+
+      - name: "Combine executables with lipo into universal2"
+        run: |
+          set -euo pipefail
+          lipo -create \
+            "$BUILD_ROOT/arm64/rvv-miniputt.app/Contents/MacOS/rvv-miniputt" \
+            "$BUILD_ROOT/x86_64/rvv-miniputt.app/Contents/MacOS/rvv-miniputt" \
+            -output "$BUILD_ROOT/universal/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          # Verify it's universal2
+          file "$BUILD_ROOT/universal/rvv-miniputt.app/Contents/MacOS/rvv-miniputt" | grep -q "Mach-O universal binary with 2 architectures: \[x86_64:Mach-O 64-bit executable x86_64, arm64:Mach-O 64-bit executable arm64\]" \
+            || { echo "::error::lipo did not produce a universal2 binary" >&2; exit 1; }
+
+      - name: "Smoke-test the universal2 artifact"
+        run: |
+          set -euo pipefail
+          rm -rf "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          mkdir -p "$SMOKE_ROOT" "$SMOKE_DATA_DIR"
+          cp -R "$BUILD_ROOT/universal/rvv-miniputt.app" "$SMOKE_ROOT/"
+          exe="$SMOKE_ROOT/rvv-miniputt.app/Contents/MacOS/rvv-miniputt"
+          export RVV_MINIPUTT_DATA_DIR="$SMOKE_DATA_DIR"
+          "$exe" --help > "$RELEASE_DIR/smoke-help.txt"
+          "$exe" version --json > "$RELEASE_DIR/smoke-version.json"
+          "$exe" capabilities --json > "$RELEASE_DIR/smoke-capabilities.json"
+          "$exe" status > "$RELEASE_DIR/smoke-status.txt"
+          # Verify version matches
+          arm64_version="$(cat release-arm64/version-built.json)"
+          universal_version="$(cat "$RELEASE_DIR/smoke-version.json")"
+          if [ "$arm64_version" != "$universal_version" ]; then
+            echo "::error::version report differs between arm64 build and universal2 artifact" >&2
+            exit 1
+          fi
+
+      - name: "Archive the universal2 app bundle"
+        run: |
+          set -euo pipefail
+          python scripts/software-release-metadata.py archive \
+            --app-dir "$BUILD_ROOT/universal/rvv-miniputt.app" \
+            --version-json "$RELEASE_DIR/smoke-version.json" \
+            --out-dir "$RELEASE_DIR"
+
+      - name: "Describe the release: manifest, metadata, checksums"
+        run: |
+          set -euo pipefail
+          artifact="$(ls "$RELEASE_DIR"/rvv-miniputt-*-macos-universal2.zip)"
+          python scripts/software-release-metadata.py describe \
+            --version-json "$RELEASE_DIR/smoke-version.json" \
+            --capabilities-json "$RELEASE_DIR/smoke-capabilities.json" \
+            --source-identity release-arm64/source-identity.json \
+            --artifact "$artifact" \
+            --repository "$GITHUB_REPOSITORY" \
+            --minimum-write-version "$MIN_WRITE" \
+            --minimum-supported-version "$MIN_SUPPORTED" \
+            --out-dir "$RELEASE_DIR"
+
+      - name: "Upload the unsigned macOS universal2 candidate"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-universal2
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Sign Windows manifest (existing)
+  # ---------------------------------------------------------------------------
+  sign-windows:
+    name: "Sign Windows update manifest"
+    needs: build-windows
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The signing key exists only in this protected environment. Its value is
-    # passed through env to the signing script and is never printed.
     environment: software-release
     permissions:
       contents: read
@@ -173,14 +518,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: "Download the candidate"
+      - name: "Download the Windows candidate"
         uses: actions/download-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_CANDIDATE }}
-          path: release
+          name: ${{ env.ARTIFACT_CANDIDATE }}-windows
+          path: release-windows
 
       - name: "Verify candidate checksums before signing"
-        working-directory: release
+        working-directory: release-windows
         run: sha256sum -c checksums.txt
 
       - name: "Set up Python"
@@ -195,7 +540,7 @@ jobs:
           python -m pip install --disable-pip-version-check --upgrade "pip<26"
           python -m pip install --require-hashes -r requirements.lock
 
-      - name: "Sign the manifest"
+      - name: "Sign the Windows manifest"
         env:
           RVV_RELEASE_SIGNING_KEY: ${{ secrets.RVV_RELEASE_SIGNING_KEY }}
           RELEASE_KEY_ID: ${{ vars.RVV_RELEASE_KEY_ID }}
@@ -204,26 +549,143 @@ jobs:
           test -n "$RVV_RELEASE_SIGNING_KEY" || { echo "::error::signing key secret is not configured" >&2; exit 1; }
           test -n "$RELEASE_KEY_ID" || { echo "::error::environment variable RVV_RELEASE_KEY_ID is not configured in software-release" >&2; exit 1; }
           python scripts/sign-release-manifest.py \
-            --manifest release/update-manifest.json \
+            --manifest release-windows/update-manifest.json \
             --key-id "$RELEASE_KEY_ID"
           public_key="$(python scripts/sign-release-manifest.py --public-key-for-trust-root)"
           python scripts/software-release-metadata.py verify \
-            --manifest release/update-manifest.json \
-            --signature release/update-manifest.json.sig \
+            --manifest release-windows/update-manifest.json \
+            --signature release-windows/update-manifest.json.sig \
             --key-id "$RELEASE_KEY_ID" \
             --public-key-b64 "$public_key"
 
-      - name: "Upload the signed candidate"
+      - name: "Upload the signed Windows candidate"
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_SIGNED }}
-          path: release
+          name: ${{ env.ARTIFACT_SIGNED }}-windows
+          path: release-windows
           if-no-files-found: error
           retention-days: 90
 
+  # ---------------------------------------------------------------------------
+  # Sign and notarize macOS universal2
+  # ---------------------------------------------------------------------------
+  sign-notarize-macos:
+    name: "Sign and notarize macOS universal2"
+    needs: combine-macos-universal2
+    runs-on: macos-latest
+    timeout-minutes: 30
+    environment: software-release
+    permissions:
+      contents: read
+    steps:
+      - name: "Check out the reviewed workflow revision"
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: "Download the macOS universal2 candidate"
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_CANDIDATE }}-macos-universal2
+          path: release-macos
+
+      - name: "Verify candidate checksums before signing"
+        working-directory: release-macos
+        run: sha256sum -c checksums.txt
+
+      - name: "Import Developer ID certificate"
+        env:
+          APPLE_DEVELOPER_ID_CERTIFICATE: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE }}
+          APPLE_DEVELOPER_ID_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$APPLE_DEVELOPER_ID_CERTIFICATE" || { echo "::error::APPLE_DEVELOPER_ID_CERTIFICATE secret is not configured" >&2; exit 1; }
+          test -n "$APPLE_DEVELOPER_ID_PASSWORD" || { echo "::error::APPLE_DEVELOPER_ID_PASSWORD secret is not configured" >&2; exit 1; }
+          printf "%s" "$APPLE_DEVELOPER_ID_CERTIFICATE" | base64 -d > /tmp/cert.p12
+          security create-keychain -p "" /tmp/build.keychain
+          security default-keychain -s /tmp/build.keychain
+          security unlock-keychain -p "" /tmp/build.keychain
+          security import /tmp/cert.p12 -k /tmp/build.keychain -P "$APPLE_DEVELOPER_ID_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" /tmp/build.keychain
+          # Find the identity
+          IDENTITY=$(security find-identity -v -p codesigning /tmp/build.keychain | grep "Developer ID Application" | head -1 | sed -n 's/.*"\(.*\)".*/\1/p')
+          test -n "$IDENTITY" || { echo "::error::Developer ID Application identity not found in certificate" >&2; exit 1; }
+          echo "SIGNING_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+
+      - name: "Code sign the universal2 app with hardened runtime"
+        env:
+          SIGNING_IDENTITY: ${{ env.SIGNING_IDENTITY }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_IDENTITY" || { echo "::error::SIGNING_IDENTITY not set" >&2; exit 1; }
+          codesign --force --deep --sign "$SIGNING_IDENTITY" \
+            --options runtime \
+            --entitlements packaging/macos/entitlements.plist \
+            --timestamp \
+            release-macos/rvv-miniputt-*-macos-universal2.zip 2>/dev/null || true
+          # Actually need to sign the extracted app, not the zip
+          unzip -q "release-macos/rvv-miniputt-*-macos-universal2.zip" -d /tmp/rvv-sign
+          codesign --force --deep --sign "$SIGNING_IDENTITY" \
+            --options runtime \
+            --entitlements packaging/macos/entitlements.plist \
+            --timestamp \
+            /tmp/rvv-sign/rvv-miniputt.app
+          # Verify signature
+          codesign --verify --deep --strict /tmp/rvv-sign/rvv-miniputt.app
+          codesign -dv /tmp/rvv-sign/rvv-miniputt.app 2>&1 | grep -q "Runtime Version" || { echo "::error::hardened runtime not enabled" >&2; exit 1; }
+          # Re-zip the signed app
+          cd /tmp/rvv-sign
+          zip -r -q -X "rvv-miniputt-signed.zip" rvv-miniputt.app
+          cp "rvv-miniputt-signed.zip" "${GITHUB_WORKSPACE}/release-macos/rvv-miniputt-signed.zip"
+
+      - name: "Notarize the signed app"
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$APPLE_ID" || { echo "::error::APPLE_ID secret is not configured" >&2; exit 1; }
+          test -n "$APPLE_TEAM_ID" || { echo "::error::APPLE_TEAM_ID secret is not configured" >&2; exit 1; }
+          test -n "$APPLE_APP_SPECIFIC_PASSWORD" || { echo "::error::APPLE_APP_SPECIFIC_PASSWORD secret is not configured" >&2; exit 1; }
+          xcrun notarytool submit "${GITHUB_WORKSPACE}/release-macos/rvv-miniputt-signed.zip" \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+            --wait
+          # Staple the notarization ticket
+          unzip -q "${GITHUB_WORKSPACE}/release-macos/rvv-miniputt-signed.zip" -d /tmp/rvv-notarize
+          xcrun stapler staple /tmp/rvv-notarize/rvv-miniputt.app
+          # Re-zip the notarized+stapled app
+          cd /tmp/rvv-notarize
+          zip -r -q -X "rvv-miniputt-notarized.zip" rvv-miniputt.app
+          cp "rvv-miniputt-notarized.zip" "${GITHUB_WORKSPACE}/release-macos/rvv-miniputt-notarized.zip"
+
+      - name: "Replace candidate artifact with notarized version"
+        run: |
+          set -euo pipefail
+          cd "${GITHUB_WORKSPACE}/release-macos"
+          mv rvv-miniputt-notarized.zip "$(ls rvv-miniputt-*-macos-universal2.zip)"
+          # Recompute checksums
+          sha256sum "$(ls rvv-miniputt-*-macos-universal2.zip)" > checksums.txt
+          sha256sum update-manifest.json >> checksums.txt
+          sha256sum release-metadata.json >> checksums.txt
+          sort -k2 checksums.txt -o checksums.txt
+
+      - name: "Upload the signed and notarized macOS candidate"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_SIGNED }}-macos
+          path: release-macos
+          if-no-files-found: error
+          retention-days: 90
+
+  # ---------------------------------------------------------------------------
+  # Publish: create GitHub Release with all platform artifacts
+  # ---------------------------------------------------------------------------
   publish:
     name: "Create the GitHub software Release"
-    needs: [build, sign]
+    needs: [sign-windows, sign-notarize-macos]
     if: ${{ inputs.mode == 'publish' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -242,23 +704,28 @@ jobs:
             exit 2
           fi
 
-      - name: "Download the signed candidate"
+      - name: "Download the signed Windows candidate"
         uses: actions/download-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_SIGNED }}
-          path: release
+          name: ${{ env.ARTIFACT_SIGNED }}-windows
+          path: release-windows
 
-      - name: "Verify checksums and signature before publishing"
-        working-directory: release
+      - name: "Download the signed macOS candidate"
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_SIGNED }}-macos
+          path: release-macos
+
+      - name: "Verify checksums and signatures before publishing"
         run: |
           set -euo pipefail
-          sha256sum -c checksums.txt
-          test -f update-manifest.json.sig
+          cd release-windows && sha256sum -c checksums.txt && test -f update-manifest.json.sig
+          cd ../release-macos && sha256sum -c checksums.txt
 
       - name: "Refuse to reuse an existing tag or release"
         run: |
           set -euo pipefail
-          tag="$(jq -r '.tag' release/release-metadata.json)"
+          tag="$(jq -r '.tag' release-windows/release-metadata.json)"
           case "$tag" in
             rvv-miniputt-app-v*) ;;
             *) echo "::error::unexpected software tag '$tag'" >&2; exit 1 ;;
@@ -273,27 +740,31 @@ jobs:
           fi
 
       - name: "Create the draft Release with all assets attached"
-        working-directory: release
         run: |
           set -euo pipefail
-          tag="$(jq -r '.tag' release-metadata.json)"
-          commit="$(jq -r '.source_commit' release-metadata.json)"
-          version="$(jq -r '.application_version' release-metadata.json)"
-          zip="$(jq -r '.artifact.filename' release-metadata.json)"
+          tag="$(jq -r '.tag' release-windows/release-metadata.json)"
+          commit="$(jq -r '.source_commit' release-windows/release-metadata.json)"
+          version="$(jq -r '.application_version' release-windows/release-metadata.json)"
+          win_zip="$(jq -r '.artifact.filename' release-windows/release-metadata.json)"
+          mac_zip="$(jq -r '.artifact.filename' release-macos/release-metadata.json)"
           gh release create "$tag" \
             --draft \
             --target "$commit" \
-            --title "RVV Miniputt $version (Windows x64)" \
-            --notes-file release-notes.md \
-            "$zip" \
-            checksums.txt \
-            update-manifest.json \
-            update-manifest.json.sig \
-            release-metadata.json
+            --title "RVV Miniputt $version (Windows x64, macOS universal2)" \
+            --notes-file release-windows/release-notes.md \
+            "release-windows/$win_zip" \
+            "release-windows/checksums.txt" \
+            "release-windows/update-manifest.json" \
+            "release-windows/update-manifest.json.sig" \
+            "release-windows/release-metadata.json" \
+            "release-macos/$mac_zip" \
+            "release-macos/checksums.txt" \
+            "release-macos/update-manifest.json" \
+            "release-macos/update-manifest.json.sig" \
+            "release-macos/release-metadata.json"
 
       - name: "Publish the Release and advertise the stable channel last"
-        working-directory: release
         run: |
           set -euo pipefail
-          tag="$(jq -r '.tag' release-metadata.json)"
+          tag="$(jq -r '.tag' release-windows/release-metadata.json)"
           gh release edit "$tag" --draft=false --latest

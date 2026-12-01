@@ -16,30 +16,36 @@ def test_windows_default_data_root_is_under_local_app_data_not_install_dir():
     root = distribution.default_data_root(
         {"LOCALAPPDATA": r"C:\Users\ola\AppData\Local"},
         windows=True,
+        macos=False,
         home=PureWindowsPath(r"C:\Users\ola"),
     )
     assert root == PureWindowsPath(r"C:\Users\ola\AppData\Local\RVV Miniputt\data")
 
 
 def test_windows_falls_back_to_profile_app_data_without_local_app_data():
-    root = distribution.default_data_root({}, windows=True, home=PureWindowsPath(r"C:\Users\ola"))
+    root = distribution.default_data_root({}, windows=True, macos=False, home=PureWindowsPath(r"C:\Users\ola"))
     assert root == PureWindowsPath(r"C:\Users\ola\AppData\Local\RVV Miniputt\data")
 
 
 def test_explicit_data_dir_override_wins_on_every_platform():
     env = {distribution.DATA_ROOT_ENV_VAR: r"D:\rvv-data"}
-    assert distribution.default_data_root(env, windows=True, home=PureWindowsPath("C:/u")) == PureWindowsPath(
+    assert distribution.default_data_root(env, windows=True, macos=False, home=PureWindowsPath("C:/u")) == PureWindowsPath(
         r"D:\rvv-data"
     )
     env = {distribution.DATA_ROOT_ENV_VAR: "/srv/rvv"}
-    assert distribution.default_data_root(env, windows=False, home=PurePosixPath("/home/u")) == PurePosixPath(
+    assert distribution.default_data_root(env, windows=False, macos=False, home=PurePosixPath("/home/u")) == PurePosixPath(
         "/srv/rvv"
     )
 
 
 def test_posix_default_data_root_is_xdg_style_share_directory():
-    root = distribution.default_data_root({}, windows=False, home=PurePosixPath("/home/ola"))
+    root = distribution.default_data_root({}, windows=False, macos=False, home=PurePosixPath("/home/ola"))
     assert root == PurePosixPath("/home/ola/.local/share/rvv-miniputt")
+
+
+def test_macos_default_data_root_is_under_library_application_support():
+    root = distribution.default_data_root({}, windows=False, macos=True, home=PurePosixPath("/Users/ola"))
+    assert root == PurePosixPath("/Users/ola/Library/Application Support/RVV Miniputt/data")
 
 
 def test_data_root_inside_application_dir_is_rejected(tmp_path):

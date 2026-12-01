@@ -27,6 +27,7 @@ External federation policy is different: the NIHF Kampveileder is authoritative 
 | [`engineering-principles.md`](engineering-principles.md) | Repository-wide engineering and maintenance principles. |
 | [`ci.md`](ci.md) | Verification and CI behavior. |
 | [`windows-distribution.md`](windows-distribution.md) | Self-contained Windows packaging layout, per-user data separation and update implications. |
+| [`macos-distribution.md`](macos-distribution.md) | Self-contained macOS universal2 (arm64 + x86_64) packaging layout, code signing, notarization and update implications. |
 | [`security.md`](security.md) | Credential/session handling requirements. |
 | [`ownership-and-handover.md`](ownership-and-handover.md) | Operational ownership, recovery and maintainer transfer. |
 | [`power-automate-github-sync.md`](power-automate-github-sync.md) | Microsoft 365 registration/integration flow. |
