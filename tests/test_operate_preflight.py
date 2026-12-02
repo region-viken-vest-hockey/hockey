@@ -13,6 +13,43 @@ preflight = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(preflight)
 
 
+def test_local_preflight_uses_shared_readiness_and_never_git(tmp_path, monkeypatch):
+    from tournament_scheduler.application.ports.store_config import LocalStoreConfig
+    from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore
+    from tournament_scheduler.season.state import compute_canonical_state_revision
+    from tests.test_planning_io_ports import _snapshot
+
+    def no_git(*args, **kwargs):
+        raise AssertionError("local readiness must not run Git")
+
+    monkeypatch.setattr(preflight, "_git", no_git)
+    root = tmp_path / "workspace"
+    snapshot = _snapshot("local")
+    snapshot.decisions["canonical_state_revision"] = compute_canonical_state_revision(snapshot.schedule, snapshot.decisions)
+    store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root, layout="monolithic"))
+    store.write(snapshot)
+    report = preflight.prepare_local(root, snapshot.season)
+    assert report["status"] == "READY", report
+    assert report["workflow_version"] and report["canonical_revision"] == store.revision(snapshot.season)
+    assert store.acquire_lock(snapshot.season, timeout=0)
+    try:
+        blocked = preflight.prepare_local(root, snapshot.season)
+        assert blocked["status"] == "REVIEW_REQUIRED"
+        assert blocked["reason_code"] == "writer_locked"
+    finally:
+        store.release_lock(snapshot.season)
+    snapshot.decisions["evidence_stale"] = True
+    store.write(snapshot)
+    assert preflight.prepare_local(root, snapshot.season)["reason_code"] == "evidence_stale"
+
+
+def test_local_preflight_refuses_missing_store_without_creating_one(tmp_path):
+    root = tmp_path / "missing"
+    report = preflight.prepare_local(root, "2026-2027")
+    assert report["status"] == "REVIEW_REQUIRED" and report["workflow_version"] is None
+    assert not root.exists()
+
+
 def _git(root: Path, *args: str) -> str:
     result = subprocess.run(
         ["git", *args],

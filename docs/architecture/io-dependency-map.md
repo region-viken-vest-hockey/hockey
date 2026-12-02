@@ -37,6 +37,40 @@ Method: import/AST and path-literal search over `tournament_scheduler/`, `script
 | Season checkout freshness, `origin/main`, commit and push | `infrastructure/repository_sync/`, `scripts/operate-preflight.py`, `make handover` | repository sync | Backend-neutral readiness (`ReadinessReport`); Git is one backend |
 | Transient run state in `.pipeline/` | `pipeline/state.py`, `run_manifest.py`, `application/stage3_session_store.py` | run/session stores | Workspace-relative, adapter-resolved |
 
+### Store composition and local readiness
+
+[`CanonicalStorePort`](../../tournament_scheduler/application/ports/store.py)
+contains the runtime-checkable aggregate persistence contract, not concrete
+adapter imports or factories. `LocalStoreConfig` is reexported there for
+compatibility; its stdlib-only owner is `application/ports/store_config.py`.
+Explicit adapter construction belongs to
+[`infrastructure/store_factory.py`](../../tournament_scheduler/infrastructure/store_factory.py).
+`CanonicalSeasonService` preserves the supplied store object and defaults to the
+native `CanonicalSeasonStore`; it does not silently change exception boundaries
+by wrapping either one. Concrete CAS rejection is catchable as both the native
+revision-conflict error and `PortError(REVISION_CONFLICT)`. A committed durability
+failure remains a committed durability failure, not a claimed no-write failure.
+
+The local adapter uses `LocalStoreConfig.data_root` as the canonical season root.
+Its facade delegates atomic aggregate writes, layout decoding and recovery to
+the native writer. Complete adapter history (`.store-history/<season>/`) and
+content-verified backups (`.store-backups/<season>/`) live outside the replaceable
+season tree and separately from native schedule-only `revisions/` archives.
+Writer leases also live outside the swapped tree. An archive's existence is not
+proof of source freshness; those projections retain explicit uncertainty.
+
+`scripts/operate-preflight.py` keeps Git `prepare()`/`render()` and the default
+Git CLI behavior. Its local transport is
+`python scripts/operate-preflight.py --backend local --root DATA_ROOT --season SEASON --json`.
+It requires an existing valid local store manifest and invokes the existing
+[`LocalWorkspaceReadiness`](../../tournament_scheduler/local_api/readiness.py)
+owner without Git or remote refresh. Missing/corrupt state, writer contention,
+unverifiable revision/workflow, stale evidence or failed sealed reconciliation
+produce `REVIEW_REQUIRED`; only `READY` carries a workflow version. Readiness
+never approves or publishes a season. Focused regressions live in
+`tests/test_planning_io_ports.py`, `tests/test_operate_preflight.py` and
+`tests/test_local_api_boundaries.py`.
+
 ## 4. Export formats
 
 | Assumption | Where | Owner | Target |

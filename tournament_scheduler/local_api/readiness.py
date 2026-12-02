@@ -7,9 +7,7 @@ a guess and never a requirement for ``origin/main`` on a local workspace.
 
 from __future__ import annotations
 
-import fcntl
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -39,18 +37,18 @@ def application_workflow_version() -> str:
     return f"app-{distribution.version_metadata()['version']}+api{WORKFLOW_CONTRACT}"
 
 
-def _writer_lock_free(root: Path, season: str) -> bool:
-    lock = root / f".{season}.lock"
-    if not lock.exists():
+def _writer_lock_free(root: Path, season: str, store=None) -> bool:
+    if hasattr(store, "acquire_lock") and hasattr(store, "release_lock"):
+        if not store.acquire_lock(season, timeout=0):
+            return False
+        store.release_lock(season)
         return True
-    fd = os.open(lock, os.O_RDWR)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return True
-    except OSError:
+    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
+    fd = acquire_fd(root / f".{season}.lock", timeout=0)
+    if fd is None:
         return False
-    finally:
-        os.close(fd)
+    release_fd(fd)
+    return True
 
 
 class LocalWorkspaceReadiness:
@@ -72,14 +70,14 @@ class LocalWorkspaceReadiness:
             version = self._version()
         except Exception:
             return _refuse(b, R.WORKFLOW_VERSION_MISMATCH, "application workflow version could not be determined")
-        if version != self._expected:
+        if not version or version != self._expected:
             return _refuse(b, R.WORKFLOW_VERSION_MISMATCH,
                            f"running workflow {version} differs from the expected contract {self._expected}")
-        if not self._service.store.has_state(self._season):
-            return _refuse(b, R.STORE_UNAVAILABLE, "no canonical season state in this workspace")
-        if not _writer_lock_free(self._root, self._season):
-            return _refuse(b, R.WRITER_LOCKED, "another writer holds the season lock")
         try:
+            if not self._service.store.has_state(self._season):
+                return _refuse(b, R.STORE_UNAVAILABLE, "no canonical season state in this workspace")
+            if not _writer_lock_free(self._root, self._season, self._service.store):
+                return _refuse(b, R.WRITER_LOCKED, "another writer holds the season lock")
             snap = self._service.load(self._season)
             revision = snap.decisions.get("canonical_state_revision")
             lifecycle = self._service.season_lifecycle_report(self._season)
@@ -103,6 +101,12 @@ class LocalWorkspaceReadiness:
             if ev["state"] in ("stale", "missing"):
                 return _refuse(b, R.EVIDENCE_STALE,
                                f"ice-time evidence is {ev['state']}" + (f": {bad}" if bad else " (none configured)"))
+        try:
+            current = self._service.load(self._season)
+            if current.decisions.get("canonical_state_revision") != revision:
+                return _refuse(b, R.CHANGED_DURING_CHECK, "canonical state changed during readiness inspection")
+        except Exception:
+            return _refuse(b, R.INSPECTION_FAILED, "canonical revision could not be rechecked")
         return ReadinessReport(b, ReadinessStatus.READY, R.READY_CURRENT,
                                "local workspace contract and canonical state verified",
                                workflow_version=version, canonical_revision=str(revision))

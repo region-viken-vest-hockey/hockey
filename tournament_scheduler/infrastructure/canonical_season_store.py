@@ -414,7 +414,9 @@ def _write_season_state_locked(
                 current_schedule, current_decisions
             )
             if str(current_revision or "") != str(expected_revision or ""):
-                raise CanonicalRevisionConflictError(
+                from .store_errors import StoreRevisionConflictError
+
+                raise StoreRevisionConflictError(
                     expected_revision=str(expected_revision or ""),
                     current_revision=str(current_revision or ""),
                 )
