@@ -13,8 +13,6 @@ from tournament_scheduler.application.formatters.capabilities import html_capabi
 from tournament_scheduler.application.formatters.base import FormatterContext
 from tournament_scheduler.application.ports.common import PortCapabilities
 from tournament_scheduler.application.formatters.filenames import get_localized_filename, parse_locale
-from tournament_scheduler.html import CANCELLED_TOURNAMENTS_FILENAME, SEASON_CHANGES_FILENAME
-from tournament_scheduler.pipeline.stage4_export_manual_schedule import MANUAL_SCHEDULE_FILENAME
 
 
 class HtmlFormatter:

@@ -5,15 +5,11 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import pytest
 
 from datetime import date
 from tournament_scheduler.models import SeasonPlan, Tournament, Game, Team
 from tournament_scheduler.application.formatters import HtmlFormatter
-from tournament_scheduler.application.formatters.filenames import Locale
-from tournament_scheduler.application.destinations import LocalDestination
 from tournament_scheduler.application.export.orchestrator import ExportOrchestrator
-from tournament_scheduler.application.ports.destinations import DestinationKind
 from tournament_scheduler.application.export.bundle import PrivacyClassification
 
 

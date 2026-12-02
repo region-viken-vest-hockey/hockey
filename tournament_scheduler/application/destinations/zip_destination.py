@@ -7,7 +7,6 @@ import tempfile
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from tournament_scheduler.application.ports.destinations import (
     DestinationKind,
@@ -15,13 +14,6 @@ from tournament_scheduler.application.ports.destinations import (
     WriteResult,
 )
 from tournament_scheduler.application.ports.common import PortCapabilities
-
-
-class DestinationKind(str):
-    LOCAL_DIRECTORY = "local"
-    GITHUB_PAGES = "github_pages"
-    WORDPRESS = "wordpress"
-    ZIP = "zip"
 
 
 ZIP_FEATURES = frozenset({"zip_write", "dry_run", "parity_check", "self_contained"})
@@ -234,7 +226,6 @@ def create_zip_bundle(
     include_readme: bool = True,
 ) -> Path:
     """Convenience function to create a ZIP bundle from artifact name->bytes mapping."""
-    import hashlib
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

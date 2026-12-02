@@ -20,6 +20,11 @@ def _cmd_season_export(args: argparse.Namespace) -> int:
 
         return cmd_season_presentation_export(args)
 
+    if getattr(args, "bundle_dir", None) or getattr(args, "bundle_zip", None):
+        from .season_export_bundle import cmd_season_export_bundle
+
+        return cmd_season_export_bundle(args)
+
     result = run_canonical_season_export(args)
     stale_export = bool(result["stale_export"])
     if args.json:

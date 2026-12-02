@@ -37,6 +37,23 @@ def add_season_lifecycle_parsers(season_sub: argparse._SubParsersAction) -> None
         ),
     )
 
+    season_export.add_argument(
+        "--bundle-dir",
+        default=None,
+        help=(
+            "Write an offline, self-contained HTML/XLSX/CSV/ICS/Spond bundle for the current canonical revision "
+            "into this directory (atomic). Local only; never publishes."
+        ),
+    )
+    season_export.add_argument("--bundle-zip", default=None, help="Also/instead write the bundle as a ZIP for manual sharing")
+    season_export.add_argument("--bundle-locale", default="nb-NO", help="Bundle filename language: nb-NO (default), nn-NO, en-US")
+    season_export.add_argument(
+        "--allow-finding",
+        action="append",
+        default=None,
+        help="Acknowledge a reviewed secret-scan false-positive substring for the bundle (repeatable)",
+    )
+
     season_status = season_sub.add_parser("status", help="Show canonical season state metadata")
     season_status.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
     season_status.add_argument("--root", default="season", help="Canonical season-state root (default: season)")

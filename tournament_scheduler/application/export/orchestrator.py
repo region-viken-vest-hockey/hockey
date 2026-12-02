@@ -32,7 +32,7 @@ from tournament_scheduler.application.export.internal.runner import (
     DestinationRunner,
     build_bundle_and_manifest,
 )
-from tournament_scheduler.application.formatters.filenames import parse_locale, Locale
+from tournament_scheduler.application.formatters.filenames import parse_locale
 from tournament_scheduler.application.export.requests import make_request
 
 

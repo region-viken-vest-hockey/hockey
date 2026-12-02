@@ -6,7 +6,6 @@ import hashlib
 import zipfile
 from pathlib import Path
 
-import pytest
 
 from tournament_scheduler.application.destinations import ZipDestination, create_zip_bundle
 from tournament_scheduler.application.ports.destinations import DestinationKind, WriteArtifact
