@@ -14,6 +14,12 @@ gate (``season lifecycle`` / handover), which fails closed. A backend that does
 verify a canonical revision at readiness time may record it in
 ``canonical_revision``; it is never required to, and a ``READY`` without it
 must not be read as "state verified".
+
+READY is an observation, not durable mutation authority or a retained lease.
+Even a revision-bound observation may become outdated immediately after its last
+read. Every mutation must independently enforce its existing apply-time revision,
+evidence, approval and lifecycle checks at the authoritative commit boundary;
+reusing an earlier readiness report never bypasses those checks.
 """
 
 from __future__ import annotations

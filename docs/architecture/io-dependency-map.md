@@ -63,7 +63,12 @@ Restore replaces aggregate/context and their references in one revision-bound
 native commit, but retains the immutable live evidence archive, including later
 unreferenced entries. A same-path/different-bytes collision refuses the whole
 restore before installation; it never overwrites contradictory archive bytes.
-Writer leases also live outside the swapped tree. An archive's existence is not
+Writer leases also live outside the swapped tree. Native swap/recovery uses
+`.<season>.lock`; the local adapter additionally uses `.<season>.writer.lock`
+for its outer aggregate/metadata lease. These are distinct responsibilities.
+`WriterAvailabilityPort.writer_available()` delegates observation to each store
+owner; the local adapter observes both locks. Transports never reconstruct lock
+filenames or infer authority from the legacy adapter's no-op lease methods. An archive's existence is not
 proof of source freshness; those projections retain explicit uncertainty.
 
 `scripts/operate-preflight.py` keeps Git `prepare()`/`render()` and the default
@@ -76,8 +81,12 @@ unverifiable revision/workflow, stale evidence or failed sealed reconciliation
 produce `REVIEW_REQUIRED`; only `READY` carries a workflow version. Before READY,
 the inspection rechecks complete aggregate/context, lifecycle, source status plus
 source revision identity, and workflow version, not just the recorded canonical
-revision. Any observed change refuses readiness. Readiness
-never approves or publishes a season. Focused regressions live in
+revision. Any observed change refuses readiness. READY remains an instantaneous
+observation, never a retained lease, durable mutation token, approval or publication
+authorization: a change immediately after the final read can invalidate it.
+Existing apply-time readiness/writability, evidence identity, canonical CAS and
+domain approval/lifecycle checks independently govern every mutation; neither a
+cached READY report nor a fresh revision bypasses them. Focused regressions live in
 `tests/test_planning_io_ports.py`, `tests/test_operate_preflight.py` and
 `tests/test_local_api_boundaries.py`.
 

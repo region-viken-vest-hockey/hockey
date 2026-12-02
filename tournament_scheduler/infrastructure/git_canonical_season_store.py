@@ -67,6 +67,9 @@ class GitCanonicalSeasonStore:
             code = PortErrorCode.SCHEMA_INCOMPATIBLE if self._store.has_state(season) else PortErrorCode.NOT_FOUND
             raise PortError(code, str(exc)) from exc
 
+    def writer_available(self, season: str) -> bool:
+        return self._store.writer_available(season)
+
     def write(
         self,
         snapshot: CanonicalSeasonSnapshot,
@@ -175,7 +178,8 @@ class GitCanonicalSeasonStore:
         _safe_child(self.root, season)
         if season in self._lock_fds:
             return False
-        fd = acquire_fd(self.root / f".{season}.lock", timeout)
+        from .canonical_season_locking import season_lock_path
+        fd = acquire_fd(season_lock_path(self._store.directory(season)), timeout)
         if fd is None:
             return False
         self._lock_fds[season] = fd

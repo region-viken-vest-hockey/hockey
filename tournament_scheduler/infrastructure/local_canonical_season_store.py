@@ -80,6 +80,15 @@ class LocalCanonicalSeasonStore:
             except SeasonStateError as exc:
                 raise PortError(PortErrorCode.SCHEMA_INCOMPATIBLE, str(exc)) from exc
 
+    def writer_available(self, season: str) -> bool:
+        """Observe the outer local lease and the underlying native swap lock."""
+        if not self.acquire_lock(season, timeout=0):
+            return False
+        try:
+            return self._store.writer_available(season)
+        finally:
+            self.release_lock(season)
+
     def write(
         self,
         snapshot: CanonicalSeasonSnapshot,

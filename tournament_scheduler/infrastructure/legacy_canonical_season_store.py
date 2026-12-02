@@ -56,6 +56,9 @@ class LegacyCanonicalSeasonStore:
     def load(self, season: str) -> CanonicalSeasonSnapshot:
         return self._store.load(season)
 
+    def writer_available(self, season: str) -> bool:
+        return self._store.writer_available(season)
+
     def write(
         self,
         snapshot: CanonicalSeasonSnapshot,

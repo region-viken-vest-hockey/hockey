@@ -38,6 +38,17 @@ class CanonicalStorePort(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class WriterAvailabilityPort(Protocol):
+    """Instantaneous store-owned observation, never a retained writer lease.
+
+    False includes unsupported/unverifiable locking. Callers must still perform
+    independent mutation-time revision, evidence and policy checks.
+    """
+
+    def writer_available(self, season: str) -> bool: ...
+
+
 @dataclass(frozen=True)
 class ReadinessReport:
     """Observed store readiness; unknown checks are false, never assumed ready."""

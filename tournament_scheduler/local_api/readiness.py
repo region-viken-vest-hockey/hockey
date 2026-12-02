@@ -16,6 +16,7 @@ from typing import Callable, Protocol
 
 from tournament_scheduler import distribution
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.application.ports.store import WriterAvailabilityPort
 from tournament_scheduler.application.ports.readiness import (
     ReadinessReason as R,
     ReadinessReport,
@@ -38,22 +39,19 @@ def application_workflow_version() -> str:
     return f"app-{distribution.version_metadata()['version']}+api{WORKFLOW_CONTRACT}"
 
 
-def _writer_lock_free(root: Path, season: str, store=None) -> bool:
-    if hasattr(store, "acquire_lock") and hasattr(store, "release_lock"):
-        if not store.acquire_lock(season, timeout=0):
-            return False
-        store.release_lock(season)
-        return True
-    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
-    fd = acquire_fd(root / f".{season}.lock", timeout=0)
-    if fd is None:
-        return False
-    release_fd(fd)
-    return True
+def _writer_lock_free(store, season: str) -> bool:
+    # The native and injected store owners know their actual lock topology;
+    # an unknown adapter cannot become ready through a guessed filename.
+    return isinstance(store, WriterAvailabilityPort) and store.writer_available(season)
 
 
 class LocalWorkspaceReadiness:
-    """Checks contract, canonical schema/revision, writer lock, evidence and publication state."""
+    """Observe contract/state consistency, never authorize a future mutation.
+
+    READY has a finite observation point: a writer or source may change immediately
+    afterwards. Existing apply-time readiness, revision, evidence and domain-policy
+    checks remain mandatory; this check neither retains a lease nor issues a token.
+    """
 
     def __init__(self, service: CanonicalSeasonService, season: str, root: Path,
                  expected_version: str | None = None,
@@ -77,8 +75,8 @@ class LocalWorkspaceReadiness:
         try:
             if not self._service.store.has_state(self._season):
                 return _refuse(b, R.STORE_UNAVAILABLE, "no canonical season state in this workspace")
-            if not _writer_lock_free(self._root, self._season, self._service.store):
-                return _refuse(b, R.WRITER_LOCKED, "another writer holds the season lock")
+            if not _writer_lock_free(self._service.store, self._season):
+                return _refuse(b, R.WRITER_LOCKED, "writer availability could not be verified")
             snap = self._service.load(self._season)
             revision = snap.decisions.get("canonical_state_revision")
             lifecycle = self._service.season_lifecycle_report(self._season)

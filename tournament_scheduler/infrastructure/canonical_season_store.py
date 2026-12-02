@@ -60,10 +60,10 @@ from tournament_scheduler.infrastructure.canonical_season_layout import (
 )
 from tournament_scheduler.season.state import canonical_state_revision
 
-try:  # pragma: no cover - platform dependent
-    import fcntl
-except ImportError:  # pragma: no cover - Windows
-    fcntl = None  # type: ignore[assignment]
+from .canonical_season_locking import (
+    season_directory_lock as _season_directory_lock,
+    writer_available as _native_writer_available,
+)
 
 DEFAULT_SEASON_ROOT = Path("season")
 # Durable auxiliary canonical-season artifacts (for example the content-addressed
@@ -248,38 +248,6 @@ def _fsync_tree(root: Path) -> None:
         _fsync_directory(directory)
 
 
-@contextmanager
-def _season_directory_lock(season_directory: Path) -> Iterator[None]:
-    """Serialize the writer's directory swap against read-time crash recovery.
-
-    The swap temporarily renames the active season directory away before
-    installing the staged tree, so for a brief window the active directory is
-    absent while the last durable state sits at ``backup``. A concurrent reader
-    must not mistake that in-progress window for an interrupted swap and restore
-    the backup underneath the active writer. Both the writer's swap and a
-    reader's recovery take this exclusive advisory lock, so recovery waits for
-    the writer to finish (then observes a present active directory), while a
-    genuinely crashed writer has already released the lock for the next reader.
-
-    The lock is advisory and per-season. It is a no-op where ``fcntl`` is
-    unavailable (Windows), matching the prior best-effort behavior there.
-    """
-
-    if fcntl is None:  # pragma: no cover - Windows fallback
-        yield
-        return
-    parent = season_directory.parent
-    parent.mkdir(parents=True, exist_ok=True)
-    lock_path = parent / f".{season_directory.name}.lock"
-    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
-    finally:
-        os.close(fd)
 
 
 def _recover_interrupted_swap(season_directory: Path, backup: Path) -> None:
@@ -548,6 +516,10 @@ class CanonicalSeasonStore:
 
     def directory(self, season: str) -> Path:
         return season_dir(season, root=self.root)
+
+    def writer_available(self, season: str) -> bool:
+        """Observe writer availability, without retaining mutation authority."""
+        return _native_writer_available(self.directory(season))
 
     def schedule_path(self, season: str) -> Path:
         return schedule_path(season, root=self.root)
