@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from tournament_scheduler.pipeline.audit_context import AUDIT_CHECKLIST
+from tests.pi_cache_ownership import external_pi_git_cache_is_runtime
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL_MD = REPO_ROOT / ".agents" / "skills" / "rvv" / "SKILL.md"
@@ -161,7 +162,9 @@ def test_pi_has_no_rvv_implementation_or_configuration_beyond_prompts() -> None:
     Pi-owned behavior. The sole permitted declarative settings file installs
     Orca's unpinned external package (no copied policy, local implementation,
     or alternate package). Runtime directories (``.pi/logs``, ``.pi/lib``)
-    are ignored, but committed code inside them is not.
+    are ignored, but committed code inside them is not. The external package
+    cache is exempt only with positive ignored/untracked Git evidence; a tracked
+    cache or uncertain index state remains repository-owned for this guard.
     """
 
     pi_root = REPO_ROOT / ".pi"
@@ -185,6 +188,8 @@ def test_pi_has_no_rvv_implementation_or_configuration_beyond_prompts() -> None:
     offenders: list[str] = []
     for entry in sorted(pi_root.iterdir()):
         if entry.name in ignored_top_level:
+            continue
+        if entry.name == "git" and external_pi_git_cache_is_runtime(REPO_ROOT):
             continue
         if entry.name not in allowed_top_level:
             offenders.append(str(entry.relative_to(REPO_ROOT)))

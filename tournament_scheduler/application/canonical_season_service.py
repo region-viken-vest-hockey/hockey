@@ -96,38 +96,15 @@ class CanonicalSeasonService:
         root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT,
         write_gate: WriteGate | None = None,
     ) -> None:
-        # Backward compatibility: if a CanonicalSeasonStore is passed, wrap it
-        # in the port interface using its root. Otherwise, use the Git-backed adapter.
-        if store is None:
-            from tournament_scheduler.application.ports.store import make_git_store_adapter
-            self.store: CanonicalStorePort = make_git_store_adapter(root)
-        elif isinstance(store, CanonicalSeasonStore):
-            from tournament_scheduler.application.ports.store import make_git_store_adapter
-            # Use the store's root directory
-            store_root = getattr(store, 'root', root)
-            self.store = make_git_store_adapter(store_root)
-        else:
-            self.store = store
+        # Preserve injected stores and the legacy service error/durability contract.
+        # Alternate backends are explicit dependencies, never inferred from a root.
+        self.store = store if store is not None else CanonicalSeasonStore(root)
         self.write_gate: WriteGate = write_gate or production_write_gate()
 
     def load(self, season: str) -> CanonicalSeasonSnapshot:
         return self.store.load(season)
 
-    def _commit(
-        self,
-        snapshot: CanonicalSeasonSnapshot,
-        *,
-        require_absent: bool = False,
-        extra_evidence: Mapping[str, bytes] | None = None,
-        expected_revision: str | None = None,
-    ) -> CanonicalSeasonSnapshot:
-        return _lifecycle._commit(
-            self,
-            snapshot=snapshot,
-            require_absent=require_absent,
-            extra_evidence=extra_evidence,
-            expected_revision=expected_revision,
-        )
+    _commit = _lifecycle._commit
 
     def _commit_history_only(self, snapshot: CanonicalSeasonSnapshot) -> CanonicalSeasonSnapshot:
         return _lifecycle._commit_history_only(self, snapshot=snapshot)

@@ -7,9 +7,8 @@ a guess and never a requirement for ``origin/main`` on a local workspace.
 
 from __future__ import annotations
 
-import fcntl
 import json
-import os
+from copy import deepcopy
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +16,7 @@ from typing import Callable, Protocol
 
 from tournament_scheduler import distribution
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.application.ports.store import WriterAvailabilityPort
 from tournament_scheduler.application.ports.readiness import (
     ReadinessReason as R,
     ReadinessReport,
@@ -39,22 +39,19 @@ def application_workflow_version() -> str:
     return f"app-{distribution.version_metadata()['version']}+api{WORKFLOW_CONTRACT}"
 
 
-def _writer_lock_free(root: Path, season: str) -> bool:
-    lock = root / f".{season}.lock"
-    if not lock.exists():
-        return True
-    fd = os.open(lock, os.O_RDWR)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return True
-    except OSError:
-        return False
-    finally:
-        os.close(fd)
+def _writer_lock_free(store, season: str) -> bool:
+    # The native and injected store owners know their actual lock topology;
+    # an unknown adapter cannot become ready through a guessed filename.
+    return isinstance(store, WriterAvailabilityPort) and store.writer_available(season)
 
 
 class LocalWorkspaceReadiness:
-    """Checks contract, canonical schema/revision, writer lock, evidence and publication state."""
+    """Observe contract/state consistency, never authorize a future mutation.
+
+    READY has a finite observation point: a writer or source may change immediately
+    afterwards. Existing apply-time readiness, revision, evidence and domain-policy
+    checks remain mandatory; this check neither retains a lease nor issues a token.
+    """
 
     def __init__(self, service: CanonicalSeasonService, season: str, root: Path,
                  expected_version: str | None = None,
@@ -72,14 +69,14 @@ class LocalWorkspaceReadiness:
             version = self._version()
         except Exception:
             return _refuse(b, R.WORKFLOW_VERSION_MISMATCH, "application workflow version could not be determined")
-        if version != self._expected:
+        if not version or version != self._expected:
             return _refuse(b, R.WORKFLOW_VERSION_MISMATCH,
                            f"running workflow {version} differs from the expected contract {self._expected}")
-        if not self._service.store.has_state(self._season):
-            return _refuse(b, R.STORE_UNAVAILABLE, "no canonical season state in this workspace")
-        if not _writer_lock_free(self._root, self._season):
-            return _refuse(b, R.WRITER_LOCKED, "another writer holds the season lock")
         try:
+            if not self._service.store.has_state(self._season):
+                return _refuse(b, R.STORE_UNAVAILABLE, "no canonical season state in this workspace")
+            if not _writer_lock_free(self._service.store, self._season):
+                return _refuse(b, R.WRITER_LOCKED, "writer availability could not be verified")
             snap = self._service.load(self._season)
             revision = snap.decisions.get("canonical_state_revision")
             lifecycle = self._service.season_lifecycle_report(self._season)
@@ -92,6 +89,7 @@ class LocalWorkspaceReadiness:
             return _refuse(b, R.PUBLICATION_STATE_UNVERIFIED, "sealed season does not reconcile with its baseline")
         if (snap.schedule.get("calendar_evidence_stale") or snap.decisions.get("evidence_stale")) is True:
             return _refuse(b, R.EVIDENCE_STALE, "calendar evidence is marked stale")
+        ev = None
         if self._evidence is not None:
             try:
                 ev = self._evidence()
@@ -103,6 +101,18 @@ class LocalWorkspaceReadiness:
             if ev["state"] in ("stale", "missing"):
                 return _refuse(b, R.EVIDENCE_STALE,
                                f"ice-time evidence is {ev['state']}" + (f": {bad}" if bad else " (none configured)"))
+        # Recorded canonical revision alone excludes evidence freshness flags and
+        # independently stored source snapshots. Freeze every fact used above,
+        # then collect the same complete inspection again before attesting READY.
+        inspected = deepcopy((snap, lifecycle, ev, version))
+        try:
+            current = self._service.load(self._season)
+            current_lifecycle = self._service.season_lifecycle_report(self._season)
+            current_evidence = self._evidence() if self._evidence is not None else None
+            if (current, current_lifecycle, current_evidence, self._version()) != inspected:
+                return _refuse(b, R.CHANGED_DURING_CHECK, "readiness facts changed during inspection")
+        except Exception:
+            return _refuse(b, R.INSPECTION_FAILED, "readiness facts could not be rechecked")
         return ReadinessReport(b, ReadinessStatus.READY, R.READY_CURRENT,
                                "local workspace contract and canonical state verified",
                                workflow_version=version, canonical_revision=str(revision))
