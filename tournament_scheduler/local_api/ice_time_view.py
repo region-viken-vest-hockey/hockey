@@ -98,22 +98,25 @@ class IceTimeEvidence:
         """Overall evidence state: ok | missing | stale | unreadable (worst source wins)."""
         ids, now = self.source_ids(), self._clock()
         per: dict[str, str] = {}
+        revisions: list[str] = []
         for sid in ids:
             try:
                 snap = self.store.load(sid)
             except Exception:
                 per[sid] = "unreadable"
+                revisions.append(f"{sid}=unreadable")
                 continue
+            revisions.append(f"{sid}={snap.revision}")
             per[sid] = "stale" if (snap.fresh_until is not None and now > snap.fresh_until) else "ok"
         if not ids:
             overall = "missing" if self.required else "ok"
         else:
             overall = next((st for st in ("unreadable", "stale") if st in per.values()), "ok")
-        return {"state": overall, "required": self.required, "sources": per}
+        return {"state": overall, "required": self.required, "sources": per,
+                "evidence_revision": hashlib.sha256("|".join(revisions).encode()).hexdigest()[:32]}
 
     def evidence_revision(self) -> str:
-        parts = [f"{i['source_id']}={i.get('revision', i['status'])}" for i in self.list()]
-        return hashlib.sha256("|".join(parts).encode()).hexdigest()[:32]
+        return self.status()["evidence_revision"]
 
     def put_manual(self, body: Mapping[str, Any], actor: str) -> dict[str, Any]:
         """Validate, diff and revision-bind a manual edit. Never touches bookings."""

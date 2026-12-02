@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -62,24 +64,39 @@ def _create_backup_unlocked(self, season: str, *, label: str | None = None) -> s
     path = _backup_path(self.config, season, backup_id)
     if path.exists():
         _verified_files(path, season, backup_id)
+        # Finalize a retry after installation succeeded but parent fsync failed.
+        _fsync_directory(path.parent)
         return backup_id
-    path.mkdir(parents=True)
-    for name, content in files.items():
-        target = path / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
-        with target.open("rb") as handle:
-            os.fsync(handle.fileno())
-    for directory in sorted((p for p in path.rglob("*") if p.is_dir()), reverse=True):
-        _fsync_directory(directory)
-    _atomic_write_json(path / "manifest.json", {
-        "backup_id": backup_id, "season": season, "schema_version": 1,
-        "revision": canonical_state_revision(snapshot.schedule, snapshot.decisions),
-        "fingerprint": snapshot.tournament_fingerprint, "label": label, "files": hashes,
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    })
-    _fsync_directory(path.parent)
-    return backup_id
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Persist newly created archive/season directory entries as well as the
+    # eventual final entry; fsync of the season alone cannot persist its parent.
+    _fsync_directory(path.parent.parent)
+    _fsync_directory(path.parent.parent.parent)
+    staging = Path(tempfile.mkdtemp(prefix=f".pending-{backup_id}-", dir=path.parent))
+    try:
+        for name, content in files.items():
+            target = staging / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            with target.open("rb") as handle:
+                os.fsync(handle.fileno())
+        for directory in sorted((p for p in staging.rglob("*") if p.is_dir()), reverse=True):
+            _fsync_directory(directory)
+        _atomic_write_json(staging / "manifest.json", {
+            "backup_id": backup_id, "season": season, "schema_version": 1,
+            "revision": canonical_state_revision(snapshot.schedule, snapshot.decisions),
+            "fingerprint": snapshot.tournament_fingerprint, "label": label, "files": hashes,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        _fsync_directory(staging)
+        _verified_files(staging, season, backup_id)
+        os.replace(staging, path)
+        _fsync_directory(path.parent)
+        return backup_id
+    finally:
+        # A real process crash may leave an unpublished hidden sibling; it is
+        # never listed or used as the content-addressed destination on retry.
+        shutil.rmtree(staging, ignore_errors=True)
 
 
 def _verified_files(path: Path, season: str, backup_id: str) -> dict[str, bytes]:
@@ -107,6 +124,13 @@ def _verified_files(path: Path, season: str, backup_id: str) -> dict[str, bytes]
 
 
 def restore_backup(self, season: str, backup_id: str) -> None:
+    """Restore aggregate references/context, retaining the immutable live archive.
+
+    Later archive entries remain unreferenced unless the restored aggregate names
+    them. Identical evidence paths must have identical bytes; the native writer
+    rejects collisions before installation. CAS and all restored files share one
+    native atomic commit; no caller-side evidence copying or archive deletion.
+    """
     with _season_write_lock(self.config, season, timeout=self.config.lock_timeout):
         path = _backup_path(self.config, season, backup_id)
         if not path.exists():
@@ -133,5 +157,6 @@ def list_backups(self, season: str) -> list[dict]:
     directory = _backups_dir(self.config, season)
     if not directory.exists():
         return []
-    manifests = [_read_json(path / "manifest.json") for path in directory.iterdir() if path.is_dir()]
+    manifests = [_read_json(path / "manifest.json") for path in directory.iterdir()
+                 if path.is_dir() and not path.name.startswith(".")]
     return sorted((m for m in manifests if m), key=lambda m: m.get("created_at", ""), reverse=True)

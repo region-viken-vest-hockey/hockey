@@ -24,6 +24,69 @@ def test_local_readiness_is_git_free_and_ready_on_a_plain_directory(tmp_path):
     assert report.workflow_version.startswith("app-") and report.canonical_revision
 
 
+@pytest.mark.parametrize("change", ["source_revision", "stale_flag", "lifecycle"])
+def test_readiness_rejects_concurrent_relevant_changes_without_revision_change(tmp_path, change):
+    import copy
+    import threading
+
+    ws = make_workspace(tmp_path)
+    _, service = make_app(ws)
+    baseline = service.load(SEASON)
+    revision = baseline.decisions["canonical_state_revision"]
+    ev = {"state": "ok", "sources": {"manual": "ok"}, "evidence_revision": "first"}
+    start, finished = threading.Event(), threading.Event()
+    failures = []
+    def mutate():
+        try:
+            assert start.wait(5)
+            if change == "source_revision":
+                ev["evidence_revision"] = "second"
+            else:
+                changed = service.load(SEASON)
+                if change == "stale_flag":
+                    changed.decisions["evidence_stale"] = True
+                else:
+                    changed.decisions["season_lifecycle"] = {"state": "published_sealed"}
+                service.store.write(changed, expected_revision=revision)
+        except BaseException as exc:
+            failures.append(exc)
+        finally:
+            finished.set()
+    writer = threading.Thread(target=mutate)
+    writer.start()
+    def evidence_status():
+        observed = copy.deepcopy(ev)
+        start.set()
+        assert finished.wait(5)
+        return observed
+    try:
+        report = LocalWorkspaceReadiness(service, SEASON, ws / "season", evidence_status=evidence_status).check()
+    finally:
+        writer.join(timeout=5)
+    assert not writer.is_alive() and not failures
+    assert service.load(SEASON).decisions["canonical_state_revision"] == revision
+    assert report.status is ReadinessStatus.REVIEW_REQUIRED
+    assert report.reason_code is R.CHANGED_DURING_CHECK
+    assert report.workflow_version is None
+
+
+def test_ice_status_binds_identity_when_replacement_remains_fresh(tmp_path):
+    ws = make_workspace(tmp_path)
+    app, _ = make_app(ws)
+    manual = {"source_id": "manual", "timezone": "Europe/Oslo", "venue_id": "arena",
+              "from": "2026-09-01T00:00:00+02:00", "to": "2026-10-01T00:00:00+02:00",
+              "windows": [{"start": "2026-09-13T09:00:00+02:00",
+                           "end": "2026-09-13T15:00:00+02:00", "kind": "available"}]}
+    first = app.ice.put_manual(manual, "op")
+    before = app.ice.status()
+    app.ice.put_manual(dict(manual, windows=[], expected_revision=first["source"]["revision"]), "op")
+    after = app.ice.status()
+    assert before["state"] == after["state"] == "ok"
+    assert before["sources"] == after["sources"]
+    assert before["evidence_revision"] != after["evidence_revision"]
+    assert after["evidence_revision"] == app.ice.evidence_revision()
+
+
 def test_local_readiness_fails_closed(tmp_path, monkeypatch):
     ws = make_workspace(tmp_path)
     _, service = make_app(ws)

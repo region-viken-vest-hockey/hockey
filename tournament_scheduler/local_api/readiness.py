@@ -8,6 +8,7 @@ a guess and never a requirement for ``origin/main`` on a local workspace.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 import subprocess
 import sys
 from pathlib import Path
@@ -90,6 +91,7 @@ class LocalWorkspaceReadiness:
             return _refuse(b, R.PUBLICATION_STATE_UNVERIFIED, "sealed season does not reconcile with its baseline")
         if (snap.schedule.get("calendar_evidence_stale") or snap.decisions.get("evidence_stale")) is True:
             return _refuse(b, R.EVIDENCE_STALE, "calendar evidence is marked stale")
+        ev = None
         if self._evidence is not None:
             try:
                 ev = self._evidence()
@@ -101,12 +103,18 @@ class LocalWorkspaceReadiness:
             if ev["state"] in ("stale", "missing"):
                 return _refuse(b, R.EVIDENCE_STALE,
                                f"ice-time evidence is {ev['state']}" + (f": {bad}" if bad else " (none configured)"))
+        # Recorded canonical revision alone excludes evidence freshness flags and
+        # independently stored source snapshots. Freeze every fact used above,
+        # then collect the same complete inspection again before attesting READY.
+        inspected = deepcopy((snap, lifecycle, ev, version))
         try:
             current = self._service.load(self._season)
-            if current.decisions.get("canonical_state_revision") != revision:
-                return _refuse(b, R.CHANGED_DURING_CHECK, "canonical state changed during readiness inspection")
+            current_lifecycle = self._service.season_lifecycle_report(self._season)
+            current_evidence = self._evidence() if self._evidence is not None else None
+            if (current, current_lifecycle, current_evidence, self._version()) != inspected:
+                return _refuse(b, R.CHANGED_DURING_CHECK, "readiness facts changed during inspection")
         except Exception:
-            return _refuse(b, R.INSPECTION_FAILED, "canonical revision could not be rechecked")
+            return _refuse(b, R.INSPECTION_FAILED, "readiness facts could not be rechecked")
         return ReadinessReport(b, ReadinessStatus.READY, R.READY_CURRENT,
                                "local workspace contract and canonical state verified",
                                workflow_version=version, canonical_revision=str(revision))

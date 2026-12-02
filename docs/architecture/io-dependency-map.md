@@ -56,6 +56,13 @@ Its facade delegates atomic aggregate writes, layout decoding and recovery to
 the native writer. Complete adapter history (`.store-history/<season>/`) and
 content-verified backups (`.store-backups/<season>/`) live outside the replaceable
 season tree and separately from native schedule-only `revisions/` archives.
+Backups are fsynced and verified in hidden temporary siblings before atomic
+installation; interrupted unpublished siblings are never listed or reused as
+final backups, and retry finalizes a previously installed backup's parent fsync.
+Restore replaces aggregate/context and their references in one revision-bound
+native commit, but retains the immutable live evidence archive, including later
+unreferenced entries. A same-path/different-bytes collision refuses the whole
+restore before installation; it never overwrites contradictory archive bytes.
 Writer leases also live outside the swapped tree. An archive's existence is not
 proof of source freshness; those projections retain explicit uncertainty.
 
@@ -66,7 +73,10 @@ It requires an existing valid local store manifest and invokes the existing
 [`LocalWorkspaceReadiness`](../../tournament_scheduler/local_api/readiness.py)
 owner without Git or remote refresh. Missing/corrupt state, writer contention,
 unverifiable revision/workflow, stale evidence or failed sealed reconciliation
-produce `REVIEW_REQUIRED`; only `READY` carries a workflow version. Readiness
+produce `REVIEW_REQUIRED`; only `READY` carries a workflow version. Before READY,
+the inspection rechecks complete aggregate/context, lifecycle, source status plus
+source revision identity, and workflow version, not just the recorded canonical
+revision. Any observed change refuses readiness. Readiness
 never approves or publishes a season. Focused regressions live in
 `tests/test_planning_io_ports.py`, `tests/test_operate_preflight.py` and
 `tests/test_local_api_boundaries.py`.
