@@ -9,9 +9,10 @@ be targeted explicitly, e.g. by CI: ``pytest -m integration tests/test_cli_smoke
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import openpyxl
@@ -22,12 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.integration
 
 
-def _write_minimal_workbook(path: Path) -> None:
-    # issue #272: Stage 3 now clamps planning to a future planning.start_date,
-    # so this fixture's season window must stay ahead of the real wall clock
-    # rather than a fixed past date, or the clamp would leave nothing to plan.
-    start = date.today() + timedelta(days=30)
-    end = start + timedelta(days=105)
+def _write_minimal_workbook(path: Path, *, today: date | None = None) -> None:
+    # Use a stable holiday-free synthetic window, not a rolling interval that
+    # can land on New Year/Easter. Next year's February is always in the future
+    # (so the planning-start clamp cannot empty it) and has four full weekends.
+    year = (today or date.today()).year + 1
+    start = date(year, 2, 1)
+    end = date(year, 3, 1)
 
     wb = openpyxl.Workbook()
     settings = wb.active
@@ -51,7 +53,8 @@ def _write_minimal_workbook(path: Path) -> None:
             "deltakelser_per_lag_etter_jul",
         ]
     )
-    age_groups.append(["U10", 2, 15, 120, 2, 2])
+    # All four target appearances belong to this after-Christmas window.
+    age_groups.append(["U10", 2, 15, 120, 0, 4])
 
     teams = wb.create_sheet("Lag")
     teams.append(["club", "label", "age_group"])
@@ -64,13 +67,37 @@ def _write_minimal_workbook(path: Path) -> None:
 
 
 def _run_cli(args: list[str], *, timeout: int = 120) -> subprocess.CompletedProcess:
+    # This is the headless CI smoke path, even when pytest runs inside an agent.
+    env = dict(os.environ)
+    for key in ("RVV_HARNESS", "CLAUDE_CODE_SESSION_ID", "PI_SESSION_ID"):
+        env.pop(key, None)
     return subprocess.run(
         [sys.executable, "-m", "tournament_scheduler.cli.rvv_cli", *args],
         cwd=ROOT,
+        env=env,
         capture_output=True,
         text=True,
         timeout=timeout,
     )
+
+
+@pytest.mark.parametrize("today", [date(2026, 12, 1), date(2026, 12, 2), date(2026, 12, 31),
+                                    date(2027, 1, 1), date(2027, 2, 28), date(2028, 2, 29)])
+def test_synthetic_workbook_window_is_future_and_holiday_compatible(tmp_path, today):
+    from tournament_scheduler.planning.date_policy import effective_holiday_policy
+
+    path = tmp_path / "input.xlsx"
+    _write_minimal_workbook(path, today=today)
+    workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        settings = dict(workbook["Innstillinger"].iter_rows(min_row=2, values_only=True))
+        start, end = (date.fromisoformat(settings[key]) for key in ("start_date", "end_date"))
+        assert start == date(today.year + 1, 2, 1) and end == date(today.year + 1, 3, 1)
+        assert start > today and (end - start).days in (28, 29)
+        assert effective_holiday_policy(start, end) == {}
+        assert list(workbook["Aldersgrupper"].values)[1][-2:] == (0, 4)
+    finally:
+        workbook.close()
 
 
 class TestOperatorRunSmoke:
@@ -118,6 +145,10 @@ class TestOperatorRunSmoke:
 
         first = _run_cli(common_args)
         assert first.returncode in (0, 1), first.stdout + first.stderr
+        # The idempotent resume must follow a real, legally serialized export,
+        # not an empty/aborted run that happens to have nothing left to execute.
+        assert "holiday_date_used" not in first.stdout
+        assert (export_dir / "season_plan.xlsx").is_file(), first.stdout + first.stderr
 
         second = _run_cli(common_args)
         assert second.returncode == 0, second.stdout + second.stderr
