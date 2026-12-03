@@ -29,6 +29,7 @@ BOOKING_MODULES = {
     "rejected_booking_evidence",
     "booking_facts",
     "booking_status_report",
+    "evidence_freshness",
     "booking_status_row",
     "booking_vocabulary",
     "calendar_associations",

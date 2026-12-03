@@ -12,6 +12,12 @@ PYTHON_BIN="$ROOT_DIR/venv/bin/python3"
 
 if [[ -x "$PYTHON_BIN" ]]; then
   PYTHON_CMD="$PYTHON_BIN"
+elif [[ -n "${PYTHON:-}" ]]; then
+  PYTHON_CMD="$PYTHON"
+elif [[ -n "${pythonLocation:-}" && -x "$pythonLocation/bin/python3" ]]; then
+  # actions/setup-python owns CI's installed dependencies. A mise shim ahead
+  # of it on PATH can otherwise select an unprovisioned, dependency-free Python.
+  PYTHON_CMD="$pythonLocation/bin/python3"
 else
   PYTHON_CMD=python3
 fi

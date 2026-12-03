@@ -23,6 +23,12 @@ quick/PR tier. CI invokes phase selectors such as `scripts/check quick` and
 without duplicating the underlying command sequence in workflow YAML. See
 [quick vs full](#quick-vs-full-when-to-use-which) below for the slower lanes.
 
+The repository launcher `scripts/rvv-miniputt` selects `venv/bin/python3` first,
+then an explicit `PYTHON`, then the interpreter under `actions/setup-python`'s
+`pythonLocation` when present, and otherwise `python3` on PATH. CI deliberately
+skips mise tool installation: its shims may precede setup-python on PATH, but
+must not replace the interpreter where the locked dependencies were installed.
+
 | Job (status check name)                          | What it covers |
 |----------------------------------------------------|----------------|
 | `Tracked path portability`                          | The always-on companion workflow runs `scripts/check tracked-paths` to inspect the complete Git index and reject paths that collide after NFC normalization and case folding, independently of the runner filesystem. |
