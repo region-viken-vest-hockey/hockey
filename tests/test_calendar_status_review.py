@@ -49,25 +49,60 @@ def _health(tmp_path, configured, observed, *, cache=None, history=None):
     return compute_source_health(str(tmp_path))
 
 
-def test_same_name_feeds_do_not_share_cache_age(tmp_path):
-    first = {"name": "shared", "type": "ical", "url": "one"}
+def _poisoned_entry(source):
+    return {**source, "scrape_timestamp": "2020-01-01T00:00:00Z", "event_count": 50,
+            "events": [{"date": "05.09.2026", "datetime": "2026-09-05T00:00:00",
+                        "name": "Other feed", "duration_hours": 1.0,
+                        "arena": "Varner Arena"} for _ in range(30)]}
+
+
+def _diagnostic_spies(monkeypatch):
+    from tournament_scheduler.pipeline import source_health
+
+    spies = {}
+    for name in ("duplicate_ratio", "hardcoded_value_signal", "non_schedulable_arena_signal", "evaluate_source_integrity"):
+        spies[name] = Mock(wraps=getattr(source_health, name))
+        monkeypatch.setattr(source_health, name, spies[name])
+    return spies
+
+
+def _assert_no_foreign_diagnostic_inputs(spies, source, result):
+    assert not any(item.startswith("previous_event_count=") for item in result.evidence)
+    assert spies["duplicate_ratio"].call_args.args[0] == []
+    assert spies["hardcoded_value_signal"].call_args.args[0] == []
+    assert spies["non_schedulable_arena_signal"].call_args.args[1] == []
+    integrity_call = spies["evaluate_source_integrity"].call_args
+    assert integrity_call.args[0] == source
+    assert integrity_call.kwargs["previous_event_count"] is None
+    assert result.status == "ok"
+    assert result.problems == []
+
+
+def test_same_name_feeds_do_not_share_cache_age(tmp_path, monkeypatch):
+    spies = _diagnostic_spies(monkeypatch)
+    first = {"name": "Frisk Asker", "type": "ical", "url": "one"}
     second = {**first, "url": "two"}
-    results = _health(tmp_path, [first, second], [first, second], cache={
-        "shared": {**first, "scrape_timestamp": "2020-01-01T00:00:00Z"},
-    })
+    poison = {first["name"]: _poisoned_entry(first)}
+    results = _health(tmp_path, [first, second], [first, second], cache=poison, history=poison)
     assert "last_scraped_at=2020-01-01T00:00:00Z" in results[0].evidence
+    assert results[0].problems  # Foreign events really do trigger diagnostics for their own feed.
     assert "last_scraped_at=None" in results[1].evidence
     assert "freshness_reason=scrape_time_missing" in results[1].evidence
+    _assert_no_foreign_diagnostic_inputs(spies, second, results[1])
 
 
-def test_changed_url_and_legacy_cache_cannot_establish_age(tmp_path):
-    source = {"name": "shared", "type": "ical", "url": "new"}
-    for entry in ({**source, "url": "old"}, {"name": "shared"}):
-        results = _health(tmp_path, [source], [], history={
-            "shared": {**entry, "scrape_timestamp": "2020-01-01T00:00:00Z"},
-        })
+def test_changed_url_and_legacy_cache_cannot_establish_age(tmp_path, monkeypatch):
+    spies = _diagnostic_spies(monkeypatch)
+    source = {"name": "Frisk Asker", "type": "ical", "url": "new"}
+    for entry in ({**source, "url": "old"}, {"name": source["name"]}):
+        poison = {source["name"]: _poisoned_entry(entry)}
+        results = _health(tmp_path, [source], [], history=poison)
         assert "last_scraped_at=None" in results[0].evidence
         assert "not evaluated" in results[0].summary
+        # Also exercise evaluated rows: no historical count, fallback events or
+        # legacy integrity input may come from the old URL/identity-less cache.
+        evaluated, = _health(tmp_path, [source], [source], cache=poison, history=poison)
+        _assert_no_foreign_diagnostic_inputs(spies, source, evaluated)
 
 
 def test_existing_cache_config_hash_establishes_source_identity(tmp_path):
@@ -108,6 +143,34 @@ def test_report_uses_one_reference_time_for_identical_source_evidence(monkeypatc
     assert left["calendar_sources"] == right["calendar_sources"]
     assert left["calendar_sources"][0]["age_hours"] == 24
     clock.now.assert_called_once_with(timezone.utc)
+
+
+def test_pipeline_report_uses_one_clock_for_identical_threshold_timestamps(tmp_path, monkeypatch):
+    now = datetime(2026, 9, 3, tzinfo=timezone.utc)
+    clock = Mock()
+    clock.now.side_effect = [now, now + timedelta(hours=1)]
+    monkeypatch.setattr("tournament_scheduler.pipeline.source_health.datetime", clock)
+    monkeypatch.setenv("RVV_CALENDAR_STALE_HOURS", "24")
+    sources = [{"name": name, "type": "ical", "url": name} for name in ("A", "B")]
+    cache = {source["name"]: {**source, "scrape_timestamp": "2026-09-02T00:00:00Z"} for source in sources}
+    results = _health(tmp_path, sources, sources, cache=cache)
+    for result in results:
+        assert "freshness_reason=fresh" in result.evidence
+        assert "cache_age=1d" in result.evidence
+    clock.now.assert_called_once_with(timezone.utc)
+
+
+@pytest.mark.parametrize("timestamp,reason", [(None, "scrape_time_missing"),
+    ("bad", "scrape_time_invalid"), ("2027-01-01T00:00:00Z", "scrape_time_in_future")])
+def test_unknown_pipeline_timestamp_displays_unknown_age(tmp_path, monkeypatch, timestamp, reason):
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 9, 3, tzinfo=timezone.utc)
+    monkeypatch.setattr("tournament_scheduler.pipeline.source_health.datetime", clock)
+    source = {"name": "A", "type": "ical", "url": "feed"}
+    result, = _health(tmp_path, [source], [source], cache={"A": {**source, "scrape_timestamp": timestamp}})
+    assert f"freshness_reason={reason}" in result.evidence
+    assert "cache_age=ukjent" in result.evidence
+    assert "cache_age=0s" not in result.evidence
 
 
 def test_human_inspection_keeps_full_authority_and_evidence_provenance(monkeypatch, capsys):

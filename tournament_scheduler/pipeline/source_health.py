@@ -17,12 +17,12 @@ needs one of those and *why*.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Mapping
 
 from ..booking.evidence_freshness import evidence_freshness
-from .source_health_scope import configured_sources, not_evaluated_result, source_scrape_timestamp
-from .cache_manager import ScrapedDataCache
+from .source_health_scope import configured_sources, not_evaluated_result
+from .cache_manager import ScrapedDataCache, cache_source_identity_matches
 from .capability_result import CapabilityResult
 from .source_integrity import (
     INTEGRITY_COMPLETE,
@@ -40,22 +40,9 @@ _DUPLICATE_RATIO_WARNING_THRESHOLD = 0.3
 _CONFIDENCE_BY_STATUS = {"ok": 1.0, "warning": 0.6, "blocked": 0.2, "failed": 0.0}
 
 
-def _cache_age_seconds(scrape_timestamp: str) -> float | None:
-    if not scrape_timestamp:
-        return None
-    try:
-        scraped_at = datetime.fromisoformat(scrape_timestamp)
-    except ValueError:
-        return None
-    now = datetime.now(scraped_at.tzinfo) if scraped_at.tzinfo else datetime.now()
-    return (now - scraped_at).total_seconds()
-
-
 def _format_age(seconds: float | None) -> str:
     if seconds is None:
         return "ukjent"
-    if seconds < 0:
-        seconds = 0
     if seconds < 60:
         return f"{int(seconds)}s"
     if seconds < 3600:
@@ -90,6 +77,7 @@ def compute_source_health(work_dir: str = ".pipeline") -> list[CapabilityResult]
     Configured sources absent from Stage 2 are reported as not evaluated;
     an empty list means neither configuration nor observations are available.
     """
+    now = datetime.now(timezone.utc)
     state = PipelineState(work_dir)
     checkpoint = state.read_stage(StageName.SCRAPING)
     sources = checkpoint.get("sources", []) if isinstance(checkpoint, dict) else []
@@ -99,7 +87,7 @@ def compute_source_health(work_dir: str = ".pipeline") -> list[CapabilityResult]
     cache_sources = cache.get("sources", {}) if isinstance(cache, dict) else {}
     previous_sources = cache.get("previous_sources", {}) if isinstance(cache, dict) else {}
 
-    return [_source_health_result(source, cache_sources, previous_sources) for source in sources]
+    return [_source_health_result(source, cache_sources, previous_sources, now=now) for source in sources]
 
 
 def snapshot_scope(work_dir: str = ".pipeline") -> dict[str, Any] | None:
@@ -119,6 +107,7 @@ def _source_health_result(
     source: dict[str, Any],
     cache_sources: dict[str, Any],
     previous_sources: dict[str, Any],
+    *, now: datetime,
 ) -> CapabilityResult:
     name = str(source.get("name", "ukjent"))
     event_count = int(source.get("event_count") or 0)
@@ -129,13 +118,24 @@ def _source_health_result(
     expectation = source.get("event_expectation") or {}
     expectation_status = expectation.get("status", "not_applicable")
 
+    # Validate each name-keyed entry once, before using any of its provenance,
+    # event history or fallback events in this projection.
     cache_entry = cache_sources.get(name) or {}
-    timestamp = source_scrape_timestamp(source, cache_entry, previous_sources.get(name) or {})
-    freshness = evidence_freshness(timestamp)
+    if not cache_source_identity_matches(cache_entry, source):
+        cache_entry = {}
+    previous_entry = previous_sources.get(name) or {}
+    if not cache_source_identity_matches(previous_entry, source):
+        previous_entry = {}
+    timestamp = cache_entry.get("scrape_timestamp")
+    if source.get("not_evaluated"):
+        timestamp = timestamp or previous_entry.get("scrape_timestamp")
+    else:
+        timestamp = timestamp or source.get("scrape_timestamp")
+    freshness = evidence_freshness(timestamp, now=now)
     if source.get("not_evaluated"):
         return not_evaluated_result(source, freshness)
-    cache_age_seconds = _cache_age_seconds(str(timestamp or ""))
-    previous_entry = previous_sources.get(name) or {}
+    age_hours = freshness["age_hours"]
+    cache_age_seconds = age_hours * 3600 if age_hours is not None else None
     previous_event_count = previous_entry.get("event_count")
 
     evidence: list[str] = [
