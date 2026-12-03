@@ -27,3 +27,12 @@ def locked_move_details(
             "unapprove it explicitly first"
         )
     return {"requires_unapprove": True, "placement_lock_label": LOCK_LABEL}
+
+
+def preview_requires_unapprove(preview: Mapping[str, Any]) -> bool:
+    """Whether a canonical move preview was evaluated past a placement lock.
+
+    The preview owns this fact; discovery reads it instead of re-resolving the lock.
+    """
+
+    return bool((preview.get("details") or {}).get("requires_unapprove"))
