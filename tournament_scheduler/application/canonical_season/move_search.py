@@ -136,7 +136,9 @@ def search_tournament_moves(
         "tournament_diagnostics": diagnostics,
         "evaluation_ineligible_reasons": reason_counts(diagnostics, "evaluation_blockers"),
         "application_ineligible_reasons": reason_counts(diagnostics, "application_blockers"),
-        "no_applicable_reason": no_applicable_reason(diagnostics, candidates),
+        "no_applicable_reason": no_applicable_reason(
+            diagnostics, candidates, complete=len(slots) <= MAX_EVALUATED_CANDIDATES
+        ),
         "locked_tournaments": sorted(locked_ids),
         "ranking_policy": RANKING_POLICY,
         "candidates": candidates,

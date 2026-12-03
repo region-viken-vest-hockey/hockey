@@ -60,9 +60,15 @@ def reason_counts(diagnostics: list[Mapping[str, Any]], key: str) -> dict[str, i
 
 
 def no_applicable_reason(
-    diagnostics: list[Mapping[str, Any]], candidates: list[Mapping[str, Any]]
+    diagnostics: list[Mapping[str, Any]],
+    candidates: list[Mapping[str, Any]],
+    *,
+    complete: bool = True,
 ) -> str | None:
-    """Why nothing in the result is immediately applicable, or None if something is."""
+    """Why nothing in the result is immediately applicable, or None if something is.
+
+    ``complete`` is False when the search truncated, so absence is not exhaustive.
+    """
 
     if any(item["safe_to_apply"] for item in candidates):
         return None
@@ -71,6 +77,10 @@ def no_applicable_reason(
         return "no_evaluable_tournaments"
     if all(not item["immediately_applicable"] for item in evaluable):
         return "all_evaluated_tournaments_placement_locked"
+    if not complete:
+        # The evaluation budget ran out: unevaluated slots may still pass, so
+        # this must not read as "no candidate passes".
+        return "none_applicable_within_evaluation_budget"
     if not candidates:
         return "no_candidate_slots"
     return "no_candidate_passes_gates"

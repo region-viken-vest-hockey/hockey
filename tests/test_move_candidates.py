@@ -63,6 +63,10 @@ def test_discovery_writes_nothing_and_keeps_the_revision(tmp_path: Path) -> None
     assert all(c["canonical_preview"]["expected_revision"] == result["canonical_state_revision"] for c in result["candidates"])
 
 
+def _tree_bytes(root: Path) -> dict[str, bytes]:
+    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
+
+
 def test_placement_locked_tournaments_are_evaluated_read_only_and_labelled(tmp_path: Path) -> None:
     root = tmp_path / "season"
     overrides = {
@@ -70,11 +74,11 @@ def test_placement_locked_tournaments_are_evaluated_read_only_and_labelled(tmp_p
         "u10-b": {"status": "approved", "placement_locked": False, "participants_locked": True, "approved_fingerprint": None},
     }
     _write(root, _tournaments(), decisions_overrides=overrides)
-    before = _state_bytes(root)
+    before = _tree_bytes(root)
 
     result = search_tournament_moves(_service(root), season=SEASON, tournament_ids=["u10-a", "u10-b", "u10-c"])
 
-    assert _state_bytes(root) == before
+    assert _tree_bytes(root) == before
     assert result["excluded_tournaments"] == []
     assert result["locked_tournaments"] == ["u10-a"]
     locked = [c for c in result["candidates"] if c["tournament_id"] == "u10-a"]
@@ -89,17 +93,13 @@ def test_placement_locked_tournaments_are_evaluated_read_only_and_labelled(tmp_p
     assert {c["tournament_id"] for c in result["candidates"]} >= {"u10-a", "u10-b", "u10-c"}
 
 
-def _tree_bytes(root: Path) -> dict[str, bytes]:
-    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
-
-
 def test_locked_preview_matches_unlocked_preview_except_the_lock_restriction(tmp_path: Path) -> None:
     locked_root, open_root = tmp_path / "locked", tmp_path / "open"
     lock = {"u10-a": {"status": "approved", "placement_locked": True, "participants_locked": False, "approved_fingerprint": None}}
     _write(locked_root, _tournaments(), decisions_overrides=lock)
     _write(open_root, _tournaments())
-    date = search_tournament_moves(_service(open_root), season=SEASON, tournament_ids=["u10-a"])["candidates"][0]["date"]
     before = _tree_bytes(locked_root)
+    date = search_tournament_moves(_service(open_root), season=SEASON, tournament_ids=["u10-a"])["candidates"][0]["date"]
 
     locked = preview_canonical_operation(_service(locked_root), operation="move", season=SEASON, tournament_id="u10-a", date=date)
     plain = preview_canonical_operation(_service(open_root), operation="move", season=SEASON, tournament_id="u10-a", date=date)
@@ -110,9 +110,11 @@ def test_locked_preview_matches_unlocked_preview_except_the_lock_restriction(tmp
     assert sorted(locked["verdict"]["blockers"]) == sorted([*plain["verdict"]["blockers"], "would_require_unapprove_first"])
     assert locked["verdict"]["applicable"] is False
     assert locked["consequences"] == plain["consequences"]
+    # Only these differ legitimately: the lock metadata, and the canonical revision/fingerprints,
+    # which fold in the decisions file (locked fixture has a lock record, the open one does not).
     ignored = {"requires_unapprove", "placement_lock_label", "before_canonical_revision", "after_fingerprint", "before_fingerprint"}
     def strip(details: dict) -> dict:
-        return {k: v for k, v in details.items() if k not in ignored and k != "booked_fairness"}
+        return {k: v for k, v in details.items() if k not in ignored}
 
     assert strip(locked["details"]) == strip(plain["details"])
     assert locked["details"]["requires_unapprove"] is True
@@ -126,8 +128,9 @@ def test_locked_move_apply_still_refuses_and_dry_run_is_labelled(tmp_path: Path)
     overrides = {"u10-a": {"status": "approved", "placement_locked": True, "participants_locked": False, "approved_fingerprint": None}}
     _write(root, _tournaments(), decisions_overrides=overrides)
     service = _service(root)
-    date = search_tournament_moves(service, season=SEASON, tournament_ids=["u10-a"])["candidates"][0]["date"]
     before = _tree_bytes(root)
+    date = search_tournament_moves(service, season=SEASON, tournament_ids=["u10-a"])["candidates"][0]["date"]
+    assert _tree_bytes(root) == before
 
     dry = service.move_tournament(season=SEASON, tournament_id="u10-a", date=date, dry_run=True)
     assert dry["move_preview"]["placement_lock_label"] == "would require unapprove first"
@@ -454,3 +457,25 @@ def test_refused_move_preview_reports_booked_reality_as_unevaluated_without_rais
     assert consequences["booked_evaluated"] is False
     assert consequences["provisional"] is True
     assert consequences["affected_teams"] == []
+
+
+def test_truncated_search_without_a_safe_candidate_is_not_reported_as_exhaustive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = tmp_path / "season"
+    _write(root, _tournaments())
+    monkeypatch.setattr(move_search, "MAX_EVALUATED_CANDIDATES", 1)
+    real = move_search.preview_canonical_operation
+
+    def blocked(*args, **kwargs):
+        preview = real(*args, **kwargs)
+        preview["verdict"] = {**preview["verdict"], "applicable": False, "status": "blocked", "blockers": ["forced"]}
+        return preview
+
+    monkeypatch.setattr(move_search, "preview_canonical_operation", blocked)
+    result = search_tournament_moves(_service(root), season=SEASON, tournament_ids=["u10-a", "u10-b"])
+
+    assert result["truncated"] is True and result["safe_candidate_count"] == 0
+    assert result["no_applicable_reason"] == "none_applicable_within_evaluation_budget"
+
+    monkeypatch.setattr(move_search, "MAX_EVALUATED_CANDIDATES", 100)
+    full = search_tournament_moves(_service(root), season=SEASON, tournament_ids=["u10-a"])
+    assert full["complete"] is True and full["no_applicable_reason"] == "no_candidate_passes_gates"

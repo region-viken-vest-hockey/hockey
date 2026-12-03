@@ -149,9 +149,15 @@ def _shape_preview(result: Any, requested: str | None) -> dict[str, Any]:
     if not isinstance(verification, Mapping):
         raise _unexpected("missing verification_result")
     canonical_verdict = result.get("verdict")
-    if isinstance(canonical_verdict, Mapping) and canonical_verdict.get("status") == "blocked":
+    # A placement-locked tournament is previewed read-only, but apply refuses it:
+    # never present that preview as appliable.
+    locked_preview = bool(detail.get("requires_unapprove"))
+    if locked_preview or (isinstance(canonical_verdict, Mapping) and canonical_verdict.get("status") == "blocked"):
         # Canonical blocked envelope: hard verification failed. Reported, never appliable.
-        blockers = [str(b) for b in canonical_verdict.get("blockers") or []] or ["blocked"]
+        blockers = [str(b) for b in (canonical_verdict or {}).get("blockers") or []]
+        if locked_preview and "would_require_unapprove_first" not in blockers:
+            blockers.append("would_require_unapprove_first")
+        blockers = blockers or ["blocked"]
         return {"operation": "move_tournament", "revision": requested or "", "tournament_id": detail.get("tournament_id"),
                 "change_table": [], "after_fingerprint": None, "blockers": blockers,
                 "verdict": {"valid": False, "operational_acceptable": False,
