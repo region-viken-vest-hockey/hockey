@@ -16,21 +16,14 @@ from tournament_scheduler.season.state import (
 from tournament_scheduler.season.change_protections import (
     append_change_protections,
     build_move_protections,
-    protection_violations,
-)
-from tournament_scheduler.season.request_constraints import (
-    compare_request_constraint_violations,
 )
 from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
 )
-from tournament_scheduler.season.acceptability import (
-    check_operational_acceptability,
-    required_opt_in_flags,
-)
-from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
+from tournament_scheduler.season.acceptability import required_opt_in_flags
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 
+from .move_gates import MoveDiagnostics, evaluate_move_gates
 from .move_lock import locked_move_details
 from .single_operation_gate import refuse_on_verification
 from .shared import (
@@ -156,6 +149,7 @@ def move_tournament(
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
     expected_revision: str | None = None,
+    diagnostics: MoveDiagnostics | None = None,
 ) -> dict[str, Any]:
     """Apply or preview a bounded placement mutation to canonical state.
 
@@ -197,10 +191,12 @@ def move_tournament(
         problem=resolved_problem,
         allow_cross_half=allow_cross_half,
     )
-    if not move_result["changed"]:
-        return schedule
     moved_tournament = move_result["tournament"]
     original_placement = move_result["original_placement"]
+    if diagnostics is not None:
+        diagnostics.record_move(move_result)
+    if not move_result["changed"]:
+        return schedule
     original_tournament_fingerprint = move_result["original_fingerprint"]
 
     before_verification = (
@@ -219,21 +215,24 @@ def move_tournament(
         result, dry_run, season, schedule, "canonical mutation", "move_preview",
         {"tournament_id": tournament_id, **lock_details}
     )
-    if refusal is not None:
+    if refusal is not None and diagnostics is None:
         return refusal
-    operational_acceptability = check_operational_acceptability(
-        schedule.get("plan") or {},
-        before_verification,
-        plan,
-        result,
+    gates = evaluate_move_gates(
+        schedule=schedule,
+        decisions=decisions,
+        before_verification=before_verification,
+        plan=plan,
+        verification=result,
+        problem=resolved_problem,
         allow_manual_placement=allow_manual_placement,
         allow_host_confirmation=allow_host_confirmation,
+        diagnostics=diagnostics,
     )
-    reconcile_plan_derived_state(plan, result, problem=resolved_problem)
-    existing_protection_violations = protection_violations(plan, decisions)
-    constraint_comparison = compare_request_constraint_violations(
-        schedule.get("plan") or {}, plan, decisions
-    )
+    if refusal is not None:
+        return refusal
+    operational_acceptability = gates.operational
+    existing_protection_violations = gates.protection_violations
+    constraint_comparison = gates.constraints
 
     now = _now_iso()
     fingerprint = schedule_fingerprint(plan)

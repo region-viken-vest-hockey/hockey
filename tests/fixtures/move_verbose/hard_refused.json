@@ -1,0 +1,1327 @@
+{
+  "candidate_fingerprint": null,
+  "candidate_revision": null,
+  "change_cost": null,
+  "current_revision": "e9bc0a249cbf9a6d6fa3b8dd0285d81717ef8e30bb75ddda0c4c47143fcdc652",
+  "dry_run": true,
+  "move_preview": {
+    "tournament_id": "u10-a",
+    "verification_result": {
+      "booking_feasibility_warnings": [],
+      "calendar_interpretations_used": [],
+      "club_controlled_allocations_used": [],
+      "club_controlled_available_allocations_used": [],
+      "hosting_balance": [
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Alfa",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 1
+        },
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Bravo",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Charlie",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Delta",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Echo",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        }
+      ],
+      "hosting_balance_imbalances": [],
+      "input_constrained_shapes": [
+        {
+          "adaptation_reason": "registered_pool_too_small",
+          "age_group": "U10",
+          "configured_rounds": 5,
+          "effective_round_count": 5,
+          "effective_team_count": 5,
+          "input_constrained": true,
+          "normal_shape_feasible": false,
+          "parallel_game_capacity": 4,
+          "preferred_no_bye_team_count": 8,
+          "preferred_team_count": 8,
+          "reason": "registered_pool_too_small",
+          "registered_team_count": 5,
+          "tournament_id": "u10-a",
+          "unavoidable_bye_count": 5
+        },
+        {
+          "adaptation_reason": "registered_pool_too_small",
+          "age_group": "U10",
+          "configured_rounds": 5,
+          "effective_round_count": 5,
+          "effective_team_count": 5,
+          "input_constrained": true,
+          "normal_shape_feasible": false,
+          "parallel_game_capacity": 4,
+          "preferred_no_bye_team_count": 8,
+          "preferred_team_count": 8,
+          "reason": "registered_pool_too_small",
+          "registered_team_count": 5,
+          "tournament_id": "u10-b",
+          "unavoidable_bye_count": 5
+        }
+      ],
+      "manual_calendar_placements": [],
+      "manual_external_conflict_placements": [],
+      "manual_participation_placements": [],
+      "movable_allocations_used": [],
+      "ok": false,
+      "orphaned_approvals": [],
+      "participation_club_pool_shortfalls": [],
+      "participation_club_pools": [],
+      "participation_deviations": [],
+      "participation_metrics": {
+        "avoidable_deviation_count": 0,
+        "club_pool_count": 0,
+        "club_pool_intra_distribution_count": 0,
+        "club_pool_material_shortfall_count": 0,
+        "club_pool_minor_shortfall_count": 0,
+        "club_pool_over_target_count": 0,
+        "club_pool_single_team_deviation_count": 0,
+        "club_pool_unresolved_avoidable_deviation_count": 0,
+        "club_pool_unresolved_half_total_absolute_deviation": 0,
+        "club_pool_unresolved_max_team_half_deviation": 0,
+        "club_pool_unresolved_max_team_season_deviation": 0,
+        "club_pool_unresolved_season_total_absolute_deviation": 0,
+        "club_pool_unresolved_shortfall_count": 0,
+        "club_pool_unresolved_total_absolute_deviation": 0,
+        "club_share_deviation": 0.0,
+        "cross_half_compensation_opportunity_count": 0,
+        "deviation_count": 0,
+        "half_total_absolute_deviation": 0,
+        "has_half_split": false,
+        "max_team_half_deviation": 0,
+        "max_team_season_deviation": 0,
+        "operator_accepted_deviation_count": 0,
+        "proven_unavoidable_deviation_count": 0,
+        "search_exhausted_deviation_count": 0,
+        "season_total_absolute_deviation": 0,
+        "sibling_spread": 0,
+        "teams_exact_half_targets": 0,
+        "teams_exact_season_target": 0,
+        "teams_over_season_target": 0,
+        "teams_under_season_target": 0,
+        "teams_with_half_targets": 0,
+        "teams_with_season_target": 0
+      },
+      "publication_readiness": {
+        "publishable": false,
+        "reasons": [
+          {
+            "code": "hard_violations",
+            "count": 5
+          }
+        ],
+        "status": "INVALID"
+      },
+      "publishable": false,
+      "skipped": [],
+      "stale_approvals": [],
+      "unresolved_hosting_obligations": [
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Charlie",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-10",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        },
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Delta",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-10",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        },
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Echo",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-10",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        }
+      ],
+      "violation_classification": {
+        "acceptable": false,
+        "baseline_violations": [],
+        "blocking": [
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Alfa",
+              "Alfa 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Bravo",
+              "Bravo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Charlie",
+              "Charlie 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Delta",
+              "Delta 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Echo",
+              "Echo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          }
+        ],
+        "candidate_violations": [
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Alfa",
+              "Alfa 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Bravo",
+              "Bravo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Charlie",
+              "Charlie 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Delta",
+              "Delta 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Echo",
+              "Echo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          }
+        ],
+        "improved": [],
+        "introduced": [
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Alfa",
+              "Alfa 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Bravo",
+              "Bravo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Charlie",
+              "Charlie 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Delta",
+              "Delta 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Echo",
+              "Echo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          }
+        ],
+        "materially_modified": [],
+        "regressions": [
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Alfa",
+              "Alfa 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Bravo",
+              "Bravo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Charlie",
+              "Charlie 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Delta",
+              "Delta 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          },
+          {
+            "code": "duplicate_participation_same_date",
+            "date": "2026-10-10",
+            "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+            "rule_id": "team_unique_per_date",
+            "team": [
+              "Echo",
+              "Echo 1",
+              "U10"
+            ],
+            "tournament_ids": [
+              "u10-a",
+              "u10-b"
+            ]
+          }
+        ],
+        "resolved": [],
+        "unchanged_accepted": [],
+        "unchanged_unaccepted": [],
+        "worsened": []
+      },
+      "violations": [
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Alfa",
+            "Alfa 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Bravo",
+            "Bravo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Charlie",
+            "Charlie 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Delta",
+            "Delta 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Echo",
+            "Echo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        }
+      ],
+      "waived_violations": []
+    }
+  },
+  "season": "2026-2027",
+  "verdict": {
+    "applicable": false,
+    "blockers": [
+      "candidate fails hard verification: Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']; Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']; Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']; Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']; Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']"
+    ],
+    "checks": {},
+    "status": "blocked"
+  },
+  "verification_result": {
+    "booking_feasibility_warnings": [],
+    "calendar_interpretations_used": [],
+    "club_controlled_allocations_used": [],
+    "club_controlled_available_allocations_used": [],
+    "hosting_balance": [
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Alfa",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
+      },
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Bravo",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Charlie",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Delta",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Echo",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      }
+    ],
+    "hosting_balance_imbalances": [],
+    "input_constrained_shapes": [
+      {
+        "adaptation_reason": "registered_pool_too_small",
+        "age_group": "U10",
+        "configured_rounds": 5,
+        "effective_round_count": 5,
+        "effective_team_count": 5,
+        "input_constrained": true,
+        "normal_shape_feasible": false,
+        "parallel_game_capacity": 4,
+        "preferred_no_bye_team_count": 8,
+        "preferred_team_count": 8,
+        "reason": "registered_pool_too_small",
+        "registered_team_count": 5,
+        "tournament_id": "u10-a",
+        "unavoidable_bye_count": 5
+      },
+      {
+        "adaptation_reason": "registered_pool_too_small",
+        "age_group": "U10",
+        "configured_rounds": 5,
+        "effective_round_count": 5,
+        "effective_team_count": 5,
+        "input_constrained": true,
+        "normal_shape_feasible": false,
+        "parallel_game_capacity": 4,
+        "preferred_no_bye_team_count": 8,
+        "preferred_team_count": 8,
+        "reason": "registered_pool_too_small",
+        "registered_team_count": 5,
+        "tournament_id": "u10-b",
+        "unavoidable_bye_count": 5
+      }
+    ],
+    "manual_calendar_placements": [],
+    "manual_external_conflict_placements": [],
+    "manual_participation_placements": [],
+    "movable_allocations_used": [],
+    "ok": false,
+    "orphaned_approvals": [],
+    "participation_club_pool_shortfalls": [],
+    "participation_club_pools": [],
+    "participation_deviations": [],
+    "participation_metrics": {
+      "avoidable_deviation_count": 0,
+      "club_pool_count": 0,
+      "club_pool_intra_distribution_count": 0,
+      "club_pool_material_shortfall_count": 0,
+      "club_pool_minor_shortfall_count": 0,
+      "club_pool_over_target_count": 0,
+      "club_pool_single_team_deviation_count": 0,
+      "club_pool_unresolved_avoidable_deviation_count": 0,
+      "club_pool_unresolved_half_total_absolute_deviation": 0,
+      "club_pool_unresolved_max_team_half_deviation": 0,
+      "club_pool_unresolved_max_team_season_deviation": 0,
+      "club_pool_unresolved_season_total_absolute_deviation": 0,
+      "club_pool_unresolved_shortfall_count": 0,
+      "club_pool_unresolved_total_absolute_deviation": 0,
+      "club_share_deviation": 0.0,
+      "cross_half_compensation_opportunity_count": 0,
+      "deviation_count": 0,
+      "half_total_absolute_deviation": 0,
+      "has_half_split": false,
+      "max_team_half_deviation": 0,
+      "max_team_season_deviation": 0,
+      "operator_accepted_deviation_count": 0,
+      "proven_unavoidable_deviation_count": 0,
+      "search_exhausted_deviation_count": 0,
+      "season_total_absolute_deviation": 0,
+      "sibling_spread": 0,
+      "teams_exact_half_targets": 0,
+      "teams_exact_season_target": 0,
+      "teams_over_season_target": 0,
+      "teams_under_season_target": 0,
+      "teams_with_half_targets": 0,
+      "teams_with_season_target": 0
+    },
+    "publication_readiness": {
+      "publishable": false,
+      "reasons": [
+        {
+          "code": "hard_violations",
+          "count": 5
+        }
+      ],
+      "status": "INVALID"
+    },
+    "publishable": false,
+    "skipped": [],
+    "stale_approvals": [],
+    "unresolved_hosting_obligations": [
+      {
+        "age_group": "U10",
+        "candidate_reallocation_slots": [],
+        "club": "Charlie",
+        "same_age_reallocation_candidates": [
+          {
+            "arena": "Bravo Arena",
+            "date": "2026-10-10",
+            "host_club": "Bravo",
+            "tournament_id": "u10-b"
+          },
+          {
+            "arena": "Alfa Arena",
+            "date": "2026-10-10",
+            "host_club": "Alfa",
+            "tournament_id": "u10-a"
+          }
+        ]
+      },
+      {
+        "age_group": "U10",
+        "candidate_reallocation_slots": [],
+        "club": "Delta",
+        "same_age_reallocation_candidates": [
+          {
+            "arena": "Bravo Arena",
+            "date": "2026-10-10",
+            "host_club": "Bravo",
+            "tournament_id": "u10-b"
+          },
+          {
+            "arena": "Alfa Arena",
+            "date": "2026-10-10",
+            "host_club": "Alfa",
+            "tournament_id": "u10-a"
+          }
+        ]
+      },
+      {
+        "age_group": "U10",
+        "candidate_reallocation_slots": [],
+        "club": "Echo",
+        "same_age_reallocation_candidates": [
+          {
+            "arena": "Bravo Arena",
+            "date": "2026-10-10",
+            "host_club": "Bravo",
+            "tournament_id": "u10-b"
+          },
+          {
+            "arena": "Alfa Arena",
+            "date": "2026-10-10",
+            "host_club": "Alfa",
+            "tournament_id": "u10-a"
+          }
+        ]
+      }
+    ],
+    "violation_classification": {
+      "acceptable": false,
+      "baseline_violations": [],
+      "blocking": [
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Alfa",
+            "Alfa 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Bravo",
+            "Bravo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Charlie",
+            "Charlie 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Delta",
+            "Delta 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Echo",
+            "Echo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        }
+      ],
+      "candidate_violations": [
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Alfa",
+            "Alfa 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Bravo",
+            "Bravo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Charlie",
+            "Charlie 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Delta",
+            "Delta 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Echo",
+            "Echo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        }
+      ],
+      "improved": [],
+      "introduced": [
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Alfa",
+            "Alfa 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Bravo",
+            "Bravo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Charlie",
+            "Charlie 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Delta",
+            "Delta 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Echo",
+            "Echo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        }
+      ],
+      "materially_modified": [],
+      "regressions": [
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Alfa",
+            "Alfa 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Bravo",
+            "Bravo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Charlie",
+            "Charlie 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Delta",
+            "Delta 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        },
+        {
+          "code": "duplicate_participation_same_date",
+          "date": "2026-10-10",
+          "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+          "rule_id": "team_unique_per_date",
+          "team": [
+            "Echo",
+            "Echo 1",
+            "U10"
+          ],
+          "tournament_ids": [
+            "u10-a",
+            "u10-b"
+          ]
+        }
+      ],
+      "resolved": [],
+      "unchanged_accepted": [],
+      "unchanged_unaccepted": [],
+      "worsened": []
+    },
+    "violations": [
+      {
+        "code": "duplicate_participation_same_date",
+        "date": "2026-10-10",
+        "message": "Team 'Alfa 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+        "rule_id": "team_unique_per_date",
+        "team": [
+          "Alfa",
+          "Alfa 1",
+          "U10"
+        ],
+        "tournament_ids": [
+          "u10-a",
+          "u10-b"
+        ]
+      },
+      {
+        "code": "duplicate_participation_same_date",
+        "date": "2026-10-10",
+        "message": "Team 'Bravo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+        "rule_id": "team_unique_per_date",
+        "team": [
+          "Bravo",
+          "Bravo 1",
+          "U10"
+        ],
+        "tournament_ids": [
+          "u10-a",
+          "u10-b"
+        ]
+      },
+      {
+        "code": "duplicate_participation_same_date",
+        "date": "2026-10-10",
+        "message": "Team 'Charlie 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+        "rule_id": "team_unique_per_date",
+        "team": [
+          "Charlie",
+          "Charlie 1",
+          "U10"
+        ],
+        "tournament_ids": [
+          "u10-a",
+          "u10-b"
+        ]
+      },
+      {
+        "code": "duplicate_participation_same_date",
+        "date": "2026-10-10",
+        "message": "Team 'Delta 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+        "rule_id": "team_unique_per_date",
+        "team": [
+          "Delta",
+          "Delta 1",
+          "U10"
+        ],
+        "tournament_ids": [
+          "u10-a",
+          "u10-b"
+        ]
+      },
+      {
+        "code": "duplicate_participation_same_date",
+        "date": "2026-10-10",
+        "message": "Team 'Echo 1' is scheduled in 2 tournaments on 2026-10-10: ['u10-a', 'u10-b']",
+        "rule_id": "team_unique_per_date",
+        "team": [
+          "Echo",
+          "Echo 1",
+          "U10"
+        ],
+        "tournament_ids": [
+          "u10-a",
+          "u10-b"
+        ]
+      }
+    ],
+    "waived_violations": []
+  }
+}
