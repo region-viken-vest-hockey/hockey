@@ -155,9 +155,15 @@ def _cmd_season_inspect_tournament(args: argparse.Namespace) -> int:
         print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         if result:
+            from .booking_status_text import _row_lines
+
             _console.print(f"[green]✓[/green] Inspection for tournament {args.tournament_id} in season {args.season}:")
             for key, value in result.items():
-                _console.print(f"  {key}: {value}")
+                if key == "booking" and isinstance(value, dict):
+                    for line in _row_lines(value):
+                        _console.print(line, markup=False)
+                else:
+                    _console.print(f"  {key}: {value}")
         else:
             _console.print(f"[yellow]⚠[/yellow] No inspection data found for tournament {args.tournament_id}")
     return 0

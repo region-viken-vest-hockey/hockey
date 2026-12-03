@@ -184,6 +184,7 @@ through the facade.
 | Cancellation authority release | `booking_cancellation` |
 | Exact accepted interval classification; authority projection and floor findings | `accepted_interval_evidence`, `booking_authority_projection` |
 | Observation records, freshness and effective calendar status | `calendar_observations` |
+| Advisory per-source scrape age (not booking validity) | `evidence_freshness` |
 | Rejected source evidence retention and unresolved records | `rejected_booking_evidence` |
 | One booking-status row; aggregate status/history | `booking_status_row`, `booking_status_report` |
 | Manual work queue; club-source interpretation/overlap report | `manual_booking_queue`, `club_source_projection` |
@@ -194,7 +195,11 @@ The read models compose evidence/authority facts without persisting decisions or
 changing placements. Source coverage is not event identity; accepted evidence is
 not publication authority. The application/store still owns revision binding and
 atomic persistence. Projection characterization, canonical application integration
-and booking-package dependency tests guard these boundaries.
+and booking-package dependency tests guard these boundaries. The canonical application
+`canonical_season/calendars/status.py` adds revision-bound per-source provenance and
+attention explanations to the shared booking report consumed by inspection and the
+CLI; `pipeline/source_health_scope.py` owns configured-source inventory for pipeline
+health, independently of canonical evidence.
 
 Recorded exceptions: `publication/` still reaches outward for a few existing dependencies, tracked for follow-up rather than enforced by the locality guard: `pipeline/fingerprints` (stable payload hashing), `html` (the cancelled-tournaments filename constant), `hosting` and `season` helpers, and, lazily, `application/canonical_season/store_facade` (booking status and decision loads in `scope`). The publication-lifecycle orchestration that imports the canonical season store stays in `pipeline/publication_lifecycle`.
 

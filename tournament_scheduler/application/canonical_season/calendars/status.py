@@ -1,0 +1,79 @@
+"""Revision-bound booking report with canonical (not pipeline-cache) provenance."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from tournament_scheduler.booking.calendar_bookings import booking_status_report as build_report
+from tournament_scheduler.booking.calendar_evidence import _club_fabricated_interval_signal
+from tournament_scheduler.booking.evidence_freshness import evidence_freshness
+from tournament_scheduler.clubs.registry import club_for_source_name
+from tournament_scheduler.season.state import canonical_state_revision
+
+from ..shared import _resolve_plan_problem
+
+
+def _source_rows(context: Mapping[str, Any], club: str) -> list[dict[str, Any]]:
+    evidence = context.get("calendar_evidence") or {}
+    policy = evidence.get("source_policy") or context.get("source_policy") or {}
+    sources = evidence.get("sources") or []
+    configured = policy.get("sources") or sources
+    rows = []
+    for source in configured:
+        name = str(source.get("name") or "")
+        if (source.get("club") or club_for_source_name(name) or name) != club:
+            continue
+        # Full identity matters: two configured rows may share a source name.
+        observed = next((item for item in sources if all(
+            str(item.get(key) or "") == str(source.get(key) or "")
+            for key in ("name", "type", "url")
+        )), {})
+        rows.append({
+            "name": name, "type": source.get("type"), "url": source.get("url"),
+            "in_canonical_evidence": bool(observed),
+            **evidence_freshness(observed.get("fetched_at")),
+        })
+    return rows
+
+
+def _attention(row: Mapping[str, Any], problem: Mapping[str, Any], club: str) -> list[str]:
+    messages = []
+    status = (problem.get("club_calendar_status") or {}).get(club, "missing")
+    if status != "known":
+        messages.append(f"Calendar source status: {status}; not proof of absence")
+    fabricated = _club_fabricated_interval_signal(problem, club)
+    if fabricated:
+        messages.append(f"Untrusted normalized calendar evidence: {fabricated}")
+    detail = (problem.get("club_source_integrity_details") or {}).get(club) or {}
+    messages.extend(str(reason) for reason in detail.get("reasons") or [])
+    if row.get("calendar_covers_window") is False:
+        messages.append("Calendar does not cover this tournament window; not proof of absence")
+    reasons = set(row.get("stale_reasons") or []) | set(row.get("follow_up_reasons") or [])
+    if "calendar_evidence_changed" in reasons:
+        record = row.get("calendar_evidence") or row.get("evidence") or {}
+        cause = "recorded event is no longer present" if record.get("event_fingerprint") else "no event identity was recorded"
+        messages.append(f"Calendar evidence changed since the recorded check: {cause}")
+    return messages
+
+
+def booking_status_report(service, *, season: str, problem: dict[str, Any] | None = None, host_club: str | None = None) -> dict[str, Any]:
+    snapshot = service.load(season)
+    resolved = _resolve_plan_problem(snapshot.schedule, problem, snapshot.decisions) or {}
+    report = build_report(problem=resolved, plan=snapshot.schedule.get("plan") or {}, decisions=snapshot.decisions, host_club=host_club)
+    context = snapshot.schedule.get("verification_context") or {}
+    for row in report["tournaments"]:
+        club = str(row.get("host_club") or "")
+        row["calendar_sources"] = _source_rows(context, club)
+        row["calendar_attention"] = _attention(row, resolved, club)
+        if not row["calendar_sources"]:
+            row["calendar_attention"].append("Canonical per-source scrape provenance is unavailable (age unknown)")
+        for source in row["calendar_sources"]:
+            if not source["in_canonical_evidence"]:
+                row["calendar_attention"].append(f"{source['name']}: configured source missing from canonical snapshot")
+            if source["freshness_reason"] != "fresh":
+                row["calendar_attention"].append(f"{source['name']}: {source['freshness_reason']}")
+        # Advisory freshness does not invalidate accepted authority or alter the
+        # domain needs_attention counts/audit buckets and publication policy.
+    report["season"] = season
+    report["canonical_state_revision"] = canonical_state_revision(snapshot.schedule, snapshot.decisions)
+    return report
