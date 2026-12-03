@@ -12,6 +12,7 @@
   },
   "workerInstructions": [
     "Follow AGENTS.md and the shared RVV skills and docs it routes to; load only what the task needs.",
+    "Follow the Context hygiene section of .agents/commands/implement-issue.md: one issue per session, large output to a scratch file, focused tests before the fast gate.",
     "Do not refactor SeasonPlanner, Stage 3 or initial-planning algorithms while solving a maintenance task, and never invoke planner search or replanning to make a maintenance mutation pass."
   ],
   "protectedDomains": [
