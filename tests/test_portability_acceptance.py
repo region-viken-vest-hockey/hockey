@@ -14,18 +14,11 @@ capabilities, corrupt snapshots, and path traversal.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
-import shutil
 import subprocess
 import sys
-import tempfile
-import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
-from unittest.mock import patch
 
 import openpyxl
 import pytest
@@ -41,17 +34,12 @@ from tournament_scheduler.application.ports.ice_time import (
     AllocationWindow,
     AssertionTrust,
     Completeness,
-    ConflictKind,
     IceTimeSourcePort,
     ObservedCalendarEvent,
     SourceCoverage,
     SourceScope,
-    WindowKind,
 )
 from tournament_scheduler.application.ports.season_input import (
-    DiagnosticCode,
-    InputDiagnostic,
-    NormalizedSeasonInput,
     SeasonInputError,
     SeasonInputPort,
 )
@@ -66,33 +54,21 @@ from tournament_scheduler.application.ports.formats import (
     formatter_capabilities,
 )
 from tournament_scheduler.application.ports.destinations import (
-    DestinationAdapter,
-    DestinationKind,
-    WriteArtifact,
-    WriteResult,
     local_capabilities,
 )
 from tournament_scheduler.application.ports.export_request import (
     ExportArtifact,
     ExportBundle,
-    ExportRequest,
-    ExportManifest,
-    Format as ExportFormat,
     export_capabilities,
-    manifest_from_request,
 )
 from tournament_scheduler.application.input_composition import (
     Absence,
     FactOrigin,
-    Readiness,
     compose_planning_evidence,
     origin_of,
 )
-from tournament_scheduler.application.ports.formats import validate_format
 from tournament_scheduler.input_adapters import (
     LocalBundleAdapter,
-    WorkbookSeasonInputAdapter,
-    to_legacy_config,
 )
 from tournament_scheduler.infrastructure.local_canonical_season_store import (
     LocalCanonicalSeasonStore,
@@ -103,12 +79,6 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     CanonicalSeasonSnapshot,
 )
 from tournament_scheduler.season.state import compute_canonical_state_revision
-from tournament_scheduler.infrastructure.git_canonical_season_store import (
-    GitCanonicalSeasonStore,
-)
-from tournament_scheduler.infrastructure.legacy_canonical_season_store import (
-    LegacyCanonicalSeasonStore,
-)
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     LAYOUT_MONOLITHIC,
     LAYOUT_PARTITIONED,
@@ -273,7 +243,7 @@ class TestGitFreeFixture:
         monkeypatch.delenv("GITHUB_TOKEN", raising=False)
         monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
         monkeypatch.delenv("GIT_DIR", raising=False)
-        monkeypatch.setenv("PATH", "/usr/bin:/bin")  # No git in PATH
+        monkeypatch.setenv("PATH", "")  # Git is genuinely unavailable
 
         # Create local bundle
         bundle_dir = tmp_path / "season-input"
@@ -834,7 +804,6 @@ class TestAdversarialScenarios:
 
     def test_invalid_source_rejected(self, tmp_path: Path) -> None:
         """Invalid ice-time source is rejected with typed error."""
-        from tournament_scheduler.application.input_composition import compose_planning_evidence
 
         season_input = LocalBundleAdapter(_make_local_bundle(tmp_path / "bundle"), clock=clock).read()
 
@@ -851,10 +820,6 @@ class TestAdversarialScenarios:
 
     def test_missing_partial_coverage_not_confirmed(self, tmp_path: Path) -> None:
         """Missing or partial coverage is NOT confirmed absent."""
-        from tournament_scheduler.application.input_composition import (
-            Absence,
-            compose_planning_evidence,
-        )
 
         season_input = LocalBundleAdapter(_make_local_bundle(tmp_path / "bundle"), clock=clock).read()
         scope = SourceScope("hall1", NOW, NOW + timedelta(days=7))
@@ -974,10 +939,10 @@ class TestAdversarialScenarios:
         store.write(snapshot, require_absent=True)
 
         # Corrupt the revision snapshot
-        rev_dir = Path(config.data_root) / "revisions" / "2026-2027"
-        if rev_dir.exists():
-            for rev_file in rev_dir.glob("*.json"):
-                rev_file.write_text("corrupted", encoding="utf-8")
+        from tournament_scheduler.infrastructure.local_store_support import _revision_snapshot_path
+        rev_file = _revision_snapshot_path(config, "2026-2027", revision)
+        assert rev_file.is_file()
+        rev_file.write_text("corrupted", encoding="utf-8")
 
         # Load at revision should fail gracefully
         loaded = store.load_at_revision("2026-2027", revision)
@@ -1059,10 +1024,6 @@ class TestManualFirstIceSources:
 
     def test_manual_assertions_are_operator_supplied(self, tmp_path: Path) -> None:
         """Manual booking assertions are marked as OPERATOR_SUPPLIED."""
-        from tournament_scheduler.application.input_composition import (
-            FactOrigin,
-            origin_of,
-        )
 
         bundle_data = {
             "start_date": "2026-09-01",
@@ -1086,11 +1047,6 @@ class TestManualFirstIceSources:
 
     def test_source_backed_evidence_distinguished(self, tmp_path: Path) -> None:
         """Live/file source evidence is distinguished from operator facts."""
-        from tournament_scheduler.application.input_composition import (
-            FactOrigin,
-            origin_of,
-            compose_planning_evidence,
-        )
 
         season_input = LocalBundleAdapter(_make_local_bundle(tmp_path / "bundle"), clock=clock).read()
 

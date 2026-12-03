@@ -1,0 +1,208 @@
+"""Real Git-free flow for the portability gate: bundle -> Stage 3 plan -> local canonical store.
+
+Unlike the synthetic-snapshot tests in ``test_portability_acceptance.py`` this drives
+the production planner, promotion and canonical mutation services against the local
+store, in an empty working directory with no Git on PATH and no GitHub credentials.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.application.ports.common import PortError
+from tournament_scheduler.application.ports.store_config import LocalStoreConfig
+from tournament_scheduler.input_adapters import LocalBundleAdapter, to_legacy_config
+from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonSnapshot
+from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore
+from tournament_scheduler.pipeline.stage3_planning import run as run_stage3
+from tournament_scheduler.pipeline.state import PipelineState
+from tournament_scheduler.season.state import canonical_state_revision
+from tournament_scheduler.testing.reviewed_export import write_reviewed_stage4_export
+
+NOW = datetime(2026, 8, 1, 12, tzinfo=timezone.utc)
+CLUBS = ["Kongsberg", "Skien", "Ringerike", "Tønsberg", "Frisk Asker", "Jar", "Sandefjord Penguins"]
+
+
+def _bundle(root: Path) -> Path:
+    root.mkdir()
+    (root / "settings.csv").write_text(
+        "felt,verdi\nstart_date,2026-09-01\nend_date,2027-03-31\nmax_hosting_days_per_month,4\n")
+    (root / "age_groups.csv").write_text(
+        "age_group,parallel_games,ice_time_minutes,deltakelser_per_lag_før_jul\nU10,2,120,2\n")
+    (root / "teams.csv").write_text("club,label,age_group\n" + "".join(f"{c},{c} U10A,U10\n" for c in CLUBS))
+    return root
+
+
+@pytest.fixture
+def isolated(tmp_path, monkeypatch):
+    """Empty non-Git cwd, no Git on PATH, no GitHub credentials, no repository season root."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setenv("PATH", "")
+    for name in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_REPOSITORY", "GIT_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("RVV_SEASON_ROOT", raising=False)
+    assert not (work / "input.xlsx").exists() and not (work / "season").exists()
+    return work
+
+
+def _planned_store(work: Path):
+    bundle = _bundle(work / "bundle")
+    config = to_legacy_config(LocalBundleAdapter(bundle, clock=lambda: NOW).read())
+    state = PipelineState(work / ".pipeline")
+    plan = run_stage3(config, {}, state, datetime(2026, 9, 1), datetime(2027, 3, 31), today=date(2026, 8, 1))
+    assert plan["plan"]["tournaments"], "the production planner must produce tournaments from the bundle"
+    write_reviewed_stage4_export(state)
+    store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=work / "store"))
+    service = CanonicalSeasonService(store, write_gate=lambda: None)
+    schedule, decisions = service.promote(work_dir=work / ".pipeline", actor="planner")
+    return store, service, schedule["season"], schedule, decisions
+
+
+def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
+    store, service, season, schedule, decisions = _planned_store(isolated)
+    revision = store.revision(season)
+    assert revision == canonical_state_revision(schedule, decisions)
+    tournaments = schedule["plan"]["tournaments"]
+    assert not (isolated / "season").exists()  # nothing fell back to the repository layout
+
+    # Inspect through the read-only application projection.
+    report = service.approval_report(season)
+    assert report["season"] == season
+
+    # Approve: a safe edit that must survive later revisions and the restart.
+    target = tournaments[0]["id"]
+    service.approve_tournament(season=season, tournament_id=target, actor="planner", placement_locked=False)
+    approved_revision = store.revision(season)
+    assert approved_revision != revision
+
+    # Dry-run is a no-write preview; the apply must be bound to the revision it previewed.
+    before = store.load(season)
+    other = tournaments[1]
+    preview = None
+    for day in ("2026-10-24", "2026-11-14", "2026-11-28", "2027-01-23", "2027-02-13"):
+        try:
+            preview = service.move_tournament(season=season, tournament_id=other["id"], date=day,
+                                              actor="planner", dry_run=True,
+                                              expected_revision=approved_revision)
+            break
+        except Exception:
+            continue
+    assert preview is not None, "no verified move candidate found for the planned season"
+    assert store.revision(season) == approved_revision
+    assert store.load(season).schedule == before.schedule
+
+    # Restart: a fresh store/service sees the identical aggregate, revision and history.
+    reopened = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
+    assert reopened.revision(season) == approved_revision
+    assert reopened.load(season).decisions["decisions"][target]["status"] == "approved"
+    assert approved_revision in reopened.list_revisions(season)
+    assert revision in reopened.list_revisions(season)
+
+
+def test_stale_expected_revision_is_rejected_without_writing(isolated):
+    store, service, season, _, _ = _planned_store(isolated)
+    current = store.revision(season)
+    snapshot = store.load(season)
+    with pytest.raises(PortError) as exc:
+        store.write(snapshot, expected_revision="not-the-current-revision")
+    assert exc.value.code.value == "revision_conflict"
+    assert store.revision(season) == current
+
+
+def test_crash_after_install_is_reported_committed_and_state_reloads(isolated, monkeypatch):
+    from tournament_scheduler.infrastructure.canonical_season_store import CanonicalCommitDurabilityError
+    store, service, season, schedule, decisions = _planned_store(isolated)
+    revision = store.revision(season)
+    changed = json.loads(json.dumps(decisions))
+    changed["decisions"][schedule["plan"]["tournaments"][0]["id"]]["note"] = "crash probe"
+    snapshot = CanonicalSeasonSnapshot(season=season, schedule=schedule, decisions=changed)
+
+    def crash(*_a, **_k):
+        raise OSError("simulated crash while finalizing history")
+
+    monkeypatch.setattr(store, "_record_revision_snapshot", crash)
+    with pytest.raises(CanonicalCommitDurabilityError):
+        store.write(snapshot, expected_revision=revision)
+    monkeypatch.undo()
+    # Installed state is authoritative and complete; a fresh process loads it unharmed.
+    reopened = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
+    loaded = reopened.load(season)
+    assert loaded.decisions["decisions"][schedule["plan"]["tournaments"][0]["id"]]["note"] == "crash probe"
+    assert not list((isolated / "store").glob("*.tmp")) and not list((isolated / "store").glob(".*.tmp"))
+
+
+@pytest.mark.parametrize("season", ["../escape", "a/b", "..", "", "c:\\x", "/abs"])
+def test_path_traversal_is_rejected_for_every_store_operation(isolated, season):
+    store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
+    snapshot = CanonicalSeasonSnapshot(season=season, schedule={"schema_version": 1}, decisions={"schema_version": 1})
+    for call in (lambda: store.load(season), lambda: store.has_state(season),
+                 lambda: store.write(snapshot, require_absent=True),
+                 lambda: store.list_revisions(season), lambda: store.acquire_lock(season, timeout=0)):
+        with pytest.raises(PortError):
+            call()
+    assert not (isolated / "escape").exists() and sorted(p.name for p in isolated.iterdir()) == ["store"]
+
+
+def test_simultaneous_processes_cannot_both_hold_the_writer_lease(isolated):
+    store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
+    assert store.acquire_lock("2026-2027", timeout=0)
+    try:
+        code = (
+            "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
+            "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
+            "import sys\n"
+            f"s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root={str(isolated / 'store')!r}))\n"
+            "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
+        )
+        repo = Path(__file__).resolve().parents[1]
+        env = {"PATH": "", "PYTHONPATH": str(repo)}
+        held = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated)
+        assert held.returncode == 3  # the second process was refused, not queued silently
+    finally:
+        store.release_lock("2026-2027")
+    free = subprocess.run([os.sys.executable, "-c", code], env={"PATH": "", "PYTHONPATH": str(repo)}, cwd=isolated)
+    assert free.returncode == 0
+
+
+def test_corrupt_manifest_and_wrong_version_snapshot_fail_closed(isolated):
+    store, _, season, _, _ = _planned_store(isolated)
+    revision = store.revision(season)
+    from tournament_scheduler.infrastructure.local_store_support import _revision_snapshot_path
+    config = store.config
+    _revision_snapshot_path(config, season, revision).write_text("{not json")
+    assert store.load_at_revision(season, revision) is None  # history corruption is never served
+    manifest = Path(config.data_root) / "store_manifest.json"
+    data = json.loads(manifest.read_text())
+    data["schema_version"] = 99
+    manifest.write_text(json.dumps(data))
+    with pytest.raises(PortError) as exc:
+        LocalCanonicalSeasonStore(config)
+    assert exc.value.code.value == "schema_incompatible"
+    assert json.loads(manifest.read_text())["schema_version"] == 99  # never silently rewritten
+
+
+def test_manual_source_store_and_instance_lock_are_portable(isolated, monkeypatch):
+    """Locking uses the shared portable primitive, not an unconditional POSIX-only import."""
+    import tournament_scheduler.infrastructure.ice_time.manual as manual
+    import tournament_scheduler.local_api.instance as instance
+    for module in (manual, instance):
+        assert not hasattr(module, "fcntl")
+    inst = instance.WorkspaceInstance(isolated)
+    inst.acquire()
+    with pytest.raises(instance.InstanceRunningError):
+        instance.WorkspaceInstance(isolated).acquire()
+    inst.publish(1234, "tok")
+    assert inst.bootstrap_file.read_text() == "tok"
+    inst.release()
+    again = instance.WorkspaceInstance(isolated)
+    again.acquire()
+    again.release()

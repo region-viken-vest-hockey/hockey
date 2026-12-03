@@ -1,6 +1,6 @@
 """Single-instance protection for one workspace, with clean shutdown.
 
-An exclusive ``flock`` on a lock file in the workspace's private state directory
+An exclusive process lock on a file in the workspace's private state directory
 is the whole mechanism: the kernel drops it when the process dies, so a crash
 never leaves a stale lock that blocks the next start. The lock file records only
 the port (never a token).
@@ -8,10 +8,11 @@ the port (never a token).
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 from pathlib import Path
+
+from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
 
 STATE_DIR = ".operate"
 
@@ -31,13 +32,10 @@ class WorkspaceInstance:
 
     def acquire(self) -> None:
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        fh = open(self.state_dir / "instance.lock", "a+")
-        try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            fh.close()
-            raise InstanceRunningError(f"another operate instance already runs on {self.state_dir.parent}") from None
-        self._fh = fh
+        fd = acquire_fd(self.state_dir / "instance.lock", timeout=0)
+        if fd is None:
+            raise InstanceRunningError(f"another operate instance already runs on {self.state_dir.parent}")
+        self._fh = os.fdopen(fd, "r+", closefd=False)
 
     def publish(self, port: int, bootstrap_token: str) -> None:
         """Record the port and a 0600 bootstrap file for the local launcher only."""
@@ -51,7 +49,7 @@ class WorkspaceInstance:
         tmp = path.with_name(path.name + ".tmp")
         tmp.unlink(missing_ok=True)
         try:
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
             with os.fdopen(fd, "w") as out:
                 out.write(bootstrap_token)
             os.replace(tmp, path)  # atomic: a reader never sees a partial or wrong-mode token file
@@ -63,6 +61,7 @@ class WorkspaceInstance:
         self.bootstrap_file.unlink(missing_ok=True)
         self.bootstrap_file.with_name(self.bootstrap_file.name + ".tmp").unlink(missing_ok=True)
         if self._fh is not None:
-            fcntl.flock(self._fh, fcntl.LOCK_UN)
+            fd = self._fh.fileno()
             self._fh.close()
             self._fh = None
+            release_fd(fd)
