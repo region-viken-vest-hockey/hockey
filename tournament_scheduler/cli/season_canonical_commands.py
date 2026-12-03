@@ -40,7 +40,10 @@ def _verification_problem(args: argparse.Namespace) -> dict | None:
 def _cmd_season_move(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season move`` — move one tournament to a new date/arena/host/time."""
     from ..application.canonical_season.store_facade import move_tournament
+    from .season_move_dry_run import print_move_dry_run_summary
 
+    if args.dry_run and not args.verbose:
+        return print_move_dry_run_summary(args, problem=_verification_problem(args))
     result = move_tournament(
         season=args.season,
         tournament_id=args.tournament_id,
@@ -59,19 +62,6 @@ def _cmd_season_move(args: argparse.Namespace) -> int:
         allow_host_confirmation=args.allow_host_confirmation,
         expected_revision=args.expected_revision,
     )
-    if args.dry_run and not getattr(args, "verbose", False):
-        from ..application.canonical_season.move_summary import (
-            render_move_summary_lines,
-            summarize_move_dry_run,
-        )
-
-        summary = summarize_move_dry_run(result, season=args.season, tournament_id=args.tournament_id)
-        if args.json:
-            _emit_json(summary)
-        else:
-            for line in render_move_summary_lines(summary):
-                print(line)
-        return 0
     if args.json:
         _emit_json(result)
     else:

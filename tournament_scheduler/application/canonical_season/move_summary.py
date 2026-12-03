@@ -1,10 +1,16 @@
 """Compact operator projection of a ``season move --dry-run`` result.
 
 The service dry-run returns the whole candidate schedule plus whole-season
-verification metrics. The operator needs the answer: is the move applicable,
-which gates block it, what the candidate changes relative to the baseline, and
-where the tournament goes. The verdict is read through the shared consequence
-contract so it matches ``season preview``; this module owns no rule.
+verification metrics (kept for ``--verbose``). The operator needs the answer:
+is the move applicable, which gates block it and why, what the candidate
+changes relative to the baseline, and where the tournament goes.
+
+This module projects policy decisions; it owns no rule. The gate verdict comes
+from the shared consequence contract (so it matches ``season preview``), the
+gate evidence from :mod:`.move_gates` (the same evaluation apply uses), and the
+violation buckets from the authoritative baseline classification. Violations
+keep their structured identity here; only the text renderer turns them into
+sentences.
 """
 
 from __future__ import annotations
@@ -12,47 +18,87 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from .consequence_contract import build_preview
+from .move_gates import MoveDiagnostics
+from .placements import move_tournament
 
 MOVE_SUMMARY_CONTRACT = "canonical-move-dry-run/1"
 STATUS_NO_CHANGE = "no_change"
-_PLACEMENT_FIELDS = ("date", "arena", "host_club", "start_time")
+_HARD_VERIFICATION_PREFIX = "candidate fails hard verification"
+# Blocking buckets of the baseline classification, in its own order.
+_BLOCKING_BUCKETS = ("introduced", "worsened", "materially_modified", "unchanged_unaccepted", "improved")
 
 
-def summarize_move_dry_run(result: Mapping[str, Any], *, season: str, tournament_id: str) -> dict[str, Any]:
-    """Return the small, stable default projection of one move dry-run result."""
+def summarize_move_dry_run(service, *, season: str, tournament_id: str, **move_arguments: Any) -> dict[str, Any]:
+    """Run the move as a read-only dry-run and return its compact summary."""
+
+    diagnostics = MoveDiagnostics()
+    result = move_tournament(
+        service,
+        season=season,
+        tournament_id=tournament_id,
+        dry_run=True,
+        diagnostics=diagnostics,
+        **move_arguments,
+    )
+    return project_move_summary(result, diagnostics, season=season, tournament_id=tournament_id)
+
+
+def project_move_summary(
+    result: Mapping[str, Any],
+    diagnostics: MoveDiagnostics,
+    *,
+    season: str,
+    tournament_id: str,
+) -> dict[str, Any]:
+    """Project one dry-run result plus its diagnostics into the compact contract."""
+
+    base = {
+        "contract": MOVE_SUMMARY_CONTRACT,
+        "season": season,
+        "tournament_id": tournament_id,
+        "dry_run": True,
+        "placement": {"before": diagnostics.old_placement, "after": diagnostics.new_placement},
+    }
+    if not diagnostics.changed:
+        return {
+            **base,
+            "verdict": {"status": STATUS_NO_CHANGE, "applicable": False, "blockers": [], "checks": {}, "not_evaluated": []},
+            "reasons": [],
+            "violations": _violations({}),
+            "candidate_fingerprint": None,
+        }
 
     details = dict(result.get("move_preview") or {})
-    if not details:
-        return {
-            "contract": MOVE_SUMMARY_CONTRACT,
-            "season": season,
-            "tournament_id": tournament_id,
-            "dry_run": True,
-            "verdict": {
-                "status": STATUS_NO_CHANGE,
-                "applicable": False,
-                "blockers": [],
-                "checks": {},
-                "not_evaluated": [],
-            },
-            "violations": {"new": [], "worsened": [], "resolved": []},
-            "placement": {"before": None, "after": None},
-            "candidate_fingerprint": None,
+    gates = diagnostics.gates
+    if gates is not None:
+        details.update(
+            operational_acceptability=gates.operational,
+            existing_change_protection_violations=gates.protection_violations,
+            change_protection_acceptable=not gates.protection_violations,
+            request_constraint_regressions=gates.constraints["regressions"],
+            request_constraint_acceptable=gates.constraints["acceptable"],
+        )
+    raw = {**result, "move_preview": details}
+    reported = result.get("verdict")
+    if gates is not None and isinstance(reported, Mapping):
+        # The legacy refusal folds every hard violation into one joined sentence;
+        # the gate checks and reasons below replace it.
+        raw["verdict"] = {
+            **reported,
+            "blockers": [b for b in reported.get("blockers") or [] if not str(b).startswith(_HARD_VERIFICATION_PREFIX)],
         }
     preview = build_preview(
         "move",
         season=season,
         current_revision=str(details.get("before_canonical_revision") or result.get("current_revision") or ""),
         changed_tournament_ids=[tournament_id],
-        raw=result,
+        raw=raw,
     )
     verdict = preview["verdict"]
-    classification = (details.get("verification_result") or {}).get("violation_classification") or {}
+    verification = details.get("verification_result") or {}
+    classification = verification.get("violation_classification") or {}
     return {
-        "contract": MOVE_SUMMARY_CONTRACT,
-        "season": season,
-        "tournament_id": tournament_id,
-        "dry_run": True,
+        **base,
         "verdict": {
             "status": verdict["status"],
             "applicable": verdict["applicable"],
@@ -60,16 +106,63 @@ def summarize_move_dry_run(result: Mapping[str, Any], *, season: str, tournament
             "checks": dict(verdict["checks"]),
             "not_evaluated": list(verdict.get("not_evaluated") or []),
         },
-        "violations": {
-            "new": _compact(classification.get("introduced")),
-            "worsened": _compact([*(classification.get("worsened") or []), *(classification.get("materially_modified") or [])]),
-            "resolved": _compact(classification.get("resolved")),
-        },
-        "placement": {
-            "before": _placement(details.get("old_placement")),
-            "after": _placement(details.get("new_placement")),
-        },
+        "reasons": _reasons(verdict["checks"], verification, classification, gates),
+        "violations": _violations(classification),
         "candidate_fingerprint": preview.get("candidate_fingerprint"),
+    }
+
+
+def _reasons(checks: Mapping[str, bool], verification: Mapping[str, Any], classification, gates) -> list[dict[str, Any]]:
+    """One structured reason per individual failure behind each failed gate."""
+
+    reasons: list[dict[str, Any]] = []
+    if not checks.get("schedule_acceptable", True):
+        if classification:
+            for bucket in _BLOCKING_BUCKETS:
+                reasons.extend(_reason("schedule_acceptable", item, bucket) for item in classification.get(bucket) or [])
+        else:
+            reasons.extend(_reason("schedule_acceptable", item, "violation") for item in verification.get("violations") or [])
+    if gates is not None:
+        if not checks.get("consequences_acceptable", True):
+            reasons.extend(
+                _reason("consequences_acceptable", item, str(item.get("category") or ""))
+                for item in gates.operational.get("regressions") or []
+            )
+        if not checks.get("change_protection_acceptable", True):
+            reasons.extend(_reason("change_protection_acceptable", item) for item in gates.protection_violations)
+        if not checks.get("request_constraints_acceptable", True):
+            reasons.extend(_reason("request_constraints_acceptable", item) for item in gates.constraints["regressions"])
+    return reasons
+
+
+def _reason(gate: str, item: Mapping[str, Any], kind: str = "") -> dict[str, Any]:
+    ids = item.get("tournament_ids") or ([item["tournament_id"]] if item.get("tournament_id") else [])
+    return {
+        "gate": gate,
+        "kind": kind,
+        "code": str(item.get("code") or item.get("category") or ""),
+        "tournament_ids": [str(value) for value in ids],
+        "message": str(item.get("message") or ""),
+    }
+
+
+def _violations(classification: Mapping[str, Any]) -> dict[str, Any]:
+    def bucket(name: str) -> list[dict[str, Any]]:
+        return [_reason("", item) for item in classification.get(name) or []]
+
+    def strip(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{key: value for key, value in item.items() if key not in ("gate", "kind")} for item in items]
+
+    return {
+        "new": strip(bucket("introduced")),
+        "worsened": strip(bucket("worsened")),
+        "modified": strip(bucket("materially_modified")),
+        "improved": strip(bucket("improved")),
+        "resolved": strip(bucket("resolved")),
+        "unchanged": {
+            "accepted": len(classification.get("unchanged_accepted") or []),
+            "unaccepted": len(classification.get("unchanged_unaccepted") or []),
+        },
     }
 
 
@@ -77,8 +170,9 @@ def render_move_summary_lines(summary: Mapping[str, Any]) -> list[str]:
     """Return the human text for a compact move dry-run summary."""
 
     verdict = summary["verdict"]
-    status = verdict["status"]
-    label = {"safe_to_apply": "applicable", "blocked": "blocked", STATUS_NO_CHANGE: "no change"}.get(status, status)
+    label = {"safe_to_apply": "applicable", "blocked": "blocked", STATUS_NO_CHANGE: "no change"}.get(
+        verdict["status"], verdict["status"]
+    )
     lines = [f"Preview move of {summary['tournament_id']} for {summary['season']}: {label}"]
     placement = summary["placement"]
     if placement["before"] is not None:
@@ -86,35 +180,22 @@ def render_move_summary_lines(summary: Mapping[str, Any]) -> list[str]:
         lines.append(f"  after:  {_placement_text(placement['after'])}")
     if verdict["blockers"]:
         lines.append(f"  blockers ({len(verdict['blockers'])}):")
-        lines.extend(f"    - {blocker}" for blocker in verdict["blockers"])
-    for key in ("new", "worsened", "resolved"):
+        for blocker in verdict["blockers"]:
+            lines.append(f"    - {blocker}")
+            for reason in summary["reasons"]:
+                if reason["gate"] == blocker:
+                    lines.append(f"        * {reason['message'] or reason['code']}")
+    for key, title in (("new", "new"), ("worsened", "worsened"), ("modified", "materially modified"), ("resolved", "resolved")):
         items = summary["violations"][key]
         if items:
-            lines.append(f"  {key} violations ({len(items)}):")
+            lines.append(f"  {title} violations ({len(items)}):")
             lines.extend(f"    - {item['message'] or item['code']}" for item in items)
     lines.append("  (use --verbose for the full verification payload)")
     return lines
 
 
-def _compact(items: Any) -> list[dict[str, str]]:
-    return [
-        {
-            "code": str(item.get("code") or ""),
-            "tournament_id": str(item.get("tournament_id") or ""),
-            "message": str(item.get("message") or ""),
-        }
-        for item in items or []
-    ]
-
-
-def _placement(value: Any) -> dict[str, Any] | None:
-    if not isinstance(value, Mapping):
-        return None
-    return {field: value.get(field) for field in _PLACEMENT_FIELDS}
-
-
 def _placement_text(value: Mapping[str, Any]) -> str:
-    return ", ".join(f"{field}={value.get(field)}" for field in _PLACEMENT_FIELDS if value.get(field) is not None)
+    return ", ".join(f"{name}={value.get(name)}" for name in ("date", "arena", "host_club", "start_time") if value.get(name) is not None)
 
 
-__all__ = ["MOVE_SUMMARY_CONTRACT", "render_move_summary_lines", "summarize_move_dry_run"]
+__all__ = ["MOVE_SUMMARY_CONTRACT", "project_move_summary", "render_move_summary_lines", "summarize_move_dry_run"]

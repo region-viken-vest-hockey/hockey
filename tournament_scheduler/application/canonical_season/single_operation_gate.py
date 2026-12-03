@@ -44,22 +44,6 @@ def verify_single_operation_candidate(
     return verify_canonical_candidate(candidate, baseline_verification=baseline)
 
 
-def hard_rule_blockers(result: Mapping[str, Any]) -> list[str]:
-    """Return one blocker per failing hard rule, not a single joined message.
-
-    Covers the candidate's own hard violations and the baseline-classified
-    regressions or unaccepted debt that fold into ``ok``.
-    """
-
-    blockers: list[str] = []
-    classification = result.get("violation_classification") or {}
-    for item in [*(result.get("violations") or []), *(classification.get("blocking") or [])]:
-        text = str(item.get("message") or item.get("code") or "")
-        if text and text not in blockers:
-            blockers.append(text)
-    return blockers
-
-
 def refuse_on_verification(
     result: Mapping[str, Any],
     dry_run: bool,
@@ -85,6 +69,6 @@ def refuse_on_verification(
         "candidate_fingerprint": None,
         "verification_result": dict(result),
         "change_cost": None,
-        "verdict": {"status": "blocked", "applicable": False, "checks": {}, "blockers": hard_rule_blockers(result) or [message]},
+        "verdict": {"status": "blocked", "applicable": False, "checks": {}, "blockers": [message]},
         detail_key: {**dict(details), "verification_result": dict(result)},
     }
