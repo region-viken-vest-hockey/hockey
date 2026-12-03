@@ -160,6 +160,9 @@ def _cmd_season_inspect_tournament(args: argparse.Namespace) -> int:
             _console.print(f"[green]✓[/green] Inspection for tournament {args.tournament_id} in season {args.season}:")
             for key, value in result.items():
                 if key == "booking" and isinstance(value, dict):
+                    # Keep the existing complete inspection/provenance contract;
+                    # the readable source/attention lines are additive.
+                    _console.print(f"  {key}: {value}", markup=False)
                     for line in _row_lines(value):
                         _console.print(line, markup=False)
                 else:

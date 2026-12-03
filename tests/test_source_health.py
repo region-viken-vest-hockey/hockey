@@ -355,10 +355,10 @@ class TestComputeSourceHealth:
 
     def test_stale_cache_beyond_ttl_is_warning(self, tmp_path):
         cache = ScrapedDataCache(work_dir=str(tmp_path))
-        cache.write({"sources": {"Tonsberg": {"name": "Tonsberg", "event_count": 5, "scrape_timestamp": "2020-01-01T00:00:00", "events": []}}})
+        cache.write({"sources": {"Tonsberg": {"name": "Tonsberg", "url": "feed", "type": "ical", "event_count": 5, "scrape_timestamp": "2020-01-01T00:00:00", "events": []}}})
         _write_scraping_checkpoint(
             tmp_path,
-            [{"name": "Tonsberg", "event_count": 5, "blocked": False, "event_expectation": {"status": "ok"}}],
+            [{"name": "Tonsberg", "url": "feed", "type": "ical", "event_count": 5, "blocked": False, "event_expectation": {"status": "ok"}}],
         )
         result = compute_source_health(str(tmp_path))[0]
         assert result.status == "warning"

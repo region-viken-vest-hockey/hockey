@@ -21,7 +21,7 @@ from datetime import datetime
 from typing import Any, Mapping
 
 from ..booking.evidence_freshness import evidence_freshness
-from .source_health_scope import configured_sources, not_evaluated_result
+from .source_health_scope import configured_sources, not_evaluated_result, source_scrape_timestamp
 from .cache_manager import ScrapedDataCache
 from .capability_result import CapabilityResult
 from .source_integrity import (
@@ -129,8 +129,8 @@ def _source_health_result(
     expectation = source.get("event_expectation") or {}
     expectation_status = expectation.get("status", "not_applicable")
 
-    cache_entry = cache_sources.get(name) or (previous_sources.get(name) if source.get("not_evaluated") else {}) or {}
-    timestamp = cache_entry.get("scrape_timestamp") or source.get("scrape_timestamp")
+    cache_entry = cache_sources.get(name) or {}
+    timestamp = source_scrape_timestamp(source, cache_entry, previous_sources.get(name) or {})
     freshness = evidence_freshness(timestamp)
     if source.get("not_evaluated"):
         return not_evaluated_result(source, freshness)

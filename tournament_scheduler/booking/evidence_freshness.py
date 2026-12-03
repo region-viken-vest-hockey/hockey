@@ -11,9 +11,11 @@ from typing import Any
 def evidence_freshness(timestamp: str | None, *, now: datetime | None = None) -> dict[str, Any]:
     """Describe scrape age with a configurable advisory threshold (default 24h).
 
-    Legacy naive timestamps were written in local time, so preserve that timezone
-    convention rather than silently interpreting them as UTC. Missing/invalid or
-    future timestamps are unknown evidence, never fresh evidence.
+    Legacy naive timestamps have no recorded timezone and are interpreted in the
+    current process's local timezone (including its historical DST rules), not
+    silently as UTC. Their original host timezone cannot be recovered. Aware
+    timestamps use their explicit offset. Missing/invalid or future timestamps
+    are unknown evidence, never fresh evidence.
     """
     threshold = float(os.environ.get("RVV_CALENDAR_STALE_HOURS", "24"))
     if not math.isfinite(threshold) or threshold < 0:
@@ -24,9 +26,9 @@ def evidence_freshness(timestamp: str | None, *, now: datetime | None = None) ->
         try:
             scraped = datetime.fromisoformat(timestamp)
             current = now or datetime.now(timezone.utc)
-            if scraped.tzinfo is None:
-                current = current.astimezone().replace(tzinfo=None)
-            seconds = (current - scraped).total_seconds()
+            # astimezone interprets naive values using the process-local zone
+            # at that timestamp; compare in UTC so DST does not add wall hours.
+            seconds = (current.astimezone(timezone.utc) - scraped.astimezone(timezone.utc)).total_seconds()
             if seconds >= 0:
                 age = seconds / 3600
                 reason = "stale_calendar_evidence" if age > threshold else "fresh"

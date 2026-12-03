@@ -38,7 +38,7 @@ def test_sources_status_includes_configured_sources_outside_partial_snapshot(tmp
         {"name": "A", "type": "ical", "url": "a", "event_count": 2},
     ]}, status=StageStatus.DONE)
     ScrapedDataCache(str(tmp_path)).write({"previous_sources": {
-        "B": {"scrape_timestamp": "2020-01-01T00:00:00Z"},
+        "B": {"name": "B", "type": "ical", "url": "b", "scrape_timestamp": "2020-01-01T00:00:00Z"},
     }})
     results = compute_source_health(str(tmp_path))
     assert [item.capability for item in results] == ["source_health:A", "source_health:B"]
@@ -82,12 +82,13 @@ def test_canonical_report_names_age_and_partial_cause_without_changing_booking(m
 def test_changed_evidence_cause_and_source_alias_identity():
     reasons = _attention({"stale_reasons": ["calendar_evidence_changed"],
                           "evidence": {"event_fingerprint": "missing"}}, {}, "A")
-    assert any("recorded event is no longer present" in reason for reason in reasons)
+    assert any("cause is unavailable" in reason for reason in reasons)
+    assert not any("no longer present" in reason for reason in reasons)
     source = {"name": "feed", "club": "A", "type": "ical", "url": "a"}
     context = {"calendar_evidence": {"source_policy": {"sources": [source]},
                "sources": [{"name": "feed", "type": "ical", "url": "b",
                             "fetched_at": "2020-01-01"}]}}
-    row, = _source_rows(context, "A")
+    row, = _source_rows(context, "A", now=datetime.now(timezone.utc))
     assert row["last_scraped_at"] is None  # Different same-name URL is not this source.
     assert row["in_canonical_evidence"] is False
 
