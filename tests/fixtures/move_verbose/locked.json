@@ -58,7 +58,7 @@
     "protections_to_add": [
       {
         "created_at": "2026-09-22T00:00:00+00:00",
-        "created_by": "niclas-lindgren",
+        "created_by": "reference-operator",
         "field": "date",
         "id": "change:58016e07e210c501",
         "kind": "placement_field",
