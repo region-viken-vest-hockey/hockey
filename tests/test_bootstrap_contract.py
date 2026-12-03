@@ -37,6 +37,16 @@ def test_dependency_lock_uses_selected_repository_python():
     assert "python3 -m venv" not in text
 
 
+def test_mise_pins_the_repository_python_and_gate_refuses_a_mismatched_interpreter():
+    mise = (ROOT / "mise.toml").read_text(encoding="utf-8")
+    assert 'python = "3.12"' in mise
+
+    check = CHECK.read_text(encoding="utf-8")
+    assert "command -v python3.12" in check
+    assert "was compiled with Python" in check
+    assert "Run make bootstrap" in check
+
+
 def test_readme_documents_single_bootstrap_command():
     text = README.read_text(encoding="utf-8")
     assert "make bootstrap" in text
