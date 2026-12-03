@@ -2,11 +2,11 @@
 
 from .assessment import (
     _classify_club_calendar_bookings,
-    booking_status_report,
     calendar_booking_assessment,
     calendar_booking_candidates,
     calendar_booking_findings,
 )
+from .status import booking_status_report
 from .associations import (
     _align_tournament_to_authoritative_interval,
     _align_tournament_to_calendar_event,

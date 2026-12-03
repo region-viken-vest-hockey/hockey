@@ -286,3 +286,15 @@ def test_bootstrap_file_mode_is_reasserted_and_symlinks_rejected(tmp_path):
     assert target.read_text() == "keep"
     inst.bootstrap_file.unlink()
     inst.release()
+
+
+def test_locked_dry_run_is_never_presented_as_appliable():
+    ok = {"ok": True}
+    result = {"dry_run": True, "move_preview": {
+        "tournament_id": "t", "verification_result": ok, "before_canonical_revision": "r",
+        "old_placement": {"date": "a"}, "new_placement": {"date": "b"},
+        "operational_acceptability": ok, "change_protection_acceptable": True,
+        "request_constraint_acceptable": True, "requires_unapprove": True}}
+    preview = _shape_preview(result, "r")
+    assert preview["blockers"] == ["would_require_unapprove_first"]
+    assert preview["verdict"]["valid"] is False and preview["change_table"] == []

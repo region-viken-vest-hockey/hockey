@@ -201,6 +201,10 @@ def _gate_verdict(details: Mapping[str, Any], raw: Mapping[str, Any]) -> dict[st
         not_evaluated.append("guest_reservation_integrity")
 
     blockers.extend(gate for gate, passed in checks.items() if not passed)
+    if details.get("requires_unapprove"):
+        # Read-only evaluation of a placement-locked tournament: the verdict is
+        # real, but apply refuses until the operator unapproves it explicitly.
+        blockers.append("would_require_unapprove_first")
 
     # A dry-run that already reports a blocked verdict (for example a
     # participant lock) carries blockers the gate fields cannot express.

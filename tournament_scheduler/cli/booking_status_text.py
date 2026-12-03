@@ -79,12 +79,25 @@ def _row_lines(row: Mapping[str, Any], action: str | None = None) -> list[str]:
         f"{row.get('tournament_id')}  {row.get('age_group')}  {row.get('date')} {row.get('start_time')}  {row.get('arena')}",
         f"  state: {row.get('operational_state')} (status {row.get('status')}, authority {row.get('authority') or 'none'})",
     ]
+    for source in row.get("calendar_sources") or []:
+        age = source.get("age_hours")
+        age_text = f"{age:g}h" if age is not None else "unknown"
+        lines.append(
+            f"  source {source.get('name')}: last scrape {source.get('last_scraped_at') or 'unknown'}, "
+            f"age {age_text}, {source.get('freshness_reason')} "
+            f"(warning after {source.get('stale_after_hours'):g}h)"
+        )
+    for message in row.get("calendar_attention") or []:
+        lines.append(f"  calendar attention: {message}")
     comparison = row.get("interval_comparison")
     if isinstance(comparison, Mapping):
         lines.append(f"  interval: {_comparison_line(comparison)}")
     classification = row.get("booking_assessment_classification")
     if classification:
         lines.append(f"  assessment: {classification}")
+    stale = [str(reason) for reason in row.get("stale_reasons") or []]
+    if stale:
+        lines.append(f"  stale: {', '.join(stale)}")
     follow_up = [str(reason) for reason in row.get("follow_up_reasons") or []]
     if follow_up:
         lines.append(f"  follow-up: {', '.join(follow_up)}")

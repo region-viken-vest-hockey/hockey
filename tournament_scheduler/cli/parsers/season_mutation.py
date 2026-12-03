@@ -27,7 +27,12 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
         help="Allow a date move across the before/after-Christmas planning boundary",
     )
     season_move.add_argument("--work-dir", default=".pipeline", help="Pipeline work directory for verification context")
-    season_move.add_argument("--json", action="store_true", help="Print updated schedule.json as JSON")
+    season_move.add_argument("--json", action="store_true", help="Print updated schedule.json as JSON (a --dry-run prints the compact verdict summary)")
+    season_move.add_argument(
+        "--verbose",
+        action="store_true",
+        help="With --dry-run, print the full verification payload instead of the compact verdict summary",
+    )
     season_move.add_argument(
         "--expected-revision",
         default=None,

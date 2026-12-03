@@ -149,7 +149,7 @@ class TestComputeSourceHealth:
 
     def test_sparse_vs_previous_snapshot_is_warning(self, tmp_path):
         cache = ScrapedDataCache(work_dir=str(tmp_path))
-        cache.write({"sources": {"Sandefjord": {"name": "Sandefjord", "event_count": 10, "events": []}}})
+        cache.write({"sources": {"Sandefjord": {"name": "Sandefjord", "url": "", "type": "ical", "event_count": 10, "events": []}}})
         # A second build_from_checkpoint call rotates "sources" into "previous_sources".
         cache.build_from_checkpoint(
             {"sources": []},
@@ -157,7 +157,7 @@ class TestComputeSourceHealth:
         )
         _write_scraping_checkpoint(
             tmp_path,
-            [{"name": "Sandefjord", "event_count": 0, "blocked": False, "event_expectation": {"status": "not_applicable"}}],
+            [{"name": "Sandefjord", "url": "", "type": "ical", "event_count": 0, "blocked": False, "event_expectation": {"status": "not_applicable"}}],
         )
         result = compute_source_health(str(tmp_path))[0]
         assert result.status == "warning"
@@ -355,10 +355,10 @@ class TestComputeSourceHealth:
 
     def test_stale_cache_beyond_ttl_is_warning(self, tmp_path):
         cache = ScrapedDataCache(work_dir=str(tmp_path))
-        cache.write({"sources": {"Tonsberg": {"name": "Tonsberg", "event_count": 5, "scrape_timestamp": "2020-01-01T00:00:00", "events": []}}})
+        cache.write({"sources": {"Tonsberg": {"name": "Tonsberg", "url": "feed", "type": "ical", "event_count": 5, "scrape_timestamp": "2020-01-01T00:00:00", "events": []}}})
         _write_scraping_checkpoint(
             tmp_path,
-            [{"name": "Tonsberg", "event_count": 5, "blocked": False, "event_expectation": {"status": "ok"}}],
+            [{"name": "Tonsberg", "url": "feed", "type": "ical", "event_count": 5, "blocked": False, "event_expectation": {"status": "ok"}}],
         )
         result = compute_source_health(str(tmp_path))[0]
         assert result.status == "warning"

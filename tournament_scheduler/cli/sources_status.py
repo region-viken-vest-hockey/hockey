@@ -52,7 +52,7 @@ def _cmd_sources_status(args: argparse.Namespace) -> int:
         _console.print(
             f"[yellow]⚠ Øyeblikksbildet er delvis — {included} av {total} kilder er med.[/yellow]\n"
             f"    [dim]Ikke med i denne kjøringen: {missing}. "
-            "Disse er ikke vurdert her, og det betyr ikke at de mangler.[/dim]\n"
+            "Disse vises som ikke vurdert, ikke som tomme kalendere.[/dim]\n"
         )
     elif scope is None and results:
         _console.print("[dim]Øyeblikksbildets omfang er ukjent (eldre cache uten omfangsdata).[/dim]\n")
