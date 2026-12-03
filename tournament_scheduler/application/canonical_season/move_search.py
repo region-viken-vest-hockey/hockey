@@ -64,6 +64,7 @@ def search_tournament_moves(
 
     excluded: list[dict[str, str]] = []
     eligible: list[dict[str, Any]] = []
+    locked_ids: set[str] = set()
     for tournament_id in scope:
         tournament = by_id.get(tournament_id)
         if tournament is None:
@@ -75,11 +76,11 @@ def search_tournament_moves(
             decisions.get("decisions", {}).get(tournament_id, {}),
             tournament,
         )
-        # A move changes placement, so only a placement lock excludes it. A
-        # participant-only lock does not, because the roster stays the same.
+        # A placement lock stops writes, not questions: a locked tournament is
+        # still evaluated read-only and its candidates are labelled as needing
+        # an explicit unapprove first.
         if resolved["placement_locked"]:
-            excluded.append({"tournament_id": tournament_id, "reason": "placement_locked"})
-            continue
+            locked_ids.add(tournament_id)
         # A zero or missing duration would make the free-ice check vacuous, so
         # the tournament is excluded rather than searched with a guessed length.
         if _duration_minutes(problem, str(tournament.get("age_group") or "")) <= 0:
@@ -97,7 +98,10 @@ def search_tournament_moves(
     ))
 
     candidates = [
-        _candidate(service, season, revision, tournament, day_iso)
+        _candidate(
+            service, season, revision, tournament, day_iso,
+            locked=str(tournament["id"]) in locked_ids,
+        )
         for tournament, day_iso in slots[:MAX_EVALUATED_CANDIDATES]
     ]
 
@@ -105,6 +109,9 @@ def search_tournament_moves(
     if canonical_state_revision(after.schedule, after.decisions) != revision:
         raise RuntimeError("Move candidate discovery changed canonical state; discovery must never write")
 
+    ineligible_reasons: dict[str, int] = {}
+    for item in excluded:
+        ineligible_reasons[item["reason"]] = ineligible_reasons.get(item["reason"], 0) + 1
     if not eligible:
         empty_reason = "no_eligible_tournaments"
     elif not slots:
@@ -127,6 +134,9 @@ def search_tournament_moves(
         "candidate_count": len(candidates),
         "safe_candidate_count": sum(1 for item in candidates if item["safe_to_apply"]),
         "empty_reason": empty_reason,
+        # Why each scoped tournament was not searched (cancelled / no duration).
+        "ineligible_reasons": ineligible_reasons,
+        "locked_tournaments": sorted(locked_ids),
         "ranking_policy": RANKING_POLICY,
         "candidates": candidates,
         "apply_command": "season move requires an explicit request id and is never invoked by this discovery",
@@ -165,7 +175,7 @@ def _duration_minutes(problem: Mapping[str, Any], age_group: str) -> int:
     return int(configured or 0)
 
 
-def _candidate(service, season, revision, tournament, day_iso) -> dict[str, Any]:
+def _candidate(service, season, revision, tournament, day_iso, locked=False) -> dict[str, Any]:
     preview = preview_canonical_operation(
         service,
         operation="move",
@@ -185,6 +195,7 @@ def _candidate(service, season, revision, tournament, day_iso) -> dict[str, Any]
         "availability": AVAILABILITY_FREE,
         "verdict": verdict,
         "safe_to_apply": bool(verdict["applicable"]),
+        "requires_unapprove": bool(locked),
         "blockers": list(verdict["blockers"]),
         "candidate_fingerprint": preview.get("candidate_fingerprint"),
         "canonical_preview": {key: value for key, value in preview.items() if key != "details"},
