@@ -5,6 +5,9 @@ min_version = "2026.8.0"
 # requires node >= 22.19.0, so both are pinned here for reproducible
 # operator tooling. CI skips tool install (see .github/workflows).
 node = "26"
+# The repository Python (CI, requirements.lock and scripts/bootstrap all use 3.12).
+# A mise-provisioned Python ships venv/ensurepip, so no OS python3.x-venv package is needed.
+python = "3.12"
 "npm:@earendil-works/pi-coding-agent" = "1.5.0"
 # scripts/secret-scan.sh (a `make check` phase) needs gitleaks on PATH.
 gitleaks = "8.30.1"
