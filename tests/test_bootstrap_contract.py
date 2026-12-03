@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -45,6 +47,29 @@ def test_mise_pins_the_repository_python_and_gate_refuses_a_mismatched_interpret
     assert "command -v python3.12" in check
     assert "was compiled with Python" in check
     assert "Run make bootstrap" in check
+
+
+def test_gate_fails_fast_with_make_sync_hint_when_interpreter_lacks_tooling(tmp_path):
+    check = CHECK.read_text(encoding="utf-8")
+    assert "require_tooling()" in check
+    assert "dependency-lock|secret-scan) ;;" in check
+
+    # Run a copy in a directory without ./venv, as in a fresh agent worktree.
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    shutil.copy2(CHECK, scripts / "check")
+    result = subprocess.run(
+        [str(scripts / "check"), "lint"],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHON": "/bin/false"},
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert result.returncode == 2
+    assert "missing project tooling" in result.stderr
+    assert "make sync" in result.stderr
+    assert "==> Ruff lint" not in result.stdout
 
 
 def test_readme_documents_single_bootstrap_command():

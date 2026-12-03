@@ -119,7 +119,27 @@ Environment:
 EOF
 }
 
+TOOLING_CHECKED=0
+
+# Phases other than dependency-lock and secret-scan import project tooling (ruff, pytest).
+# A fresh agent worktree has no ./venv, so the interpreter fallback above lacks them and the
+# first sign of trouble was "No module named ruff" deep inside a phase. Fail immediately instead.
+require_tooling() {
+  [[ "$TOOLING_CHECKED" == "1" ]] && return 0
+  if ! "$PYTHON_CMD" -m ruff --version >/dev/null 2>&1 || ! "$PYTHON_CMD" -c "import pytest" >/dev/null 2>&1; then
+    echo "ERROR: the gate interpreter ($PYTHON_CMD) is missing project tooling (ruff and pytest)." >&2
+    echo "There is no usable ./venv in $ROOT_DIR. Run: make sync   (set TMPDIR to a directory on a large disk if /tmp is small)," >&2
+    echo "or set PYTHON to an interpreter that has the locked dependencies installed." >&2
+    exit 2
+  fi
+  TOOLING_CHECKED=1
+}
+
 run_named_phase() {
+  case "$1" in
+    dependency-lock|secret-scan) ;;
+    *) require_tooling ;;
+  esac
   case "$1" in
     dependency-lock)
       run_phase "Python dependency lock freshness" env RVV_CHECK_PYTHON="$PYTHON_CMD" bash -c '
