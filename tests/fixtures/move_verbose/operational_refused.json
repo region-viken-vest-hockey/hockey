@@ -1,0 +1,680 @@
+{
+  "dry_run": true,
+  "fingerprint": "8a5241a4424951adaa763c112e85f1a9fa342965a20887727a5720ff560e38e8",
+  "move_preview": {
+    "after_fingerprint": "8a5241a4424951adaa763c112e85f1a9fa342965a20887727a5720ff560e38e8",
+    "before_canonical_revision": "d355a15711d22ef142f831a22991195a2da5579e58b10ad358de1ab68fe0fd38",
+    "before_fingerprint": "d355a15711d22ef142f831a22991195a2da5579e58b10ad358de1ab68fe0fd38",
+    "change_protection_acceptable": true,
+    "existing_change_protection_violations": [],
+    "new_placement": {
+      "arena": "Nordby Arena",
+      "date": "2026-10-17",
+      "host_club": "Nordby",
+      "start_time": "10:00"
+    },
+    "old_placement": {
+      "arena": "Nordby Arena",
+      "date": "2026-10-10",
+      "host_club": "Nordby",
+      "start_time": "10:00"
+    },
+    "operational_acceptability": {
+      "added_by_category": {
+        "fixed_busy_placement": [
+          "T1"
+        ]
+      },
+      "after_counts": {
+        "fixed_busy_placement": 1,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 0,
+        "unresolved_placement_obligation": 0
+      },
+      "after_profile": {
+        "fixed_busy_placement": [
+          "T1"
+        ],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [],
+        "unresolved_placement_obligation": []
+      },
+      "allowed": {
+        "allow_host_confirmation": false,
+        "allow_manual_placement": false
+      },
+      "before_counts": {
+        "fixed_busy_placement": 0,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 0,
+        "unresolved_placement_obligation": 0
+      },
+      "before_profile": {
+        "fixed_busy_placement": [],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [],
+        "unresolved_placement_obligation": []
+      },
+      "ok": false,
+      "regressions": [
+        {
+          "after_count": 1,
+          "before_count": 0,
+          "category": "fixed_busy_placement",
+          "kind": "new_operational_work",
+          "message": "candidate places T1 inside a host's fixed_busy external-calendar interval",
+          "requires": "allow_manual_placement",
+          "tournament_ids": [
+            "T1"
+          ]
+        }
+      ],
+      "schema_version": 1
+    },
+    "protections_to_add": [
+      {
+        "created_at": "2026-09-22T00:00:00+00:00",
+        "created_by": "niclas-lindgren",
+        "field": "date",
+        "id": "change:31de09a762723844",
+        "kind": "placement_field",
+        "note": "",
+        "request_id": "",
+        "source_event": "move",
+        "status": "active",
+        "team": {
+          "age_group": "",
+          "club": "",
+          "label": "T1:date"
+        },
+        "tournament_id": "T1",
+        "value": "2026-10-17"
+      }
+    ],
+    "request_constraint_acceptable": true,
+    "request_constraint_regressions": [],
+    "request_constraint_unchanged_violations": [],
+    "request_constraint_violations": [],
+    "request_id": "",
+    "run_id": null,
+    "tournament_id": "T1",
+    "verification_result": {
+      "booking_feasibility_warnings": [],
+      "calendar_interpretations_used": [],
+      "club_controlled_allocations_used": [],
+      "club_controlled_available_allocations_used": [],
+      "hosting_balance": [
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Nordby",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 2
+        },
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Sorby",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 2
+        }
+      ],
+      "hosting_balance_imbalances": [],
+      "input_constrained_shapes": [],
+      "manual_calendar_placements": [],
+      "manual_external_conflict_placements": [
+        {
+          "age_group": "U10",
+          "date": "2026-10-17",
+          "host_club": "Nordby",
+          "tournament_id": "T1"
+        }
+      ],
+      "manual_participation_placements": [],
+      "movable_allocations_used": [],
+      "ok": true,
+      "orphaned_approvals": [],
+      "participation_club_pool_shortfalls": [],
+      "participation_club_pools": [],
+      "participation_deviations": [],
+      "participation_metrics": {
+        "avoidable_deviation_count": 0,
+        "club_pool_count": 0,
+        "club_pool_intra_distribution_count": 0,
+        "club_pool_material_shortfall_count": 0,
+        "club_pool_minor_shortfall_count": 0,
+        "club_pool_over_target_count": 0,
+        "club_pool_single_team_deviation_count": 0,
+        "club_pool_unresolved_avoidable_deviation_count": 0,
+        "club_pool_unresolved_half_total_absolute_deviation": 0,
+        "club_pool_unresolved_max_team_half_deviation": 0,
+        "club_pool_unresolved_max_team_season_deviation": 0,
+        "club_pool_unresolved_season_total_absolute_deviation": 0,
+        "club_pool_unresolved_shortfall_count": 0,
+        "club_pool_unresolved_total_absolute_deviation": 0,
+        "club_share_deviation": 0.0,
+        "cross_half_compensation_opportunity_count": 0,
+        "deviation_count": 0,
+        "half_total_absolute_deviation": 0,
+        "has_half_split": true,
+        "max_team_half_deviation": 0,
+        "max_team_season_deviation": 0,
+        "operator_accepted_deviation_count": 0,
+        "proven_unavoidable_deviation_count": 0,
+        "search_exhausted_deviation_count": 0,
+        "season_total_absolute_deviation": 0,
+        "sibling_spread": 0,
+        "teams_exact_half_targets": 0,
+        "teams_exact_season_target": 0,
+        "teams_over_season_target": 0,
+        "teams_under_season_target": 0,
+        "teams_with_half_targets": 0,
+        "teams_with_season_target": 0
+      },
+      "publication_readiness": {
+        "informational_reasons": [],
+        "publishable": false,
+        "reasons": [
+          {
+            "code": "external_calendar_conflicts",
+            "count": 1
+          }
+        ],
+        "status": "REVIEW_REQUIRED"
+      },
+      "publishable": false,
+      "skipped": [],
+      "stale_approvals": [],
+      "unresolved_hosting_obligations": [],
+      "violation_classification": {
+        "acceptable": true,
+        "baseline_violations": [],
+        "blocking": [],
+        "candidate_violations": [],
+        "improved": [],
+        "introduced": [],
+        "materially_modified": [],
+        "regressions": [],
+        "resolved": [],
+        "unchanged_accepted": [],
+        "unchanged_unaccepted": [],
+        "worsened": []
+      },
+      "violations": [],
+      "waived_violations": []
+    }
+  },
+  "plan": {
+    "end_date": "2027-04-30",
+    "hosting_balance": [
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Nordby",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 2
+      },
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Sorby",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 2
+      }
+    ],
+    "hosting_balance_imbalances": [],
+    "operator_waived_violations": [],
+    "operator_waivers": [],
+    "participation_club_pools": [],
+    "publication_readiness": {
+      "informational_reasons": [],
+      "publishable": false,
+      "reasons": [
+        {
+          "code": "external_calendar_conflicts",
+          "count": 1
+        }
+      ],
+      "status": "REVIEW_REQUIRED"
+    },
+    "schema_version": 1,
+    "start_date": "2026-09-01",
+    "tournaments": [
+      {
+        "age_group": "U10",
+        "arena": "Nordby Arena",
+        "date": "2026-10-17",
+        "games": [
+          {
+            "away": "Nordby 2",
+            "home": "Nordby 1",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Sorby 1",
+            "home": "Nordby 2",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Sorby 2",
+            "home": "Sorby 1",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Nordby 1",
+            "home": "Sorby 2",
+            "parallel_slot": 0,
+            "round_number": 1
+          }
+        ],
+        "host_club": "Nordby",
+        "id": "T1",
+        "start_time": "10:00",
+        "teams": [
+          {
+            "age_group": "U10",
+            "club": "Nordby",
+            "label": "Nordby 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Nordby",
+            "label": "Nordby 2"
+          },
+          {
+            "age_group": "U10",
+            "club": "Sorby",
+            "label": "Sorby 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Sorby",
+            "label": "Sorby 2"
+          }
+        ]
+      },
+      {
+        "age_group": "U10",
+        "arena": "Sorby Arena",
+        "date": "2026-11-14",
+        "games": [
+          {
+            "away": "Nordby 2",
+            "home": "Nordby 1",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Sorby 1",
+            "home": "Nordby 2",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Sorby 2",
+            "home": "Sorby 1",
+            "parallel_slot": 0,
+            "round_number": 1
+          },
+          {
+            "away": "Nordby 1",
+            "home": "Sorby 2",
+            "parallel_slot": 0,
+            "round_number": 1
+          }
+        ],
+        "host_club": "Sorby",
+        "id": "T2",
+        "start_time": "10:00",
+        "teams": [
+          {
+            "age_group": "U10",
+            "club": "Nordby",
+            "label": "Nordby 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Nordby",
+            "label": "Nordby 2"
+          },
+          {
+            "age_group": "U10",
+            "club": "Sorby",
+            "label": "Sorby 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Sorby",
+            "label": "Sorby 2"
+          }
+        ]
+      }
+    ],
+    "unresolved_external_conflicts": [
+      {
+        "age_group": "U10",
+        "date": "2026-10-17",
+        "host_club": "Nordby",
+        "reason": "external calendar conflict requires manual resolution",
+        "tournament_id": "T1"
+      }
+    ],
+    "unresolved_hosting_obligations": [],
+    "unresolved_participation_shortfalls": []
+  },
+  "plan_schema_version": 1,
+  "revision": "8a5241a4424951adaa763c112e85f1a9fa342965a20887727a5720ff560e38e8",
+  "schema_version": 1,
+  "season": "2026-2027",
+  "updated_at": "2026-09-22T00:00:00+00:00",
+  "verification_context": {
+    "problem": {
+      "age_groups": [
+        "U10"
+      ],
+      "allow_cross_half_moves": false,
+      "canonical_baseline": null,
+      "canonical_change_cost_scale": null,
+      "canonical_change_weights": null,
+      "christmas_split_date": "2027-01-01",
+      "club_busy_dates": {},
+      "club_busy_intervals": {
+        "Nordby": [
+          {
+            "date": "2026-10-17",
+            "end": "14:00",
+            "start": "07:00"
+          }
+        ]
+      },
+      "club_calendar_status": {
+        "Nordby": "known",
+        "Sorby": "known"
+      },
+      "club_coverage_proven": {},
+      "club_source_integrity": {},
+      "club_source_integrity_details": {},
+      "clubs": {
+        "Nordby": "Nordby Arena",
+        "Sorby": "Sorby Arena"
+      },
+      "date_exclusions": [
+        {
+          "date": "2026-12-19",
+          "reason": "Weekend before: Andre juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-20",
+          "reason": "Weekend before: Andre juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-21",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-22",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-23",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-24",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-25",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-26",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-27",
+          "reason": "Holiday week: Første juledag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-28",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-29",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-30",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2026-12-31",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-01-01",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-01-02",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-01-03",
+          "reason": "Holiday week: Første nyttårsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-20",
+          "reason": "Weekend before: Første påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-21",
+          "reason": "Weekend before: Første påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-22",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-23",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-24",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-25",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-26",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-27",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-28",
+          "reason": "Holiday week: Skjærtorsdag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-29",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-30",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-03-31",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-01",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-02",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-03",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-04",
+          "reason": "Holiday week: Andre påskedag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-24",
+          "reason": "Weekend before: Arbeidernes dag",
+          "source": "holiday_policy"
+        },
+        {
+          "date": "2027-04-25",
+          "reason": "Weekend before: Arbeidernes dag",
+          "source": "holiday_policy"
+        }
+      ],
+      "date_preferences": [],
+      "end_date": "2027-04-30",
+      "holiday_date_exceptions": [],
+      "ice_time_minutes": {
+        "U10": 120
+      },
+      "manual_adjustments": {
+        "banned_dates": [],
+        "excluded_host_clubs": [],
+        "forced_host_clubs": [],
+        "locked_dates": [],
+        "pinned_tournament_ids": []
+      },
+      "max_hosting_deviation": 1,
+      "operator_waivers": [],
+      "parallel_games": {
+        "U10": 2
+      },
+      "participation_targets_by_age_group": {},
+      "round_length_minutes": {
+        "U10": 30
+      },
+      "rounds_per_tournament": {
+        "U10": 3
+      },
+      "schema_version": 1,
+      "start_date": "2026-09-01",
+      "teams": [
+        {
+          "age_group": "U10",
+          "club": "Nordby",
+          "label": "Nordby 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Nordby",
+          "label": "Nordby 2"
+        },
+        {
+          "age_group": "U10",
+          "club": "Sorby",
+          "label": "Sorby 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Sorby",
+          "label": "Sorby 2"
+        }
+      ],
+      "unclassified_calendar_events": []
+    }
+  }
+}

@@ -18,14 +18,12 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from .consequence_contract import build_preview
+from .consequence_summary import FINDING_BUCKETS
 from .move_gates import MoveDiagnostics
 from .placements import move_tournament
 
 MOVE_SUMMARY_CONTRACT = "canonical-move-dry-run/1"
 STATUS_NO_CHANGE = "no_change"
-_HARD_VERIFICATION_PREFIX = "candidate fails hard verification"
-# Blocking buckets of the baseline classification, in its own order.
-_BLOCKING_BUCKETS = ("introduced", "worsened", "materially_modified", "unchanged_unaccepted", "improved")
 
 
 def summarize_move_dry_run(service, *, season: str, tournament_id: str, **move_arguments: Any) -> dict[str, Any]:
@@ -79,14 +77,11 @@ def project_move_summary(
             request_constraint_acceptable=gates.constraints["acceptable"],
         )
     raw = {**result, "move_preview": details}
-    reported = result.get("verdict")
-    if gates is not None and isinstance(reported, Mapping):
-        # The legacy refusal folds every hard violation into one joined sentence;
-        # the gate checks and reasons below replace it.
-        raw["verdict"] = {
-            **reported,
-            "blockers": [b for b in reported.get("blockers") or [] if not str(b).startswith(_HARD_VERIFICATION_PREFIX)],
-        }
+    verification = details.get("verification_result") or {}
+    if gates is not None and not verification.get("ok", True):
+        # This is the structured hard-verification refusal. Its legacy verdict
+        # is replaced by the evaluated checks, not parsed for error wording.
+        raw.pop("verdict", None)
     preview = build_preview(
         "move",
         season=season,
@@ -95,7 +90,6 @@ def project_move_summary(
         raw=raw,
     )
     verdict = preview["verdict"]
-    verification = details.get("verification_result") or {}
     classification = verification.get("violation_classification") or {}
     return {
         **base,
@@ -118,12 +112,22 @@ def _reasons(checks: Mapping[str, bool], verification: Mapping[str, Any], classi
     reasons: list[dict[str, Any]] = []
     if not checks.get("schedule_acceptable", True):
         if classification:
-            for bucket in _BLOCKING_BUCKETS:
-                reasons.extend(_reason("schedule_acceptable", item, bucket) for item in classification.get(bucket) or [])
+            for item in classification.get("blocking") or []:
+                # Membership comes only from the policy's blocking collection.
+                # Match complete structured findings to label their kind; never
+                # group by message (distinct entities can share the same text).
+                kind = next(
+                    (bucket for bucket in FINDING_BUCKETS if item in (classification.get(bucket) or [])),
+                    "violation",
+                )
+                reasons.append(_reason("schedule_acceptable", item, kind))
         else:
             reasons.extend(_reason("schedule_acceptable", item, "violation") for item in verification.get("violations") or [])
     if gates is not None:
         if not checks.get("consequences_acceptable", True):
+            # compare_operational_acceptability already excludes categories whose
+            # required opt-in is granted: regressions is its blocking evidence,
+            # unlike added_by_category, which includes permitted operational work.
             reasons.extend(
                 _reason("consequences_acceptable", item, str(item.get("category") or ""))
                 for item in gates.operational.get("regressions") or []
