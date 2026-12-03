@@ -52,7 +52,7 @@ def test_mise_pins_the_repository_python_and_gate_refuses_a_mismatched_interpret
 def test_gate_fails_fast_with_make_sync_hint_when_interpreter_lacks_tooling(tmp_path):
     check = CHECK.read_text(encoding="utf-8")
     assert "require_tooling()" in check
-    assert "dependency-lock|secret-scan) ;;" in check
+    assert "dependency-lock|secret-scan|tracked-paths) ;;" in check
 
     # Run a copy in a directory without ./venv, as in a fresh agent worktree.
     scripts = tmp_path / "scripts"
