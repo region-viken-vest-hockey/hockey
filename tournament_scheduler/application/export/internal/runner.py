@@ -83,10 +83,6 @@ class FormatterRunner:
                     attach_result = formatter.format_schedule_attachment(plan, **ctx, **extra)
                     artifacts[main_result.file_name] = (main_result.content, fmt_config.format, fmt_config.privacy)
                     artifacts[attach_result.file_name] = (attach_result.content, fmt_config.format, fmt_config.privacy)
-                elif fmt_config.format == Format.HTML and hasattr(formatter, "format_with_all_pages"):
-                    all_pages = formatter.format_with_all_pages(plan, **ctx, **extra)
-                    for name, result in all_pages.items():
-                        artifacts[result.file_name] = (result.content, fmt_config.format, fmt_config.privacy)
                 else:
                     fmt_result = formatter.format(plan, **ctx, **extra)
                     artifacts[fmt_result.file_name] = (fmt_result.content, fmt_config.format, fmt_config.privacy)
@@ -147,7 +143,6 @@ class DestinationRunner:
         from tournament_scheduler.application.destinations.local_destination import LocalWriteOptions
         from tournament_scheduler.application.destinations.github_pages_destination import GitHubPagesOptions
         from tournament_scheduler.application.destinations.wordpress_destination import WordPressOptions
-        from tournament_scheduler.application.destinations.zip_destination import ZipWriteOptions
 
         if kind == DestinationKind.LOCAL_DIRECTORY:
             return LocalWriteOptions(
@@ -172,15 +167,6 @@ class DestinationRunner:
                 require_authorization=request.require_authorization,
                 authorized_by=request.authorized_by,
                 authorization_ref=request.authorization_ref,
-            )
-        elif kind == DestinationKind.ZIP:
-            return ZipWriteOptions(
-                dry_run=request.dry_run,
-                atomic=True,
-                create_parents=True,
-                parity_check=True,
-                include_readme=True,
-                locale=request.privacy_classification.value if hasattr(request.privacy_classification, 'value') else "nb-NO",
             )
         return None
 

@@ -1153,23 +1153,21 @@ def run(
         except Exception as exc:  # noqa: BLE001 - parity must fail closed
             errors.append(f"Kunne ikke verifisere XLSX/HTML/Spond-artefaktparitet: {exc}")
 
+    from .canonical_export_manifest import finalize_manifest
+
     lifecycle_manifest = None
     pruned_exports: list[str] = []
-    if not errors and _TIMESTAMP_DIR_RE.match(primary_export_path.name):
+    if not errors and (canonical_season or _TIMESTAMP_DIR_RE.match(primary_export_path.name)):
         try:
-            lifecycle_manifest = write_draft_manifest(
-                primary_export_path,
-                export_id=primary_export_path.name,
-                generated_at=generated_at,
-                export_fingerprint=export_fingerprint,
-                source_run_id=source_run_id,
-                canonical_season=canonical_season,
-                canonical_revision=canonical_revision,
-                supersedes=supersedes,
+            lifecycle_manifest, pruned_exports = finalize_manifest(
+                primary_export_path, timestamped=bool(_TIMESTAMP_DIR_RE.match(primary_export_path.name)),
+                generated_at=generated_at, export_fingerprint=export_fingerprint,
+                source_run_id=source_run_id, canonical_season=canonical_season,
+                canonical_revision=canonical_revision, supersedes=supersedes,
                 schedule_projection=schedule_projection,
+                prune=lambda: _prune_draft_exports_for_export(primary_export_path.parent, canonical_season, resolved),
             )
             output_files["export_manifest"] = str(primary_export_path / EXPORT_LIFECYCLE_FILENAME)
-            pruned_exports = _prune_draft_exports_for_export(primary_export_path.parent, canonical_season, resolved)
             if pruned_exports:
                 _progress(f"Fjernet {len(pruned_exports)} eldre eksport(er): {', '.join(pruned_exports)}")
         except Exception as exc:  # noqa: BLE001

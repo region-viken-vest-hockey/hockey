@@ -12,20 +12,21 @@ import json
 import sys
 import tempfile
 
-from ..application.canonical_season.store_facade import approval_report, load_decisions, load_schedule
+from ..infrastructure.canonical_season_store import CanonicalSeasonStore
 from ..pipeline.local_bundle import build_local_bundle
 from ..season.state import canonical_state_revision
 from .season_export_core import render_canonical_season_export
 
 
 def cmd_season_export_bundle(args: argparse.Namespace) -> int:
+    store = CanonicalSeasonStore(args.root)
+
     def revision() -> str:
-        return canonical_state_revision(
-            load_schedule(args.season, root=args.root), load_decisions(args.season, root=args.root)
-        )
+        snapshot = store.load(args.season)
+        return canonical_state_revision(snapshot.schedule, snapshot.decisions)
 
     def requires_fresh() -> bool:
-        export_state = load_decisions(args.season, root=args.root).get("export_state") or {}
+        export_state = store.load(args.season).decisions.get("export_state") or {}
         return bool(export_state.get("requires_fresh_export"))
 
     # Render into private staging dirs: the operator's --export-dir and the
@@ -41,7 +42,7 @@ def cmd_season_export_bundle(args: argparse.Namespace) -> int:
                 read_canonical_revision=revision,
                 export=lambda: render_canonical_season_export(render_args),
                 requires_fresh_export=requires_fresh,
-                approval_counts=lambda: approval_report(args.season, root=args.root)["counts"],
+                canonical_root=args.root,
                 output_dir=args.bundle_dir,
                 zip_path=args.bundle_zip,
                 locale=args.bundle_locale,

@@ -53,14 +53,16 @@ def _render_canonical_season_export(
     from ..application.canonical_season.store_facade import (
         SeasonStateError,
         effective_config_from_verification_problem,
-        load_decisions,
-        load_export_context,
-        load_schedule,
+
         planning_checkpoint_from_schedule,
     )
 
-    schedule = load_schedule(args.season, root=args.root)
-    decisions = load_decisions(args.season, root=args.root)
+    from ..infrastructure.canonical_season_store import CanonicalSeasonStore
+    from ..application.canonical_season.approvals import approval_report
+
+    store = CanonicalSeasonStore(args.root)
+    snapshot = store.load(args.season)
+    schedule, decisions = snapshot.schedule, snapshot.decisions
     checkpoint = planning_checkpoint_from_schedule(schedule, decisions)
     state = PipelineState(args.work_dir)
     verification_context = schedule.get("verification_context") if isinstance(schedule.get("verification_context"), dict) else {}
@@ -96,7 +98,7 @@ def _render_canonical_season_export(
     try:
         public_export_context = resolve_promoted_public_export_context(
             schedule,
-            load_export_context(args.season, root=args.root),
+            store.load_export_context(args.season),
         )
     except PublicExportContextError as exc:
         raise SeasonStateError(str(exc)) from exc
@@ -155,6 +157,8 @@ def _render_canonical_season_export(
     result["canonical_season"] = args.season
     result["canonical_revision"] = checkpoint.get("canonical_state", {}).get("revision")
     result["season_baseline"] = decisions.get("season_baseline") or None
+    result["approval_status"] = approval_report(None, args.season, snapshot=snapshot)
+    result["requires_fresh_export"] = bool((decisions.get("export_state") or {}).get("requires_fresh_export"))
     # Distinct from the informational `canonical_season`/`canonical_revision`
     # fields above (which the ordinary Stage 4 exporter also sets whenever
     # Stage 3 adopted a promoted season as its baseline): this marker is

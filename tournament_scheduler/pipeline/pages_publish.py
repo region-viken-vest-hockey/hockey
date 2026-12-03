@@ -69,13 +69,10 @@ class PagesPublishError(RuntimeError):
 
 
 def _git(args: list[str], *, cwd: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["git", *args],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        timeout=_GIT_TIMEOUT_SECONDS,
-    )
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=_GIT_TIMEOUT_SECONDS)
+    except FileNotFoundError as exc:  # no Git: same as "not a repository"
+        return subprocess.CompletedProcess(["git", *args], 127, "", str(exc))
 
 
 def _require_git_repo_root(repo_dir: str) -> str:
