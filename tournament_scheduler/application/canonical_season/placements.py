@@ -31,6 +31,7 @@ from tournament_scheduler.season.acceptability import (
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 
+from .move_lock import locked_move_details
 from .single_operation_gate import refuse_on_verification
 from .shared import (
     _operator_identity,
@@ -184,11 +185,7 @@ def move_tournament(
         raise SeasonStateError(f"Tournament {tournament_id} is cancelled and cannot be moved")
     record = decisions.get("decisions", {}).get(tournament_id, {})
     resolved = resolve_approval(record, target)
-    if resolved["placement_locked"]:
-        raise SeasonStateError(
-            f"Tournament {tournament_id} has an active placement lock and cannot be moved; "
-            "unapprove it explicitly first"
-        )
+    lock_details = locked_move_details(resolved, tournament_id=tournament_id, dry_run=dry_run)
 
     move_result = _apply_move_to_plan(
         plan,
@@ -219,7 +216,8 @@ def move_tournament(
         else verify_canonical_candidate(plan, baseline_verification=before_verification)
     )
     refusal = refuse_on_verification(
-        result, dry_run, season, schedule, "canonical mutation", "move_preview", {"tournament_id": tournament_id}
+        result, dry_run, season, schedule, "canonical mutation", "move_preview",
+        {"tournament_id": tournament_id, **lock_details}
     )
     if refusal is not None:
         return refusal
@@ -283,6 +281,7 @@ def move_tournament(
             "operational_acceptability": operational_acceptability,
             "protections_to_add": new_protections,
             "request_id": str(request_id or ""),
+            **lock_details,
         }
         return updated_schedule
 

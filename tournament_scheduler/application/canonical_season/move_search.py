@@ -24,10 +24,11 @@ from tournament_scheduler.booking.candidate_weekend_availability import (
 from tournament_scheduler.booking.candidate_weekends import season_weekend_dates
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.planning.contract import external_calendar_conflict, movable_calendar_opportunity
-from tournament_scheduler.season.baseline_overlay import resolve_approval
 from tournament_scheduler.season.state import canonical_state_revision
 
 from .consequence_preview import preview_canonical_operation
+from .move_eligibility import no_applicable_reason, reason_counts, tournament_diagnostic
+from .move_lock import preview_requires_unapprove
 from .shared import _resolve_plan_problem
 
 MAX_SCOPE_TOURNAMENTS = 10
@@ -64,41 +65,44 @@ def search_tournament_moves(
 
     excluded: list[dict[str, str]] = []
     eligible: list[dict[str, Any]] = []
+    diagnostics: list[dict[str, Any]] = []
     for tournament_id in scope:
         tournament = by_id.get(tournament_id)
         if tournament is None:
             raise SeasonStateError(f"Unknown tournament id in canonical schedule: {tournament_id}")
-        if tournament.get("cancelled"):
-            excluded.append({"tournament_id": tournament_id, "reason": "cancelled"})
-            continue
-        resolved = resolve_approval(
-            decisions.get("decisions", {}).get(tournament_id, {}),
+        diagnostic = tournament_diagnostic(
             tournament,
+            decisions.get("decisions", {}).get(tournament_id, {}),
+            duration_minutes=_duration_minutes(problem, str(tournament.get("age_group") or "")),
         )
-        # A move changes placement, so only a placement lock excludes it. A
-        # participant-only lock does not, because the roster stays the same.
-        if resolved["placement_locked"]:
-            excluded.append({"tournament_id": tournament_id, "reason": "placement_locked"})
-            continue
-        # A zero or missing duration would make the free-ice check vacuous, so
-        # the tournament is excluded rather than searched with a guessed length.
-        if _duration_minutes(problem, str(tournament.get("age_group") or "")) <= 0:
-            excluded.append({"tournament_id": tournament_id, "reason": "no_duration_configured"})
+        diagnostics.append(diagnostic)
+        # A placement lock stops writes, not questions, so it never excludes a
+        # tournament from read-only evaluation; only evaluation blockers do.
+        if not diagnostic["evaluable"]:
+            excluded.append({"tournament_id": tournament_id, "reason": diagnostic["evaluation_blockers"][0]})
             continue
         eligible.append(tournament)
 
+    locked_ids = {item["tournament_id"] for item in diagnostics if item["placement_locked"]}
     slots = [
         (tournament, day.isoformat())
         for tournament in eligible
         for day in _free_ice_dates(problem, tournament)
     ]
-    slots.sort(key=lambda item: (
-        str(item[0]["id"]), item[1], str(item[0].get("start_time") or ""), str(item[0].get("arena") or ""),
-    ))
+    def sort_key(item: tuple[Mapping[str, Any], str]) -> tuple[str, str, str, str]:
+        return (
+            str(item[0]["id"]), item[1], str(item[0].get("start_time") or ""), str(item[0].get("arena") or ""),
+        )
+
+    # Locked previews can never be applied now, so under the evaluation limit
+    # actionable (unlocked) slots are selected first; the selection is then
+    # reported in the usual deterministic order.
+    prioritized = sorted(slots, key=lambda item: (str(item[0]["id"]) in locked_ids, *sort_key(item)))
+    selected = sorted(prioritized[:MAX_EVALUATED_CANDIDATES], key=sort_key)
 
     candidates = [
         _candidate(service, season, revision, tournament, day_iso)
-        for tournament, day_iso in slots[:MAX_EVALUATED_CANDIDATES]
+        for tournament, day_iso in selected
     ]
 
     after = service.load(season)
@@ -127,6 +131,15 @@ def search_tournament_moves(
         "candidate_count": len(candidates),
         "safe_candidate_count": sum(1 for item in candidates if item["safe_to_apply"]),
         "empty_reason": empty_reason,
+        # Evaluation eligibility (can discovery preview it) vs application
+        # eligibility (could a move be applied now) are reported separately.
+        "tournament_diagnostics": diagnostics,
+        "evaluation_ineligible_reasons": reason_counts(diagnostics, "evaluation_blockers"),
+        "application_ineligible_reasons": reason_counts(diagnostics, "application_blockers"),
+        "no_applicable_reason": no_applicable_reason(
+            diagnostics, candidates, complete=len(slots) <= MAX_EVALUATED_CANDIDATES
+        ),
+        "locked_tournaments": sorted(locked_ids),
         "ranking_policy": RANKING_POLICY,
         "candidates": candidates,
         "apply_command": "season move requires an explicit request id and is never invoked by this discovery",
@@ -185,6 +198,7 @@ def _candidate(service, season, revision, tournament, day_iso) -> dict[str, Any]
         "availability": AVAILABILITY_FREE,
         "verdict": verdict,
         "safe_to_apply": bool(verdict["applicable"]),
+        "requires_unapprove": preview_requires_unapprove(preview),
         "blockers": list(verdict["blockers"]),
         "candidate_fingerprint": preview.get("candidate_fingerprint"),
         "canonical_preview": {key: value for key, value in preview.items() if key != "details"},
