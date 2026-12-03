@@ -190,6 +190,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .season_swap_command import _cmd_season_swap_candidates
 
         return _cmd_season_swap_candidates(args)
+    elif args.command == "season" and args.season_command == "slot-candidates":
+        from .season_slot_command import cmd_season_slot_candidates
+
+        return cmd_season_slot_candidates(args)
     elif args.command == "season" and args.season_command == "move-candidates":
         from .season_move_command import _cmd_season_move_candidates
 

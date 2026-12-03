@@ -97,3 +97,12 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
         help="Scoped tournament ids, 1 to 10; each is moved only to verified free ice on its own host",
     )
     season_move_candidates.add_argument("--json", action="store_true", help="Print the discovery result as JSON")
+
+    slots = season_sub.add_parser("slot-candidates", help="Read-only ranked slots and all rejected calendar windows with rule failures")
+    slots.add_argument("--season", required=True)
+    slots.add_argument("--root", default="season")
+    slots.add_argument("--tournament-id", required=True)
+    slots.add_argument("--host", action="append", default=[], metavar="CLUB=ARENA", help="Additional host and arena (repeatable); original host always included")
+    slots.add_argument("--window-start", default="08:00", help="Daily search horizon start, not arena opening hours")
+    slots.add_argument("--window-end", default="20:00", help="Daily search horizon end (same day)")
+    slots.add_argument("--json", action="store_true")
