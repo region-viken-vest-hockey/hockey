@@ -185,6 +185,40 @@ def test_apply_by_a_session_of_a_different_operator_is_refused(env):
     assert _apply(c, sid, p).status == 403
 
 
+@pytest.mark.parametrize("change", ["canonical_revision", "evidence", "approval"])
+def test_past_ready_observation_never_authorizes_later_apply(env, monkeypatch, change):
+    from tests.local_api_support import TID
+    from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+
+    _, app, service, c, sid, rev = env
+    p = c.result("POST", f"/api/v1/operate/sessions/{sid}/intents", move_intent(revision=rev))["proposal"]
+    observed = app.operate.readiness.check()
+    assert observed.status.value == "READY"
+    # Even an adapter returning the earlier observation is not a mutation token:
+    # independent existing evidence/CAS/domain checks must refuse the stale apply.
+    monkeypatch.setattr(app.operate.readiness, "check", lambda: observed)
+    if change == "canonical_revision":
+        service.move_tournament(season=SEASON, tournament_id=TID, start_time="11:00", actor="other")
+    elif change == "evidence":
+        app.ice.put_manual(MANUAL, "other")
+    else:
+        service.approve_tournament(season=SEASON, tournament_id=TID, actor="other")
+    current = service.load(SEASON)
+    refused = _apply(c, sid, p)
+    assert refused.status == 409
+    # Approval policy rejects before a write; the established transport uses
+    # conservative reconciliation for domain failures during an apply attempt.
+    expected_code = "recovery_required" if change == "approval" else "stale_revision"
+    assert refused.payload["error"]["code"] == expected_code
+    assert service.load(SEASON) == current
+    if change == "approval":
+        # A fresh revision does not bypass the canonical owner's approval policy.
+        with pytest.raises(SeasonStateError, match="placement lock"):
+            service.move_tournament(season=SEASON, tournament_id=TID, start_time="11:00",
+                                    expected_revision=current.decisions["canonical_state_revision"])
+        assert service.load(SEASON) == current
+
+
 # 6 ---------------------------------------------------------------------------------------------
 def test_readiness_version_mismatch_fails_closed(tmp_path):
     ws = make_workspace(tmp_path)
@@ -252,3 +286,15 @@ def test_bootstrap_file_mode_is_reasserted_and_symlinks_rejected(tmp_path):
     assert target.read_text() == "keep"
     inst.bootstrap_file.unlink()
     inst.release()
+
+
+def test_locked_dry_run_is_never_presented_as_appliable():
+    ok = {"ok": True}
+    result = {"dry_run": True, "move_preview": {
+        "tournament_id": "t", "verification_result": ok, "before_canonical_revision": "r",
+        "old_placement": {"date": "a"}, "new_placement": {"date": "b"},
+        "operational_acceptability": ok, "change_protection_acceptable": True,
+        "request_constraint_acceptable": True, "requires_unapprove": True}}
+    preview = _shape_preview(result, "r")
+    assert preview["blockers"] == ["would_require_unapprove_first"]
+    assert preview["verdict"]["valid"] is False and preview["change_table"] == []

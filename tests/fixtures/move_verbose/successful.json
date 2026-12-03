@@ -1,0 +1,667 @@
+{
+  "created_at": "2026-09-22T00:00:00+00:00",
+  "dry_run": true,
+  "fingerprint": "d5e07588dac3efa2dc92c400ee1bd2cbb3ae1e76520403dbde9923b8a06fdefc",
+  "move_preview": {
+    "after_fingerprint": "d5e07588dac3efa2dc92c400ee1bd2cbb3ae1e76520403dbde9923b8a06fdefc",
+    "before_canonical_revision": "e9bc0a249cbf9a6d6fa3b8dd0285d81717ef8e30bb75ddda0c4c47143fcdc652",
+    "before_fingerprint": "e9bc0a249cbf9a6d6fa3b8dd0285d81717ef8e30bb75ddda0c4c47143fcdc652",
+    "change_protection_acceptable": true,
+    "existing_change_protection_violations": [],
+    "new_placement": {
+      "arena": "Alfa Arena",
+      "date": "2026-10-05",
+      "host_club": "Alfa",
+      "start_time": "10:00"
+    },
+    "old_placement": {
+      "arena": "Alfa Arena",
+      "date": "2026-10-03",
+      "host_club": "Alfa",
+      "start_time": "10:00"
+    },
+    "operational_acceptability": {
+      "added_by_category": {},
+      "after_counts": {
+        "fixed_busy_placement": 0,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 0,
+        "unresolved_placement_obligation": 0
+      },
+      "after_profile": {
+        "fixed_busy_placement": [],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [],
+        "unresolved_placement_obligation": []
+      },
+      "allowed": {
+        "allow_host_confirmation": false,
+        "allow_manual_placement": false
+      },
+      "before_counts": {
+        "fixed_busy_placement": 0,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 0,
+        "unresolved_placement_obligation": 0
+      },
+      "before_profile": {
+        "fixed_busy_placement": [],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [],
+        "unresolved_placement_obligation": []
+      },
+      "ok": true,
+      "regressions": [],
+      "schema_version": 1
+    },
+    "protections_to_add": [
+      {
+        "created_at": "2026-09-22T00:00:00+00:00",
+        "created_by": "reference-operator",
+        "field": "date",
+        "id": "change:58016e07e210c501",
+        "kind": "placement_field",
+        "note": "",
+        "request_id": "",
+        "source_event": "move",
+        "status": "active",
+        "team": {
+          "age_group": "",
+          "club": "",
+          "label": "u10-a:date"
+        },
+        "tournament_id": "u10-a",
+        "value": "2026-10-05"
+      }
+    ],
+    "request_constraint_acceptable": true,
+    "request_constraint_regressions": [],
+    "request_constraint_unchanged_violations": [],
+    "request_constraint_violations": [],
+    "request_id": "",
+    "run_id": null,
+    "tournament_id": "u10-a",
+    "verification_result": {
+      "booking_feasibility_warnings": [],
+      "calendar_interpretations_used": [],
+      "club_controlled_allocations_used": [],
+      "club_controlled_available_allocations_used": [],
+      "hosting_balance": [
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Alfa",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 1
+        },
+        {
+          "actual": 1,
+          "actual_physical_hosting": 1,
+          "age_group": "U10",
+          "assigned_responsibility": 1,
+          "club": "Bravo",
+          "coverage_unresolved": false,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 1,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 1,
+          "target_unmet_structural": false,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Charlie",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Delta",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        },
+        {
+          "actual": 0,
+          "actual_physical_hosting": 0,
+          "age_group": "U10",
+          "assigned_responsibility": 0,
+          "club": "Echo",
+          "coverage_unresolved": true,
+          "deficit": 0,
+          "delta": 0,
+          "excess": 0,
+          "manual_placement_required": 0,
+          "manual_unplaced": 0,
+          "placed_automatically": 0,
+          "responsibility_deficit": 0,
+          "responsibility_delta": 0,
+          "responsibility_excess": 0,
+          "target": 0,
+          "target_unmet_structural": true,
+          "teams": 1
+        }
+      ],
+      "hosting_balance_imbalances": [],
+      "input_constrained_shapes": [
+        {
+          "adaptation_reason": "registered_pool_too_small",
+          "age_group": "U10",
+          "configured_rounds": 5,
+          "effective_round_count": 5,
+          "effective_team_count": 5,
+          "input_constrained": true,
+          "normal_shape_feasible": false,
+          "parallel_game_capacity": 4,
+          "preferred_no_bye_team_count": 8,
+          "preferred_team_count": 8,
+          "reason": "registered_pool_too_small",
+          "registered_team_count": 5,
+          "tournament_id": "u10-a",
+          "unavoidable_bye_count": 5
+        },
+        {
+          "adaptation_reason": "registered_pool_too_small",
+          "age_group": "U10",
+          "configured_rounds": 5,
+          "effective_round_count": 5,
+          "effective_team_count": 5,
+          "input_constrained": true,
+          "normal_shape_feasible": false,
+          "parallel_game_capacity": 4,
+          "preferred_no_bye_team_count": 8,
+          "preferred_team_count": 8,
+          "reason": "registered_pool_too_small",
+          "registered_team_count": 5,
+          "tournament_id": "u10-b",
+          "unavoidable_bye_count": 5
+        }
+      ],
+      "manual_calendar_placements": [],
+      "manual_external_conflict_placements": [],
+      "manual_participation_placements": [],
+      "movable_allocations_used": [],
+      "ok": true,
+      "orphaned_approvals": [],
+      "participation_club_pool_shortfalls": [],
+      "participation_club_pools": [],
+      "participation_deviations": [],
+      "participation_metrics": {
+        "avoidable_deviation_count": 0,
+        "club_pool_count": 0,
+        "club_pool_intra_distribution_count": 0,
+        "club_pool_material_shortfall_count": 0,
+        "club_pool_minor_shortfall_count": 0,
+        "club_pool_over_target_count": 0,
+        "club_pool_single_team_deviation_count": 0,
+        "club_pool_unresolved_avoidable_deviation_count": 0,
+        "club_pool_unresolved_half_total_absolute_deviation": 0,
+        "club_pool_unresolved_max_team_half_deviation": 0,
+        "club_pool_unresolved_max_team_season_deviation": 0,
+        "club_pool_unresolved_season_total_absolute_deviation": 0,
+        "club_pool_unresolved_shortfall_count": 0,
+        "club_pool_unresolved_total_absolute_deviation": 0,
+        "club_share_deviation": 0.0,
+        "cross_half_compensation_opportunity_count": 0,
+        "deviation_count": 0,
+        "half_total_absolute_deviation": 0,
+        "has_half_split": false,
+        "max_team_half_deviation": 0,
+        "max_team_season_deviation": 0,
+        "operator_accepted_deviation_count": 0,
+        "proven_unavoidable_deviation_count": 0,
+        "search_exhausted_deviation_count": 0,
+        "season_total_absolute_deviation": 0,
+        "sibling_spread": 0,
+        "teams_exact_half_targets": 0,
+        "teams_exact_season_target": 0,
+        "teams_over_season_target": 0,
+        "teams_under_season_target": 0,
+        "teams_with_half_targets": 0,
+        "teams_with_season_target": 0
+      },
+      "publication_readiness": {
+        "informational_reasons": [],
+        "publishable": false,
+        "reasons": [
+          {
+            "code": "unresolved_hosting",
+            "count": 3
+          }
+        ],
+        "status": "REVIEW_REQUIRED"
+      },
+      "publishable": false,
+      "skipped": [],
+      "stale_approvals": [],
+      "unresolved_hosting_obligations": [
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Charlie",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-05",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        },
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Delta",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-05",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        },
+        {
+          "age_group": "U10",
+          "candidate_reallocation_slots": [],
+          "club": "Echo",
+          "same_age_reallocation_candidates": [
+            {
+              "arena": "Bravo Arena",
+              "date": "2026-10-10",
+              "host_club": "Bravo",
+              "tournament_id": "u10-b"
+            },
+            {
+              "arena": "Alfa Arena",
+              "date": "2026-10-05",
+              "host_club": "Alfa",
+              "tournament_id": "u10-a"
+            }
+          ]
+        }
+      ],
+      "violation_classification": {
+        "acceptable": true,
+        "baseline_violations": [],
+        "blocking": [],
+        "candidate_violations": [],
+        "improved": [],
+        "introduced": [],
+        "materially_modified": [],
+        "regressions": [],
+        "resolved": [],
+        "unchanged_accepted": [],
+        "unchanged_unaccepted": [],
+        "worsened": []
+      },
+      "violations": [],
+      "waived_violations": []
+    }
+  },
+  "plan": {
+    "end_date": "2026-10-31",
+    "hosting_balance": [
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Alfa",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
+      },
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U10",
+        "assigned_responsibility": 1,
+        "club": "Bravo",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Charlie",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Delta",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U10",
+        "assigned_responsibility": 0,
+        "club": "Echo",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      }
+    ],
+    "hosting_balance_imbalances": [],
+    "operator_waived_violations": [],
+    "operator_waivers": [],
+    "participation_club_pools": [],
+    "publication_readiness": {
+      "informational_reasons": [],
+      "publishable": false,
+      "reasons": [
+        {
+          "code": "unresolved_hosting",
+          "count": 3
+        }
+      ],
+      "status": "REVIEW_REQUIRED"
+    },
+    "schema_version": 1,
+    "start_date": "2026-10-01",
+    "tournaments": [
+      {
+        "age_group": "U10",
+        "arena": "Alfa Arena",
+        "date": "2026-10-05",
+        "games": [],
+        "host_club": "Alfa",
+        "id": "u10-a",
+        "start_time": "10:00",
+        "teams": [
+          {
+            "age_group": "U10",
+            "club": "Alfa",
+            "label": "Alfa 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Bravo",
+            "label": "Bravo 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Charlie",
+            "label": "Charlie 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Delta",
+            "label": "Delta 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Echo",
+            "label": "Echo 1"
+          }
+        ]
+      },
+      {
+        "age_group": "U10",
+        "arena": "Bravo Arena",
+        "date": "2026-10-10",
+        "games": [],
+        "host_club": "Bravo",
+        "id": "u10-b",
+        "start_time": "10:00",
+        "teams": [
+          {
+            "age_group": "U10",
+            "club": "Alfa",
+            "label": "Alfa 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Bravo",
+            "label": "Bravo 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Charlie",
+            "label": "Charlie 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Delta",
+            "label": "Delta 1"
+          },
+          {
+            "age_group": "U10",
+            "club": "Echo",
+            "label": "Echo 1"
+          }
+        ]
+      }
+    ],
+    "unresolved_external_conflicts": [],
+    "unresolved_hosting_obligations": [
+      {
+        "age_group": "U10",
+        "club": "Charlie",
+        "reason": "required hosting obligation has no verified feasible automatic slot"
+      },
+      {
+        "age_group": "U10",
+        "club": "Delta",
+        "reason": "required hosting obligation has no verified feasible automatic slot"
+      },
+      {
+        "age_group": "U10",
+        "club": "Echo",
+        "reason": "required hosting obligation has no verified feasible automatic slot"
+      }
+    ],
+    "unresolved_participation_shortfalls": []
+  },
+  "plan_schema_version": 1,
+  "revision": "d5e07588dac3efa2dc92c400ee1bd2cbb3ae1e76520403dbde9923b8a06fdefc",
+  "schema_version": 1,
+  "season": "2026-2027",
+  "updated_at": "2026-09-22T00:00:00+00:00",
+  "verification_context": {
+    "problem": {
+      "age_groups": [
+        "U10"
+      ],
+      "allow_cross_half_moves": false,
+      "canonical_baseline": null,
+      "canonical_change_cost_scale": null,
+      "canonical_change_weights": null,
+      "christmas_split_date": null,
+      "club_busy_dates": {},
+      "club_busy_intervals": {},
+      "club_calendar_status": {
+        "Alfa": "known",
+        "Bravo": "known",
+        "Charlie": "known",
+        "Delta": "known",
+        "Echo": "known"
+      },
+      "club_coverage_proven": {},
+      "club_source_integrity": {},
+      "club_source_integrity_details": {},
+      "clubs": {
+        "Alfa": "Alfa Arena",
+        "Bravo": "Bravo Arena",
+        "Charlie": "Charlie Arena",
+        "Delta": "Delta Arena",
+        "Echo": "Echo Arena"
+      },
+      "date_exclusions": [],
+      "date_preferences": [],
+      "end_date": "2026-10-31",
+      "holiday_date_exceptions": [],
+      "ice_time_minutes": {
+        "U10": 200
+      },
+      "manual_adjustments": {
+        "banned_dates": [],
+        "excluded_host_clubs": [],
+        "forced_host_clubs": [],
+        "locked_dates": [],
+        "pinned_tournament_ids": []
+      },
+      "max_hosting_deviation": 1,
+      "operator_waivers": [],
+      "parallel_games": {
+        "U10": 4
+      },
+      "participation_targets_by_age_group": {},
+      "round_length_minutes": {
+        "U10": 30
+      },
+      "rounds_per_tournament": {
+        "U10": 5
+      },
+      "schema_version": 1,
+      "start_date": "2026-10-01",
+      "teams": [
+        {
+          "age_group": "U10",
+          "club": "Alfa",
+          "label": "Alfa 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Bravo",
+          "label": "Bravo 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Charlie",
+          "label": "Charlie 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Delta",
+          "label": "Delta 1"
+        },
+        {
+          "age_group": "U10",
+          "club": "Echo",
+          "label": "Echo 1"
+        }
+      ],
+      "unclassified_calendar_events": []
+    }
+  }
+}

@@ -40,7 +40,10 @@ def _verification_problem(args: argparse.Namespace) -> dict | None:
 def _cmd_season_move(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season move`` — move one tournament to a new date/arena/host/time."""
     from ..application.canonical_season.store_facade import move_tournament
+    from .season_move_dry_run import print_move_dry_run_summary
 
+    if args.dry_run and not args.verbose:
+        return print_move_dry_run_summary(args, problem=_verification_problem(args))
     result = move_tournament(
         season=args.season,
         tournament_id=args.tournament_id,

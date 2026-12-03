@@ -23,6 +23,12 @@ quick/PR tier. CI invokes phase selectors such as `scripts/check quick` and
 without duplicating the underlying command sequence in workflow YAML. See
 [quick vs full](#quick-vs-full-when-to-use-which) below for the slower lanes.
 
+The repository launcher `scripts/rvv-miniputt` selects `venv/bin/python3` first,
+then an explicit `PYTHON`, then the interpreter under `actions/setup-python`'s
+`pythonLocation` when present, and otherwise `python3` on PATH. CI deliberately
+skips mise tool installation: its shims may precede setup-python on PATH, but
+must not replace the interpreter where the locked dependencies were installed.
+
 | Job (status check name)                          | What it covers |
 |----------------------------------------------------|----------------|
 | `Tracked path portability`                          | The always-on companion workflow runs `scripts/check tracked-paths` to inspect the complete Git index and reject paths that collide after NFC normalization and case folding, independently of the runner filesystem. |
@@ -201,6 +207,7 @@ A global pre-push hook runs `scripts/check lint` on every push, which takes abou
 - **Network:** the `dependency-lock` phase needs `pypi.org` and `files.pythonhosted.org`. Pushes and PR creation need `github.com`. Declare these hosts in the harness's network allowlist for the push command. Do not work around the hook.
 - **Caches:** the hook defaults `PIP_TOOLS_CACHE_DIR`, `PIP_CACHE_DIR` and `MISE_CACHE_DIR` to a writable scratch directory when they are unset. A sandbox that mounts the home cache read-only needs nothing more. Set them yourself only to choose a different location.
 - **Verify the lock first:** `scripts/check dependency-lock` must exit 0 and leave `requirements.lock` unchanged before the push.
+- **Interpreter in fresh worktrees:** a new agent worktree has no `./venv`. `scripts/check` then uses `python3.12` (pinned in `mise.toml`) and refuses to run the lock check under a different minor version than the one recorded in `requirements.lock`, instead of regenerating the lock with an unpinned system `python3`. Run `make install` (or `make bootstrap`) in the worktree to provision the pinned Python and `./venv`. If `venv` creation fails with a missing `ensurepip`, use the mise/bootstrap Python rather than installing an OS `python3.x-venv` package. Orca's per-repo setup hook runs `make sync` for every new worktree; if a worktree still has no `./venv`, the gate now stops immediately with a `make sync` hint instead of failing deep inside a phase with `No module named ruff`.
 - **Config writes:** in a sandboxed shell, `.git/config.lock` can be mounted and cannot be removed, so any command that writes `.git/config` fails with "could not lock config file". Use `git switch --no-track -c <branch>` and `gh pr create --head <branch>`, which need no upstream. Do not set upstream tracking from inside the sandbox.
 - **Partial success:** if `git push` exits non-zero after the remote branch exists, confirm with `git ls-remote --heads origin <branch>` against `git rev-parse HEAD` before retrying or repeating the push.
 - **Stale locks:** remove `.git/config.lock` only after confirming that no git process holds it. Ask the owner first if the lock is not clearly stale.

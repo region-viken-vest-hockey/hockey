@@ -57,6 +57,29 @@ def new_booking_evidence_record(
 
 
 
+def calendar_evidence_change_diagnostic(
+    record: Mapping[str, Any], *, problem: Mapping[str, Any] | None, club: str,
+) -> str | None:
+    """Explain the canonical source-change determination, without event rematching.
+
+    A missing fingerprint in the current snapshot does not prove that the real
+    event was removed or changed. Missing normalized source data cannot even
+    establish absence from a readable snapshot.
+    """
+    if not club or str(record.get("calendar_fingerprint") or "") == club_calendar_fingerprint(problem, club):
+        return None
+    event_fp = str(record.get("event_fingerprint") or "")
+    if event_fp and find_event(problem, event_fp) is not None:
+        return None
+    if not record.get("calendar_fingerprint"):
+        return "Specific event-change cause is unavailable from the recorded provenance"
+    if not event_fp:
+        return "Recorded event identity is unavailable; source evidence differs"
+    if ((problem or {}).get("club_busy_intervals") or {}).get(club) is None:
+        return "Current normalized calendar evidence is unavailable; event absence is not established"
+    return "Recorded event fingerprint was not found in current evidence; event change or removal is not established"
+
+
 def _booking_record_stale_reasons(
     record: Mapping[str, Any],
     *,
@@ -74,16 +97,8 @@ def _booking_record_stale_reasons(
             if str(facts.get(key) or "") != value:
                 reasons.append(f"tournament_{key}_changed")
     club = str(record.get("host_club") or (tournament or {}).get("host_club") or "")
-    event_fp = str(record.get("event_fingerprint") or "")
-    if club and str(record.get("calendar_fingerprint") or "") != club_calendar_fingerprint(problem, club):
-        # The club-wide calendar fingerprint is source-version/provenance
-        # metadata.  It covers every event in the club feed, so an unrelated
-        # practice/game changing must not stale a tournament-level observation
-        # whose exact matched event is still present unchanged.  Missing
-        # event-level evidence still fails closed below by retaining the stale
-        # source-change reason for records that had no resolvable event.
-        if not event_fp or find_event(problem, event_fp) is None:
-            reasons.append("calendar_evidence_changed")
+    if calendar_evidence_change_diagnostic(record, problem=problem, club=club):
+        reasons.append("calendar_evidence_changed")
     return sorted(set(reasons))
 
 

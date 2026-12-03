@@ -18,6 +18,16 @@ This procedure is for **repository code changes**, not an alternative RVV season
 5. For canonical-season changes, preserve accepted requests, locks, unrelated placements and published-sealed reconciliation. Use typed, revision-bound application capabilities; never hand-edit canonical JSON or generated exports.
 6. Do not introduce a second agent controller, scraper, scheduler, task tracker or harness-specific domain policy.
 
+## Context hygiene (token cost)
+
+Keep each issue's session small; these apply to every harness and to fleet workers.
+
+- One issue per session or worktree. Start the next issue from a fresh context instead of continuing a long one; use `/compact` with a focus note only when a single issue genuinely runs long.
+- Route large command output (verification JSON, dry-run results, logs, calendar dumps) to a scratch file and read only the verdict or the matching lines. Prefer the compact repository projections over raw payloads, and never paste whole artifacts into the conversation.
+- Read the owner module, its direct dependencies and focused tests first; use search and targeted line ranges rather than whole large files. Hand broad read-only exploration to a cheaper subagent only where the harness supports it, and take back a short summary.
+- Run focused tests first, then the fast gate named below; do not repeat the full suite by default.
+- Model and effort are the operator's choice. Do not switch either mid-session (it invalidates the prompt cache), and a coordinator never invents or overrides a worker model.
+
 ## Verify and deliver
 
 1. Run focused regression tests first, then the fast local gate `scripts/check lint quick` before handoff. Add targeted integration/CLI/reproducibility checks for affected contracts; run `scripts/check full` locally only when the scope or risk justifies the full hermetic suite (for example substantial planner/lifecycle changes), not automatically after the fast gate. For source/parser changes, use appropriate hermetic tests and `scripts/check live` when live upstream validation is required and available. The complete `make check` quick/PR gate and scheduled/manual full suite belong to CI or an explicitly requested local verification run; do not repeatedly run both full and quick tiers by default. Run `scripts/check rule-catalog` locally when rule-catalog metadata, rule identities/owners, or generated catalog content changes; otherwise rely on CI's catalog freshness check. `scripts/render-rule-catalog.py` without `--check` is generation, not a routine test action. Record exact commands and outcomes; do not claim unrun checks passed.

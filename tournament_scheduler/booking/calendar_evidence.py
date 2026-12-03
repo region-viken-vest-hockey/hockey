@@ -54,9 +54,14 @@ def club_calendar_status(problem: Mapping[str, Any] | None, club: str) -> str:
     return str(((problem or {}).get("club_calendar_status") or {}).get(club) or "")
 
 
-def _club_fabricated_interval_signal(problem: Mapping[str, Any] | None, club: str) -> str | None:
+def club_calendar_evidence_diagnostic(problem: Mapping[str, Any] | None, club: str) -> str | None:
+    """Return the canonical normalized-evidence concern, if any."""
     intervals = ((problem or {}).get("club_busy_intervals") or {}).get(club)
     return fabricated_interval_signal(intervals)
+
+
+# Compatibility for the historical facade's private export.
+_club_fabricated_interval_signal = club_calendar_evidence_diagnostic
 
 
 def club_calendar_evidence_trusted(problem: Mapping[str, Any] | None, club: str) -> bool:
@@ -70,7 +75,7 @@ def club_calendar_evidence_trusted(problem: Mapping[str, Any] | None, club: str)
     """
     if club_calendar_status(problem, club) != "known":
         return False
-    return _club_fabricated_interval_signal(problem, club) is None
+    return club_calendar_evidence_diagnostic(problem, club) is None
 
 
 def club_calendar_positive_evidence_usable(problem: Mapping[str, Any] | None, club: str) -> bool:
@@ -85,7 +90,7 @@ def club_calendar_positive_evidence_usable(problem: Mapping[str, Any] | None, cl
     evidence.
     """
 
-    if _club_fabricated_interval_signal(problem, club) is not None:
+    if club_calendar_evidence_diagnostic(problem, club) is not None:
         return False
     status = club_calendar_status(problem, club)
     if status == "known":

@@ -34,8 +34,15 @@ from tournament_scheduler.infrastructure.canonical_compaction_backup import (
 from tournament_scheduler.season.state import canonical_state_revision
 
 
+from . import store_facts
+
+
 class LegacyCanonicalSeasonStore:
     """Adapter wrapping the legacy CanonicalSeasonStore for the extended port."""
+
+    backend = "legacy"
+    source_freshness = store_facts.source_freshness
+    approvals_state = store_facts.approvals_state
 
     def __init__(self, root: str | Path = DEFAULT_SEASON_ROOT) -> None:
         self.root = Path(root).resolve()
@@ -48,6 +55,9 @@ class LegacyCanonicalSeasonStore:
 
     def load(self, season: str) -> CanonicalSeasonSnapshot:
         return self._store.load(season)
+
+    def writer_available(self, season: str) -> bool:
+        return self._store.writer_available(season)
 
     def write(
         self,
@@ -70,13 +80,16 @@ class LegacyCanonicalSeasonStore:
                 extra_evidence=extra_evidence,
             )
         except CanonicalRevisionConflictError as exc:
-            raise PortError(PortErrorCode.REVISION_CONFLICT, str(exc)) from exc
+            from .store_errors import StoreRevisionConflictError
+            raise StoreRevisionConflictError(
+                expected_revision=exc.expected_revision, current_revision=exc.current_revision
+            ) from exc
+        except CanonicalCommitDurabilityError:
+            raise
         except SeasonStateError as exc:
             if "already exists" in str(exc):
                 raise PortError(PortErrorCode.UNAVAILABLE, str(exc)) from exc
             raise PortError(PortErrorCode.UNAVAILABLE, f"Write failed: {exc}") from exc
-        except CanonicalCommitDurabilityError as exc:
-            raise PortError(PortErrorCode.UNAVAILABLE, f"Committed but durability uncertain: {exc}") from exc
 
     def revision(self, season: str) -> str | None:
         if not self.has_state(season):
@@ -222,64 +235,7 @@ class LegacyCanonicalSeasonStore:
         # No-op for legacy store
         pass
 
-    def source_freshness(self, season: str) -> Mapping[str, Any]:
-        if not self.has_state(season):
-            return {
-                "season": season,
-                "has_state": False,
-                "evidence_fresh": False,
-                "sources_fresh": False,
-                "reason": "no_canonical_state",
-                "backend": "legacy",
-            }
-        snapshot = self._store.load(season)
-        revision = canonical_state_revision(snapshot.schedule, snapshot.decisions)
-        fingerprint = str(snapshot.schedule.get("fingerprint") or "")
-        evidence_dir = self.root / season / "evidence"
-        evidence_fresh = evidence_dir.exists() and any(evidence_dir.iterdir())
-        source_freshness = snapshot.decisions.get("decisions", {}).get("source_freshness", {})
-        sources_fresh = bool(source_freshness.get("all_fresh", False))
-        return {
-            "season": season,
-            "has_state": True,
-            "revision": revision,
-            "fingerprint": fingerprint,
-            "evidence_fresh": evidence_fresh,
-            "sources_fresh": sources_fresh,
-            "source_freshness_detail": source_freshness,
-            "checked_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-            "backend": "legacy",
-        }
 
-    def approvals_state(self, season: str) -> Mapping[str, Any]:
-        if not self.has_state(season):
-            return {
-                "season": season,
-                "has_state": False,
-                "published": False,
-                "approved_tournaments": [],
-                "reason": "no_canonical_state",
-                "backend": "legacy",
-            }
-        snapshot = self._store.load(season)
-        decisions_obj = snapshot.decisions.get("decisions", {})
-        season_lifecycle = decisions_obj.get("season_lifecycle", {})
-        published = season_lifecycle.get("status") == "published"
-        approvals = decisions_obj.get("approvals", {})
-        approved_tournaments = [
-            tid for tid, approval in approvals.items()
-            if approval.get("status") == "approved"
-        ]
-        return {
-            "season": season,
-            "has_state": True,
-            "published": published,
-            "season_lifecycle": season_lifecycle,
-            "approved_tournaments": approved_tournaments,
-            "approvals": approvals,
-            "checked_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-            "backend": "legacy",
-        }
 
 
 __all__ = [
