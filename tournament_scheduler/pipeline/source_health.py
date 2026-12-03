@@ -8,7 +8,7 @@ proof, and a comparison against the previous scrape (the last generation of
 history the cache retains) to flag sources that went suspiciously sparse or
 duplicate-heavy.
 
-This module only reads Stage 2's checkpoint and the unified cache — it does
+This module only reads Stage 1/2 checkpoints and the unified cache — it does
 not scrape anything itself. Recovery remains the existing composable
 ``rvv-miniputt recovery-targets`` / ``recovery-inject`` / ``scrape`` /
 ``scrape-llm`` commands; this capability tells an operator *which* source
@@ -17,10 +17,12 @@ needs one of those and *why*.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Mapping
 
-from .cache_manager import ScrapedDataCache
+from ..booking.evidence_freshness import evidence_freshness
+from .source_health_scope import configured_sources, not_evaluated_result
+from .cache_manager import ScrapedDataCache, cache_source_identity_matches
 from .capability_result import CapabilityResult
 from .source_integrity import (
     INTEGRITY_COMPLETE,
@@ -31,10 +33,6 @@ from .source_integrity import (
 )
 from .state import PipelineState, StageName
 
-# A source's cache is considered worth refreshing once it is older than this,
-# even if nothing else looks wrong with it.
-_STALE_CACHE_SECONDS = 24 * 3600
-
 # Coarse heuristic threshold, not a hard validation rule (mirrors the
 # expected-event-count heuristic in stage2_scraping.py).
 _DUPLICATE_RATIO_WARNING_THRESHOLD = 0.3
@@ -42,22 +40,9 @@ _DUPLICATE_RATIO_WARNING_THRESHOLD = 0.3
 _CONFIDENCE_BY_STATUS = {"ok": 1.0, "warning": 0.6, "blocked": 0.2, "failed": 0.0}
 
 
-def _cache_age_seconds(scrape_timestamp: str) -> float | None:
-    if not scrape_timestamp:
-        return None
-    try:
-        scraped_at = datetime.fromisoformat(scrape_timestamp)
-    except ValueError:
-        return None
-    now = datetime.now(scraped_at.tzinfo) if scraped_at.tzinfo else datetime.now()
-    return (now - scraped_at).total_seconds()
-
-
 def _format_age(seconds: float | None) -> str:
     if seconds is None:
         return "ukjent"
-    if seconds < 0:
-        seconds = 0
     if seconds < 60:
         return f"{int(seconds)}s"
     if seconds < 3600:
@@ -89,19 +74,20 @@ def compute_source_health(work_dir: str = ".pipeline") -> list[CapabilityResult]
 
     Reads the Stage 2 checkpoint (event counts, expectations, block reasons)
     and the unified scrape cache (timestamps, previous-snapshot comparison).
-    Returns an empty list when Stage 2 has not produced a checkpoint yet.
+    Configured sources absent from Stage 2 are reported as not evaluated;
+    an empty list means neither configuration nor observations are available.
     """
+    now = datetime.now(timezone.utc)
     state = PipelineState(work_dir)
     checkpoint = state.read_stage(StageName.SCRAPING)
     sources = checkpoint.get("sources", []) if isinstance(checkpoint, dict) else []
-    if not sources:
-        return []
+    sources = configured_sources(state, sources)
 
     cache = ScrapedDataCache(work_dir=work_dir).read()
     cache_sources = cache.get("sources", {}) if isinstance(cache, dict) else {}
     previous_sources = cache.get("previous_sources", {}) if isinstance(cache, dict) else {}
 
-    return [_source_health_result(source, cache_sources, previous_sources) for source in sources]
+    return [_source_health_result(source, cache_sources, previous_sources, now=now) for source in sources]
 
 
 def snapshot_scope(work_dir: str = ".pipeline") -> dict[str, Any] | None:
@@ -121,6 +107,7 @@ def _source_health_result(
     source: dict[str, Any],
     cache_sources: dict[str, Any],
     previous_sources: dict[str, Any],
+    *, now: datetime,
 ) -> CapabilityResult:
     name = str(source.get("name", "ukjent"))
     event_count = int(source.get("event_count") or 0)
@@ -131,14 +118,32 @@ def _source_health_result(
     expectation = source.get("event_expectation") or {}
     expectation_status = expectation.get("status", "not_applicable")
 
+    # Validate each name-keyed entry once, before using any of its provenance,
+    # event history or fallback events in this projection.
     cache_entry = cache_sources.get(name) or {}
-    cache_age_seconds = _cache_age_seconds(str(cache_entry.get("scrape_timestamp", "")))
+    if not cache_source_identity_matches(cache_entry, source):
+        cache_entry = {}
     previous_entry = previous_sources.get(name) or {}
+    if not cache_source_identity_matches(previous_entry, source):
+        previous_entry = {}
+    timestamp = cache_entry.get("scrape_timestamp")
+    if source.get("not_evaluated"):
+        timestamp = timestamp or previous_entry.get("scrape_timestamp")
+    else:
+        timestamp = timestamp or source.get("scrape_timestamp")
+    freshness = evidence_freshness(timestamp, now=now)
+    if source.get("not_evaluated"):
+        return not_evaluated_result(source, freshness)
+    age_hours = freshness["age_hours"]
+    cache_age_seconds = age_hours * 3600 if age_hours is not None else None
     previous_event_count = previous_entry.get("event_count")
 
     evidence: list[str] = [
         f"event_count={event_count}",
         f"cache_age={_format_age(cache_age_seconds)}",
+        f"last_scraped_at={freshness['last_scraped_at']}",
+        f"stale_after_hours={freshness['stale_after_hours']}",
+        f"freshness_reason={freshness['freshness_reason']}",
     ]
     if expectation.get("expected_min_events") is not None:
         evidence.append(f"expected_min_events={expectation.get('expected_min_events')}")
@@ -257,10 +262,11 @@ def _source_health_result(
                 "bruk ikke denne kilden som bevis for at et arrangement ikke er booket."
             )
 
-        if status == "ok" and cache_age_seconds is not None and cache_age_seconds > _STALE_CACHE_SECONDS:
+    if freshness["stale"]:
+        if status == "ok":
             status = "warning"
-            problems.append(f"Cache er {_format_age(cache_age_seconds)} gammel.")
-            suggested_actions.append("Kjør 'rvv-miniputt calendars --refresh' for å hente ferske data.")
+        problems.append(f"Cache er {_format_age(cache_age_seconds)} gammel.")
+        suggested_actions.append("Kjør 'rvv-miniputt calendars --refresh' for å hente ferske data.")
 
     return CapabilityResult(
         status=status,

@@ -68,6 +68,20 @@ def _compute_config_fingerprint(
     return hashlib.md5(raw.encode()).hexdigest()
 
 
+def cache_source_identity_matches(entry: dict[str, Any], source: dict[str, Any]) -> bool:
+    """Require affirmative source identity before attributing cache provenance."""
+    if not all(key in entry and key in source for key in ("name", "url")):
+        return False
+    if any(str(entry[key]) != str(source[key]) for key in ("name", "url")):
+        return False
+    if "type" in entry:
+        return str(entry["type"]) == str(source.get("type") or "")
+    # Existing cache generations omit type but bind it in the config hash.
+    return bool(entry.get("config_fingerprint")) and entry["config_fingerprint"] == _compute_config_fingerprint(
+        str(source["url"]), str(source.get("type") or ""), source.get("location_filter"),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Cache entry types
 # ---------------------------------------------------------------------------
