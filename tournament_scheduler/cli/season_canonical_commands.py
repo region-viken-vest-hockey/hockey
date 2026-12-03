@@ -59,6 +59,19 @@ def _cmd_season_move(args: argparse.Namespace) -> int:
         allow_host_confirmation=args.allow_host_confirmation,
         expected_revision=args.expected_revision,
     )
+    if args.dry_run and not getattr(args, "verbose", False):
+        from ..application.canonical_season.move_summary import (
+            render_move_summary_lines,
+            summarize_move_dry_run,
+        )
+
+        summary = summarize_move_dry_run(result, season=args.season, tournament_id=args.tournament_id)
+        if args.json:
+            _emit_json(summary)
+        else:
+            for line in render_move_summary_lines(summary):
+                print(line)
+        return 0
     if args.json:
         _emit_json(result)
     else:

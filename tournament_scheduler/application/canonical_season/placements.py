@@ -21,9 +21,7 @@ from tournament_scheduler.season.change_protections import (
 from tournament_scheduler.season.request_constraints import (
     compare_request_constraint_violations,
 )
-from tournament_scheduler.infrastructure.canonical_season_store import (
-    SeasonStateError,
-)
+from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.acceptability import (
     check_operational_acceptability,
     required_opt_in_flags,
@@ -31,6 +29,7 @@ from tournament_scheduler.season.acceptability import (
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 
+from .move_refusal_gates import add_remaining_gates
 from .single_operation_gate import refuse_on_verification
 from .shared import (
     _operator_identity,
@@ -222,7 +221,7 @@ def move_tournament(
         result, dry_run, season, schedule, "canonical mutation", "move_preview", {"tournament_id": tournament_id}
     )
     if refusal is not None:
-        return refusal
+        return add_remaining_gates(refusal, schedule, decisions, before_verification, plan, result, move_result, (allow_manual_placement, allow_host_confirmation))
     operational_acceptability = check_operational_acceptability(
         schedule.get("plan") or {},
         before_verification,
