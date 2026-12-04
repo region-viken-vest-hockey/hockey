@@ -110,6 +110,12 @@ class ManualSnapshotStore:
         """Atomically replace; the diff tells callers which previews to invalidate.
 
         Booked/approved events are never touched here: this only swaps evidence.
+
+        The 30s lock timeout is intentional: a writer that hangs or is killed
+        cannot leave a lease that blocks other writers indefinitely -- the
+        fd-based lease is dropped by the kernel when its process dies, so a
+        stale lock cannot outlive its owner. A caller that polls with timeout=0
+        is refused immediately rather than waiting out the full bound.
         """
         path = self._path(snapshot.source.source_id)
         self._root.mkdir(parents=True, exist_ok=True)

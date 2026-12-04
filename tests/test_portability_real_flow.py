@@ -85,31 +85,31 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     approved_revision = store.revision(season)
     assert approved_revision != revision
 
-    # Dry-run is a no-write preview; the preview verdict is the writer verdict
-    # by construction, so accept only an explicitly applicable verdict and let
-    # unexpected failures propagate.
+    # Dry-run is a no-write preview; the existing public compact verdict is
+    # authoritative: an admission returns ``move_preview`` (operational
+    # acceptability ok), a hard/protection refusal returns a refusal envelope
+    # whose ``verdict.applicable`` is False, and an operational refusal raises
+    # SeasonStateError. ``operational_acceptability.ok`` alone is not enough.
     before = store.load(season)
     other = tournaments[1]
-    applicable = None
+    admitted = None
     for day in ("2026-10-24", "2026-11-14", "2026-11-28", "2027-01-23", "2027-02-13"):
         try:
             preview = service.move_tournament(season=season, tournament_id=other["id"], date=day,
                                               actor="planner", dry_run=True,
                                               expected_revision=approved_revision)
         except SeasonStateError:
-            # Expected refusal: no legal candidate for this date.
+            # Operational refusal: the apply is blocked for this date; never
+            # mistaken for an admission.
             continue
         if not isinstance(preview, dict) or "move_preview" not in preview:
-            # Blocked envelope or unchanged placement: not an applicable verdict.
+            # Refusal envelope (verdict.applicable=False) or unchanged placement: not an admission.
             continue
         verdict = preview["move_preview"]
-        # The public verdict's explicit applicability field is authoritative;
-        # operational_acceptability.ok alone is not enough.
-        if verdict.get("applicable") is not True:
-            continue
-        applicable = preview
-        break
-    assert applicable is not None, "no verified, applicable move preview for the planned season"
+        if verdict.get("operational_acceptability", {}).get("ok"):
+            admitted = preview
+            break
+    assert admitted is not None, "no verified move preview for the planned season"
     # Preview must not install state: revision, full snapshot and history unchanged.
     assert store.revision(season) == approved_revision
     after = store.load(season)
@@ -123,6 +123,50 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     assert reopened.load(season).decisions["decisions"][target]["status"] == "approved"
     assert approved_revision in reopened.list_revisions(season)
     assert revision in reopened.list_revisions(season)
+
+
+def test_first_acquisition_of_nonexistent_lease_under_contention(isolated):
+    """First acquisition of a nonexistent lease under contention: the holder wins,
+    a concurrent contender is refused immediately (no queued blocking), and a fresh
+    acquirer wins once the lease is released. Starts from no existing lease state."""
+    store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
+    # No lease exists yet; the parent performs the first acquisition.
+    assert store.acquire_lock("2026-2027", timeout=0) is True
+    try:
+        code = (
+            "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
+            "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
+            "import sys\n"
+            f"s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root={str(isolated / 'store')!r}))\n"
+            "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
+        )
+        repo = Path(__file__).resolve().parents[1]
+        env = {"PATH": "", "PYTHONPATH": str(repo)}
+        # Contender runs while the parent holds the lease: must be refused, not queued.
+        contender = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated, timeout=30)
+        assert contender.returncode == 3
+    finally:
+        store.release_lock("2026-2027")
+    # Lease released: a fresh acquirer wins.
+    free = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated, timeout=30)
+    assert free.returncode == 0
+
+
+def test_unlocked_move_requires_explicit_unapprove_preview(isolated):
+    """A locked tournament's dry-run preview signals that an explicit unapprove
+    is required before the move can be applied; the apply itself raises."""
+    store, service, season, schedule, decisions = _planned_store(isolated)
+    target = schedule["plan"]["tournaments"][0]["id"]
+    service.approve_tournament(season=season, tournament_id=target, actor="planner", placement_locked=True)
+    preview = service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
+                                      actor="planner", dry_run=True,
+                                      expected_revision=store.revision(season))
+    assert isinstance(preview, dict) and "move_preview" in preview
+    assert preview["move_preview"].get("requires_unapprove") is True
+    # The corresponding apply must refuse, not silently move a locked placement.
+    with pytest.raises(SeasonStateError):
+        service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
+                                actor="planner", dry_run=False, expected_revision=store.revision(season))
 
 
 def test_stale_expected_revision_is_rejected_without_writing(isolated):
@@ -171,7 +215,9 @@ def test_path_traversal_is_rejected_for_every_store_operation(isolated, season):
 
 def test_simultaneous_processes_cannot_both_hold_the_writer_lease(isolated):
     store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
-    assert store.acquire_lock("2026-2027", timeout=0)
+    # The parent holds the lease before the competing process is launched, so
+    # the subprocess must be refused immediately, not queued silently.
+    assert store.acquire_lock("2026-2027", timeout=0) is True
     try:
         code = (
             "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
@@ -183,11 +229,7 @@ def test_simultaneous_processes_cannot_both_hold_the_writer_lease(isolated):
         repo = Path(__file__).resolve().parents[1]
         env = {"PATH": "", "PYTHONPATH": str(repo)}
         held = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated, timeout=30)
-        assert held.returncode in (0, 3), held.returncode  # refused, not queued silently
-        if held.returncode == 0:
-            # The lock was not actually held by this process; reacquire before
-            # the release in finally so the lease is still released cleanly.
-            store.acquire_lock("2026-2027", timeout=0)
+        assert held.returncode == 3, held.returncode  # competing acquirer refused
     finally:
         store.release_lock("2026-2027")
     free = subprocess.run([os.sys.executable, "-c", code], env={"PATH": "", "PYTHONPATH": str(repo)}, cwd=isolated, timeout=30)

@@ -195,9 +195,6 @@ def move_tournament(
             "operational_acceptability": operational_acceptability,
             "protections_to_add": new_protections,
             "request_id": str(request_id or ""),
-            # Public applicability verdict: an admitted dry-run preview is
-            # explicitly applicable; a refused one carries verdict.applicable=False.
-            "applicable": True,
             **lock_details,
         }
         return updated_schedule

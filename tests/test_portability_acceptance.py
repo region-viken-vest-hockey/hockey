@@ -246,12 +246,15 @@ def offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("PATH", "")
     # Deny outbound network in-process so no adapter can phone home. Block the
-    # connection-oriented and datagram entry points an adapter could use.
+    # connection-oriented and datagram entry points an adapter could use; guard
+    # optional methods that may not exist on every platform.
     def _deny(*_args, **_kwargs):
         raise OSError("network is denied in the offline acceptance gate")
 
-    for method in ("connect", "connect_ex", "sendto", "sendmsg", "sendall", "recvfrom"):
+    for method in ("connect", "connect_ex", "sendto", "sendall", "recvfrom"):
         monkeypatch.setattr(socket.socket, method, _deny)
+    if hasattr(socket.socket, "sendmsg"):
+        monkeypatch.setattr(socket.socket, "sendmsg", _deny)
     return cwd
 
 
@@ -551,11 +554,11 @@ class TestAdapterParity:
 
         assert local_loaded.decisions == legacy_loaded.decisions
 
-    def test_local_store_matches_legacy_store_export_parity(
+    def test_exporter_determinism_component_check(
         self, tmp_path: Path
     ) -> None:
-        """Exporter determinism: the same in-memory plan and fabricated statuses exported twice
-        through the same exporter produce cell-identical XLSX. This is a component check of the
+        """Exporter determinism (component): the same in-memory plan and fabricated statuses exported
+        twice through the same exporter produce cell-identical XLSX. This is a component check of the
         exporter, not a store parity or read-from-store test.
         """
         local_root = tmp_path / "local-store"
@@ -799,7 +802,7 @@ class TestAdversarialScenarios:
         assert acquired3 is True
         store2.release_lock("2026-2027")
 
-    def test_crash_mid_commit_recovery(self, tmp_path: Path) -> None:
+    def test_committed_state_reloads_on_fresh_store_instance(self, tmp_path: Path) -> None:
         """Committed state reloads on a fresh store instance (no crash injected).
 
         The crash-after-install durability case is covered by
@@ -1350,7 +1353,7 @@ class TestSemanticDiffMigration:
 class TestGitFreeE2ECI:
     """Test that runs in CI to verify Git-free E2E flow."""
 
-    def test_git_free_e2e_pipeline(self, offline: Path) -> None:
+    def test_git_free_create_inspect_restart_export_component(self, offline: Path) -> None:
         """Git-free create/inspect/restart/export cycle with a synthetic plan.
 
         Component test: the plan is synthetic (not derived from the imported bundle
