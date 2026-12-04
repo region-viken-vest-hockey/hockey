@@ -202,9 +202,12 @@ run_named_phase() {
       run_phase "Public CLI contract suite" "$PYTHON_CMD" -m pytest --no-cov -q -m integration tests/test_cli_contract.py
       ;;
     portability)
-      # pytest-randomly is disabled for this phase: the portability gate installs
-      # process-global network denial and runs an isolated subprocess lease test,
-      # so deterministic (non-shuffled) order keeps the gate reproducible.
+      # pytest-randomly is disabled for this phase: each acceptance test runs in
+      # its own isolated tmp_path/cwd with per-test monkeypatching (network denial
+      # is in-process only), so there is no cross-test order dependency and fixed
+      # order keeps the gate reproducible. The in-process network guard does not
+      # propagate to subprocesses; subprocess isolation is credential/PATH based,
+      # documented in docs/ci.md.
       run_phase "Git-free portability acceptance" env -u GITHUB_TOKEN -u GH_TOKEN -u GIT_DIR "$PYTHON_CMD" -m pytest --no-cov -q -p no:randomly tests/test_portability_acceptance.py tests/test_portability_real_flow.py
       ;;
     slow)

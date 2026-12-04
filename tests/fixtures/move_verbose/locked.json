@@ -4,6 +4,7 @@
   "fingerprint": "d5e07588dac3efa2dc92c400ee1bd2cbb3ae1e76520403dbde9923b8a06fdefc",
   "move_preview": {
     "after_fingerprint": "d5e07588dac3efa2dc92c400ee1bd2cbb3ae1e76520403dbde9923b8a06fdefc",
+    "applicable": true,
     "before_canonical_revision": "e9bc0a249cbf9a6d6fa3b8dd0285d81717ef8e30bb75ddda0c4c47143fcdc652",
     "before_fingerprint": "e9bc0a249cbf9a6d6fa3b8dd0285d81717ef8e30bb75ddda0c4c47143fcdc652",
     "change_protection_acceptable": true,

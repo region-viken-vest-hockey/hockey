@@ -376,6 +376,8 @@ def test_verbose_applicable_move_is_the_legacy_payload(tmp_path: Path, capsys, f
         "change_protection_acceptable", "request_constraint_violations", "request_constraint_regressions",
         "request_constraint_unchanged_violations", "request_constraint_acceptable", "operational_acceptability",
         "protections_to_add", "request_id",
+        # Public applicability verdict: an admitted dry-run preview is applicable.
+        "applicable",
     }
 
 

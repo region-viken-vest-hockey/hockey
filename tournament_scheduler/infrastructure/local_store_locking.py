@@ -5,6 +5,7 @@ the canonical swap/recovery lock remains owned by canonical_season_store.
 """
 from __future__ import annotations
 
+import errno
 import os
 import stat
 import time
@@ -28,26 +29,33 @@ def acquire_fd(path: Path, timeout: float) -> int | None:
     if fcntl is None and msvcrt is None:
         raise PortError(PortErrorCode.UNAVAILABLE, "No supported process lock implementation")
     path.parent.mkdir(parents=True, exist_ok=True)
-    # O_NOFOLLOW (when present) rejects symlinks at open time instead of a
-    # racy is_symlink() pre-check; fstat below confirms a regular file.
-    fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    open_flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    # O_NONBLOCK (where available) keeps opening a FIFO or other special file
+    # from blocking before fstat can validate it. O_NOFOLLOW rejects symlinks
+    # at open time on platforms that support it; platforms without it keep the
+    # documented racy is_symlink() fallback below.
     try:
+        fd = os.open(path, open_flags, 0o600)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink") from exc
+        raise
+    try:
+        if not hasattr(os, "O_NOFOLLOW") and path.is_symlink():  # pragma: no cover - no-O_NOFOLLOW platforms
+            raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink")
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
             raise PortError(PortErrorCode.UNAVAILABLE, "Lock is not a regular file")
-        if msvcrt is not None:  # pragma: no cover - Windows
-            # msvcrt.locking needs a byte to exist. Ensure one byte without
-            # touching position-0 metadata a caller may write later: append at
-            # end of file (position 0 only when the file is freshly empty).
-            if os.lseek(fd, 0, os.SEEK_END) == 0:
-                os.write(fd, b"\0")
-            os.lseek(fd, 0, os.SEEK_SET)
         start = time.monotonic()
         while True:
             try:
                 if fcntl is not None:
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 else:  # pragma: no cover - Windows
+                    # Windows allows locking a byte range beyond EOF, so an
+                    # empty lock file still acquires a 1-byte lease at offset 0.
+                    # No pre-lock write: the file may stay empty and callers'
+                    # position-0 metadata is never touched by the lock.
                     os.lseek(fd, 0, os.SEEK_SET)
                     msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
                 return fd

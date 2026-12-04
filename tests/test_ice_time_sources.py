@@ -103,19 +103,40 @@ def test_manual_store_roundtrip_cas_and_diff(tmp_path):
         store.load("../x")
 
 
-def test_manual_store_writer_contention_fails_fast(tmp_path):
-    """The 30s lease timeout is intentional: a held lease is refused immediately
-    when a caller polls with timeout=0 instead of blocking indefinitely."""
+def test_manual_store_replace_contention_through_store(tmp_path, monkeypatch):
+    """Contention exercised through ManualSnapshotStore.replace(): a held lease
+    makes a concurrent replace fail fast with the public error and leaves the
+    snapshot unchanged. The 30s production timeout is intentional; the test
+    forces a short timeout through the acquire_fd seam so it never blocks."""
+    import tournament_scheduler.infrastructure.ice_time.manual as manual_mod
     from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
-    lock = tmp_path / ".m1.lock"
-    first = acquire_fd(lock, timeout=0)
-    assert first is not None
+
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+
+    # Hold the store's own lease file externally.
+    lock_path = tmp_path / ".m1.lock"
+    held = acquire_fd(lock_path, timeout=0)
+    assert held is not None
+
+    # Force replace()'s internal acquire to poll (timeout=0) instead of blocking
+    # for the full 30s production timeout.
+    monkeypatch.setattr(manual_mod, "acquire_fd", lambda path, timeout: acquire_fd(path, timeout=0))
     try:
-        # A concurrent acquirer must not wait out the full 30s lease timeout.
-        second = acquire_fd(lock, timeout=0)
-        assert second is None
+        with pytest.raises(PortError) as err:
+            store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        # Snapshot unchanged by the refused replace.
+        assert store.load("m1").revision == first.revision
     finally:
-        release_fd(first)
+        monkeypatch.undo()
+        release_fd(held)
+
+    # Lease released: a correct revision commits immediately.
+    later = manual(windows=((START, END + timedelta(hours=1), AVAIL),))
+    store.replace(later, first.revision)
+    assert store.load("m1").revision == later.revision
 
 
 def test_manual_store_replace_stale_revision_releases_lock(tmp_path):

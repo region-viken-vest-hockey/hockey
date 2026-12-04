@@ -245,13 +245,13 @@ def offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("PATH", "")
-    # Deny outbound network in-process so no adapter can phone home.
-    real_connect = socket.socket.connect
-
-    def denying_connect(sock, address):
+    # Deny outbound network in-process so no adapter can phone home. Block the
+    # connection-oriented and datagram entry points an adapter could use.
+    def _deny(*_args, **_kwargs):
         raise OSError("network is denied in the offline acceptance gate")
 
-    monkeypatch.setattr(socket.socket, "connect", denying_connect)
+    for method in ("connect", "connect_ex", "sendto", "sendmsg", "sendall", "recvfrom"):
+        monkeypatch.setattr(socket.socket, method, _deny)
     return cwd
 
 
@@ -1351,7 +1351,13 @@ class TestGitFreeE2ECI:
     """Test that runs in CI to verify Git-free E2E flow."""
 
     def test_git_free_e2e_pipeline(self, offline: Path) -> None:
-        """Complete Git-free E2E pipeline as would run in CI."""
+        """Git-free create/inspect/restart/export cycle with a synthetic plan.
+
+        Component test: the plan is synthetic (not derived from the imported bundle
+        teams), and export statuses are fabricated. The real planner→promotion→mutate
+        flow is covered by
+        ``tests/test_portability_real_flow.py::test_planner_promotion_inspection_edit_and_restart_without_git``.
+        """
         # 1. Create local input bundle
         bundle_dir = offline / "input"
         _make_local_bundle(bundle_dir)

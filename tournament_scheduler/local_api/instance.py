@@ -24,6 +24,7 @@ class InstanceRunningError(RuntimeError):
 class WorkspaceInstance:
     def __init__(self, workspace: Path) -> None:
         self.state_dir = Path(workspace) / STATE_DIR
+        # Raw descriptor: no file wrapper to fail between acquire and release.
         self._lock_fd: int | None = None
 
     @property
@@ -39,21 +40,17 @@ class WorkspaceInstance:
         fd = acquire_fd(self.state_dir / "instance.lock", timeout=0)
         if fd is None:
             raise InstanceRunningError(f"another operate instance already runs on {self.state_dir.parent}")
-        # Wrap the raw descriptor in a file object inside try/finally so the
-        # lock is always released if wrapping or later bootstrap setup fails.
-        try:
-            self._lock_fd = os.fdopen(fd, "r+", closefd=False)
-        except BaseException:
-            release_fd(fd)
-            raise
+        self._lock_fd = fd
 
     def publish(self, port: int, bootstrap_token: str) -> None:
         """Record the port and a 0600 bootstrap file for the local launcher only.
 
-        Port metadata is written to a dedicated file, never to the byte-range
-        locked lease file (Windows locking is mandatory and would otherwise
-        collide with readers of the metadata).
+        Port metadata is written to a dedicated :attr:`port_file`, never to the
+        byte-range locked lease file (Windows locking is mandatory and would
+        otherwise collide with readers of the metadata).
         """
+        if self._lock_fd is None:
+            raise RuntimeError("instance not acquired")
         port_path = self.port_file
         tmp = port_path.with_name(port_path.name + ".tmp")
         tmp.unlink(missing_ok=True)
@@ -80,10 +77,13 @@ class WorkspaceInstance:
             raise
 
     def release(self) -> None:
-        self.bootstrap_file.unlink(missing_ok=True)
-        self.bootstrap_file.with_name(self.bootstrap_file.name + ".tmp").unlink(missing_ok=True)
-        if self._lock_fd is not None:
-            fd = self._lock_fd.fileno()
-            self._lock_fd.close()
-            self._lock_fd = None
-            release_fd(fd)
+        fd = self._lock_fd
+        self._lock_fd = None
+        # Bootstrap cleanup must never prevent the lease release: run it first
+        # but guarantee the descriptor is released even if cleanup fails.
+        try:
+            self.bootstrap_file.unlink(missing_ok=True)
+            self.bootstrap_file.with_name(self.bootstrap_file.name + ".tmp").unlink(missing_ok=True)
+        finally:
+            if fd is not None:
+                release_fd(fd)
