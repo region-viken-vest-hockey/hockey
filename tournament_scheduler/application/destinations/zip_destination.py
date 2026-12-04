@@ -1,4 +1,4 @@
-"""Validated ZIP serialization, not a second manual-sharing/export API.
+"""Validated ZIP serialization and the member-naming policy shared with folder delivery.
 
 The canonical bundle service supplies already verified, sanitized bytes. This
 transport only validates member names and round-trips the exact inventory.
@@ -7,28 +7,40 @@ from __future__ import annotations
 
 import unicodedata
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+
+_INVALID_CHARS = frozenset('<>:"|?*\\')
+_RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
+
+
+def _bad_name(name: str) -> bool:
+    if not name or name.startswith("/"):
+        return True
+    if any(ord(c) < 32 or ord(c) == 127 or c in _INVALID_CHARS for c in name):
+        return True
+    return any(
+        part in {"", ".", ".."} or part.endswith((".", " ")) or part.split(".")[0].casefold() in _RESERVED
+        for part in name.split("/")
+    )
 
 
 def validate_member_names(names: list[str]) -> None:
-    seen: set[str] = set()
-    reserved = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)),
-                *(f"lpt{i}" for i in range(1, 10))}
+    """Reject absolute/traversal/control/Windows-invalid names, duplicates and file/dir prefix collisions."""
+    keys: set[str] = set()
     for name in names:
-        parts = PurePosixPath(name).parts
         key = unicodedata.normalize("NFC", name).casefold()
-        if (not parts or name.startswith("/") or "\\" in name or ":" in name
-                or any(p in {".", ".."} or p.endswith((".", " "))
-                       or p.split(".")[0].casefold() in reserved for p in name.split("/"))
-                or any(not p for p in name.split("/")) or key in seen):
-            raise ValueError(f"unsafe or duplicate ZIP member: {name!r}")
-        seen.add(key)
+        if _bad_name(name) or key in keys:
+            raise ValueError(f"unsafe or duplicate bundle member: {name!r}")
+        keys.add(key)
+    for key in keys:
+        if any(other.startswith(key + "/") for other in keys):
+            raise ValueError(f"bundle member {key!r} is both a file and a directory")
 
 
 def write_verified_zip(files: dict[str, bytes], target: Path) -> None:
-    """Write a private staged ZIP; caller owns atomic destination installation.
+    """Write a private staged ZIP; the caller owns atomic destination installation.
 
-    No implicit README, non-atomic mode, filesystem extraction or partial success.
+    No implicit README, no non-atomic mode, no partial success.
     """
     validate_member_names(list(files))
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
