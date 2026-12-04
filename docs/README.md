@@ -20,6 +20,7 @@ External federation policy is different: the NIHF Kampveileder is authoritative 
 | [`architecture/io-dependency-map.md`](architecture/io-dependency-map.md) | Inventory of Git/path/transport assumptions by I/O kind, with owners and target ports. |
 | [`architecture/rule-catalog.md`](architecture/rule-catalog.md) | Generated canonical rule/objective/obligation identity, classification, ownership and precedence catalog. |
 | [`rvv-miniputt-pipeline.md`](rvv-miniputt-pipeline.md) | Four-stage season-planning flow, review and publication workflow. |
+| [`offline-html-bundle.md`](offline-html-bundle.md) | Offline local HTML bundle (folder and ZIP): gates, filenames, destinations, sharing vs publication. |
 | [`rvv-miniputt-input-formats.md`](rvv-miniputt-input-formats.md) | Canonical planner workbook and registration interchange contract. |
 | [`rvv-miniputt-rules-report.md`](rvv-miniputt-rules-report.md) | Maintained rules/report wording used by review output. |
 | [`application-architecture.md`](application-architecture.md) | Application-layer dependency and adapter boundaries. |

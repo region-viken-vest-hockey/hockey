@@ -105,14 +105,14 @@ function buildMatchHTML(matches, byes) {
       '<div class="round-group-header"><span>' + roundLabel + '</span><span class="round-group-count">' + round.matches.length + ' kamper</span></div>' +
       '<div class="match-grid">' +
       round.matches.map(([home, away, slot]) =>
-        '<div class="match-row"><span>' + home + '</span><span class="vs">vs</span><span>' + away +
+        '<div class="match-row"><span>' + escapeHtml(home) + '</span><span class="vs">vs</span><span>' + escapeHtml(away) +
         '</span><span class="slot">' + slotLabel(slot) + '</span></div>'
       ).join('') +
       '</div>';
 
     if (round.byes.length) {
       html += '<div class="round-byes">' + round.byes.map((label) =>
-        '<div class="match-row bye-row"><span class="bye-label">Pause</span><span class="vs">&middot;</span><span>' + label + '</span><span class="slot"></span></div>'
+        '<div class="match-row bye-row"><span class="bye-label">Pause</span><span class="vs">&middot;</span><span>' + escapeHtml(label) + '</span><span class="slot"></span></div>'
       ).join('') + '</div>';
     }
 
@@ -169,9 +169,9 @@ function render() {
     } else if (t.ts) {
       var timeLabel = t.te ? (t.ts + '–' + t.te) : t.ts;
       if (confirmationRequired) timeLabel += ' · krever bekreftelse';
-      timeRangeHtml = '<div class="time-range">' + timeLabel + '</div>';
+      timeRangeHtml = '<div class="time-range">' + escapeHtml(timeLabel) + '</div>';
     }
-    var arenaTag = t.a || '';
+    var arenaTag = escapeHtml(t.a || '');
     if (manual) {
       arenaTag = arenaTag ? arenaTag + ' (ikke bekreftet)' : 'Arena ikke bekreftet';
     } else if (confirmationRequired && arenaTag) {
@@ -180,7 +180,7 @@ function render() {
     var cancelledClass = t.cx ? ' cancelled' : '';
     var manualClass = manual ? ' manual' : '';
     var cancelledBadge = t.cx
-      ? '<div class="cancelled-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>AVLYST' + (t.cr ? ': ' + t.cr : '') + '</div>'
+      ? '<div class="cancelled-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>AVLYST' + (t.cr ? ': ' + escapeHtml(t.cr) : '') + '</div>'
       : '';
     var guestBadge = '';
     if (t.gs && (t.gs.o || t.gs.f)) {
@@ -200,13 +200,13 @@ function render() {
       cancelledBadge +
       '<div class="tournament-card-header">' +
         '<div class="tournament-date"><div class="day">' + di.day + '</div><div class="month">' + di.month + '</div><div class="weekday">' + di.weekday + '</div>' + timeRangeHtml + '</div>' +
-        '<div class="tournament-info"><h3>' + t.h + ' <span>&middot;</span> ' + arenaTag + '</h3>' +
+        '<div class="tournament-info"><h3>' + escapeHtml(t.h) + ' <span>&middot;</span> ' + arenaTag + '</h3>' +
           '<div class="tournament-meta">' +
             (t.cx ? '<span class="tag tag--id">ID: ' + escapeHtml(t.id) + '</span>' : '') +
-            '<span class="tag tag--age"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + t.g + '</span>' +
+            '<span class="tag tag--age"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + escapeHtml(t.g) + '</span>' +
             '<span class="tag tag--arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>' + arenaTag + '</span>' +
             '<span class="tag tag--teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' + t.m.length + ' kamper</span>' +
-            (t.tr ? '<span class="tag tag--travel">' + t.tr + '</span>' : '') +
+            (t.tr ? '<span class="tag tag--travel">' + escapeHtml(t.tr) + '</span>' : '') +
           '</div></div>' +
         '<div class="tournament-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>' +
       '</div>' +

@@ -407,10 +407,10 @@ def revoke_participation_acceptance(
     return revoked
 
 
-def approval_report(service, season: str) -> dict[str, Any]:
-    """Read-only approval/lock status for every canonical tournament."""
+def approval_report(service, season: str, *, snapshot=None) -> dict[str, Any]:
+    """Read-only approval/lock status; ``snapshot`` binds it to an already-loaded revision."""
 
-    snapshot = service.load(season)
+    snapshot = snapshot or service.load(season)
     schedule, decisions = snapshot.schedule, snapshot.decisions
     records = decisions.get("decisions", {}) or {}
     tournaments: list[dict[str, Any]] = []

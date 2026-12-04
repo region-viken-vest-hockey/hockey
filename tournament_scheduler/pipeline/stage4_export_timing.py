@@ -34,6 +34,21 @@ _TIMESTAMP_DIR_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{4}$")
 MAX_KEPT_EXPORTS = 3
 
 
+def prepare_export_destination(
+    export_dir: str | os.PathLike[str], build_timestamp: str | int | float | datetime | None, timestamped: bool,
+) -> tuple[Path, datetime]:
+    """Resolve and refuse protected destinations before any checkpoint/write."""
+    from .canonical_export_manifest import export_destination
+
+    root = Path(export_dir)
+    stamp = _resolve_build_timestamp(build_timestamp)
+    timestamp_dir = stamp.strftime("%Y-%m-%dT%H%M") if timestamped and not _TIMESTAMP_DIR_RE.match(root.name) else None
+    try:
+        return export_destination(root, timestamp_dir=timestamp_dir), stamp
+    except ValueError as exc:
+        raise Stage4Error(str(exc)) from exc
+
+
 def canonical_export_references_for_season(
     season: str | None,
     *,
