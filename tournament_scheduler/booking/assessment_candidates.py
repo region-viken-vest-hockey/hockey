@@ -8,9 +8,12 @@ assessment in ``assessment_tournament`` classifies them.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
 from typing import Any, Mapping
 
+from tournament_scheduler.booking.source_coverage import (
+    parse_assessment_date as _assessment_parse_date,
+    source_supports_date_coverage,
+)
 from tournament_scheduler.booking.ice_resources import (
     COVERAGE_COVERS,
     COVERAGE_DISJOINT,
@@ -42,11 +45,6 @@ _AGE_TOKEN_RE = re.compile(r"\b(J?U)\s?(\d{1,2})\b", re.IGNORECASE)
 INTERVAL_IDENTITY_TOLERANCE_MINUTES = 15
 
 
-def _assessment_parse_date(value: Any):
-    try:
-        return datetime.strptime(str(value or ""), "%Y-%m-%d").date()
-    except (TypeError, ValueError):
-        return None
 
 
 def _assessment_age_tokens(value: Any) -> set[str]:
@@ -215,59 +213,26 @@ def assessment_candidate(
     }
 
 
-def _date_window_covered(
-    *,
-    tournament_date: Any,
-    source: Mapping[str, Any],
-    date_window_days: int,
-) -> bool:
-    center = _assessment_parse_date(tournament_date)
-    if center is None:
-        return False
-    window_start = center - timedelta(days=max(0, int(date_window_days)))
-    window_end = center + timedelta(days=max(0, int(date_window_days)))
-    # The navigated/observed window is the scraper's actual coverage claim.
-    # ``event_observed_window`` is merely the first/last event date and would
-    # let two sparse events bracket an unobserved gap, so it must never prove
-    # that the intervening period was actually observed.
-    observed = source.get("observed_window") or {}
-    if not isinstance(observed, Mapping):
-        return False
-    observed_start = _assessment_parse_date(observed.get("start"))
-    observed_end = _assessment_parse_date(observed.get("end"))
-    if observed_start is None or observed_end is None:
-        return False
-    return observed_start <= window_start and observed_end >= window_end
-
-
 def source_supports_negative_absence(
     *,
     tournament: Mapping[str, Any],
     source: Mapping[str, Any] | None,
     date_window_days: int,
 ) -> tuple[bool, list[str]]:
+    """Identity loss additionally requires other events in a covered source."""
+    covered, reasons = source_supports_date_coverage(
+        tournament=tournament, source=source, date_window_days=date_window_days
+    )
     if not source:
-        return False, ["source_missing"]
-    reasons: list[str] = []
-    if source.get("source_trust") != "trusted":
-        reasons.append("source_not_trusted")
-    if source.get("source_integrity") != "complete":
-        reasons.append("source_integrity_not_complete")
-    if not source.get("coverage_proven"):
-        reasons.append("source_coverage_not_proven")
+        return covered, reasons
     try:
         event_count = int(source.get("event_count") or 0)
     except (TypeError, ValueError):
         event_count = 0
     if event_count <= 0:
-        reasons.append("no_other_events_in_source")
-    if not _date_window_covered(
-        tournament_date=tournament.get("date"),
-        source=source,
-        date_window_days=date_window_days,
-    ):
-        reasons.append("tournament_window_not_covered")
-    return not reasons, reasons
+        # Preserve the identity-assessment reason ordering.
+        reasons.insert(len(reasons) - int("tournament_window_not_covered" in reasons), "no_other_events_in_source")
+    return covered and event_count > 0, reasons
 
 
 _ASSESSMENT_RELATION_RANK = {

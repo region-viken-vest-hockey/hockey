@@ -16,7 +16,6 @@ FEASIBLE = "feasible"
 FEASIBLE_AFTER_UNAPPROVE = "feasible_after_unapprove"
 BLOCKED = "blocked"
 UNLOCK_BLOCKER = "would_require_unapprove_first"
-_SUCCESS_STATUSES = {"safe_to_apply"}
 # The gates the move owner evaluates for every candidate. Hosting/guest gates are
 # not part of a single-tournament move and stay listed as not_evaluated upstream.
 _MOVE_GATES = ("schedule_acceptable", "consequences_acceptable", "change_protection_acceptable", "request_constraints_acceptable")
@@ -32,22 +31,27 @@ def slot_verdict(
     hard_move_blockers = [item for item in move_blockers if item != UNLOCK_BLOCKER]
     blockers = [str(item["code"]) for item in discovery_reasons]
     blockers += [item for item in hard_move_blockers if item not in blockers]
-    # A lock turns an otherwise clean verdict into blocked-with-only-the-lock;
-    # any other state, including no_change or unevaluated gates, is not success.
     status = str(move_verdict.get("status") or "")
-    # An unchanged placement has no candidate to evaluate; that is its own answer.
-    unevaluated = [] if status == "no_change" else [
-        gate for gate in _MOVE_GATES if gate not in (move_verdict.get("checks") or {})
-    ]
-    clean = not hard_move_blockers and not unevaluated
-    explicit_success = status in _SUCCESS_STATUSES or (requires_unapprove and status == "blocked")
-    if not clean or not explicit_success:
-        if clean and not blockers:
-            blockers.append(f"move_status_{status or 'unknown'}")
-        if unevaluated and "move_precondition" not in blockers:
-            blockers.append("gates_not_evaluated")
-    feasible = not blockers and clean and explicit_success
-    applicable = feasible and not requires_unapprove and bool(move_verdict.get("applicable"))
+    checks = move_verdict.get("checks") or {}
+    failed = [gate for gate in _MOVE_GATES if gate in checks and checks[gate] is not True]
+    not_evaluated = move_verdict.get("not_evaluated") or []
+    missing = [gate for gate in _MOVE_GATES if gate not in checks or gate in not_evaluated]
+    blockers += [gate for gate in failed if gate not in blockers]
+    if status != "no_change" and missing and "move_precondition" not in blockers:
+        blockers.append("gates_not_evaluated")
+    unconditional = (
+        status == "safe_to_apply" and move_verdict.get("applicable") is True
+        and not requires_unapprove and not move_blockers
+    )
+    conditional = (
+        status == "blocked" and move_verdict.get("applicable") is False
+        and move_blockers == [UNLOCK_BLOCKER]
+    )
+    explicit_success = unconditional or conditional
+    if not explicit_success and not blockers:
+        blockers.append(f"move_status_{status or 'unknown'}")
+    feasible = not blockers and not missing and explicit_success
+    applicable = feasible and unconditional
     return {
         "status": (FEASIBLE_AFTER_UNAPPROVE if requires_unapprove else FEASIBLE) if feasible else BLOCKED,
         "feasible": feasible,

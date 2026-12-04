@@ -18,6 +18,7 @@ from tournament_scheduler.booking.calendar_date_support import (
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
+from .move_construction import MoveConstructionRefused
 from .move_eligibility import tournament_diagnostic
 from .move_summary import summarize_move_dry_run
 from .shared import _resolve_plan_problem
@@ -95,6 +96,7 @@ def search_slot_candidates(
         "canonical_state_revision": token["canonical_state_revision"],
         "evidence_token": token,
         "evaluated_at": now.isoformat(),
+        "evaluation_permissions": {"allow_cross_half": allow_cross_half},
         "diagnostic": diagnostic,
         "search_horizon": {
             "start_date": problem.get("start_date"), "end_date": problem.get("end_date"),
@@ -109,7 +111,11 @@ def search_slot_candidates(
             "unevaluated_count": len(unevaluated),
         },
         "empty_result_meaning": (
-            None if feasible else "No feasible slot in the configured enumeration; this does not prove no alternative exists"
+            None if feasible else (
+                f"No feasible slot among evaluated candidates; {len(unevaluated)} combinations remain unevaluated; "
+                "this does not prove no alternative exists" if truncated else
+                "No feasible slot in the configured enumeration; this does not prove no alternative exists"
+            )
         ),
         "start_policy": START_POLICY,
         "ranking_policy": RANKING_POLICY,
@@ -118,7 +124,7 @@ def search_slot_candidates(
         "feasible_slots": feasible,
         "rejected_slots": [c for c in candidates if not c["feasible"]],
         "unevaluated_slots": unevaluated,
-        "apply_command": "season move requires explicit operator authority; discovery never writes",
+        "apply_command": "season move requires explicit operator authority and the same evaluation permissions; discovery never writes",
     }
 
 
@@ -165,7 +171,7 @@ def _evaluate(pinned, season, tournament, diagnostic, source, row, start, durati
             pinned, season=season, tournament_id=str(tournament["id"]), collect_preconditions=True,
             include_consequences=True, allow_cross_half=allow_cross_half, **arguments,
         )
-    except SeasonStateError as exc:
+    except MoveConstructionRefused as exc:
         # An unrecoverable construction refusal: no candidate exists to judge further.
         summary = {
             "verdict": {"status": "blocked", "applicable": False, "blockers": ["move_precondition"], "checks": {}, "not_evaluated": []},

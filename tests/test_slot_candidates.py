@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -13,6 +13,7 @@ from tests.test_move_candidates import _full_roster_tournaments, _tree_bytes
 from tests.test_swap_candidates import _write
 from tournament_scheduler.application.canonical_season import slot_search
 from tournament_scheduler.application.canonical_season.consequence_preview import preview_canonical_operation
+from tournament_scheduler.application.canonical_season.move_construction import MoveConstructionRefused
 from tournament_scheduler.application.canonical_season.move_gates import MoveDiagnostics
 from tournament_scheduler.application.canonical_season.move_summary import summarize_move_dry_run
 from tournament_scheduler.application.canonical_season.placements import move_tournament
@@ -215,7 +216,7 @@ def test_unrelated_construction_refusals_stay_refusals_and_block_the_slot(tmp_pa
                                date="2026-10-04", start_time="25:99", collect_preconditions=True)
 
     def refuse(*args, **kwargs):
-        raise SeasonStateError("synthetic construction refusal")
+        raise MoveConstructionRefused("synthetic construction refusal")
 
     monkeypatch.setattr(slot_search, "summarize_move_dry_run", refuse)
     result = _search(root)
@@ -384,7 +385,7 @@ def test_exact_ranking_order_and_tie_breaks(tmp_path: Path):
     assert hosts == sorted(hosts, key=lambda host: host != "Alfa")  # original host before any other host
     assert order[hosts.index("Bravo")] == ("2026-10-03", "10:00", "Bravo")
     def key(c):
-        return (c["host_club"] != "Alfa", abs(int(c["date"][8:]) - 3), abs(int(c["start_time"][:2]) - 10), c["date"], c["start_time"], c["host_club"], c["arena"])
+        return (c["host_club"] != "Alfa", abs((date.fromisoformat(c["date"]) - date(2026, 10, 3)).days), abs(int(c["start_time"][:2]) - 10), c["date"], c["start_time"], c["host_club"], c["arena"])
     assert order == [(c["date"], c["start_time"], c["host_club"]) for c in sorted(result["feasible_slots"], key=key)]
     current = [c for c in result["rejected_slots"] if (c["date"], c["start_time"], c["host_club"]) == ("2026-10-03", "10:00", "Alfa")]
     assert current and current[0]["verdict"]["blockers"] == ["move_status_no_change"]

@@ -14,6 +14,12 @@ def render_slot_lines(result: Mapping[str, Any]) -> list[str]:
         + "not exhaustive: weekends only, gap start/original start only, listed hosts only",
         f"  horizon {result['search_horizon']['daily_start']}-{result['search_horizon']['daily_end']} (search bound, not opening hours)",
     ]
+    permissions = result["evaluation_permissions"]
+    if permissions["allow_cross_half"]:
+        lines.append("  exception enabled: --allow-cross-half; applying requires the same permission")
+    diagnostic = result["diagnostic"]
+    if not diagnostic["evaluable"]:
+        lines.append("Tournament ineligible for slot evaluation: " + ", ".join(diagnostic["evaluation_blockers"]))
     for host in result["hosts"]:
         evidence = host["evidence"]
         lines.append(f"Evidence {host['host_club']} ({host['arena']}; per-host calendar): {evidence['calendar_status']}/{evidence['source_trust']}, observed {evidence['observed_at']}")
@@ -29,12 +35,13 @@ def render_slot_lines(result: Mapping[str, Any]) -> list[str]:
         teams = ((slot.get("consequences") or {}).get("affected_teams")) or []
         note = "requires unapprove first" if slot["requires_unapprove"] else "applicable now"
         lines.append(f"  {rank}. {slot['date']} {slot['start_time']} {slot['host_club']} / {slot['arena']}: {slot['verdict']['status']} ({note}); {len(teams)} teams affected")
-    if not feasible and result["empty_result_meaning"]:
+    if diagnostic["evaluable"] and not feasible and result["empty_result_meaning"]:
         lines.append(f"  {result['empty_result_meaning']}")
     grouped: dict[str, list[str]] = {}
     for slot in result["rejected_slots"]:
-        for reason in slot["reasons"]:
-            grouped.setdefault(str(reason.get("code") or reason.get("gate")), []).append(slot["date"])
+        codes = {str(reason.get("code") or reason.get("gate")) for reason in slot["reasons"]}
+        for code in codes:
+            grouped.setdefault(code, []).append(slot["date"])
     lines.append(f"Rejected slots ({len(result['rejected_slots'])}) by reason:")
     for code, dates in sorted(grouped.items(), key=lambda item: (-len(item[1]), item[0])):
         unique = sorted(set(dates))

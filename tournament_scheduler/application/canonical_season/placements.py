@@ -35,7 +35,7 @@ from .shared import (
     _placement_snapshot,
 )
 
-from .move_construction import CrossHalfMoveRefused, _apply_move_to_plan
+from .move_construction import CrossHalfMoveRefused, construct_move_candidate
 
 
 def move_tournament(
@@ -89,7 +89,7 @@ def move_tournament(
     resolved = resolve_approval(record, target)
     lock_details = locked_move_details(resolved, tournament_id=tournament_id, dry_run=dry_run)
 
-    move_arguments = dict(
+    move_arguments: dict[str, Any] = dict(
         tournament_id=tournament_id,
         date=date,
         arena=arena,
@@ -98,14 +98,14 @@ def move_tournament(
         problem=resolved_problem,
     )
     try:
-        move_result = _apply_move_to_plan(plan, allow_cross_half=allow_cross_half, **move_arguments)
+        move_result = construct_move_candidate(plan, allow_cross_half=allow_cross_half, **move_arguments)
     except CrossHalfMoveRefused as exc:
         if not dry_run or diagnostics is None or not diagnostics.collect_preconditions:
             raise
         # Read-only discovery may ask for every independent failure. The refusal
         # is recorded for the caller's verdict and never grants apply permission.
         diagnostics.precondition_refusals.append({"code": "crosses_planning_half", "message": str(exc)})
-        move_result = _apply_move_to_plan(plan, allow_cross_half=True, **move_arguments)
+        move_result = construct_move_candidate(plan, allow_cross_half=True, **move_arguments)
     moved_tournament = move_result["tournament"]
     original_placement = move_result["original_placement"]
     if diagnostics is not None:

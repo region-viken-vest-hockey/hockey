@@ -10,11 +10,15 @@ from tournament_scheduler.season.baseline_overlay import approval_fingerprint
 from .shared import _parse_iso_date_for_move, _placement_snapshot, _validate_start_time_for_move
 
 
-class CrossHalfMoveRefused(SeasonStateError):
+class MoveConstructionRefused(SeasonStateError):
+    """Expected placement-construction refusal, not an evaluation failure."""
+
+
+class CrossHalfMoveRefused(MoveConstructionRefused):
     """The target date crosses the planning half; only an explicit policy exception allows it."""
 
 
-def _apply_move_to_plan(
+def construct_move_candidate(
     plan: dict[str, Any],
     *,
     tournament_id: str,
@@ -36,18 +40,21 @@ def _apply_move_to_plan(
     """
 
     if not any(value is not None for value in (date, arena, host_club, start_time)):
-        raise SeasonStateError(
+        raise MoveConstructionRefused(
             "Refusing canonical move: specify at least one target placement field"
         )
-    target_date = _parse_iso_date_for_move(date, "date") if date is not None else None
-    _validate_start_time_for_move(start_time)
+    try:
+        target_date = _parse_iso_date_for_move(date, "date") if date is not None else None
+        _validate_start_time_for_move(start_time)
+    except SeasonStateError as exc:
+        raise MoveConstructionRefused(str(exc)) from exc
 
     tournaments = plan.get("tournaments", []) or []
     target = next((t for t in tournaments if str(t.get("id")) == tournament_id), None)
     if target is None:
-        raise SeasonStateError(f"Unknown tournament id in canonical schedule: {tournament_id}")
+        raise MoveConstructionRefused(f"Unknown tournament id in canonical schedule: {tournament_id}")
     if target.get("cancelled"):
-        raise SeasonStateError(f"Tournament {tournament_id} is cancelled and cannot be moved")
+        raise MoveConstructionRefused(f"Tournament {tournament_id} is cancelled and cannot be moved")
 
     original_placement = _placement_snapshot(target)
     original_fingerprint = approval_fingerprint(target)
@@ -59,7 +66,7 @@ def _apply_move_to_plan(
             window_start = _parse_iso_date_for_move(str(start_raw), "season start_date")
             window_end = _parse_iso_date_for_move(str(end_raw), "season end_date")
             if not (window_start <= target_date <= window_end):
-                raise SeasonStateError(
+                raise MoveConstructionRefused(
                     f"Cannot move {tournament_id}: target date {target_date.isoformat()} is outside "
                     f"the planning window {window_start.isoformat()}\u2013{window_end.isoformat()}"
                 )

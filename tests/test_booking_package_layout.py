@@ -50,6 +50,7 @@ BOOKING_MODULES = {
     "refresh_consequences",
     "sandefjord_allocation",
     "status_crosswalk",
+    "source_coverage",
 }
 
 FLAT_BOOKING_MODULES = set(BOOKING_MODULES)
