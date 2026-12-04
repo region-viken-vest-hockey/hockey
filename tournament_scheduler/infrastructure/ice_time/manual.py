@@ -111,11 +111,14 @@ class ManualSnapshotStore:
 
         Booked/approved events are never touched here: this only swaps evidence.
 
-        The 30s lock timeout is intentional: a writer that hangs or is killed
-        cannot leave a lease that blocks other writers indefinitely -- the
-        fd-based lease is dropped by the kernel when its process dies, so a
-        stale lock cannot outlive its owner. A caller that polls with timeout=0
-        is refused immediately rather than waiting out the full bound.
+        The 30s lock timeout is intentional: it bounds how long one writer can
+        block another instead of letting a hung or crashed process freeze the
+        whole source indefinitely. The fd-based lease is dropped by the kernel
+        when its process dies, so a stale lock cannot outlive its owner; the
+        timeout only bounds the wait while a writer is alive but stuck. A
+        caller that polls with timeout=0 is refused immediately rather than
+        waiting out the full bound, which keeps interactive operator flows
+        responsive instead of hanging.
         """
         path = self._path(snapshot.source.source_id)
         self._root.mkdir(parents=True, exist_ok=True)

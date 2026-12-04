@@ -31,9 +31,12 @@ def acquire_fd(path: Path, timeout: float) -> int | None:
     path.parent.mkdir(parents=True, exist_ok=True)
     open_flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     # O_NONBLOCK (where available) keeps opening a FIFO or other special file
-    # from blocking before fstat can validate it. O_NOFOLLOW rejects symlinks
-    # at open time on platforms that support it; platforms without it keep the
-    # documented racy is_symlink() fallback below.
+    # from blocking before fstat can validate it. On platforms with O_NOFOLLOW
+    # the kernel rejects a symlink at open time; on platforms without it we
+    # pre-check is_symlink() before opening (a residual TOCTOU race remains),
+    # then fall back to the post-open fstat regular-file check.
+    if not hasattr(os, "O_NOFOLLOW") and path.is_symlink():  # pragma: no cover - no-O_NOFOLLOW platforms
+        raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink")
     try:
         fd = os.open(path, open_flags, 0o600)
     except OSError as exc:
@@ -41,8 +44,6 @@ def acquire_fd(path: Path, timeout: float) -> int | None:
             raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink") from exc
         raise
     try:
-        if not hasattr(os, "O_NOFOLLOW") and path.is_symlink():  # pragma: no cover - no-O_NOFOLLOW platforms
-            raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink")
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
             raise PortError(PortErrorCode.UNAVAILABLE, "Lock is not a regular file")

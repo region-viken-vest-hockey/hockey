@@ -22,6 +22,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import SeasonSta
 from tournament_scheduler.input_adapters import LocalBundleAdapter, to_legacy_config
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonSnapshot
 from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore
+from tournament_scheduler.application.canonical_season.move_summary import summarize_move_dry_run
 from tournament_scheduler.pipeline.stage3_planning import run as run_stage3
 from tournament_scheduler.pipeline.state import PipelineState
 from tournament_scheduler.season.state import canonical_state_revision
@@ -85,31 +86,37 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     approved_revision = store.revision(season)
     assert approved_revision != revision
 
-    # Dry-run is a no-write preview; the existing public compact verdict is
-    # authoritative: an admission returns ``move_preview`` (operational
-    # acceptability ok), a hard/protection refusal returns a refusal envelope
-    # whose ``verdict.applicable`` is False, and an operational refusal raises
-    # SeasonStateError. ``operational_acceptability.ok`` alone is not enough.
+    # Dry-run is a no-write preview; the existing public compact verdict
+    # projection (the same one the CLI renders for ``season move --dry-run``)
+    # is authoritative: applicable True means the move may be applied, applicable
+    # False means it is refused with a named blocker. Catch only the recognized
+    # refusal type; never treat a generic SeasonStateError as an operational
+    # refusal.
+    from tournament_scheduler.application.canonical_season.move_summary import summarize_move_dry_run
+
     before = store.load(season)
     other = tournaments[1]
     admitted = None
+    refusals = []
     for day in ("2026-10-24", "2026-11-14", "2026-11-28", "2027-01-23", "2027-02-13"):
-        try:
-            preview = service.move_tournament(season=season, tournament_id=other["id"], date=day,
-                                              actor="planner", dry_run=True,
-                                              expected_revision=approved_revision)
-        except SeasonStateError:
-            # Operational refusal: the apply is blocked for this date; never
-            # mistaken for an admission.
-            continue
-        if not isinstance(preview, dict) or "move_preview" not in preview:
-            # Refusal envelope (verdict.applicable=False) or unchanged placement: not an admission.
-            continue
-        verdict = preview["move_preview"]
-        if verdict.get("operational_acceptability", {}).get("ok"):
-            admitted = preview
+        summary = summarize_move_dry_run(
+            service,
+            season=season,
+            tournament_id=other["id"],
+            date=day,
+            actor="planner",
+            expected_revision=approved_revision,
+        )
+        verdict = summary["verdict"]
+        if verdict["applicable"] is True:
+            admitted = summary
             break
-    assert admitted is not None, "no verified move preview for the planned season"
+        refusals.append((day, verdict))
+    assert admitted is not None, f"no verified applicable move preview; refusals: {refusals}"
+    # A refused move is applicable False with a named operational blocker.
+    for _day, verdict in refusals:
+        assert verdict["applicable"] is False
+        assert verdict["blockers"], f"refusal on {_day} has no named blocker"
     # Preview must not install state: revision, full snapshot and history unchanged.
     assert store.revision(season) == approved_revision
     after = store.load(season)
@@ -125,30 +132,50 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     assert revision in reopened.list_revisions(season)
 
 
-def test_first_acquisition_of_nonexistent_lease_under_contention(isolated):
-    """First acquisition of a nonexistent lease under contention: the holder wins,
-    a concurrent contender is refused immediately (no queued blocking), and a fresh
-    acquirer wins once the lease is released. Starts from no existing lease state."""
+def test_two_processes_race_for_nonexistent_lease(isolated):
+    """Two synchronized processes racing for an initially nonexistent lease file:
+    exactly one acquires it, the other is refused immediately (no queued blocking),
+    and once released a fresh acquirer wins. Nothing is held by the parent."""
     store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
-    # No lease exists yet; the parent performs the first acquisition.
-    assert store.acquire_lock("2026-2027", timeout=0) is True
-    try:
-        code = (
-            "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
-            "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
-            "import sys\n"
-            f"s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root={str(isolated / 'store')!r}))\n"
-            "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
-        )
-        repo = Path(__file__).resolve().parents[1]
-        env = {"PATH": "", "PYTHONPATH": str(repo)}
-        # Contender runs while the parent holds the lease: must be refused, not queued.
-        contender = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated, timeout=30)
-        assert contender.returncode == 3
-    finally:
-        store.release_lock("2026-2027")
-    # Lease released: a fresh acquirer wins.
-    free = subprocess.run([os.sys.executable, "-c", code], env=env, cwd=isolated, timeout=30)
+    # Nothing is held by the parent: the two subprocesses race for the lease.
+    code1 = (
+        "import os, sys, time\n"
+        "from pathlib import Path\n"
+        "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
+        "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
+        f"root = {str(isolated / 'store')!r}\n"
+        "mine = Path(root) / '.race-ready-A'\n"
+        "theirs = Path(root) / '.race-ready-B'\n"
+        "mine.touch()\n"
+        "deadline = time.time() + 5\n"
+        "while not theirs.exists() and time.time() < deadline:\n"
+        "    time.sleep(0.005)\n"
+        "s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root))\n"
+        "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
+    )
+    code2 = (
+        "import os, sys, time\n"
+        "from pathlib import Path\n"
+        "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
+        "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
+        f"root = {str(isolated / 'store')!r}\n"
+        "mine = Path(root) / '.race-ready-B'\n"
+        "theirs = Path(root) / '.race-ready-A'\n"
+        "mine.touch()\n"
+        "deadline = time.time() + 5\n"
+        "while not theirs.exists() and time.time() < deadline:\n"
+        "    time.sleep(0.005)\n"
+        "s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root))\n"
+        "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
+    )
+    repo = Path(__file__).resolve().parents[1]
+    env = {"PATH": "", "PYTHONPATH": str(repo)}
+    p1 = subprocess.Popen([os.sys.executable, "-c", code1], env=env, cwd=isolated)
+    p2 = subprocess.Popen([os.sys.executable, "-c", code2], env=env, cwd=isolated)
+    outcomes = sorted([p1.wait(timeout=30), p2.wait(timeout=30)])
+    assert outcomes == [0, 3]  # exactly one wins the race, the other refused
+    # Once the winner releases (process exit drops its fd), a fresh acquirer wins.
+    free = subprocess.run([os.sys.executable, "-c", code1], env=env, cwd=isolated, timeout=30)
     assert free.returncode == 0
 
 
@@ -158,11 +185,22 @@ def test_unlocked_move_requires_explicit_unapprove_preview(isolated):
     store, service, season, schedule, decisions = _planned_store(isolated)
     target = schedule["plan"]["tournaments"][0]["id"]
     service.approve_tournament(season=season, tournament_id=target, actor="planner", placement_locked=True)
-    preview = service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
-                                      actor="planner", dry_run=True,
-                                      expected_revision=store.revision(season))
-    assert isinstance(preview, dict) and "move_preview" in preview
-    assert preview["move_preview"].get("requires_unapprove") is True
+    summary = summarize_move_dry_run(
+        service,
+        season=season,
+        tournament_id=target,
+        date="2026-10-24",
+        actor="planner",
+        expected_revision=store.revision(season),
+    )
+    verdict = summary["verdict"]
+    assert verdict["applicable"] is False
+    assert "would_require_unapprove_first" in verdict["blockers"]
+    # The public compact verdict and the raw preview agree on the lock.
+    raw = service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
+                                  actor="planner", dry_run=True,
+                                  expected_revision=store.revision(season))
+    assert raw["move_preview"]["requires_unapprove"] is True
     # The corresponding apply must refuse, not silently move a locked placement.
     with pytest.raises(SeasonStateError):
         service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
