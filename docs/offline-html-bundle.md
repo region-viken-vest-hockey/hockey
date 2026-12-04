@@ -22,6 +22,9 @@ with `reasons`, `files: []` and `artifacts_written: []` (**nothing delivered**,
 previous outputs untouched). `status: recovery_required` (exit 1) means an
 install and its rollback both failed; see *Interrupted installs*.
 Options: `--bundle-locale nb-NO|nn-NO|en-US`, `--allow-finding <substring>`.
+Locale matching is case-insensitive and accepts underscores (`nb_NO`); unknown
+locales are errors. Locale/finding options require a bundle destination.
+`--presentation-only` and bundle options cannot be combined.
 
 ## What gates a bundle
 
@@ -38,6 +41,18 @@ Options: `--bundle-locale nb-NO|nn-NO|en-US`, `--allow-finding <substring>`.
    all mandatory artifacts must exist, links are checked structurally
    (no remote dependency, no dangling link, no `<base>`), and the manifest
    hashes/exact membership are the same for folder and ZIP.
+5. **Final freshness check** after both destination copies/ZIPs are staged and
+   before installing either: revision unchanged and fresh-export latch still clear.
+   This is a final read, not a canonical mutation or a lock against later edits.
+
+The manifest includes a public-safe `privacy_review`: sanitizer policy identity,
+verdict, inclusion/exclusion/redaction counts and operator acknowledgement count
+(the number of supplied literal patterns, not matched secret occurrences).
+It deliberately excludes raw private findings and contacts. External navigation
+links are allowed, but remote loading, active data documents, `srcdoc`, `ping`
+and external CSS dependencies are refused. Data images are raster formats or
+strict geometry-only SVG; arbitrary scripts are not statically proven safe by
+this checker. Required Chromium tests exercise the renderer's installed output.
 
 **Booking approval is not a gate.** Approval means a club confirmed or locked
 its ice booking; published schedules routinely contain unapproved tournaments.
@@ -88,21 +103,63 @@ with each other, no existing unrelated file. A target that exists must be an
 matches (a folder someone edited, or any directory that merely contains a file
 named `bundle_manifest.json`, is refused). ZIP members: no absolute names,
 traversal, backslashes, drive letters, Windows reserved names or trailing
-dot/space, no duplicate (case/Unicode-folded) names.
+dot/space, control characters, Windows-invalid characters, file/directory prefix
+collisions, or duplicate (case/Unicode-folded) names. The same policy covers
+folder delivery. Ownership covers the whole tree: no symlinks, special files or
+undeclared empty directories. Destination parents must be operator-controlled,
+not writable by adversaries; this is not a hostile-filesystem security sandbox.
 
 ### Interrupted installs
 
-Each install keeps a hidden holder `.<name>.bundle-install-*` next to the target
-with the backup (`old/`), staged content and `recovery.json` (all participants).
-Backups are removed only after install or rollback is complete. If a process
-dies or a rollback fails, holders remain and later runs refuse with
-`recovery_required`: move each `old/` back to its target (or delete the holder
-if the new output is acceptable), then rerun.
+Cooperating installs acquire ordered exclusive destination locks before ownership
+validation. The small `.<name>.bundle-lock` files persist; kernel locks release
+on process death. Do not delete lock files while any installer/recovery is active.
+Locks use POSIX flock or Windows byte-range locks. Installation uses Linux
+renameat2, macOS renamex_np or Windows no-replace rename; it fails closed if the
+platform/filesystem cannot provide the primitive. Linux is covered by the
+process-interruption tests; other platform primitives require platform CI.
+
+Each install keeps hidden `.<name>.bundle-install-*` holders next to its targets:
+`incoming` is staged content, `previous` is a backup (a directory for folder
+output, a file for ZIP output), and `journal.json` lists **all** participants,
+old/new content identities and phase. Journals are fsynced before destructive
+steps and before backup cleanup. Renaming two destinations is **not globally
+atomic**. Process interruption is recoverable; **power-loss durability is not
+guaranteed**, since payloads and filesystem rename ordering may not be durable.
+
+| Phase/evidence | Recovery action |
+|---|---|
+| Holder without journal | Nothing installed yet; remove staging debris under lock |
+| `prepared`, old target existed, `previous` present | Verify backup identity; remove only a matching installed output, restore backup |
+| `prepared`, old target existed, no backup | Target must still match old identity; otherwise retain evidence and refuse |
+| `prepared`, target originally absent | Remove only matching installed content; never delete foreign content |
+| `committed` | New outputs are authoritative; finish cleanup, never restore old backups |
+| `rolled-back` | Previous outputs restored; finish cleanup |
+| Any ambiguous identity or failed rollback | Preserve target/backup/journal; report `recovery_required` |
+
+Stop other installers, then run recovery for the original destination path
+(not the hidden holder):
+
+```sh
+rvv-miniputt season export --bundle-recover ~/Delt/sesong-2026-2027
+rvv-miniputt season export --bundle-recover ~/Delt/sesong-2026-2027.zip
+```
+
+Recovery does not export or change canonical state. It is idempotent; inspect
+JSON `action` and require `leftovers: []`. If destinations are in different
+parents, run recovery for **both**: interrupted cleanup can have already removed
+one holder while leaving the other's journal. If recovery refuses uncertain
+content, preserve all listed holders and reconcile it manually with the operator;
+do not blindly move/delete backups. Successful delivery with cleanup failures
+returns `cleanup_incomplete` paths; a later install settles completed journals.
+An unfinished `prepared` transaction blocks a new install until recovery.
 
 ## No Git, no network
 
-The canonical render needs neither. A missing Git executable behaves like "not a
-repository": no history link in the exported pages. The only Git use in the
+The canonical render needs neither. A missing Git executable raises a typed
+Pages error; optional history-link readers catch it and omit links, while
+publication callers fail closed. A missing working directory is a different
+filesystem error, not evidence that Git is unavailable. The only Git use in the
 render is the optional recovery of a *legacy* published baseline that predates
 `schedule_projection` (`infrastructure/canonical_revision_history.py`): it first
 reads durable `revisions/<season>/<revision>.json`; without Git and without that
