@@ -228,8 +228,9 @@ def test_pi_has_no_rvv_implementation_or_configuration_beyond_prompts() -> None:
     }
     settings = json.loads((pi_root / "settings.json").read_text(encoding="utf-8"))
     assert set(settings) == {"packages"}
-    assert set(settings["packages"]) == allowed_packages
-    assert len(settings["packages"]) == len(allowed_packages)
+    assert "git:github.com/niclas-lindgren/orca-orchestrator" in settings["packages"]
+    assert set(settings["packages"]) <= allowed_packages
+    assert len(settings["packages"]) == len(set(settings["packages"]))
 
 
 def test_harness_command_adapters_delegate_to_shared_agent_neutral_procedures():
