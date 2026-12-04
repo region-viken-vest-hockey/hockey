@@ -8,6 +8,7 @@ import multiprocessing
 import os
 import shutil
 from contextlib import contextmanager
+from pathlib import Path
 
 import pytest
 
@@ -37,12 +38,13 @@ def _single(world, kind="dir"):
     tmp, canonical, out, archive = world
     target = out if kind == "dir" else archive
 
-    def install():
+    def install(prepare_gate=None):
         return bi.install_bundle(
             make_bundle(tmp / "next", "new"),
             output_dir=target if kind == "dir" else None,
             zip_path=target if kind == "zip" else None,
             canonical_root=canonical,
+            prepare_gate=prepare_gate,
         )
 
     return target, install
@@ -265,3 +267,95 @@ def test_rollback_interruption_is_idempotent(world, monkeypatch):
     monkeypatch.undo()
     assert bi.recover(target)["action"] == "rolled-back"
     assert (target / "a.html").read_text() == "old"
+
+
+@fork_only
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+@pytest.mark.parametrize("absent", [False, True])
+def test_preparation_phase_write_failure_raises_recoveryrequired(world, kind, absent):
+    """Phase write failure during preparation abort raises RecoveryRequired, not OSError."""
+    target, install = _single(world, kind)
+    if absent:
+        bi._remove(target)
+
+    real_set_phase = bi._set_phase
+
+    def fail_rollback(p, phase):
+        if phase == "rolled-back":
+            raise OSError("receipt write failed")
+        real_set_phase(p, phase)
+
+    bi._set_phase = fail_rollback
+    try:
+        # Trigger preparation failure by making prepare_gate fail
+        def failing_gate():
+            raise ValueError("canonical moved")
+
+        with pytest.raises(bi.RecoveryRequired, match="rollback write failed"):
+            install(failing_gate)
+    finally:
+        bi._set_phase = real_set_phase
+    # Holder should remain with prepared phase
+    holder = bi._holders_beside(target)[0]
+    receipt = bi.read_journal(holder, target)
+    assert receipt["phase"] == "prepared"
+    # Previous output should remain intact
+    if not absent:
+        if kind == "dir":
+            assert (target / "a.html").read_text() == "old"
+        else:
+            import zipfile
+            with zipfile.ZipFile(target) as zf:
+                assert zf.read("a.html").decode() == "old"
+    # Explicit recovery should succeed
+    result = bi.recover(target, canonical_root=world[1])
+    assert result["action"] == "rolled-back"
+    assert result["leftovers"] == []
+
+
+@fork_only
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+def test_preparation_abort_partial_deletion_raises_recoveryrequired(world, kind):
+    """Partial recursive deletion during preparation abort raises RecoveryRequired with leftovers."""
+    target, install = _single(world, kind)
+
+    real_cleanup = bi._cleanup
+
+    def partial_delete(p):
+        # Simulate partial deletion of incoming, then fail
+        holder = Path(p["holder"])
+        incoming = holder / "incoming"
+        if incoming.exists():
+            # Delete one file from incoming then fail
+            for f in incoming.rglob("*"):
+                if f.is_file():
+                    f.unlink()
+                    break
+        raise OSError("partial deletion failed")
+
+    bi._cleanup = partial_delete
+    try:
+        # Trigger preparation failure by making prepare_gate fail
+        def failing_gate():
+            raise ValueError("canonical moved")
+
+        with pytest.raises(bi.RecoveryRequired, match="cleanup incomplete"):
+            install(failing_gate)
+    finally:
+        bi._cleanup = real_cleanup
+    # Holder should remain
+    holder = bi._holders_beside(target)[0]
+    receipt = bi.read_journal(holder, target)
+    # Journal should be rolled-back since _set_phase succeeded before _cleanup failed
+    assert receipt["phase"] == "rolled-back"
+    # Previous output should remain intact
+    if kind == "dir":
+        assert (target / "a.html").read_text() == "old"
+    else:
+        import zipfile
+        with zipfile.ZipFile(target) as zf:
+            assert zf.read("a.html").decode() == "old"
+    # Explicit recovery should succeed and clean up leftovers
+    result = bi.recover(target, canonical_root=world[1])
+    assert result["action"] == "rolled-back"
+    assert result["leftovers"] == []

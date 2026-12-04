@@ -254,12 +254,19 @@ def install_bundle(
                     raise ValueError(f"{p['target']} changed while staging; nothing replaced")
             if prepare_gate:
                 prepare_gate()
-        except BaseException:
+        except BaseException as prep_exc:
+            rollback_failed = []
             for p in prepared:
-                _set_phase(p, ROLLED_BACK)
-                leftovers.extend(_cleanup(p))
-            if leftovers:
-                raise RecoveryRequired(f"preparation refused; cleanup incomplete: {leftovers}") from None
+                try:
+                    _set_phase(p, ROLLED_BACK)
+                    leftovers.extend(_cleanup(p))
+                except OSError as phase_exc:
+                    rollback_failed.append((p, phase_exc))
+            if leftovers or rollback_failed:
+                names = [p['target'] for p, _ in rollback_failed]
+                raise RecoveryRequired(
+                    f"preparation refused; rollback write failed for {names}; cleanup incomplete: {leftovers}"
+                ) from prep_exc
             raise
         for p in prepared:
             try:
