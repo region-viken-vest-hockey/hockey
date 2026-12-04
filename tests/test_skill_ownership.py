@@ -171,7 +171,8 @@ def test_pi_has_no_rvv_implementation_or_configuration_beyond_prompts() -> None:
     runtime_only = {"logs", "lib"}
     # .pi/runtime is created by the pi harness at runtime and is not
     # committed; allow it at top level but do not recurse into it.
-    ignored_top_level = runtime_only | {"runtime"}
+    # .pi/npm is the gitignored install cache of the npm Pi extensions (like .pi/git).
+    ignored_top_level = runtime_only | {"runtime", "npm"}
     allowed_top_level = {"prompts", "settings.json"}
     implementation_suffixes = {
         ".ts",
@@ -210,9 +211,25 @@ def test_pi_has_no_rvv_implementation_or_configuration_beyond_prompts() -> None:
 
     assert offenders == []
     # Do not allow .pi/settings.json to become a second local implementation entrypoint.
-    assert json.loads((pi_root / "settings.json").read_text(encoding="utf-8")) == {
-        "packages": ["git:github.com/niclas-lindgren/orca-orchestrator"]
+    # Only external package sources are allowed (the Orca git package and unpinned npm
+    # Pi extensions); no local path, config or policy.
+    allowed_packages = {
+        "git:github.com/niclas-lindgren/orca-orchestrator",
+        "npm:@demigodmode/pi-web-agent@latest",
+        "npm:pi-spark@latest",
+        "npm:pi-claude-bridge@latest",
+        "npm:modern-web-guidance@latest",
+        "npm:pi-lens@latest",
+        "npm:billion-context@latest",
+        "npm:pi-rtk-optimizer@latest",
+        "npm:pi-cache-optimizer@latest",
+        "npm:pi-context-view@latest",
+        "npm:pi-memory@latest",
     }
+    settings = json.loads((pi_root / "settings.json").read_text(encoding="utf-8"))
+    assert set(settings) == {"packages"}
+    assert set(settings["packages"]) == allowed_packages
+    assert len(settings["packages"]) == len(allowed_packages)
 
 
 def test_harness_command_adapters_delegate_to_shared_agent_neutral_procedures():
