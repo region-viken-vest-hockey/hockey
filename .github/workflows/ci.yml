@@ -270,6 +270,32 @@ jobs:
           path: cli-smoke-tmp/
           if-no-files-found: ignore
 
+  portability:
+    name: Git-free portability acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            pyproject.toml
+
+      - name: Install locked Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade "pip<26"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps -e .
+
+      - name: Run Git-free portability acceptance
+        run: scripts/check portability
+
   architecture-docs:
     name: Semantic architecture links and Mermaid render
     runs-on: ubuntu-latest

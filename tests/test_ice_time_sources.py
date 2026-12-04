@@ -103,6 +103,166 @@ def test_manual_store_roundtrip_cas_and_diff(tmp_path):
         store.load("../x")
 
 
+def test_manual_store_replace_contention_through_store(tmp_path, monkeypatch):
+    """Contention exercised through ManualSnapshotStore.replace(): a held lease
+    makes a concurrent replace fail fast with the public error and leaves the
+    snapshot unchanged. The 30s production timeout is intentional; the test
+    forces a short timeout through the acquire_fd seam so it never blocks."""
+    import tournament_scheduler.infrastructure.ice_time.manual as manual_mod
+    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
+
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+
+    # Hold the store's own lease file externally.
+    lock_path = tmp_path / ".m1.lock"
+    held = acquire_fd(lock_path, timeout=0)
+    assert held is not None
+
+    # Force replace()'s internal acquire to poll (timeout=0) instead of blocking
+    # for the full 30s production timeout.
+    monkeypatch.setattr(manual_mod, "acquire_fd", lambda path, timeout: acquire_fd(path, timeout=0))
+    try:
+        with pytest.raises(PortError) as err:
+            store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        # Snapshot unchanged by the refused replace.
+        assert store.load("m1").revision == first.revision
+    finally:
+        monkeypatch.undo()
+        release_fd(held)
+
+    # Lease released: a correct revision commits immediately.
+    later = manual(windows=((START, END + timedelta(hours=1), AVAIL),))
+    store.replace(later, first.revision)
+    assert store.load("m1").revision == later.revision
+
+
+def test_acquire_fd_rejects_symlink_lock(tmp_path):
+    """Forced-fallback regression: a symlink lock entry must be rejected
+    (PortErrorCode.UNAVAILABLE) even where open would otherwise follow it,
+    so the lease can never resolve outside the trusted private directory."""
+    from tournament_scheduler.application.ports.common import PortError, PortErrorCode
+    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd
+
+    lock_path = tmp_path / ".m1.lock"
+    target = tmp_path / "target.txt"
+    target.write_text("x")
+    lock_path.symlink_to(target)
+
+    with pytest.raises(PortError) as err:
+        acquire_fd(lock_path, timeout=0)
+    assert err.value.code is PortErrorCode.UNAVAILABLE
+    assert "symlink" in str(err.value).lower()
+
+
+def test_acquire_fd_forced_fallback_without_onoFOLLOW(tmp_path, monkeypatch):
+    """Forced-fallback regression: simulate a platform without O_NOFOLLOW so the
+    pre-open is_symlink guard and the post-open descriptor-identity validation
+    are exercised (native Linux has O_NOFOLLOW and would short-circuit via ELOOP).
+
+    Covers: symlink rejection even though open() would follow it; substituted
+    entry (descriptor-identity mismatch) rejection; descriptor closed on a failed
+    acquisition; an ordinary regular lock remains usable."""
+    import os
+
+    from tournament_scheduler.application.ports.common import PortError, PortErrorCode
+    from tournament_scheduler.infrastructure.local_store_locking import (
+        acquire_fd,
+        release_fd,
+    )
+
+    # Simulate a platform without O_NOFOLLOW: open() follows symlinks, so the
+    # pre-open is_symlink guard and post-open descriptor check must carry the load.
+    monkeypatch.delattr(os, "O_NOFOLLOW", raising=False)
+
+    lock_path = tmp_path / ".m1.lock"
+    target = tmp_path / "target.txt"
+    target.write_text("x")
+
+    # 1. symlink entry rejected (pre-open is_symlink guard, no O_NOFOLLOW).
+    lock_path.symlink_to(target)
+    try:
+        with pytest.raises(PortError) as err:
+            acquire_fd(lock_path, timeout=0)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        assert "symlink" in str(err.value).lower()
+    finally:
+        lock_path.unlink(missing_ok=True)
+
+    # 2. ordinary regular lock remains usable: acquire, release, re-acquire.
+    fd = acquire_fd(lock_path, timeout=0)
+    assert fd is not None
+    release_fd(fd)
+    fd2 = acquire_fd(lock_path, timeout=0)
+    assert fd2 is not None
+    release_fd(fd2)
+
+    # 3. failed acquisition closes the descriptor (no leaked lock): a held lock
+    #    makes a concurrent acquire return None, and the lock is free again after
+    #    the holder releases.
+    held = acquire_fd(lock_path, timeout=0)
+    assert held is not None
+    retried = acquire_fd(lock_path, timeout=0)
+    assert retried is None
+    release_fd(held)
+    fresh = acquire_fd(lock_path, timeout=0)
+    assert fresh is not None
+    release_fd(fresh)
+
+    # 4. substituted entry: open a regular file, then make os.stat report a
+    #    different inode for the path -> descriptor-identity mismatch rejection.
+    real_stat = os.stat
+
+    def fake_stat(path, *a, **k):
+        st = real_stat(path, *a, **k)
+        if str(path).endswith(".m1.lock"):
+            entries = list(st)
+            entries[1] = entries[1] + 1  # different st_ino
+            return os.stat_result(tuple(entries))
+        return st
+
+    monkeypatch.setattr(os, "stat", fake_stat)
+    try:
+        with pytest.raises(PortError) as err:
+            acquire_fd(lock_path, timeout=0)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        assert "identity" in str(err.value).lower()
+    finally:
+        monkeypatch.undo()
+
+
+def test_manual_store_replace_stale_revision_releases_lock(tmp_path):
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+    # A stale-revision replace is rejected but must not leave the lease held.
+    with pytest.raises(PortError) as err:
+        store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), "stale")
+    assert err.value.code is PortErrorCode.REVISION_CONFLICT
+    # The lock was released: a correct revision commits immediately.
+    later = manual(windows=((START, END + timedelta(hours=1), AVAIL),))
+    store.replace(later, first.revision)
+    assert store.load("m1").revision == later.revision
+
+
+def test_manual_store_replace_exception_releases_lock(tmp_path, monkeypatch):
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+
+    def failing_replace(*_a, **_k):
+        raise RuntimeError("simulated writer failure mid-replace")
+
+    monkeypatch.setattr(store, "_replace_locked", failing_replace)
+    with pytest.raises(RuntimeError, match="simulated writer failure mid-replace"):
+        store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+    monkeypatch.undo()
+    # Lock released despite the failed replace: the next replace succeeds.
+    store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+
+
 def test_additions_alone_do_not_invalidate():
     d = diff_snapshots((), manual().windows, Completeness.COMPLETE, Completeness.COMPLETE)
     assert not d.invalidates_previews and not d.is_empty
