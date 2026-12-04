@@ -165,7 +165,7 @@ jobs:
 
       - name: Required delivered-bundle Chromium security tests
         run: >-
-          python3.12 -m pytest -q -m integration
+          python -m pytest -q -m integration
           tests/test_local_bundle_browser.py tests/test_bundle_offline_browser.py
 
       - name: Upload coverage/debug artifacts on failure
