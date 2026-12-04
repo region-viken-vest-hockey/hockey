@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from .booked_fairness import attach_move_booked_fairness
 from .consequence_contract import build_preview
 from .consequence_summary import FINDING_BUCKETS
 from .move_gates import MoveDiagnostics
@@ -24,12 +25,28 @@ from .placements import move_tournament
 
 MOVE_SUMMARY_CONTRACT = "canonical-move-dry-run/1"
 STATUS_NO_CHANGE = "no_change"
+PRECONDITION_GATE = "move_preconditions"
 
 
-def summarize_move_dry_run(service, *, season: str, tournament_id: str, **move_arguments: Any) -> dict[str, Any]:
-    """Run the move as a read-only dry-run and return its compact summary."""
+def summarize_move_dry_run(
+    service,
+    *,
+    season: str,
+    tournament_id: str,
+    collect_preconditions: bool = False,
+    include_consequences: bool = False,
+    **move_arguments: Any,
+) -> dict[str, Any]:
+    """Run the move as a read-only dry-run and return its compact summary.
 
-    diagnostics = MoveDiagnostics()
+    ``collect_preconditions`` (read-only discovery only) reports the recoverable
+    planning-half refusal as a blocker next to the other gate failures instead of
+    raising; it never grants the permission. ``include_consequences`` adds the
+    consequence preview computed from this same evaluated candidate.
+    """
+
+    diagnostics = MoveDiagnostics(collect_preconditions=collect_preconditions)
+    snapshot = service.load(season) if include_consequences else None
     result = move_tournament(
         service,
         season=season,
@@ -38,7 +55,11 @@ def summarize_move_dry_run(service, *, season: str, tournament_id: str, **move_a
         diagnostics=diagnostics,
         **move_arguments,
     )
-    return project_move_summary(result, diagnostics, season=season, tournament_id=tournament_id)
+    if snapshot is not None:
+        attach_move_booked_fairness(snapshot, result, tournament_id)
+    return project_move_summary(
+        result, diagnostics, season=season, tournament_id=tournament_id, include_consequences=include_consequences
+    )
 
 
 def project_move_summary(
@@ -47,6 +68,7 @@ def project_move_summary(
     *,
     season: str,
     tournament_id: str,
+    include_consequences: bool = False,
 ) -> dict[str, Any]:
     """Project one dry-run result plus its diagnostics into the compact contract."""
 
@@ -90,20 +112,38 @@ def project_move_summary(
         raw=raw,
     )
     verdict = preview["verdict"]
+    blockers = list(verdict["blockers"])
+    status, applicable = verdict["status"], verdict["applicable"]
+    refusals = diagnostics.precondition_refusals
+    if refusals:
+        # A collected construction refusal is a real blocker: the verdict stays
+        # blocked and the apply path would still raise for it.
+        blockers.append(PRECONDITION_GATE)
+        status, applicable = "blocked", False
     classification = verification.get("violation_classification") or {}
-    return {
+    summary = {
         **base,
         "verdict": {
-            "status": verdict["status"],
-            "applicable": verdict["applicable"],
-            "blockers": list(verdict["blockers"]),
+            "status": status,
+            "applicable": applicable,
+            "blockers": blockers,
             "checks": dict(verdict["checks"]),
             "not_evaluated": list(verdict.get("not_evaluated") or []),
         },
-        "reasons": _reasons(verdict["checks"], verification, classification, gates),
+        "reasons": [
+            *(_precondition_reason(item) for item in refusals),
+            *_reasons(verdict["checks"], verification, classification, gates),
+        ],
         "violations": _violations(classification),
         "candidate_fingerprint": preview.get("candidate_fingerprint"),
     }
+    if include_consequences:
+        summary["consequences"] = preview.get("consequences")
+    return summary
+
+
+def _precondition_reason(item: Mapping[str, Any]) -> dict[str, Any]:
+    return {"gate": PRECONDITION_GATE, "kind": "precondition", "code": item["code"], "tournament_ids": [], "message": item["message"]}
 
 
 def _reasons(checks: Mapping[str, bool], verification: Mapping[str, Any], classification, gates) -> list[dict[str, Any]]:
