@@ -157,6 +157,82 @@ def test_acquire_fd_rejects_symlink_lock(tmp_path):
     assert "symlink" in str(err.value).lower()
 
 
+def test_acquire_fd_forced_fallback_without_onoFOLLOW(tmp_path, monkeypatch):
+    """Forced-fallback regression: simulate a platform without O_NOFOLLOW so the
+    pre-open is_symlink guard and the post-open descriptor-identity validation
+    are exercised (native Linux has O_NOFOLLOW and would short-circuit via ELOOP).
+
+    Covers: symlink rejection even though open() would follow it; substituted
+    entry (descriptor-identity mismatch) rejection; descriptor closed on a failed
+    acquisition; an ordinary regular lock remains usable."""
+    import os
+
+    from tournament_scheduler.application.ports.common import PortError, PortErrorCode
+    from tournament_scheduler.infrastructure.local_store_locking import (
+        acquire_fd,
+        release_fd,
+    )
+
+    # Simulate a platform without O_NOFOLLOW: open() follows symlinks, so the
+    # pre-open is_symlink guard and post-open descriptor check must carry the load.
+    monkeypatch.delattr(os, "O_NOFOLLOW", raising=False)
+
+    lock_path = tmp_path / ".m1.lock"
+    target = tmp_path / "target.txt"
+    target.write_text("x")
+
+    # 1. symlink entry rejected (pre-open is_symlink guard, no O_NOFOLLOW).
+    lock_path.symlink_to(target)
+    try:
+        with pytest.raises(PortError) as err:
+            acquire_fd(lock_path, timeout=0)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        assert "symlink" in str(err.value).lower()
+    finally:
+        lock_path.unlink(missing_ok=True)
+
+    # 2. ordinary regular lock remains usable: acquire, release, re-acquire.
+    fd = acquire_fd(lock_path, timeout=0)
+    assert fd is not None
+    release_fd(fd)
+    fd2 = acquire_fd(lock_path, timeout=0)
+    assert fd2 is not None
+    release_fd(fd2)
+
+    # 3. failed acquisition closes the descriptor (no leaked lock): a held lock
+    #    makes a concurrent acquire return None, and the lock is free again after
+    #    the holder releases.
+    held = acquire_fd(lock_path, timeout=0)
+    assert held is not None
+    retried = acquire_fd(lock_path, timeout=0)
+    assert retried is None
+    release_fd(held)
+    fresh = acquire_fd(lock_path, timeout=0)
+    assert fresh is not None
+    release_fd(fresh)
+
+    # 4. substituted entry: open a regular file, then make os.stat report a
+    #    different inode for the path -> descriptor-identity mismatch rejection.
+    real_stat = os.stat
+
+    def fake_stat(path, *a, **k):
+        st = real_stat(path, *a, **k)
+        if str(path).endswith(".m1.lock"):
+            entries = list(st)
+            entries[1] = entries[1] + 1  # different st_ino
+            return os.stat_result(tuple(entries))
+        return st
+
+    monkeypatch.setattr(os, "stat", fake_stat)
+    try:
+        with pytest.raises(PortError) as err:
+            acquire_fd(lock_path, timeout=0)
+        assert err.value.code is PortErrorCode.UNAVAILABLE
+        assert "identity" in str(err.value).lower()
+    finally:
+        monkeypatch.undo()
+
+
 def test_manual_store_replace_stale_revision_releases_lock(tmp_path):
     store = ManualSnapshotStore(tmp_path)
     first = manual()

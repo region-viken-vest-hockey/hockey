@@ -138,8 +138,10 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
 def test_two_processes_race_for_nonexistent_lease(isolated):
     """Two synchronized processes racing for an initially nonexistent lease file:
     exactly one acquires it while the other is refused immediately (no queued
-    blocking); the winner holds the lock until the contender has attempted, then
-    releases; a fresh acquirer then wins. Nothing is held by the parent."""
+    blocking); the winner holds the lock until the contender has completed
+    acquisition and written its outcome marker (not merely a pre-attempt
+    marker), then releases; a fresh acquirer then wins. Nothing is held by
+    the parent."""
     store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
     # Nothing is held by the parent: the two subprocesses race for the lease.
     template = (
@@ -152,21 +154,23 @@ def test_two_processes_race_for_nonexistent_lease(isolated):
         "store_dir = Path(root)\n"
         "ready = store_dir / f\".ready-{role}\"\n"
         "other_ready = store_dir / f\".ready-{other}\"\n"
-        "attempted = store_dir / f\".attempted-{role}\"\n"
-        "other_attempted = store_dir / f\".attempted-{other}\"\n"
         "outcome = store_dir / f\".outcome-{role}\"\n"
+        "other_outcome = store_dir / f\".outcome-{other}\"\n"
         "ready.touch()\n"
         "deadline = time.time() + 10\n"
         "while not other_ready.exists() and time.time() < deadline:\n"
         "    time.sleep(0.005)\n"
-        "attempted.touch()  # signal this process is about to attempt the lease\n"
         "s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root))\n"
         "rc = 0 if s.acquire_lock('2026-2027', timeout=0) else 3\n"
-        "outcome.write_text(str(rc))\n"
+        "outcome.write_text(str(rc))  # write outcome before any waiting\n"
         "if rc == 0:\n"
-        "    # Winner: hold the lock until the contender has attempted, then release.\n"
+        "    # Winner: hold the lock until the contender has completed acquisition\n"
+        "    # and written its outcome marker. Since the winner still holds the\n"
+        "    # lock, the contender's acquire has already been refused (rc==3);\n"
+        "    # waiting for a pre-attempt marker could let the winner exit while\n"
+        "    # the contender is descheduled, permitting sequential [0, 0].\n"
         "    deadline2 = time.time() + 10\n"
-        "    while not other_attempted.exists() and time.time() < deadline2:\n"
+        "    while not other_outcome.exists() and time.time() < deadline2:\n"
         "        time.sleep(0.005)\n"
         "sys.exit(rc)\n"
     )
