@@ -8,9 +8,15 @@ node = "26"
 # The repository Python (CI, requirements.lock and scripts/bootstrap all use 3.12).
 # A mise-provisioned Python ships venv/ensurepip, so no OS python3.x-venv package is needed.
 python = "3.12"
-"npm:@earendil-works/pi-coding-agent" = "1.5.0"
+"npm:@earendil-works/pi-coding-agent" = "latest"
 # scripts/secret-scan.sh (a `make check` phase) needs gitleaks on PATH.
 gitleaks = "8.30.1"
+# Agent tooling, deliberately unpinned (always latest): the Claude pyright-lsp plugin
+# needs pyright-langserver on PATH, the pi-memory extension needs qmd for search, and
+# the pi-rtk-optimizer extension needs the rtk binary (otherwise it runs commands unchanged).
+"npm:pyright" = "latest"
+"npm:@tobilu/qmd" = "latest"
+"github:rtk-ai/rtk" = "latest"
 
 [tasks.bootstrap]
 description = "Set up a new machine/checkout with Python 3.12"
@@ -26,11 +32,15 @@ run = "mise install"
 
 [tasks.install]
 description = "Alias for dependency convergence"
-depends = ["tools", "sync", "orca:skills-install"]
+depends = ["tools", "sync", "orca:skills-install", "pi:extensions-install"]
 
 [tasks."orca:skills-install"]
 description = "Install official Orca skills locally for this project"
 run = "orca skills install --all --local"
+
+[tasks."pi:extensions-install"]
+description = "Install/refresh the project-local Pi extensions listed in .pi/settings.json (all @latest)"
+run = "pi update --extensions || echo 'pi extensions not updated (is pi installed and the project trusted?)'"
 
 [tasks.check]
 description = "Run canonical repository verification"

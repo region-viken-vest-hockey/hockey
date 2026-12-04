@@ -16,6 +16,14 @@
       "Bash(git update-ref -d *gh-pages*)"
     ]
   },
+  "enabledPlugins": {
+    "orca-orchestrator@orca-orchestrator-marketplace": true,
+    "pyright-lsp@claude-plugins-official": true,
+    "sales@synced": false,
+    "legal@synced": false,
+    "design@synced": false,
+    "psnext@synced": false
+  },
   "extraKnownMarketplaces": {
     "orca-orchestrator-marketplace": {
       "source": {
@@ -24,8 +32,5 @@
       },
       "autoUpdate": true
     }
-  },
-  "enabledPlugins": {
-    "orca-orchestrator@orca-orchestrator-marketplace": true
   }
 }
