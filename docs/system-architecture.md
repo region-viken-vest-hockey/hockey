@@ -571,21 +571,35 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
 - `season slot-candidates --season <season> --tournament-id <id> [--json]`
   is the read-only rules-first alternative-slot projection (`canonical_season.slot_search`).
   It reports every weekend calendar gap in the promoted problem's date range,
-  including short and rule-rejected gaps, with source timestamps/age (null when
-  not recorded), effective calendar evidence and every blocking rule reason.
+  including short and rule-rejected gaps, with per-source freshness from the
+  shared `booking.evidence_freshness` owner (missing/future timestamps stay
+  unknown), effective calendar evidence and every blocking rule reason.
   `--window-start` / `--window-end` bound the daily horizon (default 08:00–20:00;
   these are search bounds, not inferred arena opening hours). It evaluates the
   gap start and original start when it fits, not every possible start minute.
   Repeat `--host 'Club=Arena'` to include other hosts without silently transferring
-  responsibility. Feasible slots are ranked by same host, distance from original
+  responsibility. Evidence is host-scoped, not arena-specific; conflicting
+  requests for one host and arenas belonging to a different known club are
+  rejected. Enumeration is explicitly non-exhaustive, capped at 150 evaluations
+  with unevaluated combinations disclosed; even an empty result does not prove
+  that no alternative exists. Feasible slots are ranked by same host, distance from original
   date, then distance from original start, with deterministic ties, and carry
   affected-team/tournament consequences. Locked tournaments are evaluated in
   memory and labelled as requiring unapproval before application. Calendar gaps
-  alone never imply availability: the existing move verifier, eligibility and
-  `move_gates.evaluate_move_gates` (via the compact move summary) own verdicts.
+  alone never imply availability: `booking.calendar_date_support.date_support`
+  delegates trust/coverage to `assessment_sources` and
+  `assessment_candidates.source_supports_negative_absence`; missing, untrusted
+  and uncovered dates remain diagnostic rejections. The existing move verifier,
+  eligibility and `move_gates.evaluate_move_gates` (via the compact move summary)
+  own move verdicts. Shared move evaluation collects cross-half preconditions
+  without granting apply permission; `slot_verdict` combines those move verdicts
+  with discovery blockers, preserving the original move verdict separately.
+  Consequences reuse that evaluated candidate without a second verification.
   Refreshed promoted evidence and active decision overlays are read through
-  `_resolve_plan_problem`; discovery never refreshes sources, changes canonical
-  state, invokes planning search or applies a candidate;
+  `_resolve_plan_problem` from one pinned snapshot; `slot_snapshot.assert_unchanged`
+  checks both canonical revision and the full effective-input token before return.
+  Discovery never refreshes sources, changes canonical state, invokes planning
+  search or applies a candidate;
 - `season replan` + `season diff` + `season apply` handles bounded refinement;
 - `season constraints` / `season add-constraint` / `season release-constraint`
   owns durable typed **request constraints** (a team unavailable on a date or

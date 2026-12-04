@@ -105,4 +105,5 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     slots.add_argument("--host", action="append", default=[], metavar="CLUB=ARENA", help="Additional host and arena (repeatable); original host always included")
     slots.add_argument("--window-start", default="08:00", help="Daily search horizon start, not arena opening hours")
     slots.add_argument("--window-end", default="20:00", help="Daily search horizon end (same day)")
+    slots.add_argument("--allow-cross-half", action="store_true", help="Evaluate with the explicit planning-half exception (apply needs the same flag)")
     slots.add_argument("--json", action="store_true")

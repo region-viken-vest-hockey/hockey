@@ -38,6 +38,23 @@ def _source_rows(context: Mapping[str, Any], club: str, *, now: datetime) -> lis
     return rows
 
 
+calendar_source_rows = _source_rows
+
+
+def source_attention(rows: list[Mapping[str, Any]]) -> list[str]:
+    """Advisory provenance/age messages shared by booking-status and slot discovery."""
+
+    messages = []
+    if not rows:
+        messages.append("Canonical per-source scrape provenance is unavailable (age unknown)")
+    for source in rows:
+        if not source["in_canonical_evidence"]:
+            messages.append(f"{source['name']}: configured source missing from canonical snapshot")
+        if source["freshness_reason"] != "fresh":
+            messages.append(f"{source['name']}: {source['freshness_reason']}")
+    return messages
+
+
 def _attention(row: Mapping[str, Any], problem: Mapping[str, Any], club: str) -> list[str]:
     messages = []
     status = (problem.get("club_calendar_status") or {}).get(club, "missing")
@@ -69,13 +86,7 @@ def booking_status_report(service, *, season: str, problem: dict[str, Any] | Non
         club = str(row.get("host_club") or "")
         row["calendar_sources"] = _source_rows(context, club, now=now)
         row["calendar_attention"] = _attention(row, resolved, club)
-        if not row["calendar_sources"]:
-            row["calendar_attention"].append("Canonical per-source scrape provenance is unavailable (age unknown)")
-        for source in row["calendar_sources"]:
-            if not source["in_canonical_evidence"]:
-                row["calendar_attention"].append(f"{source['name']}: configured source missing from canonical snapshot")
-            if source["freshness_reason"] != "fresh":
-                row["calendar_attention"].append(f"{source['name']}: {source['freshness_reason']}")
+        row["calendar_attention"].extend(source_attention(row["calendar_sources"]))
         # Advisory freshness does not invalidate accepted authority or alter the
         # domain needs_attention counts/audit buckets and publication policy.
     report["season"] = season
