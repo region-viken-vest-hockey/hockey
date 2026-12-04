@@ -109,7 +109,8 @@ jobs:
         with:
           fetch-depth: 1
 
-      - uses: actions/setup-python@v5
+      - id: setup-python
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -165,7 +166,8 @@ jobs:
 
       - name: Required delivered-bundle Chromium security tests
         run: >-
-          python -m pytest -q -m integration
+          ${{ steps.setup-python.outputs.python-path }}
+          -m pytest -q -m integration
           tests/test_local_bundle_browser.py tests/test_bundle_offline_browser.py
 
       - name: Upload coverage/debug artifacts on failure
