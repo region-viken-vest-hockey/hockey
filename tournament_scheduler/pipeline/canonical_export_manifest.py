@@ -17,6 +17,14 @@ def finalize_manifest(primary: Path, *, timestamped: bool, generated_at: str,
     Flat read-only renders need metadata too, but must never prune sibling
     exports. Retention remains exclusive to the existing timestamped lifecycle.
     """
+    if not timestamped:
+        from tournament_scheduler.publication.export_lifecycle import PUBLISHED_STATUS, read_export_manifest
+
+        existing = read_export_manifest(primary)
+        if existing and existing.get("lifecycle_status") == PUBLISHED_STATUS:
+            # A flat re-render into a published export directory must not rewrite the
+            # published record (its content hash is publication evidence).
+            return existing, []
     manifest = write_draft_manifest(
         primary, export_id=primary.name, generated_at=generated_at,
         export_fingerprint=export_fingerprint, source_run_id=source_run_id,

@@ -69,8 +69,12 @@ def get_all_localized_filenames(locale: Locale = Locale.NB_NO) -> dict[str, str]
 
 
 def parse_locale(value: str | None) -> Locale:
+    """Case-insensitive; ``nb_NO`` is accepted deliberately. Unknown locales are rejected, never defaulted."""
     normalized = (value or "nb-NO").lower().replace("_", "-")
-    return next((loc for loc in Locale if loc.value.lower() == normalized), Locale.NB_NO)
+    for loc in Locale:
+        if loc.value.lower() == normalized:
+            return loc
+    raise ValueError(f"unsupported locale {value!r}; choose one of {', '.join(l.value for l in Locale)}")
 
 
 def bundle_readme(locale: Locale, installed: dict[str, str]) -> str:

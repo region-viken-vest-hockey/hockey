@@ -46,6 +46,8 @@ def _write_canonical_export_evidence(schedule: dict, export_checkpoint: dict) ->
 
 def _render_canonical_season_export(
     args: argparse.Namespace,
+    *,
+    bind_snapshot: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Render Stage 4 artifacts and retain the exact source schedule."""
     from ..pipeline.stage4_export import run as run_export
@@ -157,8 +159,11 @@ def _render_canonical_season_export(
     result["canonical_season"] = args.season
     result["canonical_revision"] = checkpoint.get("canonical_state", {}).get("revision")
     result["season_baseline"] = decisions.get("season_baseline") or None
-    result["approval_status"] = approval_report(None, args.season, snapshot=snapshot)
-    result["requires_fresh_export"] = bool((decisions.get("export_state") or {}).get("requires_fresh_export"))
+    if bind_snapshot:
+        # Read-only consumers (local bundle) need approvals/readiness from the very
+        # snapshot that was rendered; the ordinary export checkpoint is unchanged.
+        result["approval_status"] = approval_report(None, args.season, snapshot=snapshot)
+        result["requires_fresh_export"] = bool((decisions.get("export_state") or {}).get("requires_fresh_export"))
     # Distinct from the informational `canonical_season`/`canonical_revision`
     # fields above (which the ordinary Stage 4 exporter also sets whenever
     # Stage 3 adopted a promoted season as its baseline): this marker is
@@ -179,7 +184,7 @@ def render_canonical_season_export(args: argparse.Namespace) -> dict[str, Any]:
     requiring those ordinary ``season export`` effects must use
     :func:`run_canonical_season_export`.
     """
-    result, schedule = _render_canonical_season_export(args)
+    result, schedule = _render_canonical_season_export(args, bind_snapshot=True)
     _write_canonical_export_evidence(schedule, result)
     return result
 

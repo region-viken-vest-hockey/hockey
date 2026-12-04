@@ -31,6 +31,26 @@ def _refused(report: dict[str, Any], *reasons: str) -> dict[str, Any]:
     return report
 
 
+def _privacy_summary(report_path: Path, allow_findings: frozenset[str] | None) -> dict[str, Any]:
+    """Sanitizer verdict without raw findings: policy identity, counts, acknowledged-finding count."""
+    raw = json.loads(report_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("sanitizer privacy report is malformed")
+    categories: dict[str, int] = {}
+    for item in raw.get("redactions", []):
+        categories[item.get("category", "unknown")] = categories.get(item.get("category", "unknown"), 0) + item.get("count", 1)
+    return {
+        "policy": "pipeline.pages_bundle.build_public_bundle",
+        "verdict": "ok",
+        "included_files": len(raw.get("included_files", [])),
+        "excluded_files": len(raw.get("excluded_files", [])),
+        "redactions_by_category": categories,
+        "rewritten_links": len(raw.get("rewritten_links", [])),
+        "acknowledged_findings": len(allow_findings or ()),
+        "acknowledgement_basis": "operator_supplied_literal_patterns_not_matched_occurrences",
+    }
+
+
 def build_local_bundle(
     *, season: str, read_canonical_revision: Callable[[], str],
     export: Callable[[], dict[str, Any]], requires_fresh_export: Callable[[], bool],
@@ -47,7 +67,10 @@ def build_local_bundle(
         return _refused(report, "no destination: give an output directory and/or a zip path")
     folder = Path(output_dir) if output_dir else None
     archive = Path(zip_path) if zip_path else None
-    loc = parse_locale(locale)
+    try:
+        loc = parse_locale(locale)
+    except ValueError as exc:
+        return _refused(report, str(exc))
     try:
         validate_destinations(folder, archive, Path(canonical_root))
         if requires_fresh_export():
@@ -75,6 +98,7 @@ def build_local_bundle(
             problems = check_offline_links(staged)
             if problems:
                 return _refused(report, *problems)
+            privacy = _privacy_summary(Path(tmp) / "pages_privacy_report.json", allow_findings)
             parity = verify_local_bundle(staged, renamed, revision=revision, source_manifest=source_manifest)
             report["delivered_parity"] = parity
             if parity["status"] != STATUS_PASS:
@@ -84,15 +108,22 @@ def build_local_bundle(
             (staged / MANIFEST_NAME).write_text(json.dumps({
                 "owner": OWNER, "season": season, "canonical_revision": revision,
                 "export_fingerprint": regen.get("export_fingerprint"), "locale": loc.value,
-                "renamed": renamed, "approvals": approvals["counts"],
+                "renamed": renamed, "approvals": approvals["counts"], "privacy_review": privacy,
                 "approval_revision": approvals["canonical_state_revision"],
                 "files": {n: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
                           for n, data in files.items()}, "publication": {"performed": False},
             }, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
-            # Detect changes during sanitization too, before either destination moves.
-            if read_canonical_revision() != revision:
-                return _refused(report, "canonical revision changed before delivery")
-            install_bundle(staged, output_dir=folder, zip_path=archive, canonical_root=Path(canonical_root))
+            def final_gate() -> None:
+                """Runs at the transaction's prepared boundary: after all staging, before any install."""
+                if read_canonical_revision() != revision:
+                    raise ValueError("canonical revision changed during staging; nothing delivered")
+                if requires_fresh_export():
+                    raise ValueError("stale_export: canonical state requires a fresh export; nothing delivered")
+
+            leftovers = install_bundle(staged, output_dir=folder, zip_path=archive,
+                                       canonical_root=Path(canonical_root), prepare_gate=final_gate)
+            if leftovers:
+                report["cleanup_incomplete"] = leftovers
             report["files"] = sorted([*files, MANIFEST_NAME])
         report["artifacts_written"] = [str(p) for p in (folder, archive) if p is not None]
         if folder:

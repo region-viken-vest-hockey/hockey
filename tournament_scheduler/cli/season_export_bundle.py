@@ -45,7 +45,7 @@ def cmd_season_export_bundle(args: argparse.Namespace) -> int:
                 canonical_root=args.root,
                 output_dir=args.bundle_dir,
                 zip_path=args.bundle_zip,
-                locale=args.bundle_locale,
+                locale=args.bundle_locale or "nb-NO",
                 allow_findings=frozenset(args.allow_finding or ()),
             )
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True, default=str))

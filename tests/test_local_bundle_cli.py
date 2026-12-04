@@ -44,6 +44,10 @@ def assert_inventory(out: Path, archive: Path, report: dict):
     manifest = json.loads((out / "bundle_manifest.json").read_text())
     assert manifest["canonical_revision"] == manifest["approval_revision"] == report["canonical_revision"]
     assert manifest["approvals"]["approved"] < manifest["approvals"]["total"], "booking approval is not a sharing gate"
+    review = manifest["privacy_review"]
+    assert review["verdict"] == "ok" and review["policy"] == "pipeline.pages_bundle.build_public_bundle"
+    assert isinstance(review["acknowledged_findings"], int)
+    assert "blocking_findings" not in review and "redactions" not in review
     expected = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
     assert set(expected) == {*manifest["files"], "bundle_manifest.json"}
     for name, info in manifest["files"].items():

@@ -46,7 +46,14 @@ def add_season_lifecycle_parsers(season_sub: argparse._SubParsersAction) -> None
         ),
     )
     season_export.add_argument("--bundle-zip", default=None, help="Also/instead write the bundle as a ZIP for manual sharing")
-    season_export.add_argument("--bundle-locale", default="nb-NO", help="Bundle filename language: nb-NO (default), nn-NO, en-US")
+    season_export.add_argument("--bundle-locale", default=None,
+                               type=lambda value: value.lower().replace("_", "-"),
+                               choices=("nb-no", "nn-no", "en-us"),
+                               help="Bundle filename language: nb-NO (default), nn-NO, en-US")
+    season_export.add_argument(
+        "--bundle-recover", default=None, metavar="DESTINATION",
+        help="Recover an interrupted bundle install beside this destination (folder or ZIP path); exports nothing",
+    )
     season_export.add_argument(
         "--allow-finding",
         action="append",

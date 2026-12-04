@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 from rich.console import Console
 
@@ -14,6 +15,30 @@ _console = Console()
 def _cmd_season_export(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season export`` — regenerate Stage 4 exports from canonical season state."""
     import json as _json
+
+    bundle_outputs = bool(getattr(args, "bundle_dir", None) or getattr(args, "bundle_zip", None))
+    bundle_options = bool(getattr(args, "bundle_locale", None) or getattr(args, "allow_finding", None))
+    recover = getattr(args, "bundle_recover", None)
+    conflict = None
+    if recover and (bundle_outputs or bundle_options or getattr(args, "presentation_only", False)):
+        conflict = "--bundle-recover cannot be combined with other bundle or export options"
+    elif getattr(args, "presentation_only", False) and (bundle_outputs or bundle_options):
+        conflict = "--presentation-only cannot be combined with --bundle-* options"
+    elif bundle_options and not bundle_outputs:
+        conflict = "--bundle-locale/--allow-finding need --bundle-dir and/or --bundle-zip"
+    if conflict:
+        print(conflict, file=sys.stderr)
+        return 2
+    if recover:
+        from ..application.destinations.bundle_install import RecoveryRequired, recover as _recover
+
+        try:
+            result = _recover(recover)
+            print(_json.dumps(result, indent=2, sort_keys=True))
+            return 1 if result["leftovers"] else 0
+        except (RecoveryRequired, OSError, ValueError) as exc:
+            print(_json.dumps({"action": "recovery_required", "reason": str(exc)}, indent=2))
+            return 1
 
     if getattr(args, "presentation_only", False):
         from .season_presentation_export import cmd_season_presentation_export
