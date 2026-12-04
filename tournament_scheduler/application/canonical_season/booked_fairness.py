@@ -22,7 +22,9 @@ from tournament_scheduler.participation.club_age_group_fairness import (
     HALVES,
     build_club_age_group_participation_report,
 )
-from .shared import _reconcile_decisions
+from tournament_scheduler.season.state import canonical_state_revision
+
+from .shared import _reconcile_decisions, _resolve_plan_problem
 
 
 def move_booked_fairness(
@@ -135,3 +137,25 @@ def _fairness(plan: Mapping[str, Any], decisions: Mapping[str, Any] | None, prob
 def _halves(row: Mapping[str, Any]) -> dict[str, int]:
     booked = row.get("booked_participations") or {}
     return {half: int(booked.get(half, 0)) for half in HALVES}
+
+
+def attach_move_booked_fairness(snapshot, result: dict[str, Any], tournament_id: str) -> None:
+    """Add booked reality to a move dry-run computed against *snapshot*.
+
+    Used only if the move was computed against that same revision; a refused or
+    unchanged dry-run has no candidate plan and stays unevaluated (provisional).
+    """
+
+    if "move_preview" not in result or "plan" not in result:
+        return
+    previewed_against = result["move_preview"].get("before_canonical_revision")
+    if canonical_state_revision(snapshot.schedule, snapshot.decisions) != previewed_against:
+        return
+    result["move_preview"]["booked_fairness"] = move_booked_fairness(
+        schedule=snapshot.schedule,
+        decisions=snapshot.decisions,
+        candidate_plan=result["plan"],
+        tournament_id=tournament_id,
+        problem=_resolve_plan_problem(snapshot.schedule, None, snapshot.decisions),
+        now=result["updated_at"],
+    )

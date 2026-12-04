@@ -12,7 +12,7 @@ the compact summary without touching the legacy dry-run result, whose JSON
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Mapping
 
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
@@ -38,6 +38,11 @@ class MoveDiagnostics:
     old_placement: dict[str, Any] | None = None
     new_placement: dict[str, Any] | None = None
     gates: MoveGates | None = None
+    # Opt-in for read-only discovery: record recoverable construction refusals
+    # (currently the planning-half guard) instead of raising, so independent
+    # failures can be reported together. Apply and ordinary dry-runs never set it.
+    collect_preconditions: bool = False
+    precondition_refusals: list[dict[str, str]] = field(default_factory=list)
 
     def record_move(self, move_result: Mapping[str, Any]) -> None:
         """Record the placement change computed for the candidate."""
