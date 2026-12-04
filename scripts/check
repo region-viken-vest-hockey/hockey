@@ -138,7 +138,7 @@ require_tooling() {
 
 run_named_phase() {
   case "$1" in
-    dependency-lock|secret-scan) ;;
+    dependency-lock|secret-scan|tracked-paths) ;;  # stdlib-only phases; their CI jobs install nothing
     *) require_tooling ;;
   esac
   case "$1" in

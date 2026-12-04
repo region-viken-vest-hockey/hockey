@@ -34,6 +34,7 @@ BOOKING_MODULES = {
     "booking_vocabulary",
     "calendar_associations",
     "calendar_evidence",
+    "calendar_date_support",
     "club_booking_sources",
     "club_source_projection",
     "manual_assertions",
@@ -49,6 +50,7 @@ BOOKING_MODULES = {
     "refresh_consequences",
     "sandefjord_allocation",
     "status_crosswalk",
+    "source_coverage",
 }
 
 FLAT_BOOKING_MODULES = set(BOOKING_MODULES)

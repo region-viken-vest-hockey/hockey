@@ -45,7 +45,7 @@ from .shared import (
     _placement_snapshot,
 )
 from .booked_fairness import impacted_booked_fairness
-from .placements import _apply_move_to_plan
+from .move_construction import construct_move_candidate
 from .reviewed_scenario import reviewed_scenario_token
 from .removal_policy import (
     evaluate_removal_consequences,
@@ -324,7 +324,7 @@ def batch_maintenance(
     for operation in normalized_operations:
         op = operation["op"]
         if op == "move":
-            result = _apply_move_to_plan(
+            result = construct_move_candidate(
                 candidate_plan,
                 tournament_id=operation["tournament_id"],
                 date=operation.get("date"),
