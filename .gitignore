@@ -223,3 +223,4 @@ repro-tmp/
 
 # Pi-installed packages (nested git repos)
 .pi/git/
+.pi/npm/

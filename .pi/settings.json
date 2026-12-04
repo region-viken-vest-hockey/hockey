@@ -1,5 +1,15 @@
 {
   "packages": [
-    "git:github.com/niclas-lindgren/orca-orchestrator"
+    "git:github.com/niclas-lindgren/orca-orchestrator",
+    "npm:@demigodmode/pi-web-agent@latest",
+    "npm:pi-spark@latest",
+    "npm:pi-claude-bridge@latest",
+    "npm:modern-web-guidance@latest",
+    "npm:pi-lens@latest",
+    "npm:billion-context@latest",
+    "npm:pi-rtk-optimizer@latest",
+    "npm:pi-cache-optimizer@latest",
+    "npm:pi-context-view@latest",
+    "npm:pi-memory@latest"
   ]
 }
