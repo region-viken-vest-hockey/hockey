@@ -6,6 +6,7 @@ the canonical swap/recovery lock remains owned by canonical_season_store.
 from __future__ import annotations
 
 import os
+import stat
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -26,13 +27,21 @@ except ImportError:  # pragma: no cover - POSIX
 def acquire_fd(path: Path, timeout: float) -> int | None:
     if fcntl is None and msvcrt is None:
         raise PortError(PortErrorCode.UNAVAILABLE, "No supported process lock implementation")
-    if path.is_symlink():
-        raise PortError(PortErrorCode.UNAVAILABLE, "Lock cannot be a symlink")
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+    # O_NOFOLLOW (when present) rejects symlinks at open time instead of a
+    # racy is_symlink() pre-check; fstat below confirms a regular file.
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise PortError(PortErrorCode.UNAVAILABLE, "Lock is not a regular file")
         if msvcrt is not None:  # pragma: no cover - Windows
-            os.write(fd, b"\0")
+            # msvcrt.locking needs a byte to exist. Ensure one byte without
+            # touching position-0 metadata a caller may write later: append at
+            # end of file (position 0 only when the file is freshly empty).
+            if os.lseek(fd, 0, os.SEEK_END) == 0:
+                os.write(fd, b"\0")
+            os.lseek(fd, 0, os.SEEK_SET)
         start = time.monotonic()
         while True:
             try:

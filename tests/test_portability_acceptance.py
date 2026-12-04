@@ -15,6 +15,7 @@ capabilities, corrupt snapshots, and path traversal.
 from __future__ import annotations
 
 import json
+import socket
 import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -228,6 +229,32 @@ class FakeIceSource(IceTimeSourcePort):
         return self._coverage
 
 
+@pytest.fixture
+def offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Execute a test in an empty, credential-free, network-denied, Git-free directory.
+
+    The acceptance gate must prove the flow works without repository-root inputs,
+    GitHub credentials, Git on PATH, or any outbound network call.
+    """
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    for name in (
+        "GITHUB_TOKEN", "GH_TOKEN", "GITHUB_REPOSITORY", "GIT_DIR",
+        "GIT_AUTHORIZATION", "GIT_ASKPASS", "RVV_SEASON_ROOT",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("PATH", "")
+    # Deny outbound network in-process so no adapter can phone home.
+    real_connect = socket.socket.connect
+
+    def denying_connect(sock, address):
+        raise OSError("network is denied in the offline acceptance gate")
+
+    monkeypatch.setattr(socket.socket, "connect", denying_connect)
+    return cwd
+
+
 # ---------------------------------------------------------------------------
 # Git-free fixture tests
 # ---------------------------------------------------------------------------
@@ -236,17 +263,17 @@ class TestGitFreeFixture:
     """Tests that run in a clean non-Git temp directory with PATH isolation."""
 
     def test_local_bundle_import_normalize_verify_plan_create_inspect_export(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, offline: Path
     ) -> None:
-        """Full E2E cycle: import → normalize → verify → plan → create → inspect → export."""
-        # Isolate from Git and repo root
-        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-        monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
-        monkeypatch.delenv("GIT_DIR", raising=False)
-        monkeypatch.setenv("PATH", "")  # Git is genuinely unavailable
+        """Bundle import, fingerprint determinism, local-store create/inspect/CAS-edit and export.
+
+        Component test: the plan is a synthetic :class:`SeasonPlan` (not derived from the
+        imported bundle teams). The real planner→promotion→mutate→restart flow is exercised
+        by ``tests/test_portability_real_flow.py::test_planner_promotion_inspection_edit_and_restart_without_git``.
+        """
 
         # Create local bundle
-        bundle_dir = tmp_path / "season-input"
+        bundle_dir = offline / "season-input"
         _make_local_bundle(bundle_dir)
 
         # Import and normalize
@@ -268,7 +295,7 @@ class TestGitFreeFixture:
         assert len(plan.tournaments) > 0
 
         # Create canonical season using local store
-        store_root = tmp_path / "canonical-store"
+        store_root = offline / "canonical-store"
         config = LocalStoreConfig(
             data_root=str(store_root),
             enable_revision_history=True,
@@ -310,7 +337,7 @@ class TestGitFreeFixture:
         assert loaded.schedule["fingerprint"] == fp1
         assert loaded.decisions["canonical_state_revision"] == revision
 
-        # Dry-run edit (mutation with expected_revision)
+        # CAS edit (a real store write bound to the previous revision)
         new_decisions = dict(decisions)
         new_decisions["decisions"]["approvals"] = {
             "rvv-0001": {"status": "approved", "placement_locked": True, "participants_locked": False}
@@ -330,7 +357,7 @@ class TestGitFreeFixture:
         assert store.revision("2026-2027") != revision  # New revision
 
         # Export to selected directory
-        export_dir = tmp_path / "exports"
+        export_dir = offline / "exports"
         export_dir.mkdir()
 
         ice_time = {"U10": 150, "U12": 120}
@@ -380,14 +407,10 @@ class TestGitFreeFixture:
         assert spond_path.exists()
 
     def test_restart_proves_canonical_snapshot_and_audit_stability(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, offline: Path
     ) -> None:
         """After restart, canonical snapshot and audit/revision are stable."""
-        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-        monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
-        monkeypatch.setenv("PATH", "/usr/bin:/bin")
-
-        store_root = tmp_path / "canonical-store"
+        store_root = offline / "canonical-store"
         config = LocalStoreConfig(
             data_root=str(store_root),
             enable_revision_history=True,
@@ -531,7 +554,10 @@ class TestAdapterParity:
     def test_local_store_matches_legacy_store_export_parity(
         self, tmp_path: Path
     ) -> None:
-        """Exports from both stores have identical content and verification."""
+        """Exporter determinism: the same in-memory plan and fabricated statuses exported twice
+        through the same exporter produce cell-identical XLSX. This is a component check of the
+        exporter, not a store parity or read-from-store test.
+        """
         local_root = tmp_path / "local-store"
         legacy_root = tmp_path / "legacy-store"
 
@@ -774,7 +800,11 @@ class TestAdversarialScenarios:
         store2.release_lock("2026-2027")
 
     def test_crash_mid_commit_recovery(self, tmp_path: Path) -> None:
-        """Crash during atomic write is recovered on next read."""
+        """Committed state reloads on a fresh store instance (no crash injected).
+
+        The crash-after-install durability case is covered by
+        ``tests/test_portability_real_flow.py::test_crash_after_install_is_reported_committed_and_state_reloads``.
+        """
         config = LocalStoreConfig(
             data_root=str(tmp_path / "store"),
             layout=LAYOUT_PARTITIONED,
@@ -1165,15 +1195,11 @@ class TestPortContracts:
 class TestCLIIntegration:
     """Tests for CLI commands in Git-free environment."""
 
-    def test_operate_preflight_without_git(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_operate_preflight_without_git(self, offline: Path) -> None:
         """Operate preflight runs without Git."""
-        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-        monkeypatch.delenv("GIT_DIR", raising=False)
-        monkeypatch.setenv("PATH", "/usr/bin:/bin")
-
         # Create minimal canonical state
         config = LocalStoreConfig(
-            data_root=str(tmp_path / "store"),
+            data_root=str(offline / "store"),
             enable_revision_history=True,
             enable_evidence_archive=True,
             enable_recoverable_backups=True,
@@ -1195,21 +1221,18 @@ class TestCLIIntegration:
         script = Path(__file__).resolve().parents[1] / "scripts" / "operate-preflight.py"
         env = {"PATH": "", "PYTHONPATH": str(script.parents[1])}
         result = subprocess.run(
-            [sys.executable, str(script), "--backend", "local", "--root", str(tmp_path / "store"),
+            [sys.executable, str(script), "--backend", "local", "--root", str(offline / "store"),
              "--season", "2026-2027", "--json"],
-            cwd=tmp_path, env=env, capture_output=True, text=True,
+            cwd=offline, env=env, capture_output=True, text=True,
         )
         assert "No such file or directory: 'git'" not in result.stderr, result.stderr
         assert result.stdout.strip(), result.stderr
         report = json.loads(result.stdout)
         assert report["store_type"] == "local"
 
-    def test_season_export_without_repo_root(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_season_export_without_repo_root(self, offline: Path) -> None:
         """Season export works without repo root input.xlsx."""
-        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-        monkeypatch.setenv("PATH", "/usr/bin:/bin")
-
-        export_dir = tmp_path / "exports"
+        export_dir = offline / "exports"
         export_dir.mkdir()
 
         plan = _make_season_plan()
@@ -1327,16 +1350,10 @@ class TestSemanticDiffMigration:
 class TestGitFreeE2ECI:
     """Test that runs in CI to verify Git-free E2E flow."""
 
-    def test_git_free_e2e_pipeline(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_git_free_e2e_pipeline(self, offline: Path) -> None:
         """Complete Git-free E2E pipeline as would run in CI."""
-        # Simulate CI environment: no Git, no GitHub credentials
-        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-        monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
-        monkeypatch.delenv("GIT_DIR", raising=False)
-        monkeypatch.setenv("PATH", "/usr/bin:/bin")
-
         # 1. Create local input bundle
-        bundle_dir = tmp_path / "input"
+        bundle_dir = offline / "input"
         _make_local_bundle(bundle_dir)
 
         # 2. Import and normalize
@@ -1349,7 +1366,7 @@ class TestGitFreeE2ECI:
         assert isinstance(plan, SeasonPlan)
 
         # 4. Create canonical season in local store
-        store_root = tmp_path / "canonical"
+        store_root = offline / "canonical"
         config = LocalStoreConfig(
             data_root=str(store_root),
             layout=LAYOUT_PARTITIONED,
@@ -1380,7 +1397,7 @@ class TestGitFreeE2ECI:
         assert loaded.decisions["canonical_state_revision"] == revision
 
         # 6. Export all formats
-        export_dir = tmp_path / "export"
+        export_dir = offline / "export"
         export_dir.mkdir()
 
         ice_time = {"U10": 150, "U12": 120}

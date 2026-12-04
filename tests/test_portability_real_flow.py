@@ -18,6 +18,7 @@ import pytest
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.application.ports.common import PortError
 from tournament_scheduler.application.ports.store_config import LocalStoreConfig
+from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.input_adapters import LocalBundleAdapter, to_legacy_config
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonSnapshot
 from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore
@@ -84,21 +85,35 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     approved_revision = store.revision(season)
     assert approved_revision != revision
 
-    # Dry-run is a no-write preview; the apply must be bound to the revision it previewed.
+    # Dry-run is a no-write preview; the preview verdict is the writer verdict
+    # by construction, so accept only an explicitly applicable verdict and let
+    # unexpected failures propagate.
     before = store.load(season)
     other = tournaments[1]
-    preview = None
+    applicable = None
     for day in ("2026-10-24", "2026-11-14", "2026-11-28", "2027-01-23", "2027-02-13"):
         try:
             preview = service.move_tournament(season=season, tournament_id=other["id"], date=day,
                                               actor="planner", dry_run=True,
                                               expected_revision=approved_revision)
-            break
-        except Exception:
+        except SeasonStateError:
+            # Expected refusal: no legal candidate for this date.
             continue
-    assert preview is not None, "no verified move candidate found for the planned season"
+        if not isinstance(preview, dict) or "move_preview" not in preview:
+            # Blocked envelope or unchanged placement: not an applicable verdict.
+            continue
+        verdict = preview["move_preview"]
+        if not verdict.get("operational_acceptability", {}).get("ok"):
+            continue
+        applicable = preview
+        break
+    assert applicable is not None, "no verified, applicable move preview for the planned season"
+    # Preview must not install state: revision, full snapshot and history unchanged.
     assert store.revision(season) == approved_revision
-    assert store.load(season).schedule == before.schedule
+    after = store.load(season)
+    assert after.schedule == before.schedule
+    assert after.decisions == before.decisions
+    assert store.list_revisions(season) == [approved_revision, revision]
 
     # Restart: a fresh store/service sees the identical aggregate, revision and history.
     reopened = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))

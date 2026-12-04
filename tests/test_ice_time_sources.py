@@ -103,6 +103,51 @@ def test_manual_store_roundtrip_cas_and_diff(tmp_path):
         store.load("../x")
 
 
+def test_manual_store_writer_contention_fails_fast(tmp_path):
+    """The 30s lease timeout is intentional: a held lease is refused immediately
+    when a caller polls with timeout=0 instead of blocking indefinitely."""
+    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd, release_fd
+    lock = tmp_path / ".m1.lock"
+    first = acquire_fd(lock, timeout=0)
+    assert first is not None
+    try:
+        # A concurrent acquirer must not wait out the full 30s lease timeout.
+        second = acquire_fd(lock, timeout=0)
+        assert second is None
+    finally:
+        release_fd(first)
+
+
+def test_manual_store_replace_stale_revision_releases_lock(tmp_path):
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+    # A stale-revision replace is rejected but must not leave the lease held.
+    with pytest.raises(PortError) as err:
+        store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), "stale")
+    assert err.value.code is PortErrorCode.REVISION_CONFLICT
+    # The lock was released: a correct revision commits immediately.
+    later = manual(windows=((START, END + timedelta(hours=1), AVAIL),))
+    store.replace(later, first.revision)
+    assert store.load("m1").revision == later.revision
+
+
+def test_manual_store_replace_exception_releases_lock(tmp_path, monkeypatch):
+    store = ManualSnapshotStore(tmp_path)
+    first = manual()
+    store.replace(first, None)
+
+    def failing_replace(*_a, **_k):
+        raise RuntimeError("simulated writer failure mid-replace")
+
+    monkeypatch.setattr(store, "_replace_locked", failing_replace)
+    with pytest.raises(RuntimeError, match="simulated writer failure mid-replace"):
+        store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+    monkeypatch.undo()
+    # Lock released despite the failed replace: the next replace succeeds.
+    store.replace(manual(windows=((START, END + timedelta(hours=1), AVAIL),)), first.revision)
+
+
 def test_additions_alone_do_not_invalidate():
     d = diff_snapshots((), manual().windows, Completeness.COMPLETE, Completeness.COMPLETE)
     assert not d.invalidates_previews and not d.is_empty

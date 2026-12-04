@@ -30,7 +30,14 @@ run_phase() {
   shift
   phase "$name"
   local start=$SECONDS
-  "$@"
+  # Guard every phase against hanging indefinitely (e.g. a deadlocked test or
+  # blocked subprocess). `timeout` is coreutils on Linux; fall back to running
+  # unbounded where it is unavailable (macOS lacks it by default).
+  if command -v timeout >/dev/null 2>&1; then
+    command timeout 900 "$@"
+  else
+    "$@"
+  fi
   PHASE_TIMINGS+=("$name=$((SECONDS - start))s")
 }
 
@@ -195,6 +202,9 @@ run_named_phase() {
       run_phase "Public CLI contract suite" "$PYTHON_CMD" -m pytest --no-cov -q -m integration tests/test_cli_contract.py
       ;;
     portability)
+      # pytest-randomly is disabled for this phase: the portability gate installs
+      # process-global network denial and runs an isolated subprocess lease test,
+      # so deterministic (non-shuffled) order keeps the gate reproducible.
       run_phase "Git-free portability acceptance" env -u GITHUB_TOKEN -u GH_TOKEN -u GIT_DIR "$PYTHON_CMD" -m pytest --no-cov -q -p no:randomly tests/test_portability_acceptance.py tests/test_portability_real_flow.py
       ;;
     slow)
