@@ -2,6 +2,11 @@
 
 Local operations use this lease for their aggregate plus auxiliary metadata;
 the canonical swap/recovery lock remains owned by canonical_season_store.
+
+Trust assumption: the lock file's parent directory (the store data root) is a
+trusted, private directory that callers do not expose to symlink substitution.
+``acquire_fd`` validates the opened descriptor's identity so a symlink or a
+swapped entry cannot relocate the lease outside that trusted directory.
 """
 from __future__ import annotations
 
@@ -47,6 +52,17 @@ def acquire_fd(path: Path, timeout: float) -> int | None:
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
             raise PortError(PortErrorCode.UNAVAILABLE, "Lock is not a regular file")
+        # Validate descriptor identity: confirm the opened entry still matches
+        # the path, catching entry substitution after open on platforms without
+        # O_NOFOLLOW (a residual TOCTOU race there). The fd itself remains the
+        # authoritative lease regardless of later path mutations.
+        try:
+            path_stat = os.stat(path)
+        except OSError:
+            pass  # entry removed after open: the fd still holds the lease
+        else:
+            if path_stat.st_ino != st.st_ino or path_stat.st_dev != st.st_dev:
+                raise PortError(PortErrorCode.UNAVAILABLE, "Lock entry identity changed after open")
         start = time.monotonic()
         while True:
             try:

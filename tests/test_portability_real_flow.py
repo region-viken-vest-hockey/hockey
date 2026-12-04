@@ -98,7 +98,9 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
     other = tournaments[1]
     admitted = None
     refusals = []
-    for day in ("2026-10-24", "2026-11-14", "2026-11-28", "2027-01-23", "2027-02-13"):
+    # An admitted move and a refused move are both verified so refusal coverage is
+    # deterministic rather than conditional (first admission no longer short-circuits).
+    for day in ("2026-10-24", "2026-09-05"):
         summary = summarize_move_dry_run(
             service,
             season=season,
@@ -110,10 +112,11 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
         verdict = summary["verdict"]
         if verdict["applicable"] is True:
             admitted = summary
-            break
-        refusals.append((day, verdict))
+        else:
+            refusals.append((day, verdict))
     assert admitted is not None, f"no verified applicable move preview; refusals: {refusals}"
-    # A refused move is applicable False with a named operational blocker.
+    # Refusal coverage is non-vacuous: every refusal is applicable False with a named operational blocker.
+    assert refusals, "expected at least one refused move preview"
     for _day, verdict in refusals:
         assert verdict["applicable"] is False
         assert verdict["blockers"], f"refusal on {_day} has no named blocker"
@@ -134,48 +137,49 @@ def test_planner_promotion_inspection_edit_and_restart_without_git(isolated):
 
 def test_two_processes_race_for_nonexistent_lease(isolated):
     """Two synchronized processes racing for an initially nonexistent lease file:
-    exactly one acquires it, the other is refused immediately (no queued blocking),
-    and once released a fresh acquirer wins. Nothing is held by the parent."""
+    exactly one acquires it while the other is refused immediately (no queued
+    blocking); the winner holds the lock until the contender has attempted, then
+    releases; a fresh acquirer then wins. Nothing is held by the parent."""
     store = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=isolated / "store"))
     # Nothing is held by the parent: the two subprocesses race for the lease.
-    code1 = (
+    template = (
         "import os, sys, time\n"
         "from pathlib import Path\n"
         "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
         "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
         f"root = {str(isolated / 'store')!r}\n"
-        "mine = Path(root) / '.race-ready-A'\n"
-        "theirs = Path(root) / '.race-ready-B'\n"
-        "mine.touch()\n"
-        "deadline = time.time() + 5\n"
-        "while not theirs.exists() and time.time() < deadline:\n"
+        "role, other = {role!r}, {other!r}\n"
+        "store_dir = Path(root)\n"
+        "ready = store_dir / f\".ready-{role}\"\n"
+        "other_ready = store_dir / f\".ready-{other}\"\n"
+        "attempted = store_dir / f\".attempted-{role}\"\n"
+        "other_attempted = store_dir / f\".attempted-{other}\"\n"
+        "outcome = store_dir / f\".outcome-{role}\"\n"
+        "ready.touch()\n"
+        "deadline = time.time() + 10\n"
+        "while not other_ready.exists() and time.time() < deadline:\n"
         "    time.sleep(0.005)\n"
+        "attempted.touch()  # signal this process is about to attempt the lease\n"
         "s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root))\n"
-        "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
+        "rc = 0 if s.acquire_lock('2026-2027', timeout=0) else 3\n"
+        "outcome.write_text(str(rc))\n"
+        "if rc == 0:\n"
+        "    # Winner: hold the lock until the contender has attempted, then release.\n"
+        "    deadline2 = time.time() + 10\n"
+        "    while not other_attempted.exists() and time.time() < deadline2:\n"
+        "        time.sleep(0.005)\n"
+        "sys.exit(rc)\n"
     )
-    code2 = (
-        "import os, sys, time\n"
-        "from pathlib import Path\n"
-        "from tournament_scheduler.application.ports.store_config import LocalStoreConfig\n"
-        "from tournament_scheduler.infrastructure.local_canonical_season_store import LocalCanonicalSeasonStore\n"
-        f"root = {str(isolated / 'store')!r}\n"
-        "mine = Path(root) / '.race-ready-B'\n"
-        "theirs = Path(root) / '.race-ready-A'\n"
-        "mine.touch()\n"
-        "deadline = time.time() + 5\n"
-        "while not theirs.exists() and time.time() < deadline:\n"
-        "    time.sleep(0.005)\n"
-        "s = LocalCanonicalSeasonStore(LocalStoreConfig(data_root=root))\n"
-        "sys.exit(0 if s.acquire_lock('2026-2027', timeout=0) else 3)\n"
-    )
+    code_a = template.format(role="A", other="B")
+    code_b = template.format(role="B", other="A")
     repo = Path(__file__).resolve().parents[1]
     env = {"PATH": "", "PYTHONPATH": str(repo)}
-    p1 = subprocess.Popen([os.sys.executable, "-c", code1], env=env, cwd=isolated)
-    p2 = subprocess.Popen([os.sys.executable, "-c", code2], env=env, cwd=isolated)
+    p1 = subprocess.Popen([os.sys.executable, "-c", code_a], env=env, cwd=isolated)
+    p2 = subprocess.Popen([os.sys.executable, "-c", code_b], env=env, cwd=isolated)
     outcomes = sorted([p1.wait(timeout=30), p2.wait(timeout=30)])
-    assert outcomes == [0, 3]  # exactly one wins the race, the other refused
-    # Once the winner releases (process exit drops its fd), a fresh acquirer wins.
-    free = subprocess.run([os.sys.executable, "-c", code1], env=env, cwd=isolated, timeout=30)
+    assert outcomes == [0, 3]  # exactly one winner, one refusal, never [0, 0]
+    # Release (both processes exited, fds dropped): a fresh acquirer wins.
+    free = subprocess.run([os.sys.executable, "-c", code_a], env=env, cwd=isolated, timeout=30)
     assert free.returncode == 0
 
 
@@ -205,6 +209,32 @@ def test_unlocked_move_requires_explicit_unapprove_preview(isolated):
     with pytest.raises(SeasonStateError):
         service.move_tournament(season=season, tournament_id=target, date="2026-10-24",
                                 actor="planner", dry_run=False, expected_revision=store.revision(season))
+
+
+def test_operational_refusal_has_named_blocker(isolated):
+    """Deterministic operational refusal through the public compact verdict,
+    separate from the explicit-unapprove case."""
+    store, service, season, schedule, _decisions = _planned_store(isolated)
+    other = schedule["plan"]["tournaments"][1]["id"]
+    target_date = schedule["plan"]["tournaments"][0]["date"]
+    before = store.revision(season)
+    summary = summarize_move_dry_run(
+        service,
+        season=season,
+        tournament_id=other,
+        date=target_date,
+        actor="planner",
+        expected_revision=before,
+    )
+    verdict = summary["verdict"]
+    assert verdict["applicable"] is False
+    assert verdict["status"] == "blocked"
+    assert verdict["blockers"], "operational refusal must name a blocker"
+    # Exact, named operational blocker: moving onto another tournament's date
+    # is rejected by the schedule-acceptability gate.
+    assert "schedule_acceptable" in verdict["blockers"]
+    # The verdict stays a preview: revision unchanged.
+    assert store.revision(season) == before
 
 
 def test_stale_expected_revision_is_rejected_without_writing(isolated):

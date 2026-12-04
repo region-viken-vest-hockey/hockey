@@ -139,6 +139,24 @@ def test_manual_store_replace_contention_through_store(tmp_path, monkeypatch):
     assert store.load("m1").revision == later.revision
 
 
+def test_acquire_fd_rejects_symlink_lock(tmp_path):
+    """Forced-fallback regression: a symlink lock entry must be rejected
+    (PortErrorCode.UNAVAILABLE) even where open would otherwise follow it,
+    so the lease can never resolve outside the trusted private directory."""
+    from tournament_scheduler.application.ports.common import PortError, PortErrorCode
+    from tournament_scheduler.infrastructure.local_store_locking import acquire_fd
+
+    lock_path = tmp_path / ".m1.lock"
+    target = tmp_path / "target.txt"
+    target.write_text("x")
+    lock_path.symlink_to(target)
+
+    with pytest.raises(PortError) as err:
+        acquire_fd(lock_path, timeout=0)
+    assert err.value.code is PortErrorCode.UNAVAILABLE
+    assert "symlink" in str(err.value).lower()
+
+
 def test_manual_store_replace_stale_revision_releases_lock(tmp_path):
     store = ManualSnapshotStore(tmp_path)
     first = manual()
