@@ -34,6 +34,7 @@ BOOKING_MODULES = {
     "booking_vocabulary",
     "calendar_associations",
     "calendar_evidence",
+    "calendar_date_support",
     "club_booking_sources",
     "club_source_projection",
     "manual_assertions",

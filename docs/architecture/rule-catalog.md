@@ -168,6 +168,7 @@ candidate regresses a higher-priority operational obligation.
 | `shared_host_choice` | soft (3) | A joint registration such as Kongsberg/Tønsberg can genuinely require a contextual choice of which constituent physically carries the shared hosting responsibility. This is the limited case where agent/operator judgment over deterministic registration facts is legitimate. | `tournament_scheduler.hosting.shared_decision` | `tournament_scheduler.hosting.coverage.shared_registration_facts` | `tests/test_shared_host_decision.py` |
 | `operator_waiver` | soft (3) | An authorized operator may explicitly waive a classified hard planning rule for a precise scope. The planner/agent may suggest but never create or broaden a waiver; waived violations stay visible and downgrade publication readiness. | `tournament_scheduler.season.waivers` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_operator_waivers.py` |
 | `operator_accepted_participation_deviation` | soft (3) | An operator may deliberately live with a bounded participation deviation. The acceptance never changes the target or the schedule, is bound to the deviation scope/magnitude and becomes stale when the target changes or the deviation worsens. | `tournament_scheduler.participation.targets` | `tournament_scheduler.participation.targets.evidence_covers_deviation` | `tests/test_participation_targets.py`, `tests/test_season_maintenance.py` |
+| `canonical_move_preconditions` | soft (3) | A canonical move requires a known, active tournament and a valid placement inside the planning window. Crossing the planning half requires explicit operator permission. Read-only diagnostic collection cannot grant that permission. | `tournament_scheduler.application.canonical_season.move_construction` | — | `tests/test_slot_candidates.py`, `tests/test_canonical_batch_maintenance.py` |
 | `manual_placement_opt_in` | soft (3) | An automatic canonical mutation may not newly introduce a manual/unt trusted-calendar placement or host-confirmation dependency. A deliberate provisional placement requires the exact explicit opt-in and is audited. | `tournament_scheduler.season.acceptability` | `tournament_scheduler.season.acceptability` | `tests/test_operational_acceptability.py` |
 | `guest_slot_reservation` | soft (3) | The operator reserves guest places as intent; the selection among legal alternatives is recorded as a decision. | `tournament_scheduler.shape.guest_slots` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_guest_slots.py` |
 | `season_quality_baseline` | soft (3) | An operator may accept the current set and severity of non-hard findings as the season's regression reference. The baseline records stable finding ids and measurements (never aggregate counts alone), so later maintenance classifies fresh findings as known/improved/resolved/regressed/new. It never suppresses hard verification failures and never changes the schedule. | `tournament_scheduler.season.accepted_baseline` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_season_baseline.py` |
@@ -256,6 +257,8 @@ candidate regresses a higher-priority operational obligation.
 | `home_representation_skew` (finding) | `home_representation` |
 | `temporal_clustering` (finding) | `temporal_spacing` |
 | `operator_waivers` (finding) | `operator_waiver` |
+| `crosses_planning_half` (finding) | `canonical_move_preconditions` |
+| `move_precondition` (finding) | `canonical_move_preconditions` |
 | `manual_placement` (finding) | `manual_placement_opt_in` |
 | `manual_calendar_placements` (finding) | `calendar_source_trust` |
 | `external_calendar_conflicts` (finding) | `calendar_interval_classification` |
@@ -1057,6 +1060,20 @@ candidate regresses a higher-priority operational obligation.
 **Providers:** mutation — · search —  
 **Evidence / report:** `season findings`, `participation avoidability classification`  
 **Tests:** `tests/test_participation_targets.py`, `tests/test_season_maintenance.py`  
+**Precedence:** precedes — · depends on —
+
+### `canonical_move_preconditions`
+
+`Operator decision` · status `active` · operator-waivable: yes  
+**Priority tier:** soft (3)  
+**Meaning:** A canonical move requires a known, active tournament and a valid placement inside the planning window. Crossing the planning half requires explicit operator permission. Read-only diagnostic collection cannot grant that permission.  
+**Canonical owner:** `tournament_scheduler.application.canonical_season.move_construction`  
+**Input / fact source:** canonical tournament + requested placement + explicit move permissions  
+**Verifier / measurement:** —  
+**Codes:** verifier — · finding `crosses_planning_half`, `move_precondition` · score —  
+**Providers:** mutation `season move`, `season batch` · search —  
+**Evidence / report:** `season move --dry-run`, `season slot-candidates`  
+**Tests:** `tests/test_slot_candidates.py`, `tests/test_canonical_batch_maintenance.py`  
 **Precedence:** precedes — · depends on —
 
 ### `manual_placement_opt_in`

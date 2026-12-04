@@ -1069,6 +1069,21 @@ _DECISIONS: tuple[RuleEntry, ...] = (
         tests=("tests/test_participation_targets.py", "tests/test_season_maintenance.py"),
     ),
     RuleEntry(
+        id="canonical_move_preconditions",
+        classification=OPERATOR_DECISION,
+        meaning=(
+            "A canonical move requires a known, active tournament and a valid placement "
+            "inside the planning window. Crossing the planning half requires explicit "
+            "operator permission. Read-only diagnostic collection cannot grant that permission."
+        ),
+        canonical_owner="tournament_scheduler.application.canonical_season.move_construction",
+        input_source="canonical tournament + requested placement + explicit move permissions",
+        mutation_providers=("season move", "season batch"),
+        evidence_projection=("season move --dry-run", "season slot-candidates"),
+        tests=("tests/test_slot_candidates.py", "tests/test_canonical_batch_maintenance.py"),
+        finding_codes=("crosses_planning_half", "move_precondition"),
+    ),
+    RuleEntry(
         id="manual_placement_opt_in",
         classification=OPERATOR_DECISION,
         meaning=(

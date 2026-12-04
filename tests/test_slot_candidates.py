@@ -383,7 +383,8 @@ def test_exact_ranking_order_and_tie_breaks(tmp_path: Path):
     hosts = [host for _, _, host in order]
     assert hosts == sorted(hosts, key=lambda host: host != "Alfa")  # original host before any other host
     assert order[hosts.index("Bravo")] == ("2026-10-03", "10:00", "Bravo")
-    key = lambda c: (c["host_club"] != "Alfa", abs(int(c["date"][8:]) - 3), abs(int(c["start_time"][:2]) - 10), c["date"], c["start_time"], c["host_club"], c["arena"])
+    def key(c):
+        return (c["host_club"] != "Alfa", abs(int(c["date"][8:]) - 3), abs(int(c["start_time"][:2]) - 10), c["date"], c["start_time"], c["host_club"], c["arena"])
     assert order == [(c["date"], c["start_time"], c["host_club"]) for c in sorted(result["feasible_slots"], key=key)]
     current = [c for c in result["rejected_slots"] if (c["date"], c["start_time"], c["host_club"]) == ("2026-10-03", "10:00", "Alfa")]
     assert current and current[0]["verdict"]["blockers"] == ["move_status_no_change"]
@@ -395,7 +396,8 @@ def test_locked_and_unlocked_slots_differ_only_by_the_lock_including_consequence
     before = _tree_bytes(locked_root)
     locked, plain = _search(locked_root), _search(open_root)
     assert _tree_bytes(locked_root) == before
-    key = lambda c: (c["date"], c["start_time"], c["host_club"])
+    def key(c):
+        return (c["date"], c["start_time"], c["host_club"])
     assert [key(c) for c in locked["feasible_slots"]] == [key(c) for c in plain["feasible_slots"]]
     for lock, free in zip(locked["feasible_slots"], plain["feasible_slots"]):
         assert lock["consequences"] == free["consequences"] and lock["consequences"]["affected_teams"]
