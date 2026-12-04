@@ -1,4 +1,5 @@
 """Bundle tree ownership and content identity; shared by staging, replacement and recovery."""
+
 from __future__ import annotations
 
 import hashlib
@@ -14,6 +15,7 @@ MANIFEST_NAME = "bundle_manifest.json"
 OWNER = "rvv-local-bundle-v1"
 
 # --- tree inspection --------------------------------------------------------
+
 
 def tree_files(root: Path) -> tuple[dict[str, bytes], set[str]]:
     """Regular files and directories only; any other object type is refused."""
@@ -51,7 +53,11 @@ def check_inventory(files: dict[str, bytes], dirs: set[str]) -> None:
         if manifest.get("owner") != OWNER or not isinstance(inventory, dict):
             raise ValueError("bad owner/inventory")
         for name, info in inventory.items():
-            if not isinstance(name, str) or not isinstance(info.get("sha256"), str) or not isinstance(info.get("size"), int):
+            if (
+                not isinstance(name, str)
+                or not isinstance(info.get("sha256"), str)
+                or not isinstance(info.get("size"), int)
+            ):
                 raise ValueError("bad inventory entry")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"malformed bundle manifest: {exc}") from exc
@@ -84,7 +90,13 @@ def check_owned_zip(path: Path) -> None:
         if not path.is_file():
             raise ValueError("not a regular file")
         with zipfile.ZipFile(path) as archive:
-            names = archive.namelist()
+            for member in archive.infolist():
+                mode = member.external_attr >> 16
+                if stat.S_IFMT(mode) not in {0, stat.S_IFREG} or member.is_dir():
+                    raise ValueError(f"unsupported ZIP member type: {member.filename}")
+                if member.orig_filename != member.filename:
+                    raise ValueError("ZIP member name was normalized")
+            names = [m.orig_filename for m in archive.infolist()]
             validate_member_names(names)
             files = {n: archive.read(n) for n in names}
         check_inventory(files, set())
@@ -96,10 +108,11 @@ def fingerprint(path: Path) -> str | None:
     """Content identity of a folder or file; ``None`` when absent."""
     if not os.path.lexists(path):
         return None
-    if path.is_symlink():
-        raise ValueError(f"symlink where a bundle output was expected: {path}")
+    mode = path.lstat().st_mode
+    if not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
+        raise ValueError(f"unsupported object type where a bundle output was expected: {path}")
     digest = hashlib.sha256()
-    if path.is_dir():
+    if stat.S_ISDIR(mode):
         files, dirs = tree_files(path)
         digest.update(b"dir\0" + json.dumps(sorted(dirs)).encode())
         for name in sorted(files):

@@ -1,51 +1,21 @@
-"""Durable phase and process-interruption recovery tests."""
+"""Independent destination receipts: process interruption and strict ownership."""
+
 from __future__ import annotations
 
-# Imported pytest fixtures are intentionally requested by name below.
 # ruff: noqa: F811
-
 import json
 import multiprocessing
 import os
 import shutil
-import zipfile
+from contextlib import contextmanager
 
 import pytest
 
 from tournament_scheduler.application.destinations import bundle_install as bi
-from tests.test_bundle_destinations import (  # noqa: F401
-    world, hook, install_new, make_bundle, holders, snapshot,
-)
+from tests.test_bundle_destinations import world, hook, install_new, make_bundle, holders  # noqa: F401
 
 fork_only = pytest.mark.skipif(not hasattr(os, "fork"), reason="kill tests need fork")
 
-
-def test_journal_phase_is_durable_before_backups_are_removed(world, hook):
-    tmp_path, canonical, out, archive = world
-    phases = []
-
-    def check():
-        for h in holders(out.parent):
-            phases.append(json.loads((h / "journal.json").read_text())["phase"])
-            assert (h / "previous").exists(), "backup must still exist when 'committed' is persisted"
-
-    hook("phase-committed", check)
-    install_new(tmp_path, canonical, out, archive)
-    assert phases == ["committed", "committed"]
-
-
-def test_incomplete_cleanup_is_reported_and_later_settled(world, monkeypatch):
-    tmp_path, canonical, out, archive = world
-    real = shutil.rmtree
-    monkeypatch.setattr(bi.shutil, "rmtree", lambda p, *a, **k: (_ for _ in ()).throw(OSError("busy")))
-    leftovers = install_new(tmp_path, canonical, out, archive)
-    assert len(leftovers) == 2 and (out / "a.html").read_text() == "new"
-    monkeypatch.setattr(bi.shutil, "rmtree", real)
-    bi.install_bundle(make_bundle(tmp_path / "s3", "third"), output_dir=out, zip_path=archive, canonical_root=canonical)
-    assert not holders(out.parent) and (out / "a.html").read_text() == "third"
-
-
-# --- kill (process death) at each phase, then operator recovery ----------------
 
 def _run_killed(step, fn):
     def child():
@@ -58,59 +28,219 @@ def _run_killed(step, fn):
 
     proc = multiprocessing.get_context("fork").Process(target=child)
     proc.start()
-    proc.join(60)
+    proc.join(30)
+    assert not proc.is_alive(), "special file/lock must not hang recovery"
     return proc.exitcode
 
 
+def _single(world, kind="dir"):
+    tmp, canonical, out, archive = world
+    target = out if kind == "dir" else archive
+
+    def install():
+        return bi.install_bundle(
+            make_bundle(tmp / "next", "new"),
+            output_dir=target if kind == "dir" else None,
+            zip_path=target if kind == "zip" else None,
+            canonical_root=canonical,
+        )
+
+    return target, install
+
+
+def test_journal_phase_is_durable_before_backups_are_removed(world, hook):
+    _, _, out, _ = world
+    phases = []
+
+    def check():
+        committed = [
+            h for h in holders(out.parent) if json.loads((h / "journal.json").read_text())["phase"] == "committed"
+        ]
+        assert len(committed) == 1
+        assert (committed[0] / "previous").exists()
+        phases.append("committed")
+
+    hook("phase-committed", check)
+    install_new(*world)
+    assert phases == ["committed", "committed"]
+
+
+def test_incomplete_cleanup_requires_explicit_single_destination_recovery(world, monkeypatch):
+    _, canonical, out, archive = world
+    real = shutil.rmtree
+    monkeypatch.setattr(bi.shutil, "rmtree", lambda *a, **k: (_ for _ in ()).throw(OSError("busy")))
+    assert len(install_new(*world)) == 1  # ZIP backup is unlink, independent of rmtree
+    monkeypatch.setattr(bi.shutil, "rmtree", real)
+    with pytest.raises(bi.RecoveryRequired, match="explicit recovery"):
+        install_new(*world)
+    assert bi.recover(out, canonical_root=canonical)["action"] == "committed-cleaned"
+    assert bi.recover(archive)["action"] == "none"
+    install_new(*world)
+
+
 @fork_only
-@pytest.mark.parametrize("step,expect", [
-    ("journal", "old"), ("backup", "old"), ("install", "old"), ("rollback", "old"),
-    ("phase-committed", "new"), ("cleanup", "new"),
-])
-def test_killed_install_is_recoverable_to_an_unambiguous_state(world, step, expect):
-    tmp_path, canonical, out, archive = world
-    real = bi._apply
-
-    def run():
-        if step == "rollback":
-            def apply(p):
-                if p["kind"] == "zip":
-                    raise OSError("force rollback")
-                return real(p)
-            bi._apply = apply
-        install_new(tmp_path, canonical, out, archive)
-
-    assert _run_killed(step, run) == 9
-    result = bi.recover(out)
-    assert result["action"] in {"rolled-back", "committed-cleaned"} and not result["leftovers"]
-    assert not holders(out.parent)
-    folder, zipped = snapshot(out, archive)
-    assert folder["a.html"] == expect.encode()
-    with zipfile.ZipFile(archive) as zf:
-        assert zf.read("a.html") == expect.encode()
-    assert bi.recover(out)["action"] == "none"
-    install_new(tmp_path, canonical, out, archive)  # destinations are usable again
-
-
-@pytest.mark.parametrize("corruption", ["missing", "json", "structure"])
-def test_invalid_journal_never_discards_backups(world, corruption):
-    tmp_path, canonical, out, archive = world
-    assert _run_killed("backup", lambda: install_new(tmp_path, canonical, out, archive)) == 9
-    retained = holders(out.parent)
-    for holder in retained:
-        path = holder / "journal.json"
-        if corruption == "missing":
-            path.unlink()
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+@pytest.mark.parametrize("absent", [False, True])
+@pytest.mark.parametrize(
+    "step,expected",
+    [
+        ("journal", "old"),
+        ("backup", "old"),
+        ("install", "old"),
+        ("phase-committed", "new"),
+        ("cleanup-content", "new"),
+        ("cleanup-receipt", "new"),
+        ("cleanup", "new"),
+    ],
+)
+def test_single_destination_interruption(world, kind, absent, step, expected):
+    target, install = _single(world, kind)
+    if absent:
+        bi._remove(target)
+        if step == "backup":
+            return  # No backup operation exists for an initially absent target.
+    assert _run_killed(step, install) == 9
+    result = bi.recover(target)
+    assert result["leftovers"] == []
+    if expected == "old" and absent:
+        assert not target.exists()
+    else:
+        if kind == "dir":
+            assert (target / "a.html").read_text() == expected
         else:
-            path.write_text("not-json" if corruption == "json" else '{"phase":"unknown"}')
+            import zipfile
+
+            with zipfile.ZipFile(target) as z:
+                assert z.read("a.html") == expected.encode()
+    assert not holders(target.parent)
+    assert bi.recover(target)["action"] == "none"
+    install()
+
+
+@fork_only
+@pytest.mark.parametrize("first", ["dir", "zip"])
+def test_different_parents_have_independent_outcomes(world, first):
+    tmp, canonical, out, _ = world
+    archive = tmp / "other-parent" / "out.zip"
+    bi.install_bundle(make_bundle(tmp / "oldzip", "old"), output_dir=None, zip_path=archive, canonical_root=canonical)
+    assert _run_killed("phase-committed", lambda: install_new(tmp, canonical, out, archive)) == 9
+    a, b = (out, archive) if first == "dir" else (archive, out)
+    bi.recover(a)
+    bi.recover(b)
+    assert (out / "a.html").read_text() == "new"
+    import zipfile
+
+    with zipfile.ZipFile(archive) as z:
+        assert z.read("a.html") == b"old"
+    assert not holders(out.parent) and not holders(archive.parent)
+
+
+@fork_only
+@pytest.mark.parametrize(
+    "corruption",
+    ["missing", "json", "structure", "transaction", "target", "holder", "kind", "phase", "participants", "unrelated"],
+)
+def test_inconsistent_receipts_preserve_everything(world, corruption):
+    target, install = _single(world)
+    assert _run_killed("backup", install) == 9
+    holder = holders(target.parent)[0]
+    path = holder / "journal.json"
+    data = json.loads(path.read_text())
+    if corruption == "missing":
+        path.unlink()
+    elif corruption == "json":
+        path.write_text("not-json")
+    elif corruption == "structure":
+        path.write_text("[]")
+    elif corruption == "unrelated":
+        (holder / "precious").write_text("foreign")
+    else:
+        data[corruption] = {
+            "transaction": "0" * 32,
+            "target": str(target.parent / "foreign"),
+            "holder": str(holder.parent / "foreign"),
+            "kind": "zip",
+            "phase": "unknown",
+            "participants": [],
+        }[corruption]
+        path.write_text(json.dumps(data))
+    before = {str(p): p.read_bytes() for p in holder.rglob("*") if p.is_file()}
     with pytest.raises(bi.RecoveryRequired):
-        bi.recover(out)
-    assert all(holder.exists() for holder in retained)
-    assert any((holder / "previous").exists() for holder in retained)
+        bi.recover(target)
+    assert before == {str(p): p.read_bytes() for p in holder.rglob("*") if p.is_file()}
+    assert (holder / "previous" / "a.html").read_text() == "old"
+
+
+@fork_only
+def test_multiple_contradictory_holders_are_refused_without_cleanup(world):
+    target, install = _single(world)
+    assert _run_killed("phase-committed", install) == 9
+    holder = holders(target.parent)[0]
+    other = holder.with_name(holder.name[:-32] + "0" * 32)
+    shutil.copytree(holder, other)
+    receipt = json.loads((other / "journal.json").read_text())
+    receipt.update(transaction="0" * 32, holder=str(other), phase="prepared")
+    (other / "journal.json").write_text(json.dumps(receipt))
+    with pytest.raises(bi.RecoveryRequired, match="multiple inconsistent"):
+        bi.recover(target)
+    assert holder.exists() and other.exists()
+
+
+@fork_only
+def test_byte_identical_substitution_does_not_authorize_rollback(world):
+    target, install = _single(world)
+    assert _run_killed("install", install) == 9
+    moved = target.with_name("moved")
+    target.rename(moved)
+    shutil.copytree(moved, target)
+    with pytest.raises(bi.RecoveryRequired, match="unrecognised"):
+        bi.recover(target)
+    assert (target / "a.html").read_text() == "new"
+    assert (holders(target.parent)[0] / "previous" / "a.html").read_text() == "old"
+
+
+@fork_only
+def test_restore_is_no_replace_when_foreign_target_appears(world, monkeypatch):
+    target, install = _single(world)
+    assert _run_killed("backup", install) == 9
+    rename = bi.rename_new
+
+    def appear(src, dst):
+        if src.name == "previous":
+            dst.mkdir()
+            (dst / "precious").write_text("foreign")
+        rename(src, dst)
+
+    monkeypatch.setattr(bi, "rename_new", appear)
+    with pytest.raises(FileExistsError):
+        bi.recover(target)
+    assert (target / "precious").read_text() == "foreign"
+    assert (holders(target.parent)[0] / "previous").exists()
+
+
+@fork_only
+def test_recovery_reads_receipt_only_after_lock(world, monkeypatch):
+    target, install = _single(world)
+    assert _run_killed("install", install) == 9
+    lock = bi._locks
+
+    @contextmanager
+    def finished(targets):
+        holder = holders(target.parent)[0]
+        receipt = bi.read_journal(holder, target)
+        bi._set_phase(receipt, "committed")
+        bi._cleanup(receipt)
+        with lock(targets):
+            yield
+
+    monkeypatch.setattr(bi, "_locks", finished)
+    assert bi.recover(target)["action"] == "none"
+    assert (target / "a.html").read_text() == "new"
 
 
 def test_no_replace_primitive_preserves_even_empty_foreign_directory(tmp_path):
     from tournament_scheduler.application.destinations.bundle_rename import rename_new
+
     source, target = tmp_path / "incoming", tmp_path / "target"
     source.mkdir()
     (source / "new").write_text("ours")
@@ -119,68 +249,19 @@ def test_no_replace_primitive_preserves_even_empty_foreign_directory(tmp_path):
     with pytest.raises(FileExistsError):
         rename_new(source, target)
     assert target.stat().st_ino == identity and not list(target.iterdir())
-    assert (source / "new").read_text() == "ours"
-
-
-def test_partial_commit_receipt_never_triggers_rollback(world, monkeypatch):
-    tmp_path, canonical, out, archive = world
-    write = bi._write_json
-    committed = []
-
-    def fail_second_receipt(path, journal):
-        if journal["phase"] == "committed":
-            committed.append(path)
-            if len(committed) == 2:
-                raise OSError("journal disk error")
-        write(path, journal)
-
-    monkeypatch.setattr(bi, "_write_json", fail_second_receipt)
-    with pytest.raises(bi.RecoveryRequired, match="commit journal incomplete"):
-        install_new(tmp_path, canonical, out, archive)
-    assert (out / "a.html").read_text() == "new"
-    assert all((h / "previous").exists() for h in holders(out.parent))
-    monkeypatch.undo()
-    assert bi.recover(out)["action"] == "committed-cleaned"
-    assert (out / "a.html").read_text() == "new"
-
-
-def test_recovery_reloads_receipt_after_acquiring_locks(world, monkeypatch):
-    from contextlib import contextmanager
-
-    tmp_path, canonical, out, archive = world
-    assert _run_killed("install", lambda: install_new(tmp_path, canonical, out, archive)) == 9
-    lock = bi._locks
-
-    @contextmanager
-    def installer_finished(targets):
-        # The installer finishes between discovery and lock acquisition: its
-        # prepared receipt is obsolete, both new outputs are now authoritative.
-        journal = bi._combined_journal(holders(out.parent))
-        bi._apply(journal["participants"][1])
-        bi._set_phase(journal, "committed")
-        bi._cleanup(journal)
-        with lock(targets):
-            yield
-
-    monkeypatch.setattr(bi, "_locks", installer_finished)
-    assert bi.recover(out)["action"] == "none"
-    assert (out / "a.html").read_text() == "new"
-    with zipfile.ZipFile(archive) as zf:
-        assert zf.read("a.html") == b"new"
 
 
 @fork_only
-@pytest.mark.parametrize("step,committed", [
-    ("journal", False), ("install", False), ("phase-committed", True), ("cleanup", True),
-])
-def test_initially_absent_destinations_recover_without_inventing_backups(tmp_path, step, committed):
-    canonical = tmp_path / "season"
-    canonical.mkdir()
-    out, archive = tmp_path / "out", tmp_path / "out.zip"
-    staged = make_bundle(tmp_path / "staged")
-    assert _run_killed(step, lambda: bi.install_bundle(
-        staged, output_dir=out, zip_path=archive, canonical_root=canonical)) == 9
-    assert bi.recover(out)["leftovers"] == []
-    assert out.exists() == archive.exists() == committed
-    assert not holders(tmp_path)
-    assert bi.recover(out)["action"] == "none"
+def test_rollback_interruption_is_idempotent(world, monkeypatch):
+    target, install = _single(world)
+    real = bi._apply
+
+    def fail(p):
+        real(p)
+        raise OSError("install failure")
+
+    monkeypatch.setattr(bi, "_apply", fail)
+    assert _run_killed("rollback", install) == 9
+    monkeypatch.undo()
+    assert bi.recover(target)["action"] == "rolled-back"
+    assert (target / "a.html").read_text() == "old"

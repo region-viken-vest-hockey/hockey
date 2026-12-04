@@ -3,6 +3,7 @@
 The canonical bundle service supplies already verified, sanitized bytes. This
 transport only validates member names and round-trips the exact inventory.
 """
+
 from __future__ import annotations
 
 import unicodedata
@@ -10,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 _INVALID_CHARS = frozenset('<>:"|?*\\')
-_RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
+_RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in "123456789¹²³"), *(f"lpt{i}" for i in "123456789¹²³")}
 
 
 def _bad_name(name: str) -> bool:
@@ -27,7 +28,15 @@ def _bad_name(name: str) -> bool:
 def validate_member_names(names: list[str]) -> None:
     """Reject absolute/traversal/control/Windows-invalid names, duplicates and file/dir prefix collisions."""
     keys: set[str] = set()
+    components: dict[str, str] = {}
     for name in names:
+        parts = name.split("/")
+        for i in range(1, len(parts) + 1):
+            original = "/".join(parts[:i])
+            folded = unicodedata.normalize("NFC", original).casefold()
+            if folded in components and components[folded] != original:
+                raise ValueError(f"case/Unicode alias in bundle member: {name!r}")
+            components[folded] = original
         key = unicodedata.normalize("NFC", name).casefold()
         if _bad_name(name) or key in keys:
             raise ValueError(f"unsafe or duplicate bundle member: {name!r}")

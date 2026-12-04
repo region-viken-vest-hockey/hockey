@@ -36,3 +36,28 @@ def test_missing_working_directory_is_distinct(monkeypatch, tmp_path):
     monkeypatch.setattr(pages.shutil, "which", lambda name: "/usr/bin/git")
     with pytest.raises(FileNotFoundError):
         pages._git(["status"], cwd=str(tmp_path / "absent"))
+
+
+def test_cwd_is_validated_independently_of_git_presence(monkeypatch, tmp_path):
+    from tournament_scheduler.pipeline import pages_git
+
+    calls = []
+    monkeypatch.setattr(pages_git.subprocess, "run", lambda *a, **k: calls.append(a))
+    for installed in (True, False):
+        monkeypatch.setattr(pages.shutil, "which", lambda name, installed=installed: "/usr/bin/git" if installed else None)
+        with pytest.raises(FileNotFoundError, match="does not exist"):
+            pages._git(["status"], cwd=str(tmp_path / "absent"))
+        afile = tmp_path / "file"
+        afile.write_text("x")
+        with pytest.raises(NotADirectoryError):
+            pages._git(["status"], cwd=str(afile))
+    assert calls == []
+
+
+def test_every_pages_git_caller_uses_the_single_checked_owner():
+    import inspect
+    from tournament_scheduler.pipeline import pages_publish, pages_snapshot, pages_publication_list
+
+    for module in (pages_publish, pages_snapshot, pages_publication_list):
+        assert "subprocess.run([\"git\"" not in inspect.getsource(module).replace("'", '"').replace("subprocess.run(\n", "subprocess.run(")
+    assert pages_publish._git.__module__.endswith("pages_git")

@@ -1,4 +1,5 @@
 """Reference-aware HTML localization and a structural offline/active-dependency checker."""
+
 from __future__ import annotations
 
 import html
@@ -8,9 +9,24 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
 
-_URL_ATTRS = {"href", "src", "poster", "data", "action", "formaction", "srcset", "imagesrcset", "xlink:href",
-              "background", "cite", "longdesc", "manifest"}
-_ATTR = re.compile(r'''(?P<prefix>\s)(?P<name>[^\s=/>]+)(?P<eq>\s*=\s*)(?:"(?P<double>[^"]*)"|'(?P<single>[^']*)'|(?P<bare>[^\s>]+))''')
+_URL_ATTRS = {
+    "href",
+    "src",
+    "poster",
+    "data",
+    "action",
+    "formaction",
+    "srcset",
+    "imagesrcset",
+    "xlink:href",
+    "background",
+    "cite",
+    "longdesc",
+    "manifest",
+}
+_ATTR = re.compile(
+    r"""(?P<prefix>\s)(?P<name>[^\s=/>]+)(?P<eq>\s*=\s*)(?:"(?P<double>[^"]*)"|'(?P<single>[^']*)'|(?P<bare>[^\s>]+))"""
+)
 
 
 def _mapped(target: str, names: dict[str, str]) -> str:
@@ -40,6 +56,7 @@ class _Rewriter(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         raw = self.get_starttag_text()
+        assert raw is not None  # start-tag callbacks always have source text
 
         def replace(match):
             name = match["name"].lower()
@@ -78,7 +95,20 @@ def localize(root: Path, names: dict[str, str]) -> dict[str, str]:
 
 
 # --- structural offline check ----------------------------------------------------
-_FORBIDDEN_TAGS = {"base", "object", "embed", "applet", "frame", "frameset"}
+_FORBIDDEN_TAGS = {
+    "base",
+    "object",
+    "embed",
+    "applet",
+    "frame",
+    "frameset",
+    "animate",
+    "animatemotion",
+    "animatetransform",
+    "set",
+    "discard",
+    "foreignobject",
+}
 _FORBIDDEN_ATTRS = {"srcdoc", "ping"}
 _NAVIGATION_SCHEMES = {"http", "https", "mailto", "tel"}
 _INERT_DATA = re.compile(r"^data:image/(?:png|jpe?g|gif|webp|x-icon|vnd\.microsoft\.icon)[;,]", re.I)
@@ -97,10 +127,14 @@ def css_references(css: str) -> tuple[list[str], list[str]]:
     problems = ["active CSS construct"] if _CSS_ACTIVE.search(css) else []
     urls = [next(g for g in m.groups() if g is not None) for m in _CSS_URL.finditer(css)]
     urls += [next(g for g in m.groups() if g is not None) for m in _CSS_IMPORT.finditer(css)]
-    for m in _CSS_IMAGE_SET.finditer(css):
-        urls += [a or b for a, b in re.findall(r"""(?:"([^"]*)"|'([^']*)')""", m[1])]
-        if re.search(r"\b(?:var|attr)\s*\(", m[1], re.I):
-            problems.append("dynamic CSS image-set is outside the offline subset")
+    if re.search(r"(?:image-set|attr)\s*\(", css, re.I):
+        problems.append("image-set/attr is outside the offline CSS subset")
+    # Custom properties may supply tokens to resource-bearing functions. Only
+    # literal non-function/non-string values are supported (colors, dimensions).
+    for value in re.findall(r"(?:^|[;{])\s*--[\w-]+\s*:\s*([^;}]+)", css):
+        literal = re.sub(r"(?:rgba?|hsla?)\([\d.,%\s+-]+\)", "", value, flags=re.I)
+        if not re.fullmatch(r"[-\w\s#.,%'\"]*", literal):
+            problems.append("dynamic custom property is outside the offline CSS subset")
     # Fail closed on constructs the restricted scanner cannot fully consume.
     if len(list(re.finditer(r"\burl\(", css, re.I))) != len(list(_CSS_URL.finditer(css))):
         problems.append("unsupported CSS URL syntax")
@@ -121,10 +155,18 @@ def _inert_data(target: str) -> bool:
     except (ET.ParseError, ValueError):
         return False
     # Geometry only: no scripts, foreignObject, CSS, animation or references.
-    return all(node.tag.split("}")[-1] in {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
-               and all(not k.lower().startswith("on") and k not in {"style", "href"}
-                       and ":" not in k and "}" not in k and "url(" not in v.lower()
-                       for k, v in node.attrib.items()) for node in svg.iter())
+    return all(
+        node.tag.split("}")[-1] in {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
+        and all(
+            not k.lower().startswith("on")
+            and k not in {"style", "href"}
+            and ":" not in k
+            and "}" not in k
+            and "url(" not in v.lower()
+            for k, v in node.attrib.items()
+        )
+        for node in svg.iter()
+    )
 
 
 def _reference_problem(target: str, base: Path, root: Path, *, navigation: bool, data_ok: bool) -> str | None:
@@ -161,7 +203,9 @@ class _Inspector(HTMLParser):
         self.close()
 
     def _check(self, target: str, *, navigation=False, data_ok=False, base: Path | None = None) -> None:
-        problem = _reference_problem(target, base or self.page.parent, self.root, navigation=navigation, data_ok=data_ok)
+        problem = _reference_problem(
+            target, base or self.page.parent, self.root, navigation=navigation, data_ok=data_ok
+        )
         if problem:
             self.problems.append(f"{self.page.relative_to(self.root).as_posix()}: {problem}")
 
@@ -172,8 +216,11 @@ class _Inspector(HTMLParser):
             self._check(url, data_ok=True)
 
     def handle_starttag(self, tag, attrs):
+        names = [name.lower() for name, _ in attrs]
+        if len(names) != len(set(names)):
+            self.problems.append(f"{self.page.name}: duplicate attributes on <{tag}>")
         attributes = {name.lower(): value or "" for name, value in attrs}
-        if tag in _FORBIDDEN_TAGS:
+        if tag.lower() in _FORBIDDEN_TAGS:
             self.problems.append(f"{self.page.name}: forbidden element <{tag}>")
         if tag == "meta" and attributes.get("http-equiv", "").lower() == "refresh":
             self.problems.append(f"{self.page.name}: automatic meta refresh")
@@ -182,6 +229,19 @@ class _Inspector(HTMLParser):
         self.style = tag == "style"
         if "style" in attributes:
             self._css(attributes["style"])
+        for name in {
+            "fill",
+            "stroke",
+            "filter",
+            "mask",
+            "clip-path",
+            "cursor",
+            "marker",
+            "marker-start",
+            "marker-mid",
+            "marker-end",
+        } & attributes.keys():
+            self._css(attributes[name])
         data_ok = tag in {"img", "source"} or (tag == "link" and "icon" in attributes.get("rel", "").lower())
         for name in _URL_ATTRS & attributes.keys():
             value = attributes[name]

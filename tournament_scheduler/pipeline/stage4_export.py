@@ -68,6 +68,7 @@ from .stage4_export_timing import (
     _TIMESTAMP_DIR_RE,
     _prune_draft_exports_for_export,
     _resolve_build_timestamp,
+    prepare_export_destination,
 )
 from .stage4_export_xlsx import _normalize_export_workbooks
 from .stage4_export_not_started import _write_not_started_exports
@@ -173,6 +174,8 @@ def run(
     def _progress(message: str) -> None:
         print(f"[progress] {message}", file=sys.stdout, flush=True)
 
+    primary_export_path, canonical_build_timestamp = prepare_export_destination(export_dir, build_timestamp, timestamped_export)
+    export_path = Path(export_dir)
     state.write_stage(StageName.EXPORT, {}, status=StageStatus.RUNNING)
     _progress("Klarmaker eksport: laster plan og forbereder filer")
 
@@ -374,17 +377,7 @@ def run(
     from tournament_scheduler.season.ice_time_overrides import apply_overrides_to_plan
 
     apply_overrides_to_plan(plan, export_problem)
-    export_path = Path(export_dir)
-    export_path.mkdir(parents=True, exist_ok=True)
-    canonical_build_timestamp = _resolve_build_timestamp(build_timestamp)
-
-    # Store the primary export path (may be flat or timestamped)
-    primary_export_path = export_path
-    already_timestamped = bool(_TIMESTAMP_DIR_RE.match(export_path.name))
-    if timestamped_export and not already_timestamped:
-        ts_dir = canonical_build_timestamp.strftime("%Y-%m-%dT%H%M")
-        primary_export_path = export_path / ts_dir
-        primary_export_path.mkdir(parents=True, exist_ok=True)
+    primary_export_path.mkdir(parents=True, exist_ok=True)
 
     errors: list[str] = []
     output_files: dict[str, str] = {}

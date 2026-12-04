@@ -48,7 +48,7 @@ from .capability_result import CapabilityResult
 from .pages_history import (HISTORY_DIRECTORY, PublicationHistoryError, commit_subject, publication_log,
     publish_scopes, write_history_page)
 
-_GIT_TIMEOUT_SECONDS = 120
+from .pages_git import GIT_TIMEOUT_SECONDS as _GIT_TIMEOUT_SECONDS, PagesPublishError, git as _git
 
 # These assets are published independently from the season-plan bundle.
 # A season-plan publish must never delete them from /latest/.
@@ -57,24 +57,6 @@ _PRESERVED_LATEST_PATHS = ("activities", "activities.json", "registered-teams")
 # publishes, preserved by every other publish. The deployment identity stays in _meta.json.
 SEASON_POINTER_NAME = "_season_meta.json"
 PUBLICATION_SCOPES = ("season", "activities")
-
-
-class PagesPublishError(RuntimeError):
-    """A git operation needed to set up the Pages branch could not proceed.
-
-    Raised only for setup problems (e.g. not a git repo at all); everything
-    past that point is reported as a :class:`CapabilityResult` instead, so
-    callers never need to catch this directly.
-    """
-
-
-def _git(args: list[str], *, cwd: str) -> subprocess.CompletedProcess:
-    try:
-        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=_GIT_TIMEOUT_SECONDS)
-    except FileNotFoundError as exc:
-        if shutil.which("git") is None:  # missing executable fails closed; a missing cwd still raises as before
-            raise PagesPublishError("git er ikke installert") from exc
-        raise
 
 
 def _require_git_repo_root(repo_dir: str) -> str:

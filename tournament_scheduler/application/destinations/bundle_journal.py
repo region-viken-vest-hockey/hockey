@@ -1,16 +1,18 @@
-"""Durable phase journal serialization and fail-closed recovery parsing."""
+"""One durable receipt per destination; parsing establishes exact holder ownership."""
+
 from __future__ import annotations
 
 import json
 import os
+import re
+import stat
 from pathlib import Path
 
 PREPARED, COMMITTED, ROLLED_BACK = "prepared", "committed", "rolled-back"
-_RANK = {PREPARED: 0, ROLLED_BACK: 1, COMMITTED: 1}
 
 
 class RecoveryRequired(OSError):
-    """Delivery state is uncertain; retained holders identify what to reconcile."""
+    """Uncertain delivery; retain the destination and its recovery holder."""
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -28,25 +30,55 @@ def write_json(path: Path, payload: dict) -> None:
             os.close(fd)
 
 
-def read_journal(holder: Path) -> dict | None:
+def read_journal(holder: Path, target: Path) -> dict:
+    """Never infer ownership from a matching prefix or borrow another receipt."""
     path = holder / "journal.json"
-    if not path.exists():
-        if (holder / "previous").exists():
-            raise RecoveryRequired(f"missing journal beside backup at {holder}")
-        return None
     try:
+        if holder.is_symlink() or not holder.is_dir() or not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError("unsupported holder/receipt object")
         journal = json.loads(path.read_text(encoding="utf-8"))
-        if journal["phase"] not in _RANK or not journal["participants"]:
-            raise ValueError("bad phase/participants")
-        for p in journal["participants"]:
-            target, recorded = Path(p["target"]), Path(p["holder"])
-            if (not target.is_absolute() or recorded.parent != target.parent
-                    or not recorded.name.startswith(f".{target.name}.bundle-install-")
-                    or p["kind"] not in {"dir", "zip"}
-                    or not isinstance(p["had_old"], bool)
-                    or not isinstance(p["new_fp"], str)
-                    or (p["had_old"] and not isinstance(p["old_fp"], str))):
-                raise ValueError("bad participant")
+        if set(journal) != {
+            "transaction",
+            "phase",
+            "target",
+            "holder",
+            "kind",
+            "old_fp",
+            "old_identity",
+            "new_fp",
+            "new_identity",
+        }:
+            raise ValueError("unexpected receipt fields")
+        if {p.name for p in holder.iterdir()} - {"incoming", "previous", "journal.json", "journal.json.tmp"}:
+            raise ValueError("unrelated content in holder")
+        transaction = journal["transaction"]
+        if not isinstance(transaction, str) or not re.fullmatch(r"[0-9a-f]{32}", transaction):
+            raise ValueError("bad transaction id")
+        expected = target.parent / f".{target.name}.bundle-install-{transaction}"
+        if (
+            holder != expected
+            or journal["target"] != str(target)
+            or journal["holder"] != str(holder)
+            or target != target.resolve()
+            or journal["phase"] not in {PREPARED, COMMITTED, ROLLED_BACK}
+            or journal["kind"] not in {"dir", "zip"}
+        ):
+            raise ValueError("inconsistent receipt ownership")
+        for prefix in ("old", "new"):
+            fp, identity = journal[f"{prefix}_fp"], journal[f"{prefix}_identity"]
+            if prefix == "old" and fp is None and identity is None:
+                continue
+            if (
+                not isinstance(fp, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", fp)
+                or not isinstance(identity, list)
+                or len(identity) != 3
+                or any(type(n) is not int for n in identity)
+            ):
+                raise ValueError("invalid object identity/inventory")
+            expected_type = stat.S_IFDIR if journal["kind"] == "dir" else stat.S_IFREG
+            if stat.S_IFMT(identity[2]) != expected_type:
+                raise ValueError("identity does not match destination kind")
         return journal
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise RecoveryRequired(f"unreadable recovery journal {path}: {exc}") from exc

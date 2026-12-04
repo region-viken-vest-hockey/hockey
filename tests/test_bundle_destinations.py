@@ -1,9 +1,9 @@
 """Destination transaction: locks, no-replace, phase journal, kill/recovery, ownership, names."""
+
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
 from pathlib import Path
 
@@ -44,8 +44,9 @@ def world(tmp_path):
 
 
 def install_new(tmp_path, canonical, out, archive, **kw):
-    return bi.install_bundle(make_bundle(tmp_path / "s2", "new"), output_dir=out, zip_path=archive,
-                             canonical_root=canonical, **kw)
+    return bi.install_bundle(
+        make_bundle(tmp_path / "s2", "new"), output_dir=out, zip_path=archive, canonical_root=canonical, **kw
+    )
 
 
 @pytest.fixture
@@ -53,10 +54,12 @@ def hook(monkeypatch):
     def set_hook(step, action):
         real = bi._step
         monkeypatch.setattr(bi, "_step", lambda name: action() if name == step else real(name))
+
     return set_hook
 
 
 # --- P1-R2-01: locks, revalidation, no-replace ----------------------------------
+
 
 def test_concurrent_install_is_refused_by_destination_lock(world, hook):
     tmp_path, canonical, out, archive = world
@@ -64,7 +67,9 @@ def test_concurrent_install_is_refused_by_destination_lock(world, hook):
 
     def second():
         with pytest.raises(ValueError, match="busy"):
-            bi.install_bundle(make_bundle(tmp_path / "s3", "other"), output_dir=out, zip_path=archive, canonical_root=canonical)
+            bi.install_bundle(
+                make_bundle(tmp_path / "s3", "other"), output_dir=out, zip_path=archive, canonical_root=canonical
+            )
         seen.append(True)
 
     hook("journal", second)
@@ -119,6 +124,8 @@ def test_symlinked_parent_swapped_in_is_refused(world, hook):
 
     def swap_parent():
         moved = tmp_path / "share-moved"
+        if moved.exists():
+            return
         out.parent.rename(moved)
         (tmp_path / "share").symlink_to(moved, target_is_directory=True)
 
@@ -140,9 +147,10 @@ def test_prepare_gate_refusal_leaves_everything_untouched(world):
     assert snapshot(out, archive) == before and not holders(out.parent)
 
 
-# --- all-or-nothing install, rollback identity -------------------------------
+# --- independent installs, rollback identity -------------------------------
 
-def test_zip_install_failure_leaves_both_previous_outputs_intact(world, monkeypatch):
+
+def test_zip_install_failure_leaves_folder_new_and_zip_previous(world, monkeypatch):
     tmp_path, canonical, out, archive = world
     before = snapshot(out, archive)
     real = bi._apply
@@ -153,9 +161,10 @@ def test_zip_install_failure_leaves_both_previous_outputs_intact(world, monkeypa
         return real(p)
 
     monkeypatch.setattr(bi, "_apply", failing)
-    with pytest.raises(OSError, match="zip install boom"):
+    with pytest.raises(bi.RecoveryRequired, match="committed=.*out.*failed=.*zip"):
         install_new(tmp_path, canonical, out, archive)
-    assert snapshot(out, archive) == before and not holders(out.parent)
+    assert (out / "a.html").read_text() == "new"
+    assert archive.read_bytes() == before[1] and not holders(out.parent)
 
 
 def test_zip_staging_failure_happens_before_any_install(world, monkeypatch):
@@ -172,12 +181,12 @@ def test_rollback_keeps_destination_and_backup_when_installed_output_was_replace
     real = bi._apply
 
     def apply(p):
-        if p["kind"] == "zip":
-            shutil.rmtree(out)  # someone replaces the freshly installed folder ...
+        real(p)
+        if p["kind"] == "dir":
+            out.rename(out.with_name("ours-moved"))
             out.mkdir()
             (out / "foreign.txt").write_text("not ours")
-            raise OSError("zip boom")  # ... and the install then fails
-        return real(p)
+            raise OSError("folder boom")
 
     monkeypatch.setattr(bi, "_apply", apply)
     with pytest.raises(bi.RecoveryRequired):
@@ -201,23 +210,22 @@ def test_initially_absent_foreign_substitution_requires_recovery(tmp_path, monke
 
     monkeypatch.setattr(bi, "_apply", swap_before_install)
     with pytest.raises(bi.RecoveryRequired):
-        bi.install_bundle(make_bundle(tmp_path / "staged"), output_dir=out,
-                          zip_path=archive, canonical_root=canonical)
+        bi.install_bundle(make_bundle(tmp_path / "staged"), output_dir=out, zip_path=archive, canonical_root=canonical)
     assert (out / "foreign.txt").read_text() == "not ours"
     assert holders(tmp_path) and not archive.exists()
 
 
 def test_install_and_rollback_failure_keep_backups_and_block_new_runs(world, monkeypatch):
     tmp_path, canonical, out, archive = world
-    real_replace = os.replace
+    real_replace = bi.rename_new
     real = bi._apply
     state = {"failed": False}
 
     def apply(p):
-        if p["kind"] == "zip":
+        real(p)
+        if p["kind"] == "dir":
             state["failed"] = True
             raise OSError("install boom")
-        return real(p)
 
     def replace(src, dst):
         if state["failed"] and str(dst) == str(out):
@@ -225,7 +233,7 @@ def test_install_and_rollback_failure_keep_backups_and_block_new_runs(world, mon
         return real_replace(src, dst)
 
     monkeypatch.setattr(bi, "_apply", apply)
-    monkeypatch.setattr(bi.os, "replace", replace)
+    monkeypatch.setattr(bi, "rename_new", replace)
     with pytest.raises(bi.RecoveryRequired):
         install_new(tmp_path, canonical, out, archive)
     monkeypatch.undo()
@@ -234,8 +242,9 @@ def test_install_and_rollback_failure_keep_backups_and_block_new_runs(world, mon
     assert json.loads((kept[0] / "journal.json").read_text())["phase"] == "prepared"
     with pytest.raises(bi.RecoveryRequired, match="recovery"):
         install_new(tmp_path, canonical, out, archive)
-    result = bi.recover(out)  # operator recovery restores the previous outputs
+    result = bi.recover(out)  # Each destination is explicitly recovered independently.
+    bi.recover(archive)
     assert result["action"] == "rolled-back" and not holders(out.parent)
-    assert snapshot(out, archive)[0]["a.html"] == b"old"
+    assert (out / "a.html").read_bytes() == b"old"
     assert bi.recover(out)["action"] == "none"  # idempotent
     install_new(tmp_path, canonical, out, archive)

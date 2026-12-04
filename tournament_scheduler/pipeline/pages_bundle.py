@@ -36,16 +36,15 @@ produces, and ``docs/ai-operator-roadmap.md`` for the product rationale.
 from __future__ import annotations
 
 import html as _html
-import json
 import re
 import shutil
 import zipfile
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from .capability_result import CapabilityResult
+from .privacy_report import PrivacyReport
 
 # ---------------------------------------------------------------------------
 # Defaults
@@ -207,27 +206,6 @@ def _rewrite_excluded_file_links(
 # ---------------------------------------------------------------------------
 
 
-@dataclass
-class PrivacyReport:
-    included_files: list[str] = field(default_factory=list)
-    excluded_files: list[dict[str, str]] = field(default_factory=list)
-    redactions: list[dict[str, Any]] = field(default_factory=list)
-    rewritten_links: list[dict[str, Any]] = field(default_factory=list)
-    blocking_findings: list[dict[str, str]] = field(default_factory=list)
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "included_files": list(self.included_files),
-            "excluded_files": list(self.excluded_files),
-            "redactions": list(self.redactions),
-            "rewritten_links": list(self.rewritten_links),
-            "blocking_findings": list(self.blocking_findings),
-        }
-
-    def write(self, path: Path) -> None:
-        path.write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
-
-
 def _rewrite_root_absolute_links(text: str) -> str:
     """Rewrite ``href="/x"``/``src="/x"`` to a relative ``"x"``.
 
@@ -240,12 +218,14 @@ def _rewrite_root_absolute_links(text: str) -> str:
     return _ROOT_ABSOLUTE_LINK_PATTERN.sub(lambda m: f"{m.group(1)}{m.group(2)}", text)
 
 
-def _find_secrets(text: str, allow_findings: frozenset[str]) -> list[tuple[str, str]]:
+def _find_secrets(text: str, allow_findings: frozenset[str], report: PrivacyReport | None = None) -> list[tuple[str, str]]:
     findings: list[tuple[str, str]] = []
     for name, pattern in _SECRET_PATTERNS:
         for match in pattern.finditer(text):
             matched_text = match.group(0)
             if any(allowed and allowed in matched_text for allowed in allow_findings):
+                if report is not None:
+                    report.acknowledged_findings += 1
                 continue
             findings.append((name, matched_text))
     return findings
@@ -324,7 +304,7 @@ def _classify_xlsx_part(name: str) -> str:
     return "workbook_unexpected_part"
 
 
-def _inspect_xlsx_safety(path: Path, rel: str, allow_findings: frozenset[str]) -> list[dict[str, str]]:
+def _inspect_xlsx_safety(path: Path, rel: str, allow_findings: frozenset[str], report: PrivacyReport | None = None) -> list[dict[str, str]]:
     """Strict, fail-closed inspection of an allowlisted XLSX package.
 
     Text redaction cannot sanitize a binary workbook, so the whole package is
@@ -365,7 +345,7 @@ def _inspect_xlsx_safety(path: Path, rel: str, allow_findings: frozenset[str]) -
             findings.append({"file": rel, "category": "workbook_hyperlink", "detail": name})
 
     def _scan_text(value: str, location: str) -> None:
-        for secret_name, _matched in _find_secrets(value, allow_findings):
+        for secret_name, _matched in _find_secrets(value, allow_findings, report):
             findings.append({"file": rel, "category": f"workbook_secret:{secret_name}", "detail": location})
         if _EMAIL_PATTERN.search(value):
             findings.append({"file": rel, "category": "workbook_contact_email", "detail": location})
@@ -486,7 +466,7 @@ def build_public_bundle(
 
         if entry.suffix.lower() not in _TEXT_EXTENSIONS:
             if entry.suffix.lower() == ".xlsx":
-                xlsx_findings = _inspect_xlsx_safety(entry, rel, overrides)
+                xlsx_findings = _inspect_xlsx_safety(entry, rel, overrides, report)
                 if xlsx_findings:
                     report.blocking_findings.extend(xlsx_findings)
                     excluded_file_names.add(Path(rel).name)
@@ -503,7 +483,7 @@ def build_public_bundle(
             excluded_file_names.add(Path(rel).name)
             return
 
-        secrets = _find_secrets(text, overrides)
+        secrets = _find_secrets(text, overrides, report)
         if secrets:
             for category, matched_text in secrets:
                 report.blocking_findings.append(

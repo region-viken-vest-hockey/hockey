@@ -19,12 +19,17 @@ rvv-miniputt season export --season 2026-2027 \
 
 One JSON report is printed. Exit 0 = `status: ok`; exit 1 = `status: refused`
 with `reasons`, `files: []` and `artifacts_written: []` (**nothing delivered**,
-previous outputs untouched). `status: recovery_required` (exit 1) means an
-install and its rollback both failed; see *Interrupted installs*.
+previous outputs untouched). `status: recovery_required` (exit 1) can mean one
+destination committed and another did not, an incomplete outcome receipt, or an
+uncertain rollback; see *Interrupted installs*. It does not promise no delivery.
 Options: `--bundle-locale nb-NO|nn-NO|en-US`, `--allow-finding <substring>`.
 Locale matching is case-insensitive and accepts underscores (`nb_NO`); unknown
 locales are errors. Locale/finding options require a bundle destination.
-`--presentation-only` and bundle options cannot be combined.
+`--presentation-only` and bundle options cannot be combined. Explicit
+`--work-dir`, `--export-dir` and `--flat` are rejected in bundle/recovery mode,
+even when given their default values: those modes use private staging.
+Recovery is destination-scoped: omit `--season`; `--root` still protects the
+canonical storage boundary and `--json` is accepted for its JSON receipt.
 
 ## What gates a bundle
 
@@ -41,13 +46,16 @@ locales are errors. Locale/finding options require a bundle destination.
    all mandatory artifacts must exist, links are checked structurally
    (no remote dependency, no dangling link, no `<base>`), and the manifest
    hashes/exact membership are the same for folder and ZIP.
-5. **Final freshness check** after both destination copies/ZIPs are staged and
+5. **Final freshness check** after all staging and old/new content fingerprinting,
    before installing either: revision unchanged and fresh-export latch still clear.
+   Only object-identity checks and renames follow this gate, not tree hashing.
    This is a final read, not a canonical mutation or a lock against later edits.
+   Successful dual delivery also reads back both installed manifest revisions.
 
 The manifest includes a public-safe `privacy_review`: sanitizer policy identity,
-verdict, inclusion/exclusion/redaction counts and operator acknowledgement count
-(the number of supplied literal patterns, not matched secret occurrences).
+verdict, inclusion/exclusion/redaction counts, actual acknowledged finding count,
+and a separate count of supplied literal acknowledgement patterns. An unused
+pattern is not reported as an acknowledged finding. Policy identity is versioned.
 It deliberately excludes raw private findings and contacts. External navigation
 links are allowed, but remote loading, active data documents, `srcdoc`, `ping`
 and external CSS dependencies are refused. Data images are raster formats or
@@ -93,8 +101,11 @@ mapping for the chosen locale.
 
 `tournament_scheduler/application/destinations/bundle_install.py` stages both
 outputs on their destination filesystems and validates them before installing
-either. If the second install fails, the first is restored; the previous folder
-and ZIP stay byte-for-byte intact.
+either. **Folder and ZIP are independent transactions, not a joint atomic pair.**
+If the folder commits and the ZIP then fails, the folder stays new and the ZIP
+is restored to old (or absence). The error names committed and failed targets;
+recover each destination separately. A failure before any install (privacy,
+parity, path policy, staging or final freshness) preserves both previous outputs.
 
 Destination rules: no symlink components, no overlap with canonical storage or
 with each other, no existing unrelated file. A target that exists must be an
@@ -104,7 +115,9 @@ matches (a folder someone edited, or any directory that merely contains a file
 named `bundle_manifest.json`, is refused). ZIP members: no absolute names,
 traversal, backslashes, drive letters, Windows reserved names or trailing
 dot/space, control characters, Windows-invalid characters, file/directory prefix
-collisions, or duplicate (case/Unicode-folded) names. The same policy covers
+collisions, or duplicate (case/Unicode-folded) names, including directory-component aliases
+(`Dir/a` versus `dir/b`) and Windows superscript device-name variants. Original
+ZIP names are validated before library normalization. The same policy covers
 folder delivery. Ownership covers the whole tree: no symlinks, special files or
 undeclared empty directories. Destination parents must be operator-controlled,
 not writable by adversaries; this is not a hostile-filesystem security sandbox.
@@ -119,22 +132,31 @@ renameat2, macOS renamex_np or Windows no-replace rename; it fails closed if the
 platform/filesystem cannot provide the primitive. Linux is covered by the
 process-interruption tests; other platform primitives require platform CI.
 
-Each install keeps hidden `.<name>.bundle-install-*` holders next to its targets:
-`incoming` is staged content, `previous` is a backup (a directory for folder
-output, a file for ZIP output), and `journal.json` lists **all** participants,
-old/new content identities and phase. Journals are fsynced before destructive
-steps and before backup cleanup. Renaming two destinations is **not globally
-atomic**. Process interruption is recoverable; **power-loss durability is not
-guaranteed**, since payloads and filesystem rename ordering may not be durable.
+Each destination keeps its own hidden `.<name>.bundle-install-<transaction>`
+holder, independent of the other destination and its parent. `incoming` is staged
+content, `previous` is a backup (directory for folder, file for ZIP), and
+`journal.json` names exactly this transaction/target/holder, old/new root object
+identities, content fingerprints and phase. Journals are fsynced before destructive
+steps and before backup cleanup. A matching hash alone never permits deletion:
+root object identity must match too. No-replace rename protects backup restoration.
+Parent directories and holder contents must not be concurrently modified by
+non-cooperating writers. This is cooperative process-interruption recovery, not
+an adversarial filesystem protocol. **Power-loss durability is not guaranteed**:
+payloads and filesystem rename ordering may not be durable.
 
 | Phase/evidence | Recovery action |
 |---|---|
-| Holder without journal | Nothing installed yet; remove staging debris under lock |
+| Empty holder without journal | Remove empty holder under lock (including interruption after journal cleanup) |
+| Nonempty holder without journal, malformed receipt, unrelated contents, contradictory/multiple holders | Refuse without deleting evidence; operator reconciliation required |
+| Receipt valid but another destination's holder missing | This destination is independent; never infer the other output's outcome |
+| Partial/incomplete outcome receipt write | Use this destination's last valid phase; if only prepared is durable, restore this destination; refuse malformed/ambiguous evidence |
 | `prepared`, old target existed, `previous` present | Verify backup identity; remove only a matching installed output, restore backup |
 | `prepared`, old target existed, no backup | Target must still match old identity; otherwise retain evidence and refuse |
 | `prepared`, target originally absent | Remove only matching installed content; never delete foreign content |
-| `committed` | New outputs are authoritative; finish cleanup, never restore old backups |
-| `rolled-back` | Previous outputs restored; finish cleanup |
+| `committed`, new target identity/hash matches | This new output is authoritative; finish cleanup, never restore old backup |
+| `rolled-back`, old target identity/hash or original absence matches | Previous output restored; finish cleanup |
+| Cleanup interrupted inside previous/incoming deletion | Keep terminal receipt until all payloads are gone; retry cleanup by recorded root identity |
+| Cleanup interrupted after journal deletion | Only an empty holder may be removed; a nonempty holder is refused |
 | Any ambiguous identity or failed rollback | Preserve target/backup/journal; report `recovery_required` |
 
 Stop other installers, then run recovery for the original destination path
@@ -147,12 +169,16 @@ rvv-miniputt season export --bundle-recover ~/Delt/sesong-2026-2027.zip
 
 Recovery does not export or change canonical state. It is idempotent; inspect
 JSON `action` and require `leftovers: []`. If destinations are in different
-parents, run recovery for **both**: interrupted cleanup can have already removed
-one holder while leaving the other's journal. If recovery refuses uncertain
+parents, run recovery for **both**, in either order: they have independent
+receipts and outcomes. Either holder may already be fully cleaned; recovery for
+that destination returns `action: none` and does not change the other output. If recovery refuses uncertain
 content, preserve all listed holders and reconcile it manually with the operator;
 do not blindly move/delete backups. Successful delivery with cleanup failures
-returns `cleanup_incomplete` paths; a later install settles completed journals.
-An unfinished `prepared` transaction blocks a new install until recovery.
+returns `cleanup_incomplete` paths. Any pending holder blocks a new install
+until explicit recovery; install never silently settles another operation.
+The public `recover(destination, canonical_root=...)` and the CLI use the same
+pre-write path policy as installation. Canonical destinations are refused before
+creating locks or reading/deleting recovery holders.
 
 ## No Git, no network
 

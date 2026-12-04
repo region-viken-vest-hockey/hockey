@@ -163,6 +163,11 @@ jobs:
       - name: Run fast test suite without coverage
         run: scripts/check quick
 
+      - name: Required delivered-bundle Chromium security tests
+        run: >-
+          python -m pytest -q -m integration
+          tests/test_local_bundle_browser.py tests/test_bundle_offline_browser.py
+
       - name: Upload coverage/debug artifacts on failure
         if: failure()
         uses: actions/upload-artifact@v4
