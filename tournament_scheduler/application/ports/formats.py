@@ -11,14 +11,15 @@ class Format(str, Enum):
     XLSX = "xlsx"
     CSV = "csv"
     ICS = "ics"
-    Spond = "spond"
+    SPOND = "spond"
+    Spond = "spond"  # alias for backward compatibility
     HTML = "html"
 
 
 @dataclass(frozen=True)
 class FormatterResult:
     format: Format
-    content: str
+    content: bytes
     mime_type: str
     file_name: str
 
@@ -49,14 +50,14 @@ def format_xlsx_season_plan(plan: Any) -> FormatterResult:
 
     In a full implementation this would use XLSX libraries to write an
     Excel workbook with tournament schedule, team assignments, and
-    ice-time allocations. For now returns a placeholder content string.
+    ice-time allocations. For now returns a placeholder content bytes.
     """
     # Placeholder: in full implementation, use openpyxl/xlswriter to write
     # the plan to an XLSX workbook
     content = f"XLSX export of season plan with {len(plan.tournaments) if hasattr(plan, 'tournaments') else 0} tournaments"
     return FormatterResult(
         format=Format.XLSX,
-        content=content,
+        content=content.encode('utf-8'),
         mime_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         file_name="season_schedule.xlsx",
     )
@@ -82,9 +83,8 @@ def format_csv_season_plan(plan: Any) -> FormatterResult:
                 })
 
     # Build overview rows
-    overview_rows = []
+    tournament_counts = {}
     if hasattr(plan, 'tournaments'):
-        tournament_counts = {}
         for t in plan.tournaments:
             key = getattr(t, 'name', 'unknown')
             tournament_counts[key] = tournament_counts.get(key, 0) + 1
@@ -99,14 +99,14 @@ def format_csv_season_plan(plan: Any) -> FormatterResult:
             lines.append(line)
         content += "\n".join(lines)
 
-    if overview_rows:
+    if tournament_counts:
         content += "\n---\n"
         for key, count in tournament_counts.items():
             content += f"{key},{count}\n"
 
     return FormatterResult(
         format=Format.CSV,
-        content=content,
+        content=content.encode('utf-8'),
         mime_type="text/csv",
         file_name="season_schedule.csv",
     )
@@ -128,7 +128,7 @@ def format_ics_season_plan(plan: Any) -> FormatterResult:
     content = "\n".join(lines)
     return FormatterResult(
         format=Format.ICS,
-        content=content,
+        content=content.encode('utf-8'),
         mime_type="text/calendar",
         file_name="season_schedule.ics",
     )
@@ -146,7 +146,7 @@ def format_spond_season_plan(plan: Any) -> FormatterResult:
     content = "\n".join(events) if events else "No tournaments scheduled"
     return FormatterResult(
         format=Format.Spond,
-        content=content,
+        content=content.encode('utf-8'),
         mime_type="application/text",
         file_name="season_schedule.spond",
     )
@@ -194,7 +194,7 @@ def format_html_season_plan(plan: Any) -> FormatterResult:
 </html>"""
     return FormatterResult(
         format=Format.HTML,
-        content=content,
+        content=content.encode('utf-8'),
         mime_type="text/html",
         file_name="season_schedule.html",
     )

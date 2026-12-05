@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+import uuid
 
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.application.formatters import (
@@ -23,10 +24,12 @@ from tournament_scheduler.application.export.bundle import (
     ExportRequest,
     ExportResult,
     PrivacyClassification,
+    VerificationStatus,
 )
 from tournament_scheduler.application.ports.formats import Format
 from tournament_scheduler.application.ports.destinations import DestinationKind
 from tournament_scheduler.application.export.internal.runner import (
+    FormatterRunner,
     DestinationRunner,
     build_bundle_and_manifest,
 )
@@ -87,22 +90,37 @@ class ExportOrchestrator:
     ) -> ExportResult:
         """Export to local directory only."""
         local_dest = LocalDestination(base_dir=output_dir)
+        
         request = ExportRequest(
-            plan=plan,
+            request_id=str(uuid.uuid4()),
             canonical_revision=canonical_revision,
             canonical_season=canonical_season,
             export_fingerprint=export_fingerprint,
             formats=formats,
-            privacy=privacy,
-            verification_status=verification_status,
-            parity_passed=parity_passed,
-            publication_ready=publication_ready,
+            privacy_classification=privacy,
+            verification_status=VerificationStatus(verification_status) if verification_status in ("verified", "partial", "unverified") else VerificationStatus.UNVERIFIED,
+            destinations=((DestinationKind.LOCAL, str(output_dir)),),
+            require_authorization=False,
             authorized_by=authorized_by,
             authorization_ref=authorization_ref,
         )
-        bundle, manifest = build_bundle_and_manifest(request)
-        runner = DestinationRunner({DestinationKind.LOCAL: local_dest})
-        return runner.run(bundle, manifest)
+        
+        # Run formatters to get artifacts
+        formatter_runner = FormatterRunner(self._formatter_configs)
+        artifacts = formatter_runner.run(plan, request)
+        
+        # Build bundle and manifest
+        bundle, manifest = build_bundle_and_manifest(artifacts, request, parity_status="pass" if parity_passed else "fail")
+        
+        # Run destinations
+        dest_runner = DestinationRunner({DestinationKind.LOCAL: local_dest})
+        destination_results = dest_runner.run(bundle, artifacts, request)
+        
+        # Build result
+        result = ExportResult(request_id=request.request_id, bundle=bundle, manifest=manifest)
+        result.destination_results = destination_results
+        result.success = True
+        return result
 
     def export(
         self,
@@ -120,43 +138,52 @@ class ExportOrchestrator:
         verification_status: str = "unknown",
         parity_passed: bool = False,
         publication_ready: bool = False,
-        authorized_by: str,
-        authorization_ref: str,
+        authorized_by: str = "",
+        authorization_ref: str = "",
     ) -> dict[str, ExportResult]:
         """Full export to multiple destinations."""
         results = {}
         
-        # Build bundle and manifest once
+        # Build destinations tuple
+        destinations = [(DestinationKind.LOCAL, str(local_dir))]
+        if github_pages and github_repo:
+            destinations.append((DestinationKind.GITHUB_PAGES, str(github_repo)))
+        if wordpress:
+            destinations.append((DestinationKind.WORDPRESS, "auto"))
+        
         request = ExportRequest(
-            plan=plan,
+            request_id=str(uuid.uuid4()),
             canonical_revision=canonical_revision,
             canonical_season=canonical_season,
             export_fingerprint=export_fingerprint,
             formats=formats,
-            privacy=privacy,
-            verification_status=verification_status,
-            parity_passed=parity_passed,
-            publication_ready=publication_ready,
-            authorized_by=authorized_by,
-            authorization_ref=authorization_ref,
+            privacy_classification=privacy,
+            verification_status=VerificationStatus(verification_status) if verification_status in ("verified", "partial", "unverified") else VerificationStatus.UNVERIFIED,
+            destinations=tuple(destinations),
+            require_authorization=bool(github_pages or wordpress),
+            authorized_by=authorized_by or None,
+            authorization_ref=authorization_ref or None,
         )
-        bundle, manifest = build_bundle_and_manifest(request)
         
-        # Local destination always runs
-        local_dest = LocalDestination(base_dir=local_dir)
-        runner = DestinationRunner({DestinationKind.LOCAL: local_dest})
-        results[DestinationKind.LOCAL] = runner.run(bundle, manifest)
+        # Run formatters to get artifacts
+        formatter_runner = FormatterRunner(self._formatter_configs)
+        artifacts = formatter_runner.run(plan, request)
         
-        # GitHub Pages if requested
-        if github_pages and github_repo:
-            gh_pages = GitHubPagesDestination(repo_path=github_repo)
-            runner = DestinationRunner({DestinationKind.GITHUB_PAGES: gh_pages})
-            results[DestinationKind.GITHUB_PAGES] = runner.run(bundle, manifest)
+        # Build bundle and manifest
+        bundle, manifest = build_bundle_and_manifest(artifacts, request, parity_status="pass" if parity_passed else "fail")
         
-        # WordPress if requested
-        if wordpress:
-            wp = WordPressDestination()
-            runner = DestinationRunner({DestinationKind.WORDPRESS: wp})
-            results[DestinationKind.WORDPRESS] = runner.run(bundle, manifest)
+        # Run each destination
+        for dest_kind, target in destinations:
+            adapter = self._destinations.get(dest_kind)
+            if not adapter:
+                raise RuntimeError(f"No adapter for destination {dest_kind.value}")
+            
+            dest_runner = DestinationRunner({dest_kind: adapter})
+            destination_results = dest_runner.run(bundle, artifacts, request)
+            
+            result = ExportResult(request_id=request.request_id, bundle=bundle, manifest=manifest)
+            result.destination_results = destination_results
+            result.success = True
+            results[dest_kind.value] = result
         
         return results

@@ -10,6 +10,7 @@ from .common import PortCapabilities, PortError, PortErrorCode
 
 class DestinationKind(str, Enum):
     LOCAL_DIRECTORY = "local"
+    LOCAL = "local"  # alias for backward compatibility
     GITHUB_PAGES = "github_pages"
     WORDPRESS = "wordpress"
 
