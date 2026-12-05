@@ -68,6 +68,7 @@ from .stage4_export_timing import (
     _TIMESTAMP_DIR_RE,
     _prune_draft_exports_for_export,
     _resolve_build_timestamp,
+    prepare_export_destination,
 )
 from .stage4_export_xlsx import _normalize_export_workbooks
 from .stage4_export_not_started import _write_not_started_exports
@@ -173,6 +174,8 @@ def run(
     def _progress(message: str) -> None:
         print(f"[progress] {message}", file=sys.stdout, flush=True)
 
+    primary_export_path, canonical_build_timestamp = prepare_export_destination(export_dir, build_timestamp, timestamped_export)
+    export_path = Path(export_dir)
     state.write_stage(StageName.EXPORT, {}, status=StageStatus.RUNNING)
     _progress("Klarmaker eksport: laster plan og forbereder filer")
 
@@ -374,17 +377,7 @@ def run(
     from tournament_scheduler.season.ice_time_overrides import apply_overrides_to_plan
 
     apply_overrides_to_plan(plan, export_problem)
-    export_path = Path(export_dir)
-    export_path.mkdir(parents=True, exist_ok=True)
-    canonical_build_timestamp = _resolve_build_timestamp(build_timestamp)
-
-    # Store the primary export path (may be flat or timestamped)
-    primary_export_path = export_path
-    already_timestamped = bool(_TIMESTAMP_DIR_RE.match(export_path.name))
-    if timestamped_export and not already_timestamped:
-        ts_dir = canonical_build_timestamp.strftime("%Y-%m-%dT%H%M")
-        primary_export_path = export_path / ts_dir
-        primary_export_path.mkdir(parents=True, exist_ok=True)
+    primary_export_path.mkdir(parents=True, exist_ok=True)
 
     errors: list[str] = []
     output_files: dict[str, str] = {}
@@ -1153,23 +1146,21 @@ def run(
         except Exception as exc:  # noqa: BLE001 - parity must fail closed
             errors.append(f"Kunne ikke verifisere XLSX/HTML/Spond-artefaktparitet: {exc}")
 
+    from .canonical_export_manifest import finalize_manifest
+
     lifecycle_manifest = None
     pruned_exports: list[str] = []
-    if not errors and _TIMESTAMP_DIR_RE.match(primary_export_path.name):
+    if not errors and (canonical_season or _TIMESTAMP_DIR_RE.match(primary_export_path.name)):
         try:
-            lifecycle_manifest = write_draft_manifest(
-                primary_export_path,
-                export_id=primary_export_path.name,
-                generated_at=generated_at,
-                export_fingerprint=export_fingerprint,
-                source_run_id=source_run_id,
-                canonical_season=canonical_season,
-                canonical_revision=canonical_revision,
-                supersedes=supersedes,
+            lifecycle_manifest, pruned_exports = finalize_manifest(
+                primary_export_path, timestamped=bool(_TIMESTAMP_DIR_RE.match(primary_export_path.name)),
+                generated_at=generated_at, export_fingerprint=export_fingerprint,
+                source_run_id=source_run_id, canonical_season=canonical_season,
+                canonical_revision=canonical_revision, supersedes=supersedes,
                 schedule_projection=schedule_projection,
+                prune=lambda: _prune_draft_exports_for_export(primary_export_path.parent, canonical_season, resolved),
             )
             output_files["export_manifest"] = str(primary_export_path / EXPORT_LIFECYCLE_FILENAME)
-            pruned_exports = _prune_draft_exports_for_export(primary_export_path.parent, canonical_season, resolved)
             if pruned_exports:
                 _progress(f"Fjernet {len(pruned_exports)} eldre eksport(er): {', '.join(pruned_exports)}")
         except Exception as exc:  # noqa: BLE001

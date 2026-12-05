@@ -129,6 +129,8 @@ def run_presentation_only_regeneration(
         "canonical_schedule_or_decisions_changed": not revision_unchanged,
         "export_dir": export_dir,
         "export_fingerprint": result.get("export_fingerprint"),
+        "approval_status": result.get("approval_status"),
+        "requires_fresh_export": result.get("requires_fresh_export"),
         "artifact_parity": parity,
         "semantic_audit": {
             "status": "REQUIRED_NOT_RUN",
