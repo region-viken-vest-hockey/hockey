@@ -73,7 +73,7 @@ class TestDenyByDefault:
     def test_unknown_capability_returns_not_in_profile(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -82,7 +82,7 @@ class TestDenyByDefault:
         )
 
         # Unknown capability should be denied
-        result = exec_.execute("unknown_capability", {"season": SEASON})
+        result = runner.execute("unknown_capability", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
         assert result.detail is not None and "not in the read-only profile" in result.detail
@@ -90,7 +90,7 @@ class TestDenyByDefault:
     def test_known_capabilities_are_allowed(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -105,7 +105,7 @@ class TestDenyByDefault:
                 args["season"] = SEASON
             if name == Capability.TOURNAMENT_INSPECTION.value:
                 args["tournament_id"] = "u10-a-20260912"
-            result = exec_.execute(name, args)
+            result = runner.execute(name, args)  # noqa: S608 (not SQL)
             # Should not be denied for "not in profile"
             assert result.error is not UnsupportedReason.NOT_IN_PROFILE, f"{name}: {result.detail}"
 
@@ -116,7 +116,7 @@ class TestReadinessFirstEnforcement:
     def test_readiness_checked_before_execution(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -125,7 +125,7 @@ class TestReadinessFirstEnforcement:
         )
 
         # Valid readiness should allow execution
-        result = exec_.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is True
         assert result.readiness is not None
         assert result.readiness.status is ReadinessStatus.READY
@@ -144,7 +144,7 @@ class TestReadinessFirstEnforcement:
                     detail="test failure",
                 )
 
-        exec_ = ReadinessFirstExecutor(
+        runner = ReadinessFirstExecutor(
             profile=READ_ONLY_PROFILE,
             tool_registry=app.operate.tools,
             readiness_check=FailingReadiness(),
@@ -153,7 +153,7 @@ class TestReadinessFirstEnforcement:
             provider_configured=True,
         )
 
-        result = exec_.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.READINESS_NOT_VERIFIED
         assert result.detail is not None and "store_unavailable" in result.detail.lower()
@@ -164,7 +164,7 @@ class TestReadinessFirstEnforcement:
         # All current capabilities require readiness, but test the logic
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -182,11 +182,11 @@ class TestReadinessFirstEnforcement:
                     detail="test failure",
                 )
 
-        result = exec_.execute(
+        result = runner.execute(
             Capability.SEASON_SUMMARY.value,
             {"season": SEASON},
             readiness=FailingReadiness().check(),
-        )
+        )  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.READINESS_NOT_VERIFIED
 
@@ -197,7 +197,7 @@ class TestProviderRequirement:
     def test_move_preview_does_not_require_provider_for_structured_gesture(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -206,7 +206,7 @@ class TestProviderRequirement:
         )
 
         # MOVE_PREVIEW with structured gesture should work without provider
-        result = exec_.execute(
+        result = runner.execute(
             Capability.MOVE_PREVIEW.value,
             {
                 "season": SEASON,
@@ -216,7 +216,7 @@ class TestProviderRequirement:
                 "expected_revision": app.operate.uses.revision(SEASON),
                 "timezone": "Europe/Oslo",
             },
-        )
+        )  # noqa: S608 (not SQL)
         # Should not fail due to provider not configured
         assert result.error is not UnsupportedReason.PROVIDER_NOT_CONFIGURED
 
@@ -232,7 +232,7 @@ class TestSeasonSealedReadOnly:
         monkeypatch.setattr(service, "season_lifecycle_report",
                             lambda s: {"state": "published_sealed", "sealed": True, "reconciliation": {"ok": True}})
 
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -241,7 +241,7 @@ class TestSeasonSealedReadOnly:
         )
 
         # MOVE_PREVIEW requires writable - should be blocked
-        result = exec_.execute(
+        result = runner.execute(
             Capability.MOVE_PREVIEW.value,
             {
                 "season": SEASON,
@@ -251,7 +251,7 @@ class TestSeasonSealedReadOnly:
                 "expected_revision": app.operate.uses.revision(SEASON),
                 "timezone": "Europe/Oslo",
             },
-        )
+        )  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.SEASON_SEALED
 
@@ -262,7 +262,7 @@ class TestSeasonSealedReadOnly:
         monkeypatch.setattr(service, "season_lifecycle_report",
                             lambda s: {"state": "published_sealed", "sealed": True, "reconciliation": {"ok": True}})
 
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -277,7 +277,7 @@ class TestSeasonSealedReadOnly:
                 args["season"] = SEASON
             if name == Capability.TOURNAMENT_INSPECTION.value:
                 args["tournament_id"] = "u10-a-20260912"
-            result = exec_.execute(name, args)
+            result = runner.execute(name, args)  # noqa: S608 (not SQL)
             assert result.success is True, f"{name}: {result.detail}"
 
 
@@ -358,7 +358,7 @@ class TestActionableUnsupportedReporting:
     def test_executor_reports_not_in_profile(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -366,7 +366,7 @@ class TestActionableUnsupportedReporting:
             provider_configured=True,
         )
 
-        result = exec_.execute("nonexistent", {"season": SEASON})
+        result = runner.execute("nonexistent", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
         assert result.detail is not None
 
@@ -383,7 +383,7 @@ class TestActionableUnsupportedReporting:
                     detail="writer locked",
                 )
 
-        exec_ = ReadinessFirstExecutor(
+        runner = ReadinessFirstExecutor(
             profile=READ_ONLY_PROFILE,
             tool_registry=app.operate.tools,
             readiness_check=FailingReadiness(),
@@ -392,7 +392,7 @@ class TestActionableUnsupportedReporting:
             provider_configured=True,
         )
 
-        result = exec_.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.error is UnsupportedReason.READINESS_NOT_VERIFIED
         assert result.detail is not None and "writer_locked" in result.detail.lower()
         assert result.readiness is not None
@@ -414,7 +414,7 @@ class TestReadOnlyIntentCannotReachMutations:
     def test_executor_cannot_invoke_apply_move(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -423,14 +423,14 @@ class TestReadOnlyIntentCannotReachMutations:
         )
 
         # apply_move is not in the profile
-        result = exec_.execute("apply_move", {"season": SEASON})
+        result = runner.execute("apply_move", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
 
     def test_executor_cannot_invoke_approve_tournament(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -438,14 +438,14 @@ class TestReadOnlyIntentCannotReachMutations:
             provider_configured=True,
         )
 
-        result = exec_.execute("approve_tournament", {"season": SEASON})
+        result = runner.execute("approve_tournament", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
 
     def test_executor_cannot_invoke_publish_season(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -453,14 +453,14 @@ class TestReadOnlyIntentCannotReachMutations:
             provider_configured=True,
         )
 
-        result = exec_.execute("publish_season", {"season": SEASON})
+        result = runner.execute("publish_season", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
 
     def test_executor_cannot_invoke_evidence_commit(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -468,7 +468,7 @@ class TestReadOnlyIntentCannotReachMutations:
             provider_configured=True,
         )
 
-        result = exec_.execute("commit_evidence", {"season": SEASON})
+        result = runner.execute("commit_evidence", {"season": SEASON})  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.NOT_IN_PROFILE
 
@@ -479,7 +479,7 @@ class TestDiscovery:
     def test_discovery_returns_full_profile(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        exec_ = create_readiness_first_executor(
+        runner = create_readiness_first_executor(
             tool_registry=app.operate.tools,
             readiness_check=app.operate.readiness,
             season=SEASON,
@@ -487,7 +487,7 @@ class TestDiscovery:
             provider_configured=True,
         )
 
-        discovery = exec_.discover()
+        discovery = runner.discover()
         assert discovery["profile_kind"] == "read_only"
         assert discovery["profile_version"] == 1
         assert len(discovery["capabilities"]) == 4
