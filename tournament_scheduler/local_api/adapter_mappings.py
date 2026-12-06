@@ -1,7 +1,8 @@
 """Thin adapter mappings for the capability profile (issue966 bounded slice).
 
-Maps the canonical read-only capability profile to adapter-native schemas
-(Claude Code, Pi) where real supported mechanisms exist.
+Projects the canonical read-only capability profile into adapter-native schema
+shapes (Claude Code, Pi). These are schema projections, not enforcement: they do not
+authenticate, authorize, or gate any call, and imply no HTTP or host enforcement.
 """
 
 from __future__ import annotations
@@ -24,8 +25,8 @@ class ClaudeCodeMapping:
         """Convert profile capabilities to Claude Code function definitions."""
         tools = []
         for cap in profile.capabilities:
-            # Only include capabilities that have real mechanism support in Claude Code
-            # (all read-only capabilities are supported via HTTP API)
+            # Schema projection only: this lists the profile's capabilities in Claude Code's
+            # shape. It does not enforce anything; enforcement is in ReadinessFirstExecutor.
             tools.append({
                 "name": f"rvv_operate_{cap.name}",
                 "description": cap.description,
@@ -41,7 +42,7 @@ class PiMapping:
         """Convert profile capabilities to Pi function definitions."""
         tools = []
         for cap in profile.capabilities:
-            # Pi supports the same read-only capabilities via HTTP API
+            # Schema projection only, same profile as Claude Code; no enforcement here.
             tools.append({
                 "name": f"rvv.operate.{cap.name}",
                 "description": cap.description,

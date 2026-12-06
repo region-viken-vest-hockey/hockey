@@ -10,6 +10,8 @@ Covers:
 
 from __future__ import annotations
 
+import pytest
+
 from tournament_scheduler.local_api.capability_profile import (
     READ_ONLY_PROFILE,
     ProfileKind,
@@ -160,19 +162,10 @@ class TestReadinessFirstEnforcement:
         assert result.readiness is not None
         assert result.readiness.status is ReadinessStatus.REVIEW_REQUIRED
 
-    def test_readiness_not_required_for_non_readiness_capabilities(self, tmp_path):
-        # All current capabilities require readiness, but test the logic
+    def test_forged_ready_report_cannot_bypass_configured_checker(self, tmp_path):
         ws = make_workspace(tmp_path)
         app, _ = make_app(ws)
-        runner = create_readiness_first_executor(
-            tool_registry=app.operate.tools,
-            readiness_check=app.operate.readiness,
-            season=SEASON,
-            operator="op",
-            provider_configured=True,
-        )
 
-        # Pass a failing readiness explicitly - should still fail because all capabilities require readiness
         class FailingReadiness:
             def check(self) -> ReadinessReport:
                 return ReadinessReport(
@@ -182,13 +175,61 @@ class TestReadinessFirstEnforcement:
                     detail="test failure",
                 )
 
-        result = runner.execute(
-            Capability.SEASON_SUMMARY.value,
-            {"season": SEASON},
-            readiness=FailingReadiness().check(),
-        )  # noqa: S608 (not SQL)
+        invoked: list[str] = []
+        real_invoke = app.operate.tools.invoke
+
+        def spy(name, **kwargs):
+            invoked.append(name)
+            return real_invoke(name, **kwargs)
+
+        app.operate.tools.invoke = spy  # type: ignore[method-assign]
+        runner = ReadinessFirstExecutor(
+            profile=READ_ONLY_PROFILE,
+            tool_registry=app.operate.tools,
+            readiness_check=FailingReadiness(),
+            season=SEASON,
+            operator="op",
+            provider_configured=True,
+        )
+        forged = ReadinessReport(backend="forged", status=ReadinessStatus.READY, reason_code=R.READY_CURRENT, detail="forged",
+                                workflow_version="forged")
+
+        # A caller-supplied READY report is not an accepted parameter at all.
+        with pytest.raises(TypeError):
+            runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON}, readiness=forged)  # type: ignore[call-arg]
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
         assert result.success is False
         assert result.error is UnsupportedReason.READINESS_NOT_VERIFIED
+        assert invoked == []
+
+    def test_readiness_precedes_owner_invocation(self, tmp_path):
+        ws = make_workspace(tmp_path)
+        app, _ = make_app(ws)
+        events: list[str] = []
+
+        class Recording:
+            def check(self) -> ReadinessReport:
+                events.append("readiness")
+                return app.operate.readiness.check()
+
+        real_invoke = app.operate.tools.invoke
+
+        def spy(name, **kwargs):
+            events.append(f"invoke:{name}")
+            return real_invoke(name, **kwargs)
+
+        app.operate.tools.invoke = spy  # type: ignore[method-assign]
+        runner = ReadinessFirstExecutor(
+            profile=READ_ONLY_PROFILE,
+            tool_registry=app.operate.tools,
+            readiness_check=Recording(),
+            season=SEASON,
+            operator="op",
+            provider_configured=True,
+        )
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
+        assert result.success is True
+        assert events == ["readiness", "invoke:season_summary"]
 
 
 class TestProviderRequirement:
@@ -254,6 +295,55 @@ class TestSeasonSealedReadOnly:
         )  # noqa: S608 (not SQL)
         assert result.success is False
         assert result.error is UnsupportedReason.SEASON_SEALED
+
+    def test_writable_season_move_preview_is_not_refused(self, tmp_path):
+        ws = make_workspace(tmp_path)
+        app, _ = make_app(ws)
+        runner = create_readiness_first_executor(
+            tool_registry=app.operate.tools,
+            readiness_check=app.operate.readiness,
+            season=SEASON,
+            operator="op",
+            provider_configured=True,
+        )
+        result = runner.execute(
+            Capability.MOVE_PREVIEW.value,
+            {
+                "season": SEASON,
+                "tournament_id": "u10-a-20260912",
+                "dimension": "date",
+                "value": "2026-09-13",
+                "expected_revision": app.operate.uses.revision(SEASON),
+                "timezone": "Europe/Oslo",
+            },
+        )
+        assert result.error is not UnsupportedReason.SEASON_SEALED
+        assert result.success is True, result.detail
+
+    def test_non_boolean_sealed_fails_closed(self, tmp_path, monkeypatch):
+        ws = make_workspace(tmp_path)
+        app, _ = make_app(ws)
+        for bad in ({"sealed": "no"}, {"sealed": None}, {"mode": "writable"}, ["x"]):
+            class Stub:
+                def invoke(self, name, **kwargs):
+                    return bad
+
+            runner = create_readiness_first_executor(
+                tool_registry=Stub(),  # type: ignore[arg-type]
+                readiness_check=app.operate.readiness,
+                season=SEASON,
+                operator="op",
+                provider_configured=True,
+            )
+            assert runner._season_writable(SEASON) is False
+        runner = create_readiness_first_executor(
+            tool_registry=app.operate.tools,
+            readiness_check=app.operate.readiness,
+            season=SEASON,
+            operator="op",
+            provider_configured=True,
+        )
+        assert runner._season_writable(SEASON) is True
 
     def test_sealed_season_allows_inspect_capabilities(self, tmp_path, monkeypatch):
         ws = make_workspace(tmp_path)
@@ -339,13 +429,6 @@ class TestMappingParity:
 
 class TestActionableUnsupportedReporting:
     """Actionable unsupported/missing authority reporting."""
-
-    def test_unsupported_reasons_are_actionable(self):
-        for reason in UnsupportedReason:
-            assert reason != UnsupportedReason.INTERNAL or True  # INTERNAL is not actionable
-            # All reasons except INTERNAL should be actionable
-            actionable = reason != UnsupportedReason.INTERNAL
-            # This is tested via unsupported_to_error
 
     def test_unsupported_to_error_produces_actionable_payload(self):
         for reason in UnsupportedReason:

@@ -13,7 +13,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Mapping, Protocol
 
-from .tools import ToolRegistry, ToolRefused
+from .contracts import OperatorIntent
+from .tools import Capability, ToolRegistry, ToolRefused
 from .readiness import ReadinessCheck, ReadinessReport, ReadinessStatus
 from .capability_profile import CapabilityProfile
 
@@ -48,7 +49,6 @@ class CapabilityProfileExecutor(Protocol):
         self,
         capability: str,
         arguments: Mapping[str, Any],
-        readiness: ReadinessReport | None,
         provider_configured: bool,
         season_writable: bool,
         operator: str,
@@ -84,7 +84,6 @@ class ReadinessFirstExecutor:
         self,
         capability: str,
         arguments: Mapping[str, Any],
-        readiness: ReadinessReport | None = None,
         provider_configured: bool | None = None,
         season_writable: bool | None = None,
         operator: str | None = None,
@@ -100,9 +99,10 @@ class ReadinessFirstExecutor:
             )
 
         # 2. Readiness-first: check readiness if required
+        readiness: ReadinessReport | None = None
         if descriptor.requires_readiness:
-            if readiness is None:
-                readiness = self._readiness.check()
+            # Always the configured authoritative checker; callers cannot supply a report.
+            readiness = self._readiness.check()
             if readiness.status is not ReadinessStatus.READY:
                 return CapabilityInvocationResult(
                     capability=capability,
@@ -125,7 +125,8 @@ class ReadinessFirstExecutor:
 
         # 4. Writable season check
         if descriptor.requires_writable:
-            writable = season_writable if season_writable is not None else self._season_writable()
+            writable = season_writable if season_writable is not None else self._season_writable(
+                self._season_for(arguments))
             if not writable:
                 return CapabilityInvocationResult(
                     capability=capability,
@@ -145,7 +146,10 @@ class ReadinessFirstExecutor:
 
         # 6. Execute via ToolRegistry
         try:
-            result = self._tools.invoke(capability, **arguments)
+            if capability == Capability.MOVE_PREVIEW.value:
+                result = self._tools.invoke(capability, intent=self._move_intent(arguments))
+            else:
+                result = self._tools.invoke(capability, **arguments)
             return CapabilityInvocationResult(
                 capability=capability,
                 success=True,
@@ -169,13 +173,28 @@ class ReadinessFirstExecutor:
                 readiness=readiness,
             )
 
-    def _season_writable(self) -> bool:
-        # Check via capabilities() which reads the season lifecycle
+    def _season_for(self, arguments: Mapping[str, Any]) -> str:
+        season = arguments.get("season", self._season)
+        return season if isinstance(season, str) else self._season
+
+    @staticmethod
+    def _move_intent(arguments: Mapping[str, Any]) -> OperatorIntent:
+        """Build the structured intent preview_move requires (it takes an intent, not kwargs)."""
+        raw = {"request_id": "capability-preview", "gesture": "calendar_edit", **arguments}
+        return OperatorIntent.parse(raw)
+
+    def _season_writable(self, season: str) -> bool:
+        """Authoritative ``sealed`` flag from SeasonUseCases.summary(); fail closed on anything else."""
         try:
-            caps = self._tools.invoke("season_summary", season=self._season)
-            return caps.get("mode") == "writable"
+            summary = self._tools.invoke(Capability.SEASON_SUMMARY.value, season=season)
         except Exception:
             return False
+        if not isinstance(summary, Mapping):
+            return False
+        sealed = summary.get("sealed")
+        if not isinstance(sealed, bool):
+            return False
+        return not sealed
 
     def discover(self) -> dict[str, Any]:
         """Return the full capability discovery document."""
