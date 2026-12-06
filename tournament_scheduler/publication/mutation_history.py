@@ -67,6 +67,7 @@ _DECISION_ONLY_EVENTS = {
     "mark_export_fresh",
     "record_placement_infeasibility",
     "reconcile_calendar_bookings",
+    "registered_team_added",
     "refresh_calendar_evidence",
     "reject_booking_evidence",
     "release_calendar_booking",

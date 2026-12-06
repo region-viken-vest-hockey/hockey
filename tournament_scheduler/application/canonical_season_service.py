@@ -66,6 +66,7 @@ from .canonical_season import (
     placement_infeasibility as _placement_infeasibility,
     placements as _placements,
     publication as _publication,
+    registered_team_add as _registered_team_add,
     replacement as _replacement,
     replacement_search as _replacement_search,
     roster as _roster,
@@ -566,6 +567,9 @@ class CanonicalSeasonService:
         input_path: str | None = None,
     ) -> dict[str, Any]:
         return _team_rename.rename_teams(self, season=season, mappings=mappings, problem=problem, actor=actor, note=note, dry_run=dry_run, request_id=request_id, input_path=input_path)
+
+    def add_registered_team(self, *, season: str, **kwargs: Any) -> dict[str, Any]:
+        return _registered_team_add.add_registered_team(self, season=season, **kwargs)
 
     def apply_candidate(
         self,

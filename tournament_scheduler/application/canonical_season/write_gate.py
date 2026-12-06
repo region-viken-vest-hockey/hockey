@@ -25,7 +25,7 @@ GATED_WRITE_METHODS = frozenset(
         "reconcile_config", "mark_export_fresh", "add_request_constraint", "release_request_constraints",
         "allow_holiday_date", "disallow_holiday_dates", "add_banned_date", "release_banned_dates", "promote",
         "move_tournament", "swap_participants", "replace_participant", "remove_participant",
-        "release_participation_withdrawals", "apply_retire_team", "batch_maintenance", "rename_teams",
+        "release_participation_withdrawals", "apply_retire_team", "batch_maintenance", "rename_teams", "add_registered_team",
         "apply_candidate", "seal_published_season", "reopen_planning", "normalize_placements",
         "normalize_arena_identities", "reserve_guest_slot", "fill_guest_slot", "release_guest_slot",
         "release_change_protections", "reconcile_calendar_bookings", "confirm_calendar_booking",

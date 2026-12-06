@@ -70,6 +70,7 @@ def _cmd_season(args) -> int:
         _cmd_season_reopen_planning,
     )
     from .season_seal_command import _cmd_season_seal_published
+    from .season_registered_team_command import _cmd_season_add_registered_team
     from .baseline_command import _cmd_season_baseline
     from .repair_command import (
         _cmd_season_repair_options,
@@ -350,15 +351,6 @@ def _cmd_season(args) -> int:
         if args.season_command == "status":
             return _cmd_season_status(args)
 
-        if args.season_command == "approve":
-            return _cmd_season_approve(args)
-
-        if args.season_command == "unapprove":
-            return _cmd_season_unapprove(args)
-
-        if args.season_command == "banned-dates":
-            return _cmd_season_banned_dates(args)
-
         if args.season_command == "batch":
             return _cmd_season_batch(args)
 
@@ -387,6 +379,9 @@ def _cmd_season(args) -> int:
 
         if args.season_command == "reopen-planning":
             return _cmd_season_reopen_planning(args)
+
+        if args.season_command == "add-registered-team":
+            return _cmd_season_add_registered_team(args)
 
         if args.season_command == "seal-published":
             return _cmd_season_seal_published(args)
