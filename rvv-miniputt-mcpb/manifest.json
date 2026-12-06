@@ -77,7 +77,7 @@
   "license": "MIT",
   "compatibility": {
     "claude_desktop": ">=1.0.0",
-    "platforms": ["darwin", "win32", "linux"],
+    "platforms": ["linux"],
     "runtimes": {
       "python": ">=3.12"
     }

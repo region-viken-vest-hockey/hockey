@@ -40,18 +40,35 @@ def load_config() -> tuple[Path, str]:
     if not raw or not Path(raw).is_absolute():
         raise ValueError("an explicit absolute RVV_MINIPUTT_WORKSPACE is required")
     workspace = Path(raw).resolve(strict=True)
-    if not workspace.is_dir() or not (workspace / "season").is_dir():
-        raise ValueError("workspace must contain a season directory")
     if not SEASON_ID.fullmatch(season):
         raise ValueError("an explicit valid RVV_MINIPUTT_SEASON is required")
     # Configuration scopes the entire session, including read tools.
     SeasonInput(season=season)
+    workspace_paths(workspace, season)
     return workspace, season
 
 
-def make_registry(workspace: Path) -> ToolRegistry:
-    uses = SeasonUseCases(CanonicalSeasonService(root=workspace / "season"))
-    return ToolRegistry(uses, IceTimeEvidence(workspace / "ice_time", required=False))
+def workspace_paths(workspace: Path, season: str) -> tuple[Path, Path]:
+    """Fail closed before any canonical read/lock or source evidence access."""
+    if not workspace.is_absolute() or not workspace.is_dir():
+        raise ValueError("invalid workspace directory")
+    resolved = workspace.resolve(strict=True)
+    if resolved != workspace or not SEASON_ID.fullmatch(season):
+        raise ValueError("workspace configuration changed")
+    roots = [(workspace / "season").resolve(strict=True),
+             (workspace / "season" / season).resolve(strict=True),
+             (workspace / "ice_time").resolve(strict=True)]
+    if any(not path.is_dir() or not path.is_relative_to(resolved) for path in roots):
+        raise ValueError("workspace directories must remain inside the selected workspace")
+    return roots[0], roots[2]
+
+
+def make_registry(workspace: Path, season: str) -> ToolRegistry:
+    # Revalidate here, not only during configuration: construction must never
+    # touch paths that were redirected after load_config returned.
+    season_root, ice_root = workspace_paths(workspace, season)
+    uses = SeasonUseCases(CanonicalSeasonService(root=season_root))
+    return ToolRegistry(uses, IceTimeEvidence(ice_root, required=False))
 
 
 def tool_result(payload: dict, *, error: bool = False) -> dict:
@@ -71,10 +88,10 @@ def refused(code: str, message: str) -> dict:
 class Transport:
     """Session-scoped protocol adapter; only its registry can invoke application behavior."""
 
-    def __init__(self, registry: ToolRegistry, season: str) -> None:
+    def __init__(self, registry: ToolRegistry, season: str, workspace: Path) -> None:
         if set(registry.names()) != set(INPUTS):
             raise ValueError("unsupported registry surface")
-        self.registry, self.season = registry, season
+        self.registry, self.season, self.workspace = registry, season, workspace
         self.initialized = False
 
     def call_tool(self, params: dict) -> dict:
@@ -86,6 +103,10 @@ class Transport:
         arguments = params.get("arguments", {})
         if not isinstance(arguments, dict):
             return refused("bad_request", "arguments must be an object")
+        try:
+            workspace_paths(self.workspace, self.season)
+        except (OSError, ValueError, RuntimeError):
+            return refused("review_required", "workspace directories could not be verified")
         try:
             parsed = INPUTS[name].model_validate(arguments)
             values = parsed.model_dump()
@@ -173,7 +194,7 @@ def serve(transport: Transport, source: BinaryIO, output: TextIO) -> None:
 def main() -> int:
     try:
         workspace, season = load_config()
-        transport = Transport(make_registry(workspace), season)
+        transport = Transport(make_registry(workspace, season), season, workspace)
     except Exception:
         print("RVV MCP requires an explicit valid workspace and season configuration", file=sys.stderr)
         return 2

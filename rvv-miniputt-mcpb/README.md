@@ -16,11 +16,14 @@ No shell, arbitrary filesystem, network fetch, mutation, approval, publication
 or apply operation is exposed. A caller-supplied confirmation/digest cannot
 make apply reachable. No human-apply channel is implemented.
 
-Both `RVV_MINIPUTT_WORKSPACE` (absolute directory containing `season/`) and
+Both `RVV_MINIPUTT_WORKSPACE` (absolute directory containing `season/<season>/`
+and `ice_time/`) and
 `RVV_MINIPUTT_SEASON` are required. The manifest wires these from required
 `user_config.workspace` and `user_config.season`; there is no current-directory,
 repository, install-directory or default-season fallback. All calls are scoped
-to that configured season. Mutable data stays in the selected workspace.
+to that configured season. These directories must exist and resolve strictly
+inside the selected workspace; escaping symlinks are refused during startup,
+registry construction and before tool calls. Mutable data stays in the selected workspace.
 
 ## Generate disposable bundle input
 
@@ -59,6 +62,8 @@ isolation, unchanged canonical/history bytes and unreachable apply. In-process
 outbound socket connections are denied in the test subprocess.
 
 This proves only a hermetic staged-bundle protocol surface on the test machine.
+macOS/Windows are intentionally not declared in the manifest until verified;
+Claude Desktop remains the intended host and that verification is out of scope here.
 It does **not** prove a fresh-machine one-file install, offline uv resolution,
 macOS/Windows acceptance, bundle size/startup measurements, signing/notarization,
 MCP Apps UI or trusted human confirmation/apply. The `uv` manifest remains a

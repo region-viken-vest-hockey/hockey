@@ -11,12 +11,18 @@ from pathlib import Path
 
 import pytest
 
-from tests.local_api_support import SEASON, TID, make_workspace
+from tests.local_api_support import SEASON, TID, make_workspace as canonical_workspace
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "rvv-miniputt-mcpb"
 NAMES = {"season_summary", "tournament_inspection", "ice_time_sources", "move_preview"}
+
+
+def make_workspace(tmp_path):
+    workspace = canonical_workspace(tmp_path)
+    (workspace / "ice_time").mkdir(exist_ok=True)
+    return workspace
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +50,7 @@ def call(name, arguments=None):
     return request("tools/call", {"name": name, "arguments": arguments or {}})
 
 
-def exchange(staged, workspace, messages, *, config=True, season=SEASON):
+def exchange(staged, workspace, messages, *, config=True, season=SEASON, redirect_after=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "RVV_", "GH_", "GITHUB_"))}
     if config:
         env.update(RVV_MINIPUTT_WORKSPACE=str(workspace), RVV_MINIPUTT_SEASON=season)
@@ -56,8 +62,23 @@ def exchange(staged, workspace, messages, *, config=True, season=SEASON):
         f"sys.path.insert(0,{str(staged / 'src')!r}); "
         f"assert {str(ROOT)!r} not in sys.path; "
         "socket.socket.connect=lambda *a,**k: (_ for _ in ()).throw(AssertionError('network denied')); "
-        f"runpy.run_path({str(staged / 'src' / 'server.py')!r},run_name='__main__')"
     )
+    server = str(staged / "src" / "server.py")
+    if redirect_after:
+        # Swap a directory after an earlier check has succeeded, inside the real
+        # staged process. Only the test hook moves paths; production code is intact.
+        bootstrap += (
+            f"module=runpy.run_path({server!r},run_name='test_server'); "
+            f"original=module[{redirect_after!r}]; "
+            f"target=module['Path']({str(workspace / 'season')!r}); "
+            f"outside=module['Path']({str(workspace.parent / 'outside')!r}); "
+            "exec('def redirect(*args):\\n result=original(*args)\\n target.rename(outside)"
+            "\\n target.symlink_to(outside, target_is_directory=True)\\n return result'); "
+            f"module['main'].__globals__[{redirect_after!r}]=redirect; "
+            "raise SystemExit(module['main']())"
+        )
+    else:
+        bootstrap += f"runpy.run_path({server!r},run_name='__main__')"
     result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", bootstrap],
                             cwd=workspace.parent, env=env, text=True,
                             input="".join(json.dumps(m) + "\n" for m in messages),
@@ -92,6 +113,7 @@ def test_initialize_list_exact_schemas_and_launch_wiring(staged, tmp_path):
     assert set(move["required"]) == {"season", "tournament_id", "request_id", "expected_revision", "dimension", "value"}
     assert set(move["properties"]["dimension"]["enum"]) == {"date", "start_time", "arena", "host_club"}
     manifest = json.loads((staged / "manifest.json").read_text())
+    assert manifest["compatibility"]["platforms"] == ["linux"]
     config = manifest["server"]["mcp_config"]
     assert config["env"] == {"RVV_MINIPUTT_WORKSPACE": "${user_config.workspace}",
                               "RVV_MINIPUTT_SEASON": "${user_config.season}"}
@@ -165,8 +187,7 @@ def test_explicit_workspace_isolation_and_no_configuration_fallback(staged, tmp_
     (empty / "season").mkdir(parents=True)
     before = snapshot(populated)
     result, replies = exchange(staged, empty, [initialize(), call("season_summary", {"season": SEASON})])
-    assert result.returncode == 0, result.stderr
-    assert payload(replies[1])["error"]["code"] == "review_required"
+    assert result.returncode == 2 and replies == []
     _, replies = exchange(staged, populated, [initialize(), call("season_summary", {"season": "other"})])
     assert payload(replies[1])["error"]["code"] == "unsupported"
     for workspace, season in [(Path("relative"), SEASON), (populated, "../escape")]:
@@ -175,6 +196,43 @@ def test_explicit_workspace_isolation_and_no_configuration_fallback(staged, tmp_
     result, replies = exchange(staged, populated, [initialize()], config=False)
     assert result.returncode == 2 and replies == []
     assert snapshot(populated) == before
+
+
+@pytest.mark.parametrize("relative", ["season", "ice_time", f"season/{SEASON}"])
+def test_symlink_escape_refused_before_outside_reads_or_locks(staged, tmp_path, relative):
+    workspace = make_workspace(tmp_path)
+    outside = tmp_path / "outside"
+    target = workspace / relative
+    target.rename(outside)
+    (outside / "outside-marker").write_bytes(b"must not change")
+    target.symlink_to(outside, target_is_directory=True)
+    before = snapshot(outside)
+    entries = sorted(str(p.relative_to(outside)) for p in outside.rglob("*"))
+    result, replies = exchange(staged, workspace, [initialize(),
+        call("season_summary", {"season": SEASON}), call("ice_time_sources")])
+    assert result.returncode == 2 and replies == []
+    assert result.stderr.strip() == "RVV MCP requires an explicit valid workspace and season configuration"
+    assert len(result.stderr.strip()) <= 300
+    assert snapshot(outside) == before
+    # Include directories as well: no new lock/temp files OR directories.
+    assert sorted(str(p.relative_to(outside)) for p in outside.rglob("*")) == entries
+
+
+@pytest.mark.parametrize("hook", ["load_config", "make_registry"])
+def test_redirect_after_prior_validation_is_rechecked(staged, tmp_path, hook):
+    workspace = make_workspace(tmp_path)
+    before = snapshot(workspace / "season")
+    entries = sorted(str(p.relative_to(workspace / "season")) for p in (workspace / "season").rglob("*"))
+    result, replies = exchange(staged, workspace, [initialize(),
+        call("season_summary", {"season": SEASON})], redirect_after=hook)
+    if hook == "load_config":
+        assert result.returncode == 2 and replies == []
+    else:
+        assert result.returncode == 0, result.stderr
+        assert payload(replies[1])["error"]["code"] == "review_required"
+    outside = workspace.parent / "outside"
+    assert snapshot(outside) == before
+    assert sorted(str(p.relative_to(outside)) for p in outside.rglob("*")) == entries
 
 
 def test_protocol_errors_and_notifications_cannot_execute_tools(staged, tmp_path):
