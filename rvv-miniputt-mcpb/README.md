@@ -22,8 +22,19 @@ and `ice_time/`) and
 `user_config.workspace` and `user_config.season`; there is no current-directory,
 repository, install-directory or default-season fallback. All calls are scoped
 to that configured season. These directories must exist and resolve strictly
-inside the selected workspace; escaping symlinks are refused during startup,
-registry construction and before tool calls. Mutable data stays in the selected workspace.
+inside the selected workspace. Before registry construction and at the start of
+every tool call the adapter walks both trees with `lstat`, refusing any symlink
+at any depth, including the season lock, canonical/partition files and ice-time
+JSON files. Refusals use the stable `workspace_containment` code; no domain
+service is constructed when the initial tree check fails. Restart after fixing
+an initial containment refusal. Mutable data stays in the selected workspace.
+
+**Trusted workspace required:** the workspace must be a private directory owned
+by the user and not writable by other users or untrusted processes. The adapter
+rejects symlinks but does not defend against concurrent modification by a hostile
+local writer. There is a residual check/use (TOCTOU) window: canonical services
+open paths normally, not descriptor-relative. Do not use a shared/untrusted
+writable workspace; these checks are not a filesystem sandbox.
 
 ## Generate disposable bundle input
 

@@ -69,14 +69,25 @@ def exchange(staged, workspace, messages, *, config=True, season=SEASON, redirec
         # staged process. Only the test hook moves paths; production code is intact.
         bootstrap += (
             f"module=runpy.run_path({server!r},run_name='test_server'); "
-            f"original=module[{redirect_after!r}]; "
             f"target=module['Path']({str(workspace / 'season')!r}); "
             f"outside=module['Path']({str(workspace.parent / 'outside')!r}); "
-            "exec('def redirect(*args):\\n result=original(*args)\\n target.rename(outside)"
-            "\\n target.symlink_to(outside, target_is_directory=True)\\n return result'); "
-            f"module['main'].__globals__[{redirect_after!r}]=redirect; "
-            "raise SystemExit(module['main']())"
         )
+        if redirect_after == "initialize":
+            bootstrap += (
+                "original=module['Transport'].handle; "
+                "exec('def redirect(self,request):\\n result=original(self,request)"
+                "\\n if request.get(\"method\")==\"initialize\":\\n  target.rename(outside)"
+                "\\n  target.symlink_to(outside, target_is_directory=True)\\n return result'); "
+                "module['Transport'].handle=redirect; "
+            )
+        else:
+            bootstrap += (
+                f"original=module[{redirect_after!r}]; "
+                "exec('def redirect(*args):\\n result=original(*args)\\n target.rename(outside)"
+                "\\n target.symlink_to(outside, target_is_directory=True)\\n return result'); "
+                f"module['main'].__globals__[{redirect_after!r}]=redirect; "
+            )
+        bootstrap += "raise SystemExit(module['main']())"
     else:
         bootstrap += f"runpy.run_path({server!r},run_name='__main__')"
     result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", bootstrap],
@@ -218,18 +229,15 @@ def test_symlink_escape_refused_before_outside_reads_or_locks(staged, tmp_path, 
     assert sorted(str(p.relative_to(outside)) for p in outside.rglob("*")) == entries
 
 
-@pytest.mark.parametrize("hook", ["load_config", "make_registry"])
+@pytest.mark.parametrize("hook", ["load_config", "make_registry", "initialize"])
 def test_redirect_after_prior_validation_is_rechecked(staged, tmp_path, hook):
     workspace = make_workspace(tmp_path)
     before = snapshot(workspace / "season")
     entries = sorted(str(p.relative_to(workspace / "season")) for p in (workspace / "season").rglob("*"))
     result, replies = exchange(staged, workspace, [initialize(),
         call("season_summary", {"season": SEASON})], redirect_after=hook)
-    if hook == "load_config":
-        assert result.returncode == 2 and replies == []
-    else:
-        assert result.returncode == 0, result.stderr
-        assert payload(replies[1])["error"]["code"] == "review_required"
+    assert result.returncode == 0, result.stderr
+    assert payload(replies[1])["error"]["code"] == "workspace_containment"
     outside = workspace.parent / "outside"
     assert snapshot(outside) == before
     assert sorted(str(p.relative_to(outside)) for p in outside.rglob("*")) == entries
@@ -250,3 +258,35 @@ def test_protocol_errors_and_notifications_cannot_execute_tools(staged, tmp_path
     assert payload(replies[3])["error"]["code"] == "bad_request"
     assert payload(replies[4])["error"]["code"] == "bad_request"
     assert snapshot(workspace) == before
+
+
+@pytest.mark.parametrize("relative", [
+    f"season/{SEASON}/schedule.json", f"season/{SEASON}/decisions.json",
+    f"season/.{SEASON}.lock", f"season/{SEASON}/decisions/history.json",
+    f"season/{SEASON}/decisions", "ice_time/manual.json",
+])
+def test_entry_symlinks_refused_with_specific_code_and_no_outside_writes(staged, tmp_path, relative):
+    workspace = make_workspace(tmp_path)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    target = workspace / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    marker = outside / "marker"
+    if target.exists():
+        target.rename(marker)
+    elif relative.endswith("/decisions"):
+        marker.mkdir()
+    else:
+        marker.write_bytes(b"outside bytes must remain unchanged")
+    target.symlink_to(marker, target_is_directory=marker.is_dir())
+    before = snapshot(outside)
+    entries = sorted(str(p.relative_to(outside)) for p in outside.rglob("*"))
+    result, replies = exchange(staged, workspace, [initialize(),
+        call("season_summary", {"season": SEASON}), call("ice_time_sources")])
+    assert result.returncode == 0, result.stderr
+    assert len(replies) == 3
+    for reply in replies[1:]:
+        assert payload(reply)["error"]["code"] == "workspace_containment"
+        assert str(outside) not in reply["result"]["content"][0]["text"]
+    assert snapshot(outside) == before
+    assert sorted(str(p.relative_to(outside)) for p in outside.rglob("*")) == entries

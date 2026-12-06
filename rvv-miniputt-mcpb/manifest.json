@@ -86,7 +86,7 @@
     "workspace": {
       "type": "directory",
       "title": "Workspace Directory",
-      "description": "Explicit workspace directory containing season/ and ice_time/ subdirectories. Required — no fallback to cwd or repository root.",
+      "description": "Explicit workspace directory containing season/<season>/ and ice_time/. Must be a private directory owned by the user and not writable by other users or untrusted processes. The adapter rejects symlinks but does not defend against concurrent modification by a hostile local writer. Required — no fallback to cwd or repository root.",
       "required": true
     },
     "season": {

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import sys
 from pathlib import Path
 from typing import Any, BinaryIO, TextIO
@@ -63,10 +64,36 @@ def workspace_paths(workspace: Path, season: str) -> tuple[Path, Path]:
     return roots[0], roots[2]
 
 
+class WorkspaceContainment(ValueError):
+    """Stable adapter refusal, independent of canonical application errors."""
+
+
+def confined_tree(root: Path, workspace: Path) -> None:
+    """Inspect entries without following symlinks; assumes a trusted local writer."""
+    pending = [root]
+    while pending:
+        path = pending.pop()
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode) or not path.resolve(strict=True).is_relative_to(workspace):
+            raise WorkspaceContainment("workspace containment could not be verified")
+        if stat.S_ISDIR(mode):
+            pending.extend(path.iterdir())
+
+
+def checked_paths(workspace: Path, season: str) -> tuple[Path, Path]:
+    try:
+        roots = workspace_paths(workspace, season)
+        # The full season root includes .<season>.lock and partition directories.
+        confined_tree(workspace / "season", workspace)
+        confined_tree(workspace / "ice_time", workspace)
+        return roots
+    except (OSError, ValueError, RuntimeError):
+        raise WorkspaceContainment("workspace containment could not be verified") from None
+
+
 def make_registry(workspace: Path, season: str) -> ToolRegistry:
-    # Revalidate here, not only during configuration: construction must never
-    # touch paths that were redirected after load_config returned.
-    season_root, ice_root = workspace_paths(workspace, season)
+    # Canonical services must not be constructed before adapter containment checks.
+    season_root, ice_root = checked_paths(workspace, season)
     uses = SeasonUseCases(CanonicalSeasonService(root=season_root))
     return ToolRegistry(uses, IceTimeEvidence(ice_root, required=False))
 
@@ -88,13 +115,19 @@ def refused(code: str, message: str) -> dict:
 class Transport:
     """Session-scoped protocol adapter; only its registry can invoke application behavior."""
 
-    def __init__(self, registry: ToolRegistry, season: str, workspace: Path) -> None:
-        if set(registry.names()) != set(INPUTS):
+    def __init__(self, registry: ToolRegistry | None, season: str, workspace: Path) -> None:
+        if registry is not None and set(registry.names()) != set(INPUTS):
             raise ValueError("unsupported registry surface")
         self.registry, self.season, self.workspace = registry, season, workspace
         self.initialized = False
 
     def call_tool(self, params: dict) -> dict:
+        try:
+            checked_paths(self.workspace, self.season)
+            if self.registry is None:
+                raise WorkspaceContainment("restart required after containment refusal")
+        except WorkspaceContainment:
+            return refused("workspace_containment", "workspace containment could not be verified")
         if set(params) - {"name", "arguments", "_meta"}:
             return refused("bad_request", "unsupported tools/call fields")
         name = params.get("name")
@@ -103,10 +136,6 @@ class Transport:
         arguments = params.get("arguments", {})
         if not isinstance(arguments, dict):
             return refused("bad_request", "arguments must be an object")
-        try:
-            workspace_paths(self.workspace, self.season)
-        except (OSError, ValueError, RuntimeError):
-            return refused("review_required", "workspace directories could not be verified")
         try:
             parsed = INPUTS[name].model_validate(arguments)
             values = parsed.model_dump()
@@ -161,7 +190,7 @@ class Transport:
                  "inputSchema": INPUTS[name].model_json_schema(),
                  "annotations": {"readOnlyHint": True, "destructiveHint": False,
                                  "idempotentHint": True, "openWorldHint": False}}
-                for name in self.registry.names()]}
+                for name in INPUTS]}
         elif method == "tools/call":
             result = self.call_tool(params)
         else:
@@ -194,7 +223,12 @@ def serve(transport: Transport, source: BinaryIO, output: TextIO) -> None:
 def main() -> int:
     try:
         workspace, season = load_config()
-        transport = Transport(make_registry(workspace, season), season, workspace)
+        try:
+            registry = make_registry(workspace, season)
+        except WorkspaceContainment:
+            # Keep protocol refusal observable without constructing domain services.
+            registry = None
+        transport = Transport(registry, season, workspace)
     except Exception:
         print("RVV MCP requires an explicit valid workspace and season configuration", file=sys.stderr)
         return 2
