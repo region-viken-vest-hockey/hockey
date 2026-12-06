@@ -3,8 +3,8 @@
   "name": "rvv-miniputt",
   "display_name": "RVV Miniputt Tournament Scheduler",
   "version": "2.0.0",
-  "description": "MCP server for the RVV Miniputt tournament scheduler pipeline. Exposes CLI commands for scheduling, scraping, and managing miniputt tournaments.",
-  "long_description": "This MCP bundle exposes the RVV Miniputt tournament scheduler as a stdio MCP server for Claude Desktop. It provides tools for checking pipeline status, scraping calendar sources, running the full scheduling pipeline, managing tournaments and seasons, and accessing operator AI workflows. The RVV Miniputt system is used by the Norwegian Bandy Federation (RVV) for scheduling miniputt tournaments across clubs and age groups.",
+  "description": "MCP server for the RVV Miniputt tournament scheduler. Exposes strict typed inspect/preview capabilities over canonical season state.",
+  "long_description": "This MCP bundle exposes the RVV Miniputt tournament scheduler as a stdio MCP server for Claude Desktop. It provides four typed capabilities: season_summary, tournament_inspection, ice_time_sources, and move_preview. All operations are read-only or preview (dry-run); no mutation, approval, publication, or arbitrary filesystem/network access is exposed. Configuration is via explicit RVV_MINIPUTT_WORKSPACE and RVV_MINIPUTT_SEASON environment variables.",
   "author": {
     "name": "RVV Miniputt Developers",
     "email": "rvv-miniputt@example.com",
@@ -45,37 +45,30 @@
     "entry_point": "src/server.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--project", "${__dirname}", "python", "src/server.py"]
+      "args": ["run", "--project", "${__dirname}", "python", "${__dirname}/src/server.py"],
+      "env": {
+        "RVV_MINIPUTT_WORKSPACE": "${user_config.workspace}",
+        "RVV_MINIPUTT_SEASON": "${user_config.season}"
+      }
     }
   },
   "tools": [
-    { "name": "version", "description": "Get the RVV Miniputt version and distribution info." },
-    { "name": "capabilities", "description": "Get the machine-readable capability report (supported commands, schemas, protocol versions)." },
-    { "name": "status", "description": "Show checkpoint and log status for the pipeline." },
-    { "name": "sources", "description": "Show the health/status of configured calendar sources." },
-    { "name": "registered_teams", "description": "List registered teams for a season." },
-    { "name": "activities", "description": "Show activities for a season." },
-    { "name": "logs", "description": "Show structured pipeline run logs." },
-    { "name": "tournament", "description": "Get information about a specific tournament." },
-    { "name": "season", "description": "Get information about a canonical season." },
-    { "name": "run_pipeline", "description": "Run the full pipeline: stages 1→4 + HTML views." },
-    { "name": "scrape", "description": "Scrape calendar sources (requires Playwright browsers)." },
-    { "name": "operator_run", "description": "Run the AI operator to execute a goal-oriented pipeline run." },
-    { "name": "operator_questions", "description": "Get questions from the operator for human input." },
-    { "name": "operator_answer", "description": "Provide an answer to an operator question." },
-    { "name": "operator_promote", "description": "Promote operator candidate to baseline." },
-    { "name": "operator_health", "description": "Check operator health status." },
-    { "name": "cancel", "description": "Cancel a tournament and suggest/reschedule makeup dates." },
-    { "name": "replan", "description": "Replan a season with new constraints." },
-    { "name": "adjust", "description": "Adjust a tournament schedule (move, swap, etc.)." },
-    { "name": "plan_verify", "description": "Verify a Stage 3 candidate plan." },
-    { "name": "candidates", "description": "List available candidate plans." },
-    { "name": "critic", "description": "Run critic review on a candidate." },
-    { "name": "auto_adjust", "description": "Run auto-adjustment on a candidate." },
-    { "name": "verdict", "description": "Get verdict on a candidate." },
-    { "name": "export_parity", "description": "Check export parity between formats." },
-    { "name": "season_export", "description": "Export a season to various formats." },
-    { "name": "list_commands", "description": "List all available CLI commands." }
+    {
+      "name": "season_summary",
+      "description": "Get a summary of the canonical season including revision, fingerprint, lifecycle state, and tournament list."
+    },
+    {
+      "name": "tournament_inspection",
+      "description": "Get detailed information about a specific tournament in the canonical season."
+    },
+    {
+      "name": "ice_time_sources",
+      "description": "List configured ice-time evidence sources with their status, revision, mode, venue, and completeness."
+    },
+    {
+      "name": "move_preview",
+      "description": "Preview a tournament move (date, start_time, arena, or host_club) as a structured dry-run. Returns change table, verdict, and blockers. Never writes to canonical state."
+    }
   ],
   "tools_generated": false,
   "prompts": [],
@@ -90,18 +83,17 @@
     }
   },
   "user_config": {
-    "data_dir": {
+    "workspace": {
       "type": "directory",
-      "title": "Data Directory",
-      "description": "Directory for RVV Miniputt mutable data (canonical season state, exports, pipeline work directory). Defaults to ~/.local/share/rvv-miniputt on Linux/macOS or %LOCALAPPDATA%\\RVV Miniputt\\data on Windows.",
-      "required": false,
-      "default": "${HOME}/.local/share/rvv-miniputt"
+      "title": "Workspace Directory",
+      "description": "Explicit workspace directory containing season/ and ice_time/ subdirectories. Required — no fallback to cwd or repository root.",
+      "required": true
     },
-    "config_file": {
-      "type": "file",
-      "title": "Configuration File",
-      "description": "Optional path to a custom configuration file for the scheduler.",
-      "required": false
+    "season": {
+      "type": "string",
+      "title": "Season ID",
+      "description": "Explicit season ID (e.g., 2024-2025). Required — no fallback.",
+      "required": true
     }
   }
 }
