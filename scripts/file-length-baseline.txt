@@ -117,7 +117,6 @@ tournament_scheduler/application/canonical_season/history.py	430
 tournament_scheduler/application/canonical_season/ice_time.py	386
 tournament_scheduler/application/canonical_season/inspection.py	442
 tournament_scheduler/application/canonical_season/normalization.py	387
-tournament_scheduler/application/canonical_season/placements.py	350
 tournament_scheduler/application/canonical_season/replacement.py	642
 tournament_scheduler/application/canonical_season/retirement.py	1033
 tournament_scheduler/application/canonical_season/roster.py	454

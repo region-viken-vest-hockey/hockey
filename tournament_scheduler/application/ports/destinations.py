@@ -3,13 +3,14 @@ from typing import runtime_checkable
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Protocol
+from typing import Any, Protocol
 
 from .common import PortCapabilities, PortError, PortErrorCode
 
 
 class DestinationKind(str, Enum):
     LOCAL_DIRECTORY = "local"
+    LOCAL = "local"  # alias for backward compatibility
     GITHUB_PAGES = "github_pages"
     WORDPRESS = "wordpress"
 
@@ -20,7 +21,7 @@ class WriteArtifact:
     media_type: str
     sha256: str
     size_bytes: int
-    content: str
+    content: bytes
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,10 @@ class WriteResult:
 @runtime_checkable
 class DestinationAdapter(Protocol):
     def capabilities(self) -> PortCapabilities: ...
-    def write(self, artifacts: tuple[WriteArtifact, ...], *, destination: DestinationKind, target: str) -> WriteResult: ...
+    def write(
+        self, artifacts: tuple[WriteArtifact, ...], *, destination: DestinationKind,
+        target: str, options: Any = None,
+    ) -> WriteResult: ...
 
 
 LOCAL_FEATURES = frozenset({"local_write", "dry_run", "parity_check"})

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from frozenset import frozenset
+
 from tournament_scheduler.application.ports.common import PortCapabilities
 
 XLSX_FEATURES = frozenset({"xlsx_export", "dry_run", "parity_check"})

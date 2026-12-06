@@ -109,7 +109,8 @@ jobs:
         with:
           fetch-depth: 1
 
-      - uses: actions/setup-python@v5
+      - id: setup-python
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -162,6 +163,12 @@ jobs:
 
       - name: Run fast test suite without coverage
         run: scripts/check quick
+
+      - name: Required delivered-bundle Chromium security tests
+        run: >-
+          ${{ steps.setup-python.outputs.python-path }}
+          -m pytest -q -m integration
+          tests/test_local_bundle_browser.py tests/test_bundle_offline_browser.py
 
       - name: Upload coverage/debug artifacts on failure
         if: failure()
@@ -269,6 +276,32 @@ jobs:
           name: cli-smoke-artifacts
           path: cli-smoke-tmp/
           if-no-files-found: ignore
+
+  portability:
+    name: Git-free portability acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            pyproject.toml
+
+      - name: Install locked Python dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade "pip<26"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps -e .
+
+      - name: Run Git-free portability acceptance
+        run: scripts/check portability
 
   architecture-docs:
     name: Semantic architecture links and Mermaid render

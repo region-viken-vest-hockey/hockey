@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import sys
+from pathlib import Path
 
 from rich.console import Console
 
@@ -15,10 +17,45 @@ def _cmd_season_export(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season export`` — regenerate Stage 4 exports from canonical season state."""
     import json as _json
 
+    bundle_outputs = bool(getattr(args, "bundle_dir", None) or getattr(args, "bundle_zip", None))
+    bundle_options = bool(getattr(args, "bundle_locale", None) or getattr(args, "allow_finding", None))
+    recover = getattr(args, "bundle_recover", None)
+    conflict = None
+    if not recover and not args.season:
+        conflict = "--season is required for export"
+    elif recover and args.season:
+        conflict = "--bundle-recover is destination-scoped; --season cannot be honored"
+    elif recover and (bundle_outputs or bundle_options or getattr(args, "presentation_only", False)):
+        conflict = "--bundle-recover cannot be combined with other bundle or export options"
+    elif getattr(args, "presentation_only", False) and (bundle_outputs or bundle_options):
+        conflict = "--presentation-only cannot be combined with --bundle-* options"
+    elif bundle_options and not bundle_outputs:
+        conflict = "--bundle-locale/--allow-finding need --bundle-dir and/or --bundle-zip"
+    if (recover or bundle_outputs) and getattr(args, "explicit_export_options", ()):
+        conflict = "--bundle-recover/--bundle-* cannot honor explicit --work-dir/--export-dir/--flat"
+    if conflict:
+        print(conflict, file=sys.stderr)
+        return 2
+    if recover:
+        from ..application.destinations.bundle_install import RecoveryRequired, recover as _recover
+
+        try:
+            result = _recover(recover, canonical_root=Path(args.root))
+            print(_json.dumps(result, indent=2, sort_keys=True))
+            return 1 if result["leftovers"] else 0
+        except (RecoveryRequired, OSError, ValueError) as exc:
+            print(_json.dumps({"action": "recovery_required", "reason": str(exc)}, indent=2))
+            return 1
+
     if getattr(args, "presentation_only", False):
         from .season_presentation_export import cmd_season_presentation_export
 
         return cmd_season_presentation_export(args)
+
+    if getattr(args, "bundle_dir", None) or getattr(args, "bundle_zip", None):
+        from .season_export_bundle import cmd_season_export_bundle
+
+        return cmd_season_export_bundle(args)
 
     result = run_canonical_season_export(args)
     stale_export = bool(result["stale_export"])
@@ -35,8 +72,7 @@ def _cmd_season_export(args: argparse.Namespace) -> int:
             )
         else:
             _console.print(
-                f"[green]✓[/green] Exported canonical season {args.season} "
-                f"revision {result.get('canonical_revision')}"
+                f"[green]✓[/green] Exported canonical season {args.season} revision {result.get('canonical_revision')}"
             )
         for label, path in result.get("output_files", {}).items():
             _console.print(f"  {label}: {path}")
@@ -95,6 +131,7 @@ def _cmd_season_status(args: argparse.Namespace) -> int:
 
     if args.json:
         import json as _json
+
         print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         _console.print(f"[bold]Canonical Season State: {args.season}[/bold]")

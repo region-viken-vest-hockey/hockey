@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import tempfile
@@ -20,6 +19,7 @@ from tournament_scheduler.application.ports.ice_time import (
 )
 
 from .snapshot import IceTimeSnapshot, SnapshotSource
+from ..local_store_locking import acquire_fd, release_fd
 
 FEATURES = frozenset({"allocations", "manual", "offline"})
 SCHEMA_VERSION = 1
@@ -110,12 +110,25 @@ class ManualSnapshotStore:
         """Atomically replace; the diff tells callers which previews to invalidate.
 
         Booked/approved events are never touched here: this only swaps evidence.
+
+        The 30s lock timeout is intentional: it bounds how long one writer can
+        block another instead of letting a hung or crashed process freeze the
+        whole source indefinitely. The fd-based lease is dropped by the kernel
+        when its process dies, so a stale lock cannot outlive its owner; the
+        timeout only bounds the wait while a writer is alive but stuck. A
+        caller that polls with timeout=0 is refused immediately rather than
+        waiting out the full bound, which keeps interactive operator flows
+        responsive instead of hanging.
         """
         path = self._path(snapshot.source.source_id)
         self._root.mkdir(parents=True, exist_ok=True)
-        with open(self._root / f".{path.stem}.lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)  # serialize writers across processes
+        fd = acquire_fd(self._root / f".{path.stem}.lock", timeout=30.0)
+        if fd is None:
+            raise PortError(PortErrorCode.UNAVAILABLE, "Manual source writer is busy")
+        try:
             return self._replace_locked(path, snapshot, expected_revision)
+        finally:
+            release_fd(fd)
 
     def _replace_locked(self, path: Path, snapshot: IceTimeSnapshot, expected_revision: str | None) -> SnapshotDiff:
         old = self.load(snapshot.source.source_id) if path.exists() else None
