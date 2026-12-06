@@ -119,7 +119,7 @@ class ExportOrchestrator:
         # Build result
         result = ExportResult(request_id=request.request_id, bundle=bundle, manifest=manifest)
         result.destination_results = destination_results
-        result.success = True
+        result.success = all(not delivery.failed_artifacts for delivery in destination_results.values())
         return result
 
     def export(
@@ -183,7 +183,7 @@ class ExportOrchestrator:
             
             result = ExportResult(request_id=request.request_id, bundle=bundle, manifest=manifest)
             result.destination_results = destination_results
-            result.success = True
+            result.success = all(not delivery.failed_artifacts for delivery in destination_results.values())
             results[dest_kind.value] = result
         
         return results
