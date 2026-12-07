@@ -29,7 +29,8 @@ def test_bootstrap_script_is_valid_shell_and_pins_ci_python():
     assert 'uv/$UV_VERSION/install.sh' in text
     assert 'venv --seed --python "$PYTHON_VERSION"' in text
     assert 'INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT:-1}' in text
-    assert '"$ROOT_DIR/scripts/check" dependency-lock lint quick' in text
+    assert '"$ROOT_DIR/scripts/check" dependency-lock lint quick secret-scan' in text
+    assert "mise install gitleaks" in text
 
 
 def test_dependency_lock_uses_selected_repository_python():

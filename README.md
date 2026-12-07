@@ -133,16 +133,16 @@ For a new machine or fresh checkout, the normal setup path is one command:
 make bootstrap
 ```
 
-`make bootstrap` is a thin Makefile adapter over `scripts/bootstrap`. The bootstrap script installs a pinned repo-local `uv` when needed, provisions Python 3.12 to match CI, creates/recreates `./venv` with that interpreter, installs the locked project dependencies, installs Playwright Chromium, and runs dependency-lock/lint/quick verification. It does not depend on whatever `python3` version the operating system happens to provide.
+`make bootstrap` is a thin Makefile adapter that runs `scripts/bootstrap` through `mise run`, so it needs [mise](https://mise.jdx.dev); `scripts/bootstrap` also works directly without mise when `gitleaks` or Docker is already available. The bootstrap script installs a pinned repo-local `uv` when needed, provisions Python 3.12 to match CI, creates/recreates `./venv` with that interpreter, installs the locked project dependencies, installs Playwright Chromium, provisions the mise-pinned `gitleaks` (Docker is the fallback) and runs dependency-lock/lint/quick/secret-scan verification. It does not depend on whatever `python3` version the operating system happens to provide.
 
 After bootstrap:
 
 ```bash
-make check            # quick/PR tier: fast, hermetic unit/component tests
+make check            # full PR tier: lock, lint, file length, quick tests, CLI contracts, rules report and secret scan
 scripts/check full    # comprehensive hermetic lane: quick + slow + integration
 ```
 
-Use `make install` only when you already have a suitable Python environment and want to reinstall project dependencies. `scripts/bootstrap` is also available directly as the underlying setup entrypoint.
+`make install` is broader than a dependency reinstall: it also runs `mise install` for the pinned tools (node, gitleaks, the pi agent, rtk) and installs the Orca skills and pi extensions. Use `make sync` to reinstall only the Python dependencies.
 
 `scripts/check` is the canonical verification entrypoint. The default/quick
 tier deliberately excludes `slow` and `integration` tests for fast feedback.
