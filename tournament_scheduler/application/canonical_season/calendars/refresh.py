@@ -209,7 +209,7 @@ def refresh_calendars(
         "source_policy_fingerprint": promoted_policy_fingerprint,
         "prior_calendar_evidence": copy.deepcopy(current_evidence),
     }
-    snapshot_ref, snapshot_bytes = calendar_snapshot_content(previous_snapshot)
+    snapshot_ref, snapshot_files = calendar_snapshot_content(previous_snapshot)
 
     evidence_record = {
         "schema_version": 1,
@@ -376,7 +376,7 @@ def refresh_calendars(
     )
     committed = service._commit(
         snapshot.with_schedule(schedule).with_decisions(decisions),
-        extra_evidence={snapshot_ref["path"]: snapshot_bytes},
+        extra_evidence=snapshot_files,
     )
     findings_after = list_findings(season, root=service.store.root)
     result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
