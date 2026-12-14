@@ -62914,6 +62914,41 @@
       "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclas",
+      "at": "2026-12-14T12:02:10.587310+00:00",
+      "details": {
+        "capacity_fingerprints": [
+          "14f84d188d69c92d440ee279a7fdc40d518f845a4f12055b87d86a72733201cb",
+          "5e647f3c4a42c8de61588bc0a96dd5658ab2e7ee866331e3124458d8d2069b46",
+          "84d93cb911ab43e3a85cb174d10f162246f32ff5776207119e3bcd4ca48d0161",
+          "886decd7db642a571b6d47dc4d27dd6aade820bd709f6617360bc63b16ef1489",
+          "8ce25edd55e53dafbe9c5af41283e252dba793d07cee9ef6fe57ca3f0a619981",
+          "a9e3379a930d89a3929fe3e3e7e2525cdb9d269f3654deb511d586ef0a33b0ec",
+          "d27a5127e7b4f7dafb39fa61c81b15ebb76245231b3028795655a136b4f41956",
+          "df57b61b115453521d5d78c4eb1f99dad1459ee93754d8017d548d3d46f296f5",
+          "f382a3b453d5f307be17d5a02f32774a6a1ff1d5757af5696a7bc0b8102b6e3d"
+        ],
+        "obligation_ids": [
+          "unplaced_placement:U12:2026-10-17:1",
+          "unplaced_placement:U11:2026-11-07:1",
+          "unplaced_placement:U9:2026-11-28:1",
+          "unplaced_placement:U11:2026-12-06:1",
+          "unplaced_placement:U11:2027-02-20:1",
+          "unplaced_placement:U12:2027-03-14:1",
+          "unplaced_placement:U12:2026-12-27:1",
+          "unplaced_placement:U10:2026-12-27:1",
+          "unplaced_placement:U10:2026-12-26:1"
+        ],
+        "search_capability_fingerprint": "f94bcc6d09e381c6"
+      },
+      "event": "record_placement_infeasibility",
+      "note": "Jar unplaced obligations: bounded search found zero feasible candidates (external calendar conflicts); recorded so they stop blocking the audit",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }

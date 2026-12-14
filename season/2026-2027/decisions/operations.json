@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+  "canonical_state_revision": "d186e7636628d9000e956855a6430dd818f824fcc911bc617f081dbb8c60a3db",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -200152,5 +200152,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-14T09:41:53.382319+00:00"
+  "updated_at": "2026-12-14T12:02:10.587310+00:00"
 }
