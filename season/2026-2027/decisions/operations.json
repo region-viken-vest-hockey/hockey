@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "a36e8709171963145af38271333a96b879e99be7a34729de407f653fd47492d9",
+  "canonical_state_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -1754,16 +1754,12 @@
     }
   },
   "export_state": {
-    "calendar_fingerprint": "83206b678202939a802d0a1fbc42fb2c4215bb43cac55a521b7b38a420a501cd",
-    "export_dir": "export/2026-11-01T0949",
-    "fresh_at": "2026-11-01T09:49:37.894839+00:00",
-    "fresh_by": "niclasl",
-    "fresh_canonical_revision": "ca86a104b8677d3e880f292d2fda7c97e5c33e55c3b1e004bf1d69ae498485d9",
+    "calendar_fingerprint": "624ebd8acee9c0988466aec504821ecaa4d77e30e38821fc9c9166dec3f551f1",
     "requires_fresh_audit": true,
-    "requires_fresh_export": false,
-    "stale_at": "2026-10-30T10:03:56.761072+00:00",
+    "requires_fresh_export": true,
+    "stale_at": "2026-12-14T09:41:53.382319+00:00",
     "stale_reason": "calendar_evidence_refreshed",
-    "status": "fresh"
+    "status": "stale"
   },
   "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
   "schema_version": 1,
@@ -200156,5 +200152,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-11-01T09:53:56.984222+00:00"
+  "updated_at": "2026-12-14T09:41:53.382319+00:00"
 }

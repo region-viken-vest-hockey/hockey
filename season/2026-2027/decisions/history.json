@@ -62875,6 +62875,45 @@
       "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "Niclas Lindgren",
+      "at": "2026-12-14T09:41:53.382319+00:00",
+      "details": {
+        "blocked_sources": [],
+        "calendar_fingerprint": "624ebd8acee9c0988466aec504821ecaa4d77e30e38821fc9c9166dec3f551f1",
+        "planned_tournament_reconciliation": {
+          "Kongsberg": {
+            "count": 8,
+            "requires_review_count": 8
+          },
+          "Ringerike": {
+            "count": 22,
+            "requires_review_count": 0
+          }
+        },
+        "previous_calendar_fingerprint": "83206b678202939a802d0a1fbc42fb2c4215bb43cac55a521b7b38a420a501cd",
+        "previous_snapshot": {
+          "calendar_fingerprint": "83206b678202939a802d0a1fbc42fb2c4215bb43cac55a521b7b38a420a501cd",
+          "captured_at": "2026-12-14T09:41:53.382319+00:00",
+          "had_prior_calendar_evidence": true,
+          "had_prior_source_policy": true,
+          "path": "evidence/calendar/f4968fa2a5227b20ae45fcaa31441a5d8015f63952ae776ad0c0e37d9e5212eb.json",
+          "sha256": "f4968fa2a5227b20ae45fcaa31441a5d8015f63952ae776ad0c0e37d9e5212eb",
+          "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
+        },
+        "source_count": 9,
+        "source_policy_changes": [],
+        "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
+        "stage2_fingerprint": "22bf7cfa345057cabd0578512a1b8b33b01a8444a5ea00d67b24702ee8737b65",
+        "target_club": null
+      },
+      "event": "refresh_calendar_evidence",
+      "note": "Routine calendar evidence refresh before team replacements",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }
