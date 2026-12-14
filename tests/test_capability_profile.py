@@ -11,6 +11,7 @@ Covers:
 from __future__ import annotations
 
 import pytest
+from dataclasses import replace
 
 from tournament_scheduler.local_api.capability_profile import (
     READ_ONLY_PROFILE,
@@ -369,6 +370,96 @@ class TestSeasonSealedReadOnly:
                 args["tournament_id"] = "u10-a-20260912"
             result = runner.execute(name, args)  # noqa: S608 (not SQL)
             assert result.success is True, f"{name}: {result.detail}"
+
+
+class TestCallerFactsCannotRelaxAuthority:
+    """execute() takes no caller-supplied provider/writable/operator facts: the authority decides."""
+
+    @staticmethod
+    def _move_args(app):
+        return {
+            "season": SEASON,
+            "tournament_id": "u10-a-20260912",
+            "dimension": "date",
+            "value": "2026-09-13",
+            "expected_revision": app.operate.uses.revision(SEASON),
+            "timezone": "Europe/Oslo",
+        }
+
+    @staticmethod
+    def _spy(app):
+        calls: list[str] = []
+        real = app.operate.tools.invoke
+
+        def spy(name, **kwargs):
+            calls.append(name)
+            return real(name, **kwargs)
+
+        app.operate.tools.invoke = spy  # type: ignore[method-assign]
+        return calls
+
+    def _runner(self, app, **kw):
+        return create_readiness_first_executor(
+            tool_registry=app.operate.tools,
+            readiness_check=app.operate.readiness,
+            season=SEASON,
+            operator="op",
+            provider_configured=kw.get("provider_configured", True),
+        )
+
+    def test_sealed_season_ignores_caller_writable_true(self, tmp_path, monkeypatch):
+        app, service = make_app(make_workspace(tmp_path))
+        monkeypatch.setattr(service, "season_lifecycle_report",
+                            lambda s: {"state": "published_sealed", "sealed": True, "reconciliation": {"ok": True}})
+        args = self._move_args(app)
+        calls = self._spy(app)
+        runner = self._runner(app)
+        with pytest.raises(TypeError):
+            runner.execute(Capability.MOVE_PREVIEW.value, args, season_writable=True)  # type: ignore[call-arg]
+        result = runner.execute(Capability.MOVE_PREVIEW.value, args)
+        assert result.error is UnsupportedReason.SEASON_SEALED
+        assert Capability.MOVE_PREVIEW.value not in calls
+
+    def test_writable_season_ignores_caller_writable_false(self, tmp_path):
+        # Chosen rule: caller facts are not accepted at all (parameter removed), so a
+        # caller-supplied False is rejected as a TypeError rather than silently narrowing.
+        app, _ = make_app(make_workspace(tmp_path))
+        args = self._move_args(app)
+        runner = self._runner(app)
+        with pytest.raises(TypeError):
+            runner.execute(Capability.MOVE_PREVIEW.value, args, season_writable=False)  # type: ignore[call-arg]
+        result = runner.execute(Capability.MOVE_PREVIEW.value, args)
+        assert result.success is True, result.detail
+
+    def test_provider_override_cannot_relax_missing_provider(self, tmp_path):
+        app, _ = make_app(make_workspace(tmp_path))
+        profile = replace(
+            READ_ONLY_PROFILE,
+            capabilities=tuple(
+                replace(c, requires_provider=True) if c.name == Capability.SEASON_SUMMARY.value else c
+                for c in READ_ONLY_PROFILE.capabilities
+            ),
+        )
+        calls = self._spy(app)
+        runner = ReadinessFirstExecutor(
+            profile=profile,
+            tool_registry=app.operate.tools,
+            readiness_check=app.operate.readiness,
+            season=SEASON,
+            operator="op",
+            provider_configured=False,
+        )
+        with pytest.raises(TypeError):
+            runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON}, provider_configured=True)  # type: ignore[call-arg]
+        result = runner.execute(Capability.SEASON_SUMMARY.value, {"season": SEASON})
+        assert result.error is UnsupportedReason.PROVIDER_NOT_CONFIGURED
+        assert calls == []
+
+    def test_operator_override_not_accepted(self, tmp_path):
+        app, _ = make_app(make_workspace(tmp_path))
+        runner = self._runner(app)
+        with pytest.raises(TypeError):
+            runner.execute(Capability.MOVE_PREVIEW.value, self._move_args(app), operator="other")  # type: ignore[call-arg]
 
 
 class TestMappingParity:

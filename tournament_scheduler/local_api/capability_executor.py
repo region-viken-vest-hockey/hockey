@@ -49,9 +49,6 @@ class CapabilityProfileExecutor(Protocol):
         self,
         capability: str,
         arguments: Mapping[str, Any],
-        provider_configured: bool,
-        season_writable: bool,
-        operator: str,
     ) -> CapabilityInvocationResult: ...
 
 
@@ -84,9 +81,6 @@ class ReadinessFirstExecutor:
         self,
         capability: str,
         arguments: Mapping[str, Any],
-        provider_configured: bool | None = None,
-        season_writable: bool | None = None,
-        operator: str | None = None,
     ) -> CapabilityInvocationResult:
         # 1. Deny-by-default: capability must be in profile
         descriptor = self._profile.get(capability)
@@ -114,8 +108,8 @@ class ReadinessFirstExecutor:
 
         # 3. Provider check
         if descriptor.requires_provider:
-            provider = provider_configured if provider_configured is not None else self._provider_configured
-            if not provider:
+            # Authoritative configured value only; callers cannot relax it.
+            if not self._provider_configured:
                 return CapabilityInvocationResult(
                     capability=capability,
                     success=False,
@@ -125,9 +119,8 @@ class ReadinessFirstExecutor:
 
         # 4. Writable season check
         if descriptor.requires_writable:
-            writable = season_writable if season_writable is not None else self._season_writable(
-                self._season_for(arguments))
-            if not writable:
+            # Authoritative sealed check only; callers cannot relax it.
+            if not self._season_writable(self._season_for(arguments)):
                 return CapabilityInvocationResult(
                     capability=capability,
                     success=False,
@@ -135,16 +128,7 @@ class ReadinessFirstExecutor:
                     detail="Capability requires a writable season; current season is sealed/read-only",
                 )
 
-        # 5. Operator authorization (future extensibility)
-        if descriptor.requires_writable and operator is not None and operator != self._operator:
-            return CapabilityInvocationResult(
-                capability=capability,
-                success=False,
-                error=UnsupportedReason.OPERATOR_NOT_AUTHORIZED,
-                detail="Operator not authorized for this capability",
-            )
-
-        # 6. Execute via ToolRegistry
+        # 5. Execute via ToolRegistry
         try:
             if capability == Capability.MOVE_PREVIEW.value:
                 result = self._tools.invoke(capability, intent=self._move_intent(arguments))
