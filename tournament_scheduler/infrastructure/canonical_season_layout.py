@@ -18,11 +18,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
 from tournament_scheduler.season.state import canonical_state_revision
+
+from .canonical_season_partitions import DECISIONS_PARTITIONS
 
 LAYOUT_MONOLITHIC = "monolithic"
 LAYOUT_PARTITIONED = "partitioned"
@@ -38,71 +39,6 @@ DECISIONS_SCHEMA_VERSION = 1
 class SeasonStateError(RuntimeError):
     """Raised when canonical season state cannot be read or written safely."""
 
-
-@dataclass(frozen=True)
-class DecisionsPartition:
-    """One ownership/lifecycle group of top-level ``decisions`` keys."""
-
-    name: str
-    path: str
-    keys: frozenset[str]
-
-
-# Every top-level decisions key belongs to exactly one partition. A key that is
-# not assigned here is refused on write, so partitioning can never silently drop
-# durable state.
-DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
-    DecisionsPartition(
-        "operations",
-        "decisions/operations.json",
-        frozenset(
-            {
-                "actor",
-                "canonical_state_revision",
-                "created_at",
-                "decisions",
-                "export_state",
-                "schedule_fingerprint",
-                "schema_version",
-                "season",
-                "season_lifecycle",
-                "updated_at",
-            }
-        ),
-    ),
-    DecisionsPartition("history", "decisions/history.json", frozenset({"history"})),
-    DecisionsPartition(
-        "booking_evidence",
-        "decisions/booking_evidence.json",
-        frozenset(
-            {
-                "calendar_booking_associations",
-                "club_booking_source_assertions",
-                "manual_booking_assertions",
-                "rejected_booking_evidence",
-                "tournament_booking_evidence",
-            }
-        ),
-    ),
-    DecisionsPartition(
-        "protections",
-        "decisions/protections.json",
-        frozenset(
-            {
-                "banned_dates",
-                "change_protections",
-                "holiday_date_exceptions",
-                "ice_time_minutes_overrides",
-                "participation_acceptances",
-                "participation_withdrawals",
-                "placement_infeasibility_proofs",
-                "request_constraints",
-                "season_baseline",
-                "season_baseline_history",
-            }
-        ),
-    ),
-)
 
 _ALL_DECISIONS_KEYS = frozenset().union(*(partition.keys for partition in DECISIONS_PARTITIONS))
 _PARTITION_BY_NAME = {partition.name: partition for partition in DECISIONS_PARTITIONS}

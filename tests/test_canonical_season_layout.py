@@ -276,6 +276,7 @@ PRODUCTION_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 PERSISTENCE_BOUNDARY = {
     "infrastructure/canonical_season_store.py",
     "infrastructure/canonical_season_layout.py",
+    "infrastructure/canonical_season_partitions.py",
     "infrastructure/canonical_season_migration.py",
     "infrastructure/canonical_season_evidence.py",
     "infrastructure/canonical_compaction_backup.py",
