@@ -51,8 +51,8 @@ def parse_effective_date(value: str | None) -> str:
         ) from None
 
 
-def registration_identities(csv_path: str | Path) -> list[TeamIdentity]:
-    """Return the registration input's teams with canonical club names."""
+def registration_identities(csv_path: str | Path) -> tuple[list[TeamIdentity], str]:
+    """Return the input's teams (canonical club names) and its validated source fingerprint."""
 
     from tournament_scheduler.pipeline.registered_teams import (
         RegisteredTeamsValidationError,
@@ -60,17 +60,18 @@ def registration_identities(csv_path: str | Path) -> list[TeamIdentity]:
     )
 
     try:
-        payload, _report = build_registered_teams_payload(csv_path)
+        payload, report = build_registered_teams_payload(csv_path)
     except RegisteredTeamsValidationError as exc:
         raise RegisteredTeamPoolRefusal(
             "invalid_registration_input", f"registration input {csv_path} is not valid: {exc}"
         ) from exc
-    return [
+    identities = [
         (canonicalize_club_name(str(club["club"])), str(label), str(group["age_group"]))
         for group in payload.get("age_groups") or []
         for club in group.get("clubs") or []
         for label in club.get("teams") or []
     ]
+    return identities, str(report["source_sha256"])
 
 
 def pending_registrations(problem: Mapping[str, Any], registered: list[TeamIdentity]) -> list[TeamIdentity]:

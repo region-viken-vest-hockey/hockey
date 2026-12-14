@@ -25,32 +25,11 @@ from .registered_team_pool import (
     registration_identities,
     team_ref,
 )
+from .registered_team_proof import state_of, unexpected_changes
 from .shared import _now_iso, _operator_identity, _resolve_plan_problem
 from .single_operation_gate import verify_single_operation_candidate
 
 EVENT = "registered_team_added"
-_VOLATILE_DECISION_KEYS = ("history", "updated_at", "schedule_fingerprint", "canonical_state_revision")
-
-
-def _preservation_proof(before: Mapping[str, Any], after: Mapping[str, Any], before_d, after_d) -> dict[str, Any]:
-    """Compare the before/after canonical snapshots outside the pool and history."""
-
-    def tournaments(schedule: Mapping[str, Any]) -> dict[str, Any]:
-        return {
-            str(t.get("id")): t
-            for t in (schedule.get("plan") or {}).get("tournaments") or []
-            if isinstance(t, Mapping)
-        }
-
-    old, new = tournaments(before), tournaments(after)
-    changed = sorted(i for i in set(old) | set(new) if old.get(i) != new.get(i))
-    strip = lambda d: {k: v for k, v in d.items() if k not in _VOLATILE_DECISION_KEYS}  # noqa: E731
-    return {
-        "plan_unchanged": before.get("plan") == after.get("plan"),
-        "tournament_ids_changed": changed,
-        "decisions_unchanged_except_history": strip(before_d) == strip(after_d),
-        "tournament_count": len(old),
-    }
 
 
 def add_registered_team(
@@ -67,6 +46,7 @@ def add_registered_team(
     note: str = "",
     dry_run: bool = False,
     expected_revision: str | None = None,
+    expected_registration_fingerprint: str | None = None,
 ) -> dict[str, Any]:
     """Add one registered team to the canonical pool, or preview/refuse/no-op."""
 
@@ -87,7 +67,17 @@ def add_registered_team(
             f"expected revision {expected_revision} is no longer current ({before_revision}); preview again",
         )
     effective = parse_effective_date(effective_from)
-    registered = registration_identities(registration_input)
+    registered, input_fingerprint = registration_identities(registration_input)
+    if not dry_run and not expected_registration_fingerprint:
+        raise RegisteredTeamPoolRefusal(
+            "expected_registration_fingerprint_required",
+            "apply must be bound to the registration input fingerprint reviewed in the dry-run",
+        )
+    if expected_registration_fingerprint and expected_registration_fingerprint != input_fingerprint:
+        raise RegisteredTeamPoolRefusal(
+            "registration_input_changed",
+            "the registration input changed since the reviewed dry-run; preview again",
+        )
     action, identity = admit_late_team(problem, registered, club=club, label=label, age_group=age_group)
     report: dict[str, Any] = {
         "season": season,
@@ -97,6 +87,7 @@ def add_registered_team(
         "effective_from": effective,
         "status": "noop" if action == "noop" else ("preview" if dry_run else "applied"),
         "before_canonical_revision": before_revision,
+        "registration_input_fingerprint": input_fingerprint,
         "pending_registrations": [team_ref(i) for i in pending_registrations(problem, registered)],
     }
     if action == "noop":
@@ -120,6 +111,7 @@ def add_registered_team(
         "actor": _operator_identity(actor),
         "recorded_at": now,
         "registration_input": str(registration_input),
+        "registration_input_fingerprint": input_fingerprint,
         "before_canonical_revision": before_revision,
     }
     updated_context["registered_team_additions"] = [
@@ -149,10 +141,14 @@ def add_registered_team(
         _resolve_plan_problem(schedule, None, decisions),
         candidate_problem=_resolve_plan_problem(updated_schedule, None, updated_decisions),
     )
-    proof = _preservation_proof(schedule, updated_schedule, decisions, updated_decisions)
+    unexpected = unexpected_changes(
+        state_of(snapshot),
+        {"schedule": updated_schedule, "decisions": updated_decisions, "export_context": snapshot.export_context},
+    )
+    proof = {"unexpected_changes": unexpected, "preserved": not unexpected}
     blockers = [str(v.get("message") or v.get("code")) for v in result.get("violations") or []] if not result.get("ok", True) else []
-    if not (proof["plan_unchanged"] and proof["decisions_unchanged_except_history"]) or proof["tournament_ids_changed"]:
-        blockers.append("candidate would change canonical state beyond the registered pool")
+    if unexpected:
+        blockers.append("candidate would change canonical state beyond the registered pool: " + ", ".join(unexpected))
     report.update(
         verification_result=result,
         preservation_proof=proof,
@@ -175,7 +171,9 @@ def add_registered_team(
         expected_revision=before_revision,
     )
     reloaded = service.load(season)
-    pool_after = [t for t in reloaded.schedule["verification_context"]["problem"]["teams"]]
-    report["reload_verified"] = team_ref(identity) in pool_after and reloaded.schedule.get("plan") == schedule.get("plan")
+    after_pool = reloaded.schedule["verification_context"]["problem"]["teams"]
+    report["reload_verified"] = team_ref(identity) in after_pool and not unexpected_changes(
+        state_of(snapshot), state_of(reloaded), allow_revision=True
+    )
     report["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
     return report

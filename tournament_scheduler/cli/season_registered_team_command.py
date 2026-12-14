@@ -28,6 +28,11 @@ def add_registered_team_parser(season_sub: argparse._SubParsersAction) -> None:
         help="Authoritative registration CSV the team must appear in",
     )
     p.add_argument("--expected-revision", default=None, help="Canonical revision reviewed in the dry-run (required for --apply)")
+    p.add_argument(
+        "--expected-registration-fingerprint",
+        default=None,
+        help="registration_input_fingerprint reviewed in the dry-run (required for --apply)",
+    )
     p.add_argument("--actor", default=None, help="Operator identity")
     p.add_argument("--note", default="", help="Reason recorded in decision history")
     mode = p.add_mutually_exclusive_group(required=True)
@@ -51,6 +56,7 @@ def _cmd_season_add_registered_team(args: argparse.Namespace) -> int:
         note=args.note,
         dry_run=args.dry_run,
         expected_revision=args.expected_revision,
+        expected_registration_fingerprint=args.expected_registration_fingerprint,
     )
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
