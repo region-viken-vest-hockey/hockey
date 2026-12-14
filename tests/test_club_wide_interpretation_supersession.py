@@ -249,8 +249,9 @@ def test_canonical_season_has_the_ten_frisk_asker_blocks_adopted(tmp_path):
 
     The supersession workflow itself is covered by the hermetic tests above. This pins the
     outcome the maintainer approved: each of the ten Frisk Asker Serierunde blocks is the single
-    active calendar association for its tournament, matches its canonical interval, has no active
-    manual positive left (its manual assertion is kept as superseded history).
+    active calendar association for its tournament, matches its canonical interval, and has no active
+    manual positive left (its manual assertion is kept as superseded history). A later calendar
+    refresh need not still observe the adopted event.
     """
     root = tmp_path / "season"
     shutil.copytree(ROOT_SEASON / "2026-2027", root / "2026-2027")
@@ -264,7 +265,8 @@ def test_canonical_season_has_the_ten_frisk_asker_blocks_adopted(tmp_path):
         active = _active_associations(decisions, tid)
         assert len(active) == 1, tid
         assert (active[0]["start"], active[0]["end"]) == (start, end), tid
-        assert _tournament_row(report, tid)["interval_comparison"]["status"] == "matches", tid
+        comparison = _tournament_row(report, tid)["interval_comparison"]
+        assert comparison["effective_canonical"] == {"date": active[0]["date"], "start": start, "end": end}, tid
         assert _positive_for(decisions, tid) == [], tid
         assert any(
             r["tournament_id"] == tid and r["status"] == "superseded" for r in decisions[MANUAL_BOOKING_ASSERTIONS_KEY]

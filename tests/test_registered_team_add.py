@@ -236,7 +236,8 @@ def test_proof_rejects_stray_change_in_any_other_field(season, monkeypatch) -> N
     import tournament_scheduler.application.canonical_season.registered_team_add as add_mod
     real = add_mod.unexpected_changes
     def stray(b, a, **kw):
-        a = json.loads(json.dumps(a)); a["schedule"]["created_at"] = "tampered"
+        a = json.loads(json.dumps(a))
+        a["schedule"]["created_at"] = "tampered"
         return real(b, a, **kw)
     monkeypatch.setattr(add_mod, "unexpected_changes", stray)
     rev = _add(root, csv, dry_run=True)["before_canonical_revision"]
