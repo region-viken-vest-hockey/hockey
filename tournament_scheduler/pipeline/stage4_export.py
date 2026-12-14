@@ -36,6 +36,7 @@ from typing import Any
 from tournament_scheduler.booking.arena_conflicts import find_arena_interval_collisions
 from tournament_scheduler.booking.assessment_export import normalize_booking_reconciliation
 from ..planning.verification import verify_final_candidate
+from ..planning.completion import split_completed
 from ..planning.contract import extract_candidate
 from tournament_scheduler.publication.export_lifecycle import EXPORT_LIFECYCLE_FILENAME, write_draft_manifest
 from tournament_scheduler.publication.projection_guard import (
@@ -290,7 +291,10 @@ def run(
     # already do; ``verify_candidate`` alone stays strict for new placements
     # and would otherwise re-block an export that reconciliation/apply already
     # accepted as valid (issue #504).
-    export_verify_result = verify_final_candidate(export_candidate, export_problem)
+    # The export as-of timestamp (not the wall clock) is the reference for
+    # "completed": past dated findings are informational, not actionable.
+    as_of = canonical_build_timestamp.isoformat()
+    export_verify_result = verify_final_candidate(export_candidate, export_problem, as_of)
     # Verification-derived fields are a canonical-export projection, not a
     # placement-normalization side effect. Refresh them for every canonical
     # export so an unchanged placement set cannot carry stale hosting/readiness
@@ -302,7 +306,9 @@ def run(
     if normalization_report.get("changed") or is_canonical_export:
         from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 
-        reconcile_plan_derived_state(plan_dict, export_verify_result, problem=export_problem)
+        reconcile_plan_derived_state(
+            plan_dict, export_verify_result, problem=export_problem, reference_date=as_of
+        )
     export_fingerprint = stable_payload_sha256(export_candidate.get("tournaments", []))
     # Provenance-bound verification context: persist the exact
     # problem this candidate was verified against, plus its fingerprint and
@@ -719,6 +725,9 @@ def run(
         + external_conflict_entries + tournament_placement_entries
     )
     manual_entries = [entry for entry in candidate_entries if entry.get("category") in MANUAL_SCHEDULE_CATEGORIES]
+    # Completed tournaments cannot be acted on: keep them out of the follow-up
+    # list and count, and only report how many were omitted.
+    manual_entries, completed_manual_entries = split_completed(manual_entries, generated_at)
     participation_entries = list(getattr(plan, "unresolved_participation_shortfalls", None) or [])
     # Explicit operator waivers this plan relies on -- rendered as their own
     # section so a waived exception stays visibly distinct from a clean pass.
@@ -994,6 +1003,7 @@ def run(
                 candidate_weekends_by_tournament=candidate_weekends_by_tournament,
                 participation_entries=participation_entries,
                 waiver_entries=waiver_entries,
+                completed_entry_count=len(completed_manual_entries),
                 generated_at=generated_at,
                 input_path=input_path,
                 date_range=str(pipeline_meta.get("date_range", "")),

@@ -17,12 +17,12 @@ from tournament_scheduler.shape.effective_shape import compute_effective_tournam
 from tournament_scheduler.shape.guest_slots import capacity_places, has_open_guest_slots
 from tournament_scheduler.shape.limited_rounds import minimum_same_club_games_for_limited_rounds
 from tournament_scheduler.models import Team
-from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
 from tournament_scheduler.participation.withdrawals import withdrawn_team_count_for_tournament
 from tournament_scheduler.season.exception_policy import (
     classify_candidate_violations,
     reclassify_accepted_exceptions,
 )
+from tournament_scheduler.planning.readiness import publication_readiness
 from tournament_scheduler.planning.contract import verify_candidate as _verify_candidate
 from tournament_scheduler.rules.catalog import annotate_violations
 
@@ -239,97 +239,6 @@ def _check_games(
     return violations
 
 
-def publication_readiness(result: dict[str, Any]) -> dict[str, Any]:
-    """Separate structural validity from readiness for public publication."""
-    violations = list(result.get("violations") or [])
-    if violations:
-        return {
-            "status": "INVALID",
-            "publishable": False,
-            "reasons": [{"code": "hard_violations", "count": len(violations)}],
-        }
-
-    reasons: list[dict[str, Any]] = []
-    # An operator waiver never blocks export, but it must remain visible: a
-    # plan that only passes because a hard rule was explicitly waived is not
-    # the same as one that passes with no exception at all.
-    waived = list(result.get("waived_violations") or [])
-    if waived:
-        reasons.append({"code": "operator_waivers", "count": len(waived)})
-    skipped = list(result.get("skipped") or [])
-    if skipped:
-        reasons.append(
-            {"code": "incomplete_verification", "count": len(skipped)}
-        )
-
-    for field, code in (
-        ("unresolved_hosting_obligations", "unresolved_hosting"),
-        ("hosting_balance_imbalances", "hosting_balance_imbalances"),
-        ("manual_calendar_placements", "manual_calendar_placements"),
-        ("manual_external_conflict_placements", "external_calendar_conflicts"),
-        # A tournament placed in a host-controlled movable
-        # interval is a valid candidate, but it displaces an existing event
-        # (e.g. open ice) and therefore requires explicit host confirmation
-        # before the placement can be treated as locked/booked.
-        ("movable_allocations_used", "movable_host_confirmation_required"),
-        ("stale_approvals", "stale_approvals"),
-        ("orphaned_approvals", "orphaned_approvals"),
-    ):
-        count = len(result.get(field) or [])
-        if count:
-            reasons.append({"code": code, "count": count})
-
-    # Participation findings are split by the canonical club-pool
-    # classification: only a genuine club/player-pool (or single-team) deficit
-    # blocks as `participation_shortfalls`. A pure intra-club label imbalance
-    # (an aggregate-complete pool split 5+3) stays visible as informational
-    # evidence but is not counted as an equivalent missing participation
-    # opportunity.
-    participation_entries = [
-        item for item in (result.get("manual_participation_placements") or []) if isinstance(item, dict)
-    ]
-    unresolved_participation = [
-        item for item in participation_entries if item.get("counts_as_unresolved_shortfall", True)
-    ]
-    intra_club_distribution = [
-        item for item in participation_entries if not item.get("counts_as_unresolved_shortfall", True)
-    ]
-    informational_reasons: list[dict[str, Any]] = []
-    if unresolved_participation:
-        reasons.append({"code": "participation_shortfalls", "count": len(unresolved_participation)})
-    if intra_club_distribution:
-        informational_reasons.append(
-            {"code": "intra_club_participation_distribution", "count": len(intra_club_distribution)}
-        )
-    booking_warnings = list(result.get("booking_feasibility_warnings") or [])
-    if booking_warnings:
-        informational_reasons.append(
-            {"code": "booking_feasibility_warnings", "count": len(booking_warnings)}
-        )
-
-    # Over-target participation is never a hard failure (a target is a strong
-    # goal, not a ceiling), but a candidate that exceeds its configured targets
-    # still needs explicit review instead of publishing as if it matched them.
-    # A multi-team pool's aggregate-complete over/under split is intra-club
-    # distribution, not an independent deviation.
-    over_target = [
-        deviation
-        for deviation in (result.get("participation_deviations") or [])
-        if deviation.get("direction") == "over_target"
-        and deviation.get("club_pool_classification") != INTRA_CLUB_DISTRIBUTION
-    ]
-    if over_target:
-        reasons.append({"code": "participation_target_deviation", "count": len(over_target)})
-
-    status = "REVIEW_REQUIRED" if reasons else "PUBLISHABLE"
-    return {
-        "status": status,
-        "publishable": status == "PUBLISHABLE",
-        "reasons": reasons,
-        "informational_reasons": informational_reasons,
-    }
-
-
 def _reclassify_accepted_booking_floor(
     problem: dict[str, Any] | None,
     candidate: dict[str, Any],
@@ -352,6 +261,7 @@ def _reclassify_accepted_booking_floor(
 def verify_final_candidate(
     candidate: dict[str, Any],
     problem: dict[str, Any] | None = None,
+    reference_date: str | None = None,
 ) -> dict[str, Any]:
     """Run base verification plus final minimum-size and game-integrity checks."""
     result = dict(_verify_candidate(candidate, problem))
@@ -396,7 +306,7 @@ def verify_final_candidate(
     result["violations"] = violations
     annotate_violations(result["violations"])
     result["ok"] = not violations
-    readiness = publication_readiness(result)
+    readiness = publication_readiness(result, reference_date)
     result["publication_readiness"] = readiness
     result["publishable"] = readiness["publishable"]
     return result

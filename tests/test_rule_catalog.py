@@ -29,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _VIOLATION_EMITTERS = (
     "tournament_scheduler/planning/contract.py",
     "tournament_scheduler/planning/verification.py",
+    "tournament_scheduler/planning/readiness.py",
 )
 _CODE_DICT_EMITTERS = ("tournament_scheduler/season/baseline_overlay.py",)
 
@@ -229,7 +230,7 @@ def test_booking_feasibility_warnings_has_one_booking_floor_owner() -> None:
     # informational reason; it must resolve to the single booking-floor rule.
     code = "booking_feasibility_warnings"
     owner = "tournament_ice_booking_duration"
-    assert "tournament_scheduler/planning/verification.py" in _all_emitted_codes_by_module()[code]
+    assert "tournament_scheduler/planning/readiness.py" in _all_emitted_codes_by_module()[code]
     assert {entry.id for entry in catalog.RULE_CATALOG if code in entry.finding_codes} == {owner}
     assert catalog.rule_id_for_finding_code(code) == owner
     assert code not in _GRANDFATHERED_UNREGISTERED_CODES

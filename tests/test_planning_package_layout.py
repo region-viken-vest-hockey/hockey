@@ -10,6 +10,7 @@ PLANNING_DIR = PACKAGE_ROOT / "planning"
 
 PLANNING_MODULES = {
     "club_profile_contract",
+    "completion",
     "contract",
     "contract_distribution",
     "date_policy",
@@ -18,6 +19,7 @@ PLANNING_MODULES = {
     "participant_roster_sizing",
     "participant_selection",
     "planner_warnings",
+    "readiness",
     "roster_size",
     "season_planner",
     "start_date",
