@@ -103,10 +103,8 @@ def _cmd_season_audit(args: argparse.Namespace) -> int:
 
 def _cmd_season_record_infeasibility(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season record-infeasibility`` — record placement infeasibility proofs."""
-    from ..pipeline.state import PipelineState
-    from ..season.maintenance import record_placement_infeasibility_proofs
+    from ..application.canonical_season.store_facade import record_placement_infeasibility_proofs
 
-    state = PipelineState(args.work_dir)
     result = record_placement_infeasibility_proofs(
         season=args.season,
         root=args.root,
@@ -143,10 +141,8 @@ def _cmd_season_record_infeasibility(args: argparse.Namespace) -> int:
 
 def _cmd_season_release_infeasibility(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season release-infeasibility`` — release placement infeasibility proofs."""
-    from ..pipeline.state import PipelineState
-    from ..season.maintenance import release_placement_infeasibility_proofs
+    from ..application.canonical_season.store_facade import release_placement_infeasibility_proofs
 
-    state = PipelineState(args.work_dir)
     result = release_placement_infeasibility_proofs(
         season=args.season,
         root=args.root,
