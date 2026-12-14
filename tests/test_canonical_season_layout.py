@@ -305,3 +305,26 @@ def test_partition_filenames_stay_behind_the_persistence_boundary() -> None:
         offenders.extend(f"{relative}: {literal}" for literal in PARTITION_LITERALS if literal in text)
 
     assert offenders == []
+
+
+def test_every_durable_decisions_key_the_state_projection_reads_is_assigned_to_a_partition() -> None:
+    """A durable key written by a mutation must never be refused as unassigned on a partitioned season."""
+
+    from tournament_scheduler.placement.infeasibility import PROOF_KEY
+    from tournament_scheduler.season import state
+
+    durable_keys = {
+        state.CHANGE_PROTECTIONS_KEY,
+        state.PARTICIPATION_ACCEPTANCES_KEY,
+        state.PARTICIPATION_WITHDRAWALS_KEY,
+        state.REQUEST_CONSTRAINTS_KEY,
+        state.BANNED_DATES_KEY,
+        state.HOLIDAY_DATE_EXCEPTIONS_KEY,
+        state.SEASON_BASELINE_KEY,
+        state.SEASON_BASELINE_HISTORY_KEY,
+        state.CALENDAR_BOOKING_ASSOCIATIONS_KEY,
+        state.ICE_TIME_OVERRIDES_KEY,
+        PROOF_KEY,
+    }
+    assigned = set().union(*(partition.keys for partition in DECISIONS_PARTITIONS))
+    assert durable_keys <= assigned, sorted(durable_keys - assigned)

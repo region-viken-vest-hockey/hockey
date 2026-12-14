@@ -93,8 +93,12 @@ DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
                 "change_protections",
                 "holiday_date_exceptions",
                 "ice_time_minutes_overrides",
+                "participation_acceptances",
                 "participation_withdrawals",
+                "placement_infeasibility_proofs",
                 "request_constraints",
+                "season_baseline",
+                "season_baseline_history",
             }
         ),
     ),
