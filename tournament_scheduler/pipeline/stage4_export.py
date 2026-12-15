@@ -37,6 +37,7 @@ from tournament_scheduler.booking.arena_conflicts import find_arena_interval_col
 from tournament_scheduler.booking.assessment_export import normalize_booking_reconciliation
 from ..planning.verification import verify_final_candidate
 from ..planning.completion import split_completed
+from tournament_scheduler.booking.manual_booking_queue import without_completed_manual_work
 from ..planning.contract import extract_candidate
 from tournament_scheduler.publication.export_lifecycle import EXPORT_LIFECYCLE_FILENAME, write_draft_manifest
 from tournament_scheduler.publication.projection_guard import (
@@ -291,8 +292,7 @@ def run(
     # already do; ``verify_candidate`` alone stays strict for new placements
     # and would otherwise re-block an export that reconciliation/apply already
     # accepted as valid (issue #504).
-    # The export as-of timestamp (not the wall clock) is the reference for
-    # "completed": past dated findings are informational, not actionable.
+    # Export as-of timestamp (not wall clock) is the "completed" reference.
     as_of = canonical_build_timestamp.isoformat()
     export_verify_result = verify_final_candidate(export_candidate, export_problem, as_of)
     # Verification-derived fields are a canonical-export projection, not a
@@ -306,9 +306,7 @@ def run(
     if normalization_report.get("changed") or is_canonical_export:
         from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 
-        reconcile_plan_derived_state(
-            plan_dict, export_verify_result, problem=export_problem, reference_date=as_of
-        )
+        reconcile_plan_derived_state(plan_dict, export_verify_result, problem=export_problem, reference_date=as_of)
     export_fingerprint = stable_payload_sha256(export_candidate.get("tournaments", []))
     # Provenance-bound verification context: persist the exact
     # problem this candidate was verified against, plus its fingerprint and
@@ -435,7 +433,9 @@ def run(
         except Exception as exc:  # noqa: BLE001
             errors.append(f"Godkjenningsprojeksjon feilet: {exc}")
         try:
-            booking_status = booking_status_report(season=resolved["season"], root=resolved["root"])
+            booking_status = without_completed_manual_work(
+                booking_status_report(season=resolved["season"], root=resolved["root"]), as_of
+            )
             status_revision = str((booking_status or {}).get("canonical_state_revision") or "")
             if canonical_revision and not status_revision:
                 errors.append(
@@ -725,8 +725,7 @@ def run(
         + external_conflict_entries + tournament_placement_entries
     )
     manual_entries = [entry for entry in candidate_entries if entry.get("category") in MANUAL_SCHEDULE_CATEGORIES]
-    # Completed tournaments cannot be acted on: keep them out of the follow-up
-    # list and count, and only report how many were omitted.
+    # Completed tournaments are not actionable: omit them, report only the count.
     manual_entries, completed_manual_entries = split_completed(manual_entries, generated_at)
     participation_entries = list(getattr(plan, "unresolved_participation_shortfalls", None) or [])
     # Explicit operator waivers this plan relies on -- rendered as their own

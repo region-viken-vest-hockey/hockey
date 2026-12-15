@@ -130,3 +130,40 @@ def test_manual_page_is_deterministic_for_a_given_as_of(tmp_path):
     first = _export(tmp_path, "2025-09-01T10:00:00+00:00", "one")
     second = _export(tmp_path, "2025-09-01T10:00:00+00:00", "two")
     assert first == second
+
+
+def test_completed_manual_booking_work_leaves_the_queue_but_not_the_facts():
+    from tournament_scheduler.booking.manual_booking_queue import without_completed_manual_work
+
+    def item(tid, day):
+        return {"tournament_id": tid, "canonical_interval": {"date": day}}
+
+    past, future = item("past", "2026-11-01"), item("future", "2027-01-10")
+    report = {
+        "counts": {"needs_attention": 2},
+        "manual_booking_queue": [past, future],
+        "tournaments": [
+            {"tournament_id": "past", "status": "x", "manual_work": past},
+            {"tournament_id": "future", "status": "x", "manual_work": future},
+        ],
+    }
+    result = without_completed_manual_work(report, AS_OF)
+    assert [i["tournament_id"] for i in result["manual_booking_queue"]] == ["future"]
+    assert "manual_work" not in result["tournaments"][0]
+    assert result["tournaments"][0]["status"] == "x"
+    assert result["tournaments"][1]["manual_work"] == future
+    assert result["counts"] == {"needs_attention": 2}
+    # Input is not mutated; no as-of keeps everything.
+    assert len(report["manual_booking_queue"]) == 2
+    assert len(without_completed_manual_work(report, None)["manual_booking_queue"]) == 2
+
+
+def test_completed_filter_does_not_change_verification_totals():
+    """Participation/hosting-balance/violation facts are not touched by the projection."""
+    result = _result(
+        hosting_balance_imbalances=[{"club": "A", "date": "2020-01-01"}],
+        participation_shortfalls=[{"club": "A", "date": "2020-01-01"}],
+    )
+    snapshot = {k: list(v) if isinstance(v, list) else v for k, v in result.items()}
+    publication_readiness(result, AS_OF)
+    assert result == snapshot
