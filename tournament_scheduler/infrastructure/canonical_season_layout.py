@@ -95,15 +95,24 @@ def encode_layout(
     schedule: Mapping[str, Any],
     decisions: Mapping[str, Any],
     layout: str,
+    unchanged_schedule_bytes: bytes | None = None,
 ) -> dict[str, bytes]:
     """Return ``{relative_path: bytes}`` for every canonical file of one layout.
+
+    ``unchanged_schedule_bytes`` are the stored ``schedule.json`` bytes when the
+    logical schedule did not change: they are kept verbatim, so a decision-only
+    commit never rewrites the schedule file or re-encodes a legacy inline one.
 
     Calendar chunk files referenced by ``schedule.json`` are returned under
     ``evidence/``; they are immutable and installed with the same atomic swap.
     """
 
     stored_schedule, chunk_files = externalize_schedule_calendar(schedule)
-    files = _encode_primary(season, schedule, stored_schedule, decisions, layout)
+    if unchanged_schedule_bytes is not None:
+        chunk_files = {}
+    files = _encode_primary(
+        season, schedule, stored_schedule, decisions, layout, unchanged_schedule_bytes
+    )
     return {**chunk_files, **files}
 
 
@@ -113,10 +122,12 @@ def _encode_primary(
     stored_schedule: Mapping[str, Any],
     decisions: Mapping[str, Any],
     layout: str,
+    unchanged_schedule_bytes: bytes | None,
 ) -> dict[str, bytes]:
+    schedule_bytes = unchanged_schedule_bytes or json_bytes(stored_schedule)
     if layout == LAYOUT_MONOLITHIC:
         return {
-            SCHEDULE_FILE_NAME: json_bytes(stored_schedule),
+            SCHEDULE_FILE_NAME: schedule_bytes,
             MONOLITHIC_DECISIONS_FILE_NAME: json_bytes(decisions),
         }
     if layout != LAYOUT_PARTITIONED:
@@ -127,7 +138,7 @@ def _encode_primary(
         raise SeasonStateError(
             f"Refusing to partition canonical decisions with unassigned keys: {unassigned}"
         )
-    files: dict[str, bytes] = {SCHEDULE_FILE_NAME: json_bytes(stored_schedule)}
+    files: dict[str, bytes] = {SCHEDULE_FILE_NAME: schedule_bytes}
     entries: list[dict[str, str]] = [
         {
             "name": SCHEDULE_PARTITION_NAME,

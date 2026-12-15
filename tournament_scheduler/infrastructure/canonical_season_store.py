@@ -29,6 +29,7 @@ write.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -329,6 +330,17 @@ def _write_season_state_atomic(
         )
 
 
+def _unchanged_schedule_bytes(season_directory: Path, schedule: dict[str, Any]) -> bytes | None:
+    """The stored ``schedule.json`` bytes when they already encode ``schedule``."""
+
+    try:
+        data = (season_directory / SCHEDULE_FILE_NAME).read_bytes()
+        stored = decode_schedule_file(json.loads(data), season_directory)
+    except (OSError, ValueError, SeasonStateError):
+        return None
+    return data if stored == schedule else None
+
+
 def _write_season_state_locked(
     season_directory: Path,
     schedule_payload: dict[str, Any],
@@ -392,7 +404,11 @@ def _write_season_state_locked(
         staged_files: list[Path] = []
         calendar_chunks: dict[str, bytes] = {}
         for relative, data in encode_layout(
-            season_directory.name, schedule_payload, decisions_payload, target_layout
+            season_directory.name,
+            schedule_payload,
+            decisions_payload,
+            target_layout,
+            _unchanged_schedule_bytes(season_directory, schedule_payload),
         ).items():
             if relative.startswith(f"{EVIDENCE_DIR_NAME}/"):
                 calendar_chunks[relative] = data

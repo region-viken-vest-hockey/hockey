@@ -87,19 +87,18 @@ def test_small_change_rewrites_only_changed_chunks(tmp_path: Path) -> None:
     assert store.load(SEASON).schedule == changed
 
 
-def test_inline_legacy_schedule_remains_readable_and_next_write_converges(tmp_path: Path) -> None:
+def test_inline_legacy_schedule_remains_readable_and_a_schedule_change_converges(tmp_path: Path) -> None:
     store = CanonicalSeasonStore(tmp_path)
     snapshot = _snapshot()
     store.write(snapshot, require_absent=True, layout=LAYOUT_MONOLITHIC)
     (tmp_path / SEASON / "schedule.json").write_text(json.dumps(snapshot.schedule), encoding="utf-8")
     assert store.load(SEASON).schedule == snapshot.schedule
-    store.write(snapshot, expected_revision="rev-1")
-    assert (
-        json.loads((tmp_path / SEASON / "schedule.json").read_text())["verification_context"]["problem"][
-            "club_busy_intervals"
-        ]
-        == {}
-    )
+    changed = copy.deepcopy(snapshot.schedule)
+    changed["verification_context"]["problem"]["clubs"].append("C")
+    store.write(snapshot.with_schedule(changed), expected_revision="rev-1")
+    stored = json.loads((tmp_path / SEASON / "schedule.json").read_text())["verification_context"]["problem"]
+    assert stored["club_busy_intervals"] == {}
+    assert store.load(SEASON).schedule == changed
 
 
 def test_missing_or_replaced_calendar_chunk_fails_closed(tmp_path: Path) -> None:
@@ -112,3 +111,14 @@ def test_missing_or_replaced_calendar_chunk_fails_closed(tmp_path: Path) -> None
     chunk.unlink()
     with pytest.raises(SeasonStateError, match="calendar evidence"):
         store.load(SEASON)
+
+
+def test_commit_that_does_not_change_the_schedule_keeps_its_bytes(tmp_path: Path) -> None:
+    store = CanonicalSeasonStore(tmp_path)
+    snapshot = _snapshot()
+    store.write(snapshot, require_absent=True, layout=LAYOUT_MONOLITHIC)
+    path = tmp_path / SEASON / "schedule.json"
+    path.write_text(json.dumps(snapshot.schedule), encoding="utf-8")  # legacy inline form
+    legacy = path.read_bytes()
+    store.write(snapshot, expected_revision="rev-1")
+    assert path.read_bytes() == legacy
