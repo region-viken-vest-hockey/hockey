@@ -13,7 +13,11 @@ The registered pool used by `replace-participant`, `inspect candidates`, partici
 ```bash
 scripts/rvv-miniputt season add-registered-team --season <season> --club "<club>" --team "<label>" \
   --age-group <age> --effective-from <YYYY-MM-DD> --request-id <id> --dry-run --json
-scripts/rvv-miniputt season add-registered-team ... --apply --expected-revision <before_canonical_revision from the dry-run>
+scripts/rvv-miniputt season add-registered-team ... --apply \
+  --expected-revision <before_canonical_revision from the dry-run> \
+  --expected-registration-fingerprint <registration_input_fingerprint from the dry-run>
 ```
+
+Apply requires both values, copied from the dry-run JSON (`before_canonical_revision` and `registration_input_fingerprint`); it refuses with `expected_revision_required` / `expected_registration_fingerprint_required` without them, and with `stale_revision` / `registration_input_changed` if the season or registration CSV changed since the dry-run.
 
 It adds only that team (placements, approvals, bookings, locks and other participants are untouched; the dry-run reports a before/after preservation proof), records the effective date in the decision history and the promoted context, and refuses with typed codes: `unknown_club`, `unknown_age_group`, `duplicate_label`, `not_in_registration_input`, `stale_revision`. Re-adding an existing team is a no-op. Assign the team to tournaments afterwards with the normal replace/guest procedures.
