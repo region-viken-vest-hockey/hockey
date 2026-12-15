@@ -92,3 +92,33 @@ def test_reencoding_migration_preserves_snapshots_and_reference_resolution(tmp_p
     assert not (tmp_path / SEASON / path).exists()
     assert load_calendar_snapshot(SEASON, ref, root=tmp_path) == snapshot
     assert reencode_calendar_snapshots(SEASON, root=tmp_path)["snapshots"] == 0
+
+
+def test_season_reencoding_rewrites_inline_schedule_without_changing_facts(tmp_path):
+    from tournament_scheduler.infrastructure.canonical_calendar_migration import reencode_season_calendar_evidence
+    from tournament_scheduler.infrastructure.canonical_season_layout import LAYOUT_MONOLITHIC
+    from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonSnapshot, CanonicalSeasonStore
+
+    problem = _snapshot()["calendar_payload"]
+    schedule = {
+        "schema_version": 1,
+        "season": SEASON,
+        "fingerprint": "f",
+        "revision": "r",
+        "plan": {},
+        "verification_context": {"problem": problem},
+    }
+    decisions = {"schema_version": 1, "season": SEASON, "canonical_state_revision": "r", "decisions": {}}
+    store = CanonicalSeasonStore(tmp_path)
+    store.write(
+        CanonicalSeasonSnapshot(SEASON, schedule, decisions, None), require_absent=True, layout=LAYOUT_MONOLITHIC
+    )
+    path = tmp_path / SEASON / "schedule.json"
+    path.write_text(json.dumps(schedule), encoding="utf-8")  # legacy inline form
+    inline_size = path.stat().st_size
+
+    report = reencode_season_calendar_evidence(SEASON, root=tmp_path)
+
+    assert report["canonical_state_revision"] == "r"
+    assert path.stat().st_size < inline_size / 5
+    assert store.load(SEASON).schedule == schedule

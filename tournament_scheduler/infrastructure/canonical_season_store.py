@@ -351,6 +351,7 @@ def _write_season_state_locked(
     extra_evidence: Mapping[str, bytes] | None = None,
     expected_revision: str | None = None,
     layout: str | None = None,
+    reencode_schedule: bool = False,
 ) -> None:
     """Install the canonical season-state files as one crash-durable boundary.
 
@@ -408,7 +409,7 @@ def _write_season_state_locked(
             schedule_payload,
             decisions_payload,
             target_layout,
-            _unchanged_schedule_bytes(season_directory, schedule_payload),
+            None if reencode_schedule else _unchanged_schedule_bytes(season_directory, schedule_payload),
         ).items():
             if relative.startswith(f"{EVIDENCE_DIR_NAME}/"):
                 calendar_chunks[relative] = data

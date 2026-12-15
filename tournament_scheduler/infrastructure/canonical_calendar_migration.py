@@ -46,6 +46,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     DEFAULT_SEASON_ROOT,
     CanonicalSeasonStore,
     _season_directory_lock,
+    _write_season_state_locked,
 )
 
 _LEGACY_NAME = re.compile(r"([0-9a-f]{64})\.json")
@@ -120,7 +121,16 @@ def reencode_season_calendar_evidence(
     snapshot = store.load(season)
     revision = canonical_state_revision(snapshot.schedule, snapshot.decisions)
     if not dry_run:
-        store.write(snapshot, expected_revision=revision)
+        with _season_directory_lock(store.directory(season)):
+            _write_season_state_locked(
+                store.directory(season),
+                snapshot.schedule,
+                snapshot.decisions,
+                require_absent=False,
+                export_context=snapshot.export_context,
+                expected_revision=revision,
+                reencode_schedule=True,
+            )
         after = store.load(season)
         if (after.schedule, after.decisions, after.export_context) != (
             snapshot.schedule,
