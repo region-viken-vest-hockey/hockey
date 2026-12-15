@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from rich.console import Console
 
@@ -58,8 +59,16 @@ def _cmd_season_add_registered_team(args: argparse.Namespace) -> int:
         expected_revision=args.expected_revision,
         expected_registration_fingerprint=args.expected_registration_fingerprint,
     )
+    unverified = result.get("status") == "applied" and result.get("reload_verified") is not True
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
+    elif not unverified:
         _console.print(f"[green]✓[/green] {result['status']}: {result['team']['club']}/{result['team']['age_group']}/{result['team']['label']}")
+    if unverified:
+        print(
+            "error: the team addition was committed but the post-commit reload did not verify it "
+            "(reload_verified=false); inspect the canonical season state before any further mutation",
+            file=sys.stderr,
+        )
+        return 1
     return 0

@@ -324,3 +324,48 @@ def test_late_team_on_sealed_season_keeps_seal_baseline_and_decisions(season) ->
     for key in ("season_lifecycle", "export_state", "tournament_booking_evidence", "manual_booking_assertions"):
         assert after_dec.get(key) == sealed_dec.get(key)
     assert {"club": "Frisk Asker", "label": "A2", "age_group": "U10"} in after_sched["verification_context"]["problem"]["teams"]
+
+
+def test_proof_provenance_is_append_only(season) -> None:
+    snap = _svc(season[0]).load(SEASON)
+    before = json.loads(json.dumps(proof_mod.state_of(snap)))
+    ctx = before["schedule"]["verification_context"]
+    ctx["registered_team_additions"] = [{"request_id": "old"}]
+    after = json.loads(json.dumps(before))
+    after["schedule"]["verification_context"]["registered_team_additions"].append({"request_id": "new"})
+    assert proof_mod.unexpected_changes(before, after) == []
+    del after["schedule"]["verification_context"]["registered_team_additions"]
+    assert proof_mod.unexpected_changes(before, after) == ["schedule.verification_context.registered_team_additions"]
+    after["schedule"]["verification_context"]["registered_team_additions"] = [{"request_id": "rewritten"}]
+    assert proof_mod.unexpected_changes(before, after)
+    # First addition may create the list.
+    del before["schedule"]["verification_context"]["registered_team_additions"]
+    after["schedule"]["verification_context"]["registered_team_additions"] = [{"request_id": "new"}]
+    assert proof_mod.unexpected_changes(before, after) == []
+
+
+def test_cli_apply_fails_when_reload_not_verified(season, capsys, monkeypatch) -> None:
+    from tournament_scheduler.application import canonical_season_service as svc_mod
+    from tournament_scheduler.cli.args import build_parser
+    from tournament_scheduler.cli.season_command import _cmd_season
+
+    root, tmp = season
+    csv = _csv(tmp, ["Frisk Asker,A2,U10"])
+    base = ["season", "add-registered-team", "--season", SEASON, "--root", str(root), "--club", "Frisk Asker",
+            "--team", "A2", "--age-group", "U10", "--effective-from", "2026-12-06", "--request-id", "cli-2",
+            "--registration-input", csv]
+    parser = build_parser()
+    assert _cmd_season(parser.parse_args(base + ["--dry-run", "--json"])) == 0
+    reviewed = json.loads(capsys.readouterr().out)
+    real = svc_mod.CanonicalSeasonService.add_registered_team
+
+    def unverified(self, **kw):
+        return {**real(self, **kw), "reload_verified": False}
+
+    monkeypatch.setattr(svc_mod.CanonicalSeasonService, "add_registered_team", unverified)
+    apply = base + ["--apply", "--expected-revision", reviewed["before_canonical_revision"],
+                    "--expected-registration-fingerprint", reviewed["registration_input_fingerprint"]]
+    assert _cmd_season(parser.parse_args(apply)) == 1
+    captured = capsys.readouterr()
+    assert "reload_verified=false" in captured.err
+    assert "\u2713" not in captured.out

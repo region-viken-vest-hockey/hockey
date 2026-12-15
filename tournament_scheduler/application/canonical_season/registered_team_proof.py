@@ -16,12 +16,12 @@ _POOL_FIELDS: frozenset[Path] = frozenset(
     {
         ("schedule", "verification_context", "problem_fingerprint"),
         ("schedule", "promoted_from", "verification_context_problem_fingerprint"),
-        ("schedule", "verification_context", "registered_team_additions"),
         ("decisions", "updated_at"),
         # Set by the store at commit time, so only allowed when comparing against a reload.
         ("decisions", "canonical_state_revision"),
     }
 )
+_ADDITIONS: Path = ("schedule", "verification_context", "registered_team_additions")
 _APPENDED: tuple[Path, ...] = (
     ("schedule", "verification_context", "problem", "teams"),
     ("decisions", "history"),
@@ -51,6 +51,11 @@ def _allowed(path: Path, before: Mapping[str, Any], *, allow_revision: bool) -> 
         return allow_revision
     if path in _POOL_FIELDS:
         return True
+    if path == _ADDITIONS:
+        # The provenance list may be created by the first addition; once it exists it is append-only,
+        # so removing it (or replacing it with a non-list) is never allowed.
+        context = before.get("schedule", {}).get("verification_context", {})
+        return isinstance(context, Mapping) and _ADDITIONS[-1] not in context
     for prefix in _APPENDED:
         if path[: len(prefix)] == prefix and len(path) == len(prefix) + 1:
             node: Any = before
