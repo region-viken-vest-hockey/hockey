@@ -9,12 +9,6 @@ Before loading further repository workflow instructions, drawing lifecycle concl
 
 Retain and report the `workflow_version` used.
 
-### Resume after a Git-backed calendar refresh
-
-A real calendar refresh leaves tracked files dirty, and the gate refuses them (`local_changes`)
-rather than inferring they are safe. Follow "Resume `operate` after a refresh" in
-[the calendar refresh procedure](calendars.md); resume only on `READY` with the new `workflow_version`.
-
 After that gate, at the start of a new session or after context loss, follow
 `.agents/commands/rvv-miniputt/handover.md` and verify current refs; never
 reuse old conversation status as authority. This step grants no mutation or
