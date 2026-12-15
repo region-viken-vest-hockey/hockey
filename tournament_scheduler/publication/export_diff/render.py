@@ -23,9 +23,7 @@ def render_table(report: Mapping[str, Any]) -> str:
     ]
     delta = tournament.get("summary")
     if delta:
-        lines.append(
-            _row("  added/removed/changed", f"{delta['added']}/{delta['removed']}/{delta['changed']}")
-        )
+        lines.append(_row("  added/removed/changed", f"{delta['added']}/{delta['removed']}/{delta['changed']}"))
     if tournament.get("reason"):
         lines.append(_row("  reason", tournament["reason"]))
     for change in (tournament.get("delta") or {}).get("field_changes", []):
@@ -33,6 +31,8 @@ def render_table(report: Mapping[str, Any]) -> str:
             lines.append(f"  {change['tournament_id']} {field}: {values['before']!r} -> {values['after']!r}")
     for booking in report["booking_evidence"]:
         lines.append(_row("Booking evidence", booking["path"]))
+        if booking.get("status") in ("added", "removed"):
+            lines.append(f"  ({booking['status']})")
         for key, values in booking.get("count_changes", {}).items():
             lines.append(f"  {key}: {values['before']} -> {values['after']}")
         for item in booking.get("status_transitions", []):
@@ -46,13 +46,16 @@ def render_table(report: Mapping[str, Any]) -> str:
         )
     )
     lines.append(
-        _row("Added/removed artifacts", f"{summary['added']}/{summary['removed']} "
-             f"(unexpected: {summary['unexpected_presence_changes']})")
+        _row(
+            "Added/removed artifacts",
+            f"{summary['added']}/{summary['removed']} (unexpected: {summary['unexpected_presence_changes']})",
+        )
     )
     for entry in report["artifacts"]:
         if entry["status"] in ("added", "removed"):
             flag = "expected" if entry["expected"] else "UNEXPECTED"
             lines.append(f"  {entry['status']:<8}{entry['path']} [{flag}]")
         elif entry["status"] == "changed":
-            lines.append(f"  changed {entry['path']} [{entry['classification']}]")
+            note = " [normalization failed: bytes compared]" if entry.get("normalization_note") else ""
+            lines.append(f"  changed {entry['path']} [{entry['classification']}]{note}")
     return "\n".join(lines) + "\n"

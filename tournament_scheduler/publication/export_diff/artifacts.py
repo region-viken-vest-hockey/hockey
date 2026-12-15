@@ -34,7 +34,8 @@ class Artifact:
     paths); ``lines`` is an ordered text/row listing compared as a multiset;
     ``digest`` is used for opaque binary files. ``metadata_digest`` carries
     metadata-only content (e.g. the workbook metadata sheet) kept apart from
-    the compared content.
+    the compared content. ``normalization_note`` is non-empty when the
+    normalizer raised and bytes comparison was used as a fallback.
     """
 
     kind: str
@@ -43,6 +44,7 @@ class Artifact:
     digest: str = ""
     metadata_digest: str = ""
     json_value: Any = None
+    normalization_note: str = ""
 
 
 def _cell_text(value: Any) -> str:
@@ -151,8 +153,12 @@ def _html(path: Path) -> Artifact:
 
 
 def _escape_json_key(key: str) -> str:
-    """Escape ``\\`` and ``.`` in a JSON path key so literal dots cannot collide with nesting."""
-    return key.replace("\\", "\\\\").replace(".", "\\.")
+    """Escape ``\\``, ``.``, ``[`` and ``]`` in a JSON path key.
+
+    This ensures ``{"a[0]": "v"}`` and ``{"a": ["v"]}`` produce distinct paths,
+    and that ``{"a.b": "v"}`` and ``{"a": {"b": "v"}}`` produce distinct paths.
+    """
+    return key.replace("\\", "\\\\").replace(".", "\\.").replace("[", "\\[").replace("]", "\\]")
 
 
 def flatten_json(value: Any, prefix: str = "$") -> dict[str, str]:
@@ -198,10 +204,17 @@ _NORMALIZERS = {
 
 
 def normalize_artifact(path: Path) -> Artifact:
-    """Normalize *path* by its artifact type; unknown types compare by bytes."""
+    """Normalize *path* by its artifact type; unknown types compare by bytes.
+
+    If the normalizer raises, the artifact falls back to binary comparison and
+    a ``normalization_note`` is recorded in the returned :class:`Artifact` so
+    the caller can surface the failure in the report.
+    """
 
     normalizer = _NORMALIZERS.get(path.suffix.lower(), _opaque)
     try:
         return normalizer(path)
-    except Exception:  # noqa: BLE001 - an unreadable artifact must still be comparable
-        return _opaque(path)
+    except Exception as exc:  # noqa: BLE001
+        binary = _opaque(path)
+        note = f"normalization failed ({type(exc).__name__}: {exc}); fell back to byte comparison"
+        return Artifact(binary.kind, digest=binary.digest, normalization_note=note)

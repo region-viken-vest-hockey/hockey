@@ -246,7 +246,7 @@ def test_json_output_is_byte_stable_and_read_only(tmp_path: Path) -> None:
     second = render_json(_diff(tmp_path, "a", "b"))
 
     assert first == second
-    assert json.loads(first)["schema_version"] == 1
+    assert json.loads(first)["schema_version"] == 2
     assert snapshot == sorted((p.relative_to(tmp_path), p.read_bytes()) for p in tmp_path.rglob("*") if p.is_file())
 
 
@@ -665,3 +665,254 @@ def test_cli_published_with_pages_ref(tmp_path: Path) -> None:
     data = json.loads(result.stdout)
     assert data["from"]["export_id"] == "pub-run1"
     assert data["tournament_data"]["status"] == "unchanged"
+
+
+# ---------------------------------------------------------------------------
+# P1-1: Per-artifact classification — presentation artifact stays "presentation"
+#        even when unrelated tournament data changed elsewhere.
+# ---------------------------------------------------------------------------
+
+
+def test_p1_1_unrelated_xlsx_stays_presentation_when_tournament_data_changed(tmp_path: Path) -> None:
+    """An xlsx with purely cosmetic content (no schedule values) must be classified as
+    'presentation' even when the global tournament data changed in the operational
+    projection.  Before the fix all changed schedule-suffixed artifacts were classified
+    as 'tournament_data' via the global flag."""
+    proj_a = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    proj_b = _projection(_tournament("t1", "2026-10-17", "13:00", "Hall", "Asker"))
+
+    _export(tmp_path, "a", projection=proj_a)
+    _export(tmp_path, "b", revision="rev-2", projection=proj_b)
+
+    # Add a "cover" xlsx to both exports whose cells contain only branding text that
+    # does not appear anywhere in the schedule projection.
+    _workbook(tmp_path / "a" / "cover.xlsx", {"A1": "Cover Page Version One"}, "t0")
+    _workbook(tmp_path / "b" / "cover.xlsx", {"A1": "Cover Page Version Two"}, "t1")
+
+    report = _diff(tmp_path, "a", "b")
+    assert report["tournament_data"]["status"] == "changed"
+
+    artifacts = _by_path(report)
+    assert artifacts["cover.xlsx"]["classification"] == "presentation", (
+        "cover.xlsx changed in a way unrelated to the tournament date change; must stay 'presentation'"
+    )
+    # The schedule xlsx (Asker appears in both projections) must still be tournament_data or
+    # presentation depending on whether its own cells changed — verify it was unchanged here.
+    assert artifacts["season_plan.xlsx"]["status"] == "identical"
+
+
+# ---------------------------------------------------------------------------
+# P1-2: flatten_json must escape [ and ] in dict keys to avoid path collisions.
+# ---------------------------------------------------------------------------
+
+
+def test_p1_2_bracket_key_does_not_collide_with_array_index() -> None:
+    """``{"a[0]": "v"}`` and ``{"a": ["v"]}`` must produce distinct flat paths.
+    Before the fix only '.' was escaped, so both produced '$.a[0]'."""
+    flat_literal = flatten_json({"a[0]": "v"})
+    flat_array = flatten_json({"a": ["v"]})
+    assert set(flat_literal.keys()) & set(flat_array.keys()) == set(), f"paths collide: {flat_literal} vs {flat_array}"
+    assert any("\\[" in k for k in flat_literal), "escaped bracket must appear in literal-key path"
+    assert any("[0]" in k and "\\[" not in k for k in flat_array), "array index must use unescaped brackets"
+
+
+# ---------------------------------------------------------------------------
+# P2-1: CLI output must be UTF-8 with LF newlines regardless of platform
+#        encoding settings.
+# ---------------------------------------------------------------------------
+
+
+def test_p2_1_cli_output_is_utf8_with_lf_despite_ascii_env(tmp_path: Path) -> None:
+    """With PYTHONIOENCODING=ascii, the CLI must still emit valid UTF-8 bytes because
+    it writes directly to sys.stdout.buffer.  Before the fix, print() would encode
+    using the ambient locale and could corrupt or error on non-ASCII content."""
+    exports = tmp_path / "export"
+    exports.mkdir()
+    proj = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    # Include a non-ASCII character in the booking reconciliation so the JSON output
+    # contains non-ASCII content (render_json uses ensure_ascii=False).
+    _export(
+        exports,
+        "a",
+        projection=proj,
+        reconciliation={
+            "counts": {"associé": 1},
+            "tournaments": [{"tournament_id": "t1", "classification": "associé"}],
+        },
+    )
+    _export(
+        exports,
+        "b",
+        projection=proj,
+        reconciliation={
+            "counts": {"associé": 2},
+            "tournaments": [{"tournament_id": "t1", "classification": "associé"}],
+        },
+    )
+    repo = Path(__file__).resolve().parent.parent
+    env = {**os.environ, "PYTHONPATH": str(repo), "PYTHONIOENCODING": "ascii"}
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "tournament_scheduler.cli.rvv_cli",
+            "season",
+            "export-diff",
+            "--season",
+            SEASON,
+            "--from",
+            "a",
+            "--to",
+            "b",
+            "--export-root",
+            str(exports),
+            "--json",
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=False,  # raw bytes
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    decoded = result.stdout.decode("utf-8")
+    assert "associé" in decoded, "non-ASCII content must survive PYTHONIOENCODING=ascii"
+    assert "\r\n" not in decoded, "output must use LF-only newlines"
+
+
+# ---------------------------------------------------------------------------
+# P2-2: _diff_lines must detect order changes (not just multiset changes).
+# ---------------------------------------------------------------------------
+
+
+def test_p2_2_diff_lines_detects_order_change() -> None:
+    """When the same two lines are swapped, the Counter/multiset approach reports
+    zero changes.  The SequenceMatcher approach must detect this as a change."""
+    from tournament_scheduler.publication.export_diff.compare import _diff_lines
+
+    old = ("Section A content", "Section B content")
+    new = ("Section B content", "Section A content")
+
+    diff = _diff_lines(old, new)
+    assert diff["removed"] > 0 or diff["added"] > 0, "swapping two lines must be detected as a change"
+
+
+# ---------------------------------------------------------------------------
+# P2-3: normalize_artifact failure must be disclosed, not silently binary-compared.
+# ---------------------------------------------------------------------------
+
+
+def test_p2_3_normalization_failure_note_in_report(tmp_path: Path) -> None:
+    """When a normalizer raises (e.g. a corrupt xlsx), the artifact entry in the
+    report must carry a 'normalization_note' field so operators know bytes were
+    compared.  Before the fix the fallback was silent."""
+    proj = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    _export(tmp_path, "a", projection=proj)
+    _export(tmp_path, "b", projection=proj, cell="Changed")
+
+    # Overwrite the xlsx in export B with deliberately corrupt content so the
+    # openpyxl normalizer raises.
+    (tmp_path / "b" / "season_plan.xlsx").write_bytes(b"NOT A VALID XLSX FILE")
+
+    report = _diff(tmp_path, "a", "b")
+    artifacts = _by_path(report)
+    xlsx_entry = artifacts["season_plan.xlsx"]
+    assert "normalization_note" in xlsx_entry, "failed normalizer must add 'normalization_note' to the artifact entry"
+    assert "normalization failed" in xlsx_entry["normalization_note"].lower()
+    # Human table must also surface the note
+    table = render_table(report)
+    assert "normalization failed" in table.lower()
+
+
+# ---------------------------------------------------------------------------
+# P2-4: Added/removed booking_reconciliation.json counts as booking evidence.
+# ---------------------------------------------------------------------------
+
+
+def test_p2_4_added_booking_artifact_is_booking_evidence(tmp_path: Path) -> None:
+    """When booking_reconciliation.json is added between exports it must appear in
+    the 'booking_evidence' list and trigger --fail-on booking-evidence.  Before the
+    fix it only appeared as an added/removed artifact with classification='added_removed'."""
+    proj = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+
+    # Export A: no booking_reconciliation.json
+    dir_a = tmp_path / "a"
+    dir_a.mkdir()
+    _workbook(dir_a / "season_plan.xlsx", {"A1": "Asker"}, "t0")
+    (dir_a / "season_plan.csv").write_text("id,host\nt1,Asker\n", encoding="utf-8")
+    (dir_a / "season_plan.ics").write_text(
+        "BEGIN:VEVENT\nUID:t1\nDTSTAMP:t0\nSUMMARY:Asker\nEND:VEVENT\n", encoding="utf-8"
+    )
+    (dir_a / "season_plan.html").write_text("<html><p>Asker</p></html>", encoding="utf-8")
+    (dir_a / "export_manifest.json").write_text(
+        json.dumps(
+            {
+                "export_id": "a",
+                "generated_at": "t0",
+                "canonical_season": SEASON,
+                "canonical_revision": "rev-1",
+                "lifecycle_status": "draft",
+                "export_fingerprint": "fp-t0",
+                "schedule_projection": proj,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # Export B: same content but WITH booking_reconciliation.json added
+    _export(tmp_path, "b", projection=proj)
+
+    report = _diff(tmp_path, "a", "b")
+
+    # The artifact must still be listed as "added" in the artifacts list
+    artifacts = _by_path(report)
+    assert artifacts["booking_reconciliation.json"]["status"] == "added"
+    assert artifacts["booking_reconciliation.json"]["classification"] == "added_removed"
+
+    # AND it must also appear in booking_evidence
+    booking_paths = [e["path"] for e in report["booking_evidence"]]
+    assert "booking_reconciliation.json" in booking_paths, (
+        "added booking_reconciliation.json must appear in booking_evidence"
+    )
+    assert fail_on_triggered(report, "booking-evidence"), (
+        "added booking_reconciliation.json must trigger --fail-on booking-evidence"
+    )
+
+
+def test_p2_4_removed_booking_artifact_is_booking_evidence(tmp_path: Path) -> None:
+    """Removed booking_reconciliation.json must also trigger booking-evidence."""
+    proj = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    _export(tmp_path, "a", projection=proj)
+
+    # Export B: no booking_reconciliation.json
+    dir_b = tmp_path / "b"
+    dir_b.mkdir()
+    _workbook(dir_b / "season_plan.xlsx", {"A1": "Asker"}, "t0")
+    (dir_b / "season_plan.csv").write_text("id,host\nt1,Asker\n", encoding="utf-8")
+    (dir_b / "season_plan.ics").write_text(
+        "BEGIN:VEVENT\nUID:t1\nDTSTAMP:t0\nSUMMARY:Asker\nEND:VEVENT\n", encoding="utf-8"
+    )
+    (dir_b / "season_plan.html").write_text("<html><p>Asker</p></html>", encoding="utf-8")
+    (dir_b / "export_manifest.json").write_text(
+        json.dumps(
+            {
+                "export_id": "b",
+                "generated_at": "t0",
+                "canonical_season": SEASON,
+                "canonical_revision": "rev-1",
+                "lifecycle_status": "draft",
+                "export_fingerprint": "fp-t0",
+                "schedule_projection": proj,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = _diff(tmp_path, "a", "b")
+
+    artifacts = _by_path(report)
+    assert artifacts["booking_reconciliation.json"]["status"] == "removed"
+
+    booking_paths = [e["path"] for e in report["booking_evidence"]]
+    assert "booking_reconciliation.json" in booking_paths
+    assert fail_on_triggered(report, "booking-evidence")

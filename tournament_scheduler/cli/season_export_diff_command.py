@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json as _json
 import subprocess
+import sys
 from pathlib import Path
 
 from rich.console import Console
@@ -72,5 +73,6 @@ def _cmd_season_export_diff(args: argparse.Namespace) -> int:
         _console.print(f"[red]✗[/red] {exc}", markup=True, highlight=False)
         return EXIT_REFUSED
     text = render_json(report) if args.json else render_table(report)
-    print(text, end="")
+    sys.stdout.buffer.write(text.encode("utf-8"))
+    sys.stdout.buffer.flush()
     return EXIT_FAIL_ON if fail_on_triggered(report, args.fail_on) else 0

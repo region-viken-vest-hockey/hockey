@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
+import difflib
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
@@ -47,13 +47,69 @@ def list_artifacts(root: Path) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
 
 
-def _classify(rel: str, *, tournament_data_clean: bool) -> str:
+def _collect_leaf_strings(obj: Any, out: set[str]) -> None:
+    """Recursively collect all non-empty string leaf values from a JSON-like structure."""
+    if isinstance(obj, str):
+        if obj:
+            out.add(obj)
+    elif isinstance(obj, Mapping):
+        for v in obj.values():
+            _collect_leaf_strings(v, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_leaf_strings(item, out)
+
+
+def _diff_matches_schedule(diff_summary: dict, schedule_values: frozenset[str]) -> bool:
+    """Return True if any changed value in *diff_summary* appears in *schedule_values*.
+
+    Uses substring matching (min-length 3) so that short ids like team codes
+    still participate; purely cosmetic strings that share no substring with the
+    schedule data fall through to False.  Conservative: returns True when
+    *schedule_values* is empty (no projection data available).
+    """
+    if not schedule_values:
+        return True
+    min_len = 3
+    long_schedule = frozenset(sv for sv in schedule_values if len(sv) >= min_len)
+    if not long_schedule:
+        return True
+
+    def _matches(val: str) -> bool:
+        return any(sv in val or val in sv for sv in long_schedule if len(val) >= min_len)
+
+    for sample in diff_summary.get("samples", []):
+        for key in ("before", "after"):
+            val = sample.get(key)
+            if val is not None and _matches(str(val)):
+                return True
+    for key in ("added_samples", "removed_samples"):
+        for line in diff_summary.get(key, []):
+            if _matches(line):
+                return True
+    return False
+
+
+def _classify(
+    rel: str,
+    *,
+    tournament_data_clean: bool,
+    diff_summary: dict | None = None,
+    schedule_values: frozenset[str] = frozenset(),
+) -> str:
     name = PurePosixPath(rel).name
     if name == BOOKING_ARTIFACT:
         return BOOKING_EVIDENCE
     if name in _METADATA_NAMES:
         return METADATA
-    if name.lower().endswith(_SCHEDULE_SUFFIXES) and not tournament_data_clean:
+    if name.lower().endswith(_SCHEDULE_SUFFIXES):
+        if tournament_data_clean:
+            return PRESENTATION
+        # Per-artifact check: only tournament_data when the diff contains values
+        # that actually appear in the schedule projection; unrelated presentation
+        # changes (e.g. a cover xlsx with branding text) stay "presentation".
+        if diff_summary is not None and not _diff_matches_schedule(diff_summary, schedule_values):
+            return PRESENTATION
         return TOURNAMENT_DATA
     return PRESENTATION
 
@@ -78,8 +134,16 @@ def _diff_cells(old: Mapping[str, str], new: Mapping[str, str]) -> dict[str, Any
 
 
 def _diff_lines(old: tuple[str, ...], new: tuple[str, ...]) -> dict[str, Any]:
-    gone = sorted((Counter(old) - Counter(new)).elements())
-    came = sorted((Counter(new) - Counter(old)).elements())
+    # Use SequenceMatcher so that moving text between sections is detected
+    # (Counter/multiset comparison misses pure order changes).
+    matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+    gone: list[str] = []
+    came: list[str] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag in ("delete", "replace"):
+            gone.extend(old[i1:i2])
+        if tag in ("insert", "replace"):
+            came.extend(new[j1:j2])
     return {
         "removed": len(gone),
         "added": len(came),
@@ -101,7 +165,11 @@ def _changed(old: Artifact, new: Artifact) -> tuple[bool, dict[str, Any]]:
 
 
 def compare_directories(
-    from_dir: Path, to_dir: Path, *, tournament_data_clean: bool
+    from_dir: Path,
+    to_dir: Path,
+    *,
+    tournament_data_clean: bool,
+    schedule_values: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
     """Return one deterministic entry per artifact path in either export."""
 
@@ -127,8 +195,16 @@ def compare_directories(
             "path": rel,
             "kind": new.kind,
             "status": "changed" if differs else "identical",
-            "classification": _classify(rel, tournament_data_clean=tournament_data_clean),
+            "classification": _classify(
+                rel,
+                tournament_data_clean=tournament_data_clean,
+                diff_summary=summary if differs else None,
+                schedule_values=schedule_values,
+            ),
         }
+        notes = [n for n in (old.normalization_note, new.normalization_note) if n]
+        if notes:
+            entry["normalization_note"] = "; ".join(notes)
         if not differs:
             entry["metadata_differs"] = old.metadata_digest != new.metadata_digest
             entry["classification"] = None

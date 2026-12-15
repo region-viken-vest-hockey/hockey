@@ -9,7 +9,7 @@ never by bytes, and never edit canonical state or any export.
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Mapping
 
 from tournament_scheduler.publication.evidence import (
@@ -17,11 +17,11 @@ from tournament_scheduler.publication.evidence import (
     build_republish_delta,
 )
 
-from .compare import ADDED, REMOVED, compare_directories
+from .compare import ADDED, BOOKING_ARTIFACT, REMOVED, _collect_leaf_strings, compare_directories
 from .render import render_json, render_table
 from .resolve import ExportDiffError, resolve_export, side_descriptor
 
-EXPORT_DIFF_SCHEMA_VERSION = 1
+EXPORT_DIFF_SCHEMA_VERSION = 2
 FAIL_ON_CHOICES = ("tournament-data", "booking-evidence", "unexpected-artifacts")
 
 __all__ = [
@@ -78,13 +78,30 @@ def build_export_diff(
         pages_season_pointer=pages_season_pointer,
     )
     tournament = _tournament_data(from_manifest, to_manifest)
-    entries = compare_directories(from_dir, to_dir, tournament_data_clean=tournament["status"] == "unchanged")
+
+    # Collect all string values from both projections for per-artifact classification (P1-1).
+    # The operational projection is keyed by tournament id; collect all leaf strings.
+    _sv: set[str] = set()
+    for _m in (from_manifest, to_manifest):
+        _proj = _m.get("schedule_projection")
+        if isinstance(_proj, Mapping):
+            _collect_leaf_strings(_proj, _sv)
+    schedule_values = frozenset(_sv)
+
+    entries = compare_directories(
+        from_dir,
+        to_dir,
+        tournament_data_clean=tournament["status"] == "unchanged",
+        schedule_values=schedule_values,
+    )
     changed = [e for e in entries if e["status"] == "changed"]
     presence = [e for e in entries if e["status"] in (ADDED, REMOVED)]
     classes: dict[str, int] = {}
     for entry in changed:
         classes[entry["classification"]] = classes.get(entry["classification"], 0) + 1
     booking_changed = sorted(e["path"] for e in changed if e["classification"] == "booking_evidence")
+    # Added or removed booking_reconciliation.json also counts as booking evidence (P2-4).
+    booking_presence = [e for e in presence if PurePosixPath(e["path"]).name == BOOKING_ARTIFACT]
     return {
         "schema_version": EXPORT_DIFF_SCHEMA_VERSION,
         "season": season,
@@ -93,7 +110,8 @@ def build_export_diff(
         "tournament_data": tournament,
         "booking_evidence": [
             {"path": e["path"], **e.get("booking_evidence", {})} for e in entries if e["path"] in booking_changed
-        ],
+        ]
+        + [{"path": e["path"], "status": e["status"]} for e in booking_presence],
         "artifacts": entries,
         "summary": {
             "identical": sum(1 for e in entries if e["status"] == "identical"),
@@ -119,6 +137,7 @@ def fail_on_triggered(report: Mapping[str, Any], fail_on: str | None) -> bool:
             or e.get("count_changes")
             or e.get("tournaments_added")
             or e.get("tournaments_removed")
+            or e.get("status") in (ADDED, REMOVED)
             for e in report["booking_evidence"]
         )
     if fail_on == "unexpected-artifacts":
