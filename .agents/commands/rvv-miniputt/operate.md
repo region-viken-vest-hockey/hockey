@@ -11,30 +11,9 @@ Retain and report the `workflow_version` used.
 
 ### Resume after a Git-backed calendar refresh
 
-A real `season refresh-calendars` records a new canonical revision and can
-modify tracked season files and create a new evidence snapshot. The Git gate
-still refuses dirty tracked files or index changes (`local_changes`); it does
-not infer that a canonical diff is safe because it came from a refresh.
-
-1. In the operation that already received `READY`, follow [the calendar
-   refresh procedure](calendars.md). Recheck the refreshed revision with
-   `scripts/rvv-miniputt season booking-status --season <season> --host-club <club>`.
-   A dry run previews consequences but does not write fresh evidence for
-   `booking-status` to read.
-2. If authorized to save the refresh in Git, review `git status --short
-   --untracked-files=all` and `git diff HEAD -- season/<season>/`, including
-   separately inspecting any new evidence snapshot listed by status. Create a
-   dedicated branch from the operation's current `main` with `git switch -c
-   <calendar-refresh-branch>`, retaining the changes. Stage only the reviewed
-   refresh paths, including the new snapshot, check `git diff --cached`, and
-   commit and submit the refresh for the normal PR review. Keep unrelated edits
-   and generated exports out of that commit. This is an explicit operator Git
-   workflow, not a recovery action performed by `operate` or its gate.
-3. After the reviewed commit reaches `origin/main`, the operator can return to
-   clean local `main` and rerun `make operate-preflight`. Resume only on
-   `READY` with the new `workflow_version`. A local-only commit does not satisfy
-   the gate. If review or authorization is missing, preserve the changes and
-   report the blocker rather than committing or discarding them to pass preflight.
+A real calendar refresh leaves tracked files dirty, and the gate refuses them (`local_changes`)
+rather than inferring they are safe. Follow "Resume `operate` after a refresh" in
+[the calendar refresh procedure](calendars.md); resume only on `READY` with the new `workflow_version`.
 
 After that gate, at the start of a new session or after context loss, follow
 `.agents/commands/rvv-miniputt/handover.md` and verify current refs; never
