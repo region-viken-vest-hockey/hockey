@@ -52,9 +52,7 @@ def _json_bytes(payload: Mapping[str, Any]) -> bytes:
     return (json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def calendar_snapshots_dir(
-    season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT
-) -> Path:
+def calendar_snapshots_dir(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
     return Path(root) / season / CALENDAR_ARCHIVE
 
 
@@ -82,12 +80,14 @@ def calendar_snapshot_content(
     calendar = snapshot.get("calendar_payload")
     if isinstance(calendar, dict):
         inline_snapshot["calendar_payload"], sequences, files = split_calendar_sequences(calendar)
-    files[ref["path"]] = _json_bytes({
-        "schema_version": ARCHIVE_SCHEMA_VERSION,
-        "snapshot_hash": ref["sha256"],
-        "snapshot": inline_snapshot,
-        "sequences": sequences,
-    })
+    files[ref["path"]] = _json_bytes(
+        {
+            "schema_version": ARCHIVE_SCHEMA_VERSION,
+            "snapshot_hash": ref["sha256"],
+            "snapshot": inline_snapshot,
+            "sequences": sequences,
+        }
+    )
     return ref, files
 
 
@@ -108,9 +108,7 @@ def load_calendar_snapshot(
     expected = str(ref.get("sha256") or "")
     relative_path = str(ref.get("path") or "")
     if not is_digest(expected):
-        raise CalendarSnapshotArchiveError(
-            f"Calendar snapshot reference has an invalid SHA-256 digest: {expected!r}"
-        )
+        raise CalendarSnapshotArchiveError(f"Calendar snapshot reference has an invalid SHA-256 digest: {expected!r}")
     versions_by_path = {
         f"{CALENDAR_ARCHIVE}/{expected}.json": 1,
         f"{CALENDAR_ARCHIVE}/snapshots/{expected}.json": ARCHIVE_SCHEMA_VERSION,
@@ -123,27 +121,24 @@ def load_calendar_snapshot(
     directory = Path(root) / season
     path = directory / relative_path
     if path.resolve() != directory.resolve() / relative_path:
-        raise CalendarSnapshotArchiveError(
-            f"Calendar snapshot path must not traverse a symlink: {relative_path}"
-        )
+        raise CalendarSnapshotArchiveError(f"Calendar snapshot path must not traverse a symlink: {relative_path}")
+    if version == 1 and not path.exists():
+        # A re-encoded season no longer holds the legacy file; the snapshot is
+        # content-addressed, so the same digest resolves to its chunked form.
+        relative_path = f"{CALENDAR_ARCHIVE}/snapshots/{expected}.json"
+        version, path = ARCHIVE_SCHEMA_VERSION, directory / relative_path
     if not path.exists():
-        raise CalendarSnapshotArchiveError(
-            f"Referenced calendar snapshot archive is missing: {relative_path}"
-        )
+        raise CalendarSnapshotArchiveError(f"Referenced calendar snapshot archive is missing: {relative_path}")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise CalendarSnapshotArchiveError(
-            f"Referenced calendar snapshot archive is not readable JSON: {exc}"
-        ) from exc
+        raise CalendarSnapshotArchiveError(f"Referenced calendar snapshot archive is not readable JSON: {exc}") from exc
     if not isinstance(payload, Mapping):
         raise CalendarSnapshotArchiveError("Referenced calendar snapshot archive is not a JSON object")
     stored = payload.get("snapshot_hash")
     snapshot = payload.get("snapshot")
     if stored != expected or payload.get("schema_version") != version or not isinstance(snapshot, dict):
-        raise CalendarSnapshotArchiveError(
-            f"Referenced calendar snapshot archive is corrupt or stale: {relative_path}"
-        )
+        raise CalendarSnapshotArchiveError(f"Referenced calendar snapshot archive is corrupt or stale: {relative_path}")
     if version == ARCHIVE_SCHEMA_VERSION:
         sequences = payload.get("sequences")
         calendar = snapshot.get("calendar_payload")
@@ -155,9 +150,7 @@ def load_calendar_snapshot(
         elif sequences != []:
             raise CalendarSnapshotArchiveError("Invalid calendar snapshot chunk manifest")
     if stable_payload_sha256(snapshot) != expected:
-        raise CalendarSnapshotArchiveError(
-            f"Referenced calendar snapshot archive is corrupt or stale: {relative_path}"
-        )
+        raise CalendarSnapshotArchiveError(f"Referenced calendar snapshot archive is corrupt or stale: {relative_path}")
     return dict(snapshot)
 
 

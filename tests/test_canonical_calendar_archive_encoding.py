@@ -52,7 +52,7 @@ def test_archive_reuses_chunks_without_losing_event_order_or_duplicates(tmp_path
 def test_archive_rejects_missing_or_replaced_chunk(tmp_path, damage):
     ref, files = calendar_snapshot_content(_snapshot())
     _install(tmp_path, files)
-    chunk = tmp_path / SEASON / next(path for path in files if path != ref["path"])
+    chunk = tmp_path / SEASON / max((path for path in files if path != ref["path"]), key=lambda path: len(files[path]))
     if damage == "missing":
         chunk.unlink()
     else:
@@ -72,3 +72,23 @@ def test_legacy_inline_archive_remains_readable_at_original_address(tmp_path):
     assert (tmp_path / SEASON / path).read_bytes() == legacy
     assert load_calendar_snapshot(SEASON, {"path": path, "sha256": digest}, root=tmp_path) == snapshot
     assert load_calendar_snapshot(SEASON, ref, root=tmp_path) == snapshot
+
+
+def test_reencoding_migration_preserves_snapshots_and_reference_resolution(tmp_path):
+    from tournament_scheduler.infrastructure.canonical_calendar_migration import reencode_calendar_snapshots
+
+    snapshot = _snapshot()
+    digest = stable_payload_sha256(snapshot)
+    path = f"evidence/calendar/{digest}.json"
+    legacy = json.dumps({"schema_version": 1, "snapshot_hash": digest, "snapshot": snapshot}, indent=2).encode()
+    _install(tmp_path, {path: legacy})
+    ref = {"path": path, "sha256": digest}
+
+    preview = reencode_calendar_snapshots(SEASON, root=tmp_path, dry_run=True)
+    assert preview["snapshots"] == 1 and (tmp_path / SEASON / path).exists()
+
+    report = reencode_calendar_snapshots(SEASON, root=tmp_path)
+    assert report["snapshots"] == 1 and report["bytes_added"] < report["bytes_before"]
+    assert not (tmp_path / SEASON / path).exists()
+    assert load_calendar_snapshot(SEASON, ref, root=tmp_path) == snapshot
+    assert reencode_calendar_snapshots(SEASON, root=tmp_path)["snapshots"] == 0
