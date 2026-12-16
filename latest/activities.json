@@ -2,6 +2,21 @@
   "activities": [
     {
       "age_groups": [
+        "U15"
+      ],
+      "category": "regionslagssamling",
+      "category_code": "RS",
+      "category_label": "Regionslagssamling",
+      "date": "2026-01-05",
+      "description": null,
+      "location": "Tønsberg",
+      "raw_category": null,
+      "title": "RS U15",
+      "type": "regionslagssamling",
+      "url": null
+    },
+    {
+      "age_groups": [
         "JU16"
       ],
       "category": "regionslagssamling",
@@ -28,6 +43,19 @@
       "raw_category": null,
       "title": "S.Utvikling U13",
       "type": "spillerutviklingssamling",
+      "url": null
+    },
+    {
+      "age_groups": [],
+      "category": "annet",
+      "category_code": "AN",
+      "category_label": "Annen aktivitet",
+      "date": "2026-01-25",
+      "description": null,
+      "location": "Grünerhallen",
+      "raw_category": null,
+      "title": "Treningskamp ROVØ",
+      "type": "annet",
       "url": null
     },
     {
@@ -575,7 +603,7 @@
       "label": "Ukjent aktivitetstype"
     }
   ],
-  "generated_at": "2026-11-09T10:27:28Z",
+  "generated_at": "2026-12-16T23:13:58Z",
   "schema_version": 2,
   "validation_warnings": [],
   "year": 2026
