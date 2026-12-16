@@ -240,3 +240,17 @@ def _cmd_season_inspect_candidates(args: argparse.Namespace) -> int:
         else:
             _console.print(f"[yellow]⚠[/yellow] No replacement candidates found for tournament {args.tournament_id} in season {args.season}")
     return 0
+
+
+def _cmd_season_inspect(args: argparse.Namespace) -> int:
+    """Dispatch ``rvv-miniputt season inspect <tournament|constraints|candidates>``."""
+    handlers = {
+        "tournament": _cmd_season_inspect_tournament,
+        "constraints": _cmd_season_inspect_constraints,
+        "candidates": _cmd_season_inspect_candidates,
+    }
+    handler = handlers.get(args.inspect_command)
+    if handler is None:
+        _console.print("[red]✗[/red] Missing inspect subcommand")
+        return 1
+    return handler(args)

@@ -46,10 +46,9 @@ def _cmd_season(args) -> int:
         _cmd_season_placement_infeasibility,
         _cmd_season_decision_ledger,
         _cmd_season_guest_slot_report,
-        _cmd_season_inspect_tournament,
-        _cmd_season_inspect_constraints,
-        _cmd_season_inspect_candidates,
+        _cmd_season_inspect,
     )
+    from .season_export_diff_command import _cmd_season_export_diff
     from .season_normalization_command import (
         _cmd_season_normalize_placements,
         _cmd_season_normalize_arena_identities,
@@ -355,15 +354,10 @@ def _cmd_season(args) -> int:
             return _cmd_season_batch(args)
 
         if args.season_command == "inspect":
-            if args.inspect_command == "tournament":
-                return _cmd_season_inspect_tournament(args)
-            elif args.inspect_command == "constraints":
-                return _cmd_season_inspect_constraints(args)
-            elif args.inspect_command == "candidates":
-                return _cmd_season_inspect_candidates(args)
-            else:
-                _console.print("[red]✗[/red] Missing inspect subcommand")
-                return 1
+            return _cmd_season_inspect(args)
+
+        if args.season_command == "export-diff":
+            return _cmd_season_export_diff(args)
 
         if args.season_command == "inventory":
             return _cmd_season_inventory(args)
