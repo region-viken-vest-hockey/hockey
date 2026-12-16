@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from tournament_scheduler.planning.completion import split_completed
 from tournament_scheduler.planning.verification import publication_readiness
 from tournament_scheduler.season.waivers import waiver_audit_rows
 
@@ -44,8 +45,14 @@ def _obligation_keys(obligations: Any) -> set[tuple[str, str]]:
 def publication_readiness_with_plan_placements(
     verify_result: dict[str, Any] | None,
     plan_dict: dict[str, Any] | None,
+    reference_date: str | None = None,
 ) -> dict[str, Any]:
     """Publication readiness for *plan_dict* derived from *verify_result*.
+
+    An unplaced tournament whose date is before ``reference_date`` (the export
+    as-of timestamp) is historical debt: it is reported as the informational
+    ``completed_tournament_placement_shortfall`` and does not by itself block
+    publication. Undated or future unplaced placements still block.
 
     ``verify_candidate``/``verify_final_candidate`` re-derive every finding
     from the candidate's tournaments, but ``unresolved_tournament_placements``
@@ -56,8 +63,15 @@ def publication_readiness_with_plan_placements(
     """
     result = verify_result if isinstance(verify_result, dict) else {}
     plan = plan_dict if isinstance(plan_dict, dict) else {}
-    readiness = publication_readiness(result)
-    unresolved_placements = plan.get("unresolved_tournament_placements") or []
+    readiness = publication_readiness(result, reference_date)
+    unresolved_placements, completed_placements = split_completed(
+        plan.get("unresolved_tournament_placements") or [], reference_date
+    )
+    if completed_placements and readiness.get("status") != "INVALID":
+        readiness["informational_reasons"] = [
+            *list(readiness.get("informational_reasons") or []),
+            {"code": "completed_tournament_placement_shortfall", "count": len(completed_placements)},
+        ]
     if unresolved_placements and readiness.get("status") != "INVALID":
         reasons = list(readiness.get("reasons") or [])
         reasons.append({"code": "tournament_placement_shortfall", "count": len(unresolved_placements)})
@@ -192,6 +206,7 @@ def reconcile_plan_derived_state(
     *,
     readiness: dict[str, Any] | None = None,
     problem: dict[str, Any] | None = None,
+    reference_date: str | None = None,
 ) -> dict[str, Any] | None:
     """Re-derive a plan's descriptive snapshot in place from a verify result.
 
@@ -267,7 +282,9 @@ def reconcile_plan_derived_state(
     if readiness is not None:
         plan_dict["publication_readiness"] = dict(readiness)
     else:
-        plan_dict["publication_readiness"] = publication_readiness_with_plan_placements(source, plan_dict)
+        plan_dict["publication_readiness"] = publication_readiness_with_plan_placements(
+            source, plan_dict, reference_date
+        )
     return plan_dict
 
 

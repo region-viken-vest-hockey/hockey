@@ -145,7 +145,7 @@ tournament_scheduler/cli/season_lifecycle_command.py	334
 tournament_scheduler/cli/waiver_command.py	463
 tournament_scheduler/repair/coupled_placement.py	1396
 tournament_scheduler/repair/date_policy_relocation.py	449
-tournament_scheduler/planning/verification.py	467
+tournament_scheduler/planning/verification.py	375
 tournament_scheduler/season/findings.py	885
 tournament_scheduler/shape/guest_slots.py	558
 tournament_scheduler/repair/home_representation.py	1188
@@ -178,7 +178,6 @@ tournament_scheduler/pipeline/scraper_bookup.py	425
 tournament_scheduler/pipeline/scraper_outlook.py	528
 tournament_scheduler/pipeline/scraper_styledcalendar.py	377
 tournament_scheduler/pipeline/source_integrity.py	638
-tournament_scheduler/pipeline/stage4_export_manual_schedule.py	429
 tournament_scheduler/pipeline/verification_context.py	303
 tournament_scheduler/placement/infeasibility.py	453
 tournament_scheduler/placement/normalization.py	510
