@@ -8200,8 +8200,11 @@
       "minutes": 80,
       "note": "Stated 13:30-14:50 accepted as canonical for #853/#860 (approved in session); 80 min is below the JU8 governing minimum and stays a feasibility finding",
       "reference": "JU8 Serierunde",
+      "release_reason": "superseded by ice-time-override:c64cb206dfcce7ae",
+      "released_at": "2026-12-20T21:44:07.368044+00:00",
+      "released_by": "niclas-lindgren",
       "request_id": "calendar-booking:5b78d668352511a690851d3643390b4346f95a45b00b9a23808ae711c4b4db26",
-      "status": "active",
+      "status": "released",
       "supersedes": "ice-time-override:254cd4af4b1304f2",
       "tournament_id": "rvv-0179",
       "type": "tournament_ice_time_override"
@@ -8960,6 +8963,23 @@
       "request_id": "calendar-booking:1625c529e88e4178c0aca1ea0e03a6c615ad87764c04e8c3c5f0a63ef8619d60",
       "status": "active",
       "tournament_id": "rvv-0173",
+      "type": "tournament_ice_time_override"
+    },
+    {
+      "age_group": "JU8",
+      "authority": "calendar_event_association",
+      "created_at": "2026-12-20T21:44:07.368044+00:00",
+      "created_by": "niclas-lindgren",
+      "default_minutes": 155,
+      "id": "ice-time-override:c64cb206dfcce7ae",
+      "minimum_minutes": 120,
+      "minutes": 110,
+      "note": "Frisk Asker calendar moved JU8 Serierunde to 12:00-13:50; calendar is the source of truth (operator decision 2026-12-20)",
+      "reference": "JU8 Serierunde",
+      "request_id": "calendar-booking:4c8658b74c3f871b087fbb358f023b5f7b7a5e276333c64c9ac02bb5f895d9f5",
+      "status": "active",
+      "supersedes": "ice-time-override:6fbff0082ead7268",
+      "tournament_id": "rvv-0179",
       "type": "tournament_ice_time_override"
     }
   ],
