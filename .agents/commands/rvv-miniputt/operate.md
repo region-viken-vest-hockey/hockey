@@ -107,6 +107,6 @@ Report the result in operator terms:
 - verification and semantic-audit result;
 - resulting canonical/export revision or fingerprint when relevant;
 - the readiness `workflow_version` (`workflow_commit` for Git);
-- whether the result is ready for review or publication.
+- review/publication readiness, and the next action (`guide.md`).
 
 Do not claim global optimality unless the repository actually proves it.

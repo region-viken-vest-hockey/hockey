@@ -50,4 +50,10 @@ Typical promoted-season routing:
 - candidate conflicts with an earlier accepted request or an active request constraint -> do **not** auto-release it. First seek another legal candidate. Release only when the newer operator/club request explicitly supersedes the earlier request; record that relationship with `season release-protection`/`season release-constraint --request-id <old-id> --note "superseded by <new-id>"` before applying the replacement change.
 - add/remove a registered team or change the season team set -> update the authoritative controlled registration/input through its supported path, then reconcile/replan around the canonical baseline; if no supported operator capability exists, surface that gap rather than editing canonical schedule JSON.
 
+## Next action and review scope
+
+Every operate result ends with one recommended next step derived from the current state, naming the first unmet step: dirty tree or failed preflight (decide commit-via-PR versus restore) -> verification -> PR, CI and merge -> `season export` -> semantic audit -> publication dry-run -> checkpoint PR merged before any further season change -> remaining open findings, source warnings and upcoming tournaments. Phrase it as one question answerable in a word, add a reasonable alternative, and never take a mutating or public step because of a suggestion alone (publication needs explicit operator authorization).
+
+Scope reviews, stale associations and candidate findings to tournaments dated today or later. A past tournament is not actionable; report it at most as ignored historical noise.
+
 Do not call internal stage modules directly and do not define new scheduling/source/publication semantics in a harness-local guide or extension.
