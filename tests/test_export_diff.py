@@ -939,3 +939,47 @@ def test_abbreviated_age_counters_are_not_presentation_changes(tmp_path: Path) -
     for age in ("5t siden", "30s siden", "2 dager siden", "9 days ago"):
         _export(tmp_path, f"c-{age}", projection=projection, age=age)
         assert _by_path(_diff(tmp_path, "a", f"c-{age}"))["season_plan.html"]["status"] == "identical"
+
+
+def test_html_volatile_header_data_is_ignored_but_real_content_is_not(tmp_path: Path) -> None:
+    projection = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+
+    def page(export_id: str, *, header: str, badge: str, host: str, date: str) -> None:
+        _export(tmp_path, export_id, projection=projection)
+        (tmp_path / export_id / "season_plan.html").write_text(
+            f"<html><p>{header}</p><p>{badge}</p><p>(hendelsesliste fra 93d siden)</p>"
+            f"<p>Vert: {host}</p><p>Dato: {date}</p></html>",
+            encoding="utf-8",
+        )
+
+    old = "169 turneringer · 9 kilder · 8038 hendelser · 2026-09-18 15:56 CEST"
+    new = "169 turneringer · 9 kilder · 8797 hendelser · 2026-12-20 17:06 CET"
+    page("a", header=old, badge="Utdatert", host="Asker", date="2026-10-10")
+    page("b", header=new, badge="Fersk", host="Asker", date="2026-10-10")
+    page("c", header=new, badge="Fersk", host="Jar", date="2026-10-10")
+    page("d", header=new, badge="Fersk", host="Asker", date="2026-10-17")
+
+    assert _by_path(_diff(tmp_path, "a", "b"))["season_plan.html"]["status"] == "identical"
+    assert _by_path(_diff(tmp_path, "a", "c"))["season_plan.html"]["status"] == "changed"
+    assert _by_path(_diff(tmp_path, "a", "d"))["season_plan.html"]["status"] == "changed"
+
+
+def test_html_header_turnering_count_change_is_still_reported(tmp_path: Path) -> None:
+    projection = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    for export_id, count in (("a", 169), ("b", 170)):
+        _export(tmp_path, export_id, projection=projection)
+        (tmp_path / export_id / "season_plan.html").write_text(
+            f"<html><p>{count} turneringer · 9 kilder · 8038 hendelser · 2026-09-18 15:56 CEST</p></html>",
+            encoding="utf-8",
+        )
+    assert _by_path(_diff(tmp_path, "a", "b"))["season_plan.html"]["status"] == "changed"
+
+
+def test_html_scrape_total_variants_are_ignored(tmp_path: Path) -> None:
+    projection = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    for export_id, total in (("a", 8038), ("b", 8797)):
+        _export(tmp_path, export_id, projection=projection)
+        (tmp_path / export_id / "season_plan.html").write_text(
+            f"<html><p>9 kilder, {total} hendelser</p><p>{total} hendelser</p></html>", encoding="utf-8"
+        )
+    assert _by_path(_diff(tmp_path, "a", "b"))["season_plan.html"]["status"] == "identical"
