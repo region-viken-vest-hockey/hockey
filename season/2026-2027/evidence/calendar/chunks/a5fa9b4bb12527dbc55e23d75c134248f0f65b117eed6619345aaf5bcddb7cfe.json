@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"x","club":"Jutul","date":"2027-02-26","end":"15:30","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","club":"Jutul","date":"2027-02-26","end":"17:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","club":"Jutul","date":"2027-02-26","end":"19:20","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp U18, oppvarming 19:20, kamp 20:00. Jar/Jutul-Mangl Star","club":"Jutul","date":"2027-02-26","end":"22:05","start":"19:20"},
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","club":"Jutul","date":"2027-02-26","end":"24:00","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","club":"Jutul","date":"2027-02-27","end":"09:20","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","club":"Jutul","date":"2027-02-27","end":"14:20","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp U13 Jutul - Gjøvik","club":"Jutul","date":"2027-02-27","end":"15:50","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","club":"Jutul","date":"2027-02-27","end":"23:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","club":"Jutul","date":"2027-02-28","end":"09:20","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","club":"Jutul","date":"2027-02-28","end":"13:50","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp U13 Jutul - Jar","club":"Jutul","date":"2027-02-28","end":"16:50","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","club":"Jutul","date":"2027-02-28","end":"18:05","start":"17:00"}
+]

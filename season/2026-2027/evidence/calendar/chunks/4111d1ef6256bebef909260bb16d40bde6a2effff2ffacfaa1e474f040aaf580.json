@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU12 Turnering","date":"2026-11-08","end":"12:10","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U12 Turnering","date":"2026-11-08","end":"14:10","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-11-08","end":"15:20","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-11-08","end":"15:20","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-08","end":"16:20","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Løkkehockey Fri is","date":"2026-11-08","end":"18:30","kind":"external","start":"16:30"}
+]

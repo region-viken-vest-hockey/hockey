@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Panthers Ung","club":"Ringerike","date":"2026-12-30","end":"14:15","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"U18","club":"Ringerike","date":"2026-12-30","end":"18:15","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","club":"Ringerike","date":"2026-12-31","end":"12:30","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","club":"Ringerike","date":"2026-12-31","end":"14:15","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Ringerike","date":"2026-12-31","end":"23:30","start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Ringerike","date":"2027-01-01","end":"11:30","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"U18","club":"Ringerike","date":"2027-01-01","end":"13:15","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Ringerike","date":"2027-01-01","end":"23:30","start":"14:45"}
+]

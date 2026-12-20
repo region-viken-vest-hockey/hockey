@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","date":"2027-01-17","end":"13:20","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U8","date":"2027-01-17","end":"17:35","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-17","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-17","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-18","end":"08:00","kind":"external","start":"07:00"}
+]

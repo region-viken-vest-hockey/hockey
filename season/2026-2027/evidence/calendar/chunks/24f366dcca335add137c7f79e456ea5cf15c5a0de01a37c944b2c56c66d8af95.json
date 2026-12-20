@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Vettre Skole","club":"Holmen","date":"2026-12-03","end":"12:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","club":"Holmen","date":"2026-12-03","end":"14:20","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","club":"Holmen","date":"2026-12-03","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","club":"Holmen","date":"2026-12-03","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","club":"Holmen","date":"2026-12-03","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2026-12-03","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Holmen","date":"2026-12-03","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","club":"Holmen","date":"2026-12-03","end":"22:20","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","club":"Holmen","date":"2026-12-04","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","club":"Holmen","date":"2026-12-04","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","club":"Holmen","date":"2026-12-04","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","club":"Holmen","date":"2026-12-04","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","club":"Holmen","date":"2026-12-04","end":"23:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","club":"Holmen","date":"2026-12-05","end":"09:20","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","club":"Holmen","date":"2026-12-05","end":"10:50","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","club":"Holmen","date":"2026-12-05","end":"11:50","start":"11:00"}
+]

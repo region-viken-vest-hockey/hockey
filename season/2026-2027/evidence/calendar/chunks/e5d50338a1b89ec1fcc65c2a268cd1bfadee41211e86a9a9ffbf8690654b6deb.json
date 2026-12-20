@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-09","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-09","end":"15:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-09","end":"17:00","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U12","club":"Jar","date":"2026-11-09","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","club":"Jar","date":"2026-11-09","end":"19:00","start":"18:00"}
+]

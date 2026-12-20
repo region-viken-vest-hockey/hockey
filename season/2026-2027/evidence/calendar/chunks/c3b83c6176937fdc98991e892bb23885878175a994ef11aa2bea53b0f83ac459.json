@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14","club":"Frisk Asker","date":"2026-12-30","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Old Boys","club":"Frisk Asker","date":"2026-12-30","end":"22:20","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Frisk Asker","date":"2026-12-31","end":"22:30","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Frisk Asker","date":"2027-01-01","end":"22:30","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-01-02","end":"10:50","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","club":"Frisk Asker","date":"2027-01-02","end":"11:50","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"JU8/JU10","club":"Frisk Asker","date":"2027-01-02","end":"12:50","start":"12:00"}
+]

@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-09:30","date":"2027-03-10","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 09:50-11:30","date":"2027-03-10","end":"11:30","kind":"external","order_id":"1200022","resources":["bane-1","bane-2"],"start":"09:50"}
+]

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","date":"2026-11-12","end":"19:30","kind":"external","order_id":"1195277","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","date":"2026-11-12","end":"20:45","kind":"external","order_id":"1195278","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","date":"2026-11-12","end":"22:00","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-11-13","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","date":"2026-11-13","end":"11:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","date":"2026-11-13","end":"16:30","kind":"external","order_id":"1152155","resources":["bane-1","bane-2"],"start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:00-19:00","date":"2026-11-13","end":"19:00","kind":"external","order_id":"1195283","resources":["bane-1","bane-2"],"start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15. Oppvarming til kamp 19:00-19:15","date":"2026-11-13","end":"19:15","kind":"external","order_id":"1174128","resources":["bane-1","bane-2"],"start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15: Skien - Sarpsborg 2 19:30-21:15","date":"2026-11-13","end":"21:15","kind":"external","order_id":"1174128","resources":["bane-1","bane-2"],"start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2026-11-13","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-12:00","date":"2026-11-14","end":"12:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 12:15-13:15","date":"2026-11-14","end":"13:15","kind":"external","order_id":"1195288","resources":["bane-1","bane-2"],"start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 13:30-14:30","date":"2026-11-14","end":"14:30","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-11:00","date":"2026-11-15","end":"11:00","kind":"external","order_id":"1208907","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU12: Skien, Frisk Asker Svart, Ringerike1, Kongsberg/Tønsberg 11:15-12:55","date":"2026-11-15","end":"12:55","kind":"external","order_id":"1194498","resources":["bane-1","bane-2"],"start":"11:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag Skien - Kongsberg 13:15-15:00","date":"2026-11-15","end":"15:00","kind":"external","order_id":"1207137","resources":["bane-1","bane-2"],"start":"13:15"}
+]

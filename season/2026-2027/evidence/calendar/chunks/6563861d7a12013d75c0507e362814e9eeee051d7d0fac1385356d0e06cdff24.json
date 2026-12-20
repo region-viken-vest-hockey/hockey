@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-01-25","end":"22:00","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-01-25","end":"23:00","kind":"external","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-01-26","end":"08:00","kind":"external","start":"07:00"}
+]

@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-11-15","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16A Jar - Stavanger","date":"2026-11-15","end":"12:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Blå - Lillehammer","date":"2026-11-15","end":"13:35","kind":"external","start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Hvit - Jutul","date":"2026-11-15","end":"14:55","kind":"external","start":"13:35"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","date":"2026-11-15","end":"17:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-15","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-15","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-15","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-16","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-16","end":"15:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-16","end":"17:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U12","date":"2026-11-16","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","date":"2026-11-16","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2026-11-16","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","date":"2026-11-16","end":"21:00","kind":"external","start":"20:00"}
+]

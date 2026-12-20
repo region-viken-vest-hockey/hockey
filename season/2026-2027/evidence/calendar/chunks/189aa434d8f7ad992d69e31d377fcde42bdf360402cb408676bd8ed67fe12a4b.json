@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-24","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-24","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-24","end":"17:15","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Norsewomen","date":"2027-01-24","end":"18:35","kind":"external","start":"17:25"},
+{"availability":"fixed_busy","calendar_event":"Hockey4fun","date":"2027-01-24","end":"19:25","kind":"external","start":"18:35"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2027-01-24","end":"20:50","kind":"external","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2027-01-24","end":"21:50","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-01-25","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-25","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-01-25","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2027-01-25","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-25","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2027-01-25","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-25","end":"19:50","kind":"external","start":"18:40"}
+]

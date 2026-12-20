@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2027-01-29","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Telemark toppidrett ungdomsskole Skien AS - Hockey 10:00-11:00","date":"2027-01-29","end":"11:00","kind":"external","order_id":"1191613","resources":["bane-1","bane-2"],"start":"10:00"}
+]

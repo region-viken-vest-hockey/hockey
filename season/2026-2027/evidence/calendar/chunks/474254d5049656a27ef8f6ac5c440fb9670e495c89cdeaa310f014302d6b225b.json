@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-10-28","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"U18 - 1 (09/10)","date":"2026-10-28","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-10-29","end":"08:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-10-29","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-29","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-10-29","end":"18:20","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Asker Kunstløp","date":"2026-10-29","end":"20:20","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-29","end":"21:20","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2026-10-29","end":"22:20","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-10-30","end":"20:50","kind":"external","start":"17:00"}
+]

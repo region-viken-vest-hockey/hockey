@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-02-04","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Kvinner/JU16","club":"Jar","date":"2027-02-04","end":"20:30","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-04","end":"21:30","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Veteran Jar - Gamle Oslo","club":"Jar","date":"2027-02-04","end":"23:00","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-05","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-05","end":"10:00","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-05","end":"13:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-05","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-05","end":"17:30","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2027-02-05","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","club":"Jar","date":"2027-02-05","end":"20:00","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15B Jar - Storhamar","club":"Jar","date":"2027-02-05","end":"21:45","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-02-06","end":"10:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-02-06","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-02-06","end":"12:00","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Lillehammer","club":"Jar","date":"2027-02-06","end":"13:30","start":"12:00"}
+]

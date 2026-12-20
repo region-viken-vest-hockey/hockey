@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul","date":"2026-11-14","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Tønsberg","date":"2026-11-14","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-14","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-15","end":"11:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U13 Oransje - Lørenskog","date":"2026-11-15","end":"13:50","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-11-15","end":"16:20","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Lillehammer","date":"2026-11-15","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-15","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-11-16","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-16","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2026-11-16","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7/JU12","date":"2026-11-16","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2026-11-16","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-16","end":"22:20","kind":"external","start":"19:00"}
+]

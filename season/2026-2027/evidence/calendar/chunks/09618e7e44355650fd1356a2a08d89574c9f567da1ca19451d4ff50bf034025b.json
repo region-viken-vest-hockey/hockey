@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-03-03","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-03-03","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-03-03","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","date":"2027-03-03","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2027-03-03","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"JU12/Keepertrening","date":"2027-03-03","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 - Jar","date":"2027-03-03","end":"21:20","kind":"external","start":"20:00"}
+]

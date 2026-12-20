@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 Skien - Nes 13:00-14:45","date":"2026-12-06","end":"14:45","kind":"external","order_id":"1172973","resources":["bane-1","bane-2"],"start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Oppvarming 14:45-15:00","date":"2026-12-06","end":"15:00","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Stange Sportsklubb 15:15-17:30","date":"2026-12-06","end":"17:30","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2026-12-06","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2026-12-07","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 16:30-18:30","date":"2026-12-07","end":"18:30","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Parahockeyklubb - Kjelkehockey 18:45-20:00","date":"2026-12-07","end":"20:00","kind":"external","order_id":"1147189","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 20:15-21:15","date":"2026-12-07","end":"21:15","kind":"external","order_id":"1195477","resources":["bane-1","bane-2"],"start":"20:15"}
+]

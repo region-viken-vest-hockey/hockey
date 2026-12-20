@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"Larvik Bandy 19:45-21:15","date":"2026-10-27","end":"21:15","kind":"external","order_id":"1147311","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2026-10-27","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-09:30","date":"2026-10-28","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2026-10-28","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:15-18:15","date":"2026-10-28","end":"18:15","kind":"external","order_id":"1195261","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2026-10-28","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 18:30-20:00","date":"2026-10-28","end":"20:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 20:15-21:15","date":"2026-10-28","end":"21:15","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 G 21:30-22:30","date":"2026-10-28","end":"22:30","kind":"external","order_id":"1176556","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-10-29","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2026-10-29","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","date":"2026-10-29","end":"18:15","kind":"external","order_id":"1195273","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2026-10-29","end":"18:15","kind":"external","order_id":"1195275","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","date":"2026-10-29","end":"19:30","kind":"external","order_id":"1195277","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","date":"2026-10-29","end":"20:45","kind":"external","order_id":"1195278","resources":["bane-1","bane-2"],"start":"19:45"}
+]

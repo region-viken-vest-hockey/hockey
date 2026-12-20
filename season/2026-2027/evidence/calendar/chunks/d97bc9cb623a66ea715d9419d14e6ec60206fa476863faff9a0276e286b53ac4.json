@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12 Serierunde","club":"Frisk Asker","date":"2027-01-30","end":"15:50","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"U8 Serierunde","club":"Frisk Asker","date":"2027-01-30","end":"18:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","club":"Frisk Asker","date":"2027-01-30","end":"23:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-01-31","end":"11:50","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U15A - Stavanger","club":"Frisk Asker","date":"2027-01-31","end":"14:20","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"JU10 Serierunde","club":"Frisk Asker","date":"2027-01-31","end":"16:50","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Ski","club":"Frisk Asker","date":"2027-01-31","end":"18:50","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","club":"Frisk Asker","date":"2027-01-31","end":"23:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","club":"Frisk Asker","date":"2027-02-01","end":"13:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-02-01","end":"15:50","start":"14:00"}
+]

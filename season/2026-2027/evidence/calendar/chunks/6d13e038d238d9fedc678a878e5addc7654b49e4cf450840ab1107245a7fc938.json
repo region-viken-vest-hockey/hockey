@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","date":"2026-10-14","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-10-14","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-10-14","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-14","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-14","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-10-15","end":"08:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-10-15","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-15","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-10-15","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-15","end":"18:50","kind":"external","start":"18:00"}
+]

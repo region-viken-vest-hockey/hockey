@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","club":"Kongsberg","date":"2027-03-06","end":"10:30","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp JU16. Kongsberg vs. Vålerenga","club":"Kongsberg","date":"2027-03-06","end":"20:30","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Miniputt (U12)","club":"Kongsberg","date":"2027-03-07","end":"12:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - kamp JU14. Kongsberg vs. Ski","club":"Kongsberg","date":"2027-03-07","end":"15:30","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Comet Halden 2","club":"Kongsberg","date":"2027-03-07","end":"17:15","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18 kamp. Kongsberg vs. Skedsmo","club":"Kongsberg","date":"2027-03-07","end":"19:30","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","club":"Kongsberg","date":"2027-03-08","end":"17:30","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","club":"Kongsberg","date":"2027-03-08","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","club":"Kongsberg","date":"2027-03-08","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hochey - JU16","club":"Kongsberg","date":"2027-03-08","end":"19:30","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","club":"Kongsberg","date":"2027-03-09","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeyskole","club":"Kongsberg","date":"2027-03-09","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","club":"Kongsberg","date":"2027-03-09","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U15. Kongsberg vs. Skien","club":"Kongsberg","date":"2027-03-09","end":"21:00","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Eiker Falcons","club":"Kongsberg","date":"2027-03-09","end":"23:00","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","club":"Kongsberg","date":"2027-03-10","end":"12:30","start":"11:30"}
+]

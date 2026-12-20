@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Miniputt (U9)","date":"2027-02-20","end":"16:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Miniputt (U10)","date":"2027-02-21","end":"13:00","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2027-02-22","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-02-22","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","date":"2027-02-22","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hochey - JU16","date":"2027-02-22","end":"19:30","kind":"external","start":"18:30"}
+]

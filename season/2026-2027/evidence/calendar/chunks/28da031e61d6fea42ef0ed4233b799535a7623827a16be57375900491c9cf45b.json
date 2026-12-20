@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U15B Jar - Vålerenga","date":"2027-01-10","end":"12:45","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-10","end":"13:00","kind":"external","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering jU10","date":"2027-01-10","end":"15:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Bursdag Billie","date":"2027-01-10","end":"16:40","kind":"external","start":"15:20"},
+{"availability":"fixed_busy","calendar_event":"Booking - 3. div senior Jar - Skedsmo","date":"2027-01-10","end":"19:00","kind":"external","start":"16:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-10","end":"20:00","kind":"external","start":"19:00"}
+]

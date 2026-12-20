@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Norsemen","club":"Ringerike","date":"2027-03-11","end":"22:15","start":"21:10"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","club":"Ringerike","date":"2027-03-12","end":"07:50","start":"06:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","club":"Ringerike","date":"2027-03-12","end":"09:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Ringerike","date":"2027-03-12","end":"16:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","club":"Ringerike","date":"2027-03-12","end":"17:30","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","club":"Ringerike","date":"2027-03-12","end":"18:30","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U18 - Kråkene Moss","club":"Ringerike","date":"2027-03-12","end":"21:30","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Ringerike","date":"2027-03-13","end":"09:50","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","club":"Ringerike","date":"2027-03-13","end":"11:45","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U12 Turnering","club":"Ringerike","date":"2027-03-13","end":"13:35","start":"11:55"},
+{"availability":"fixed_busy","calendar_event":"U15 - Astor","club":"Ringerike","date":"2027-03-13","end":"21:00","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U10 Turnering","club":"Ringerike","date":"2027-03-14","end":"11:50","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"U15 - Astor","club":"Ringerike","date":"2027-03-14","end":"14:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11","club":"Ringerike","date":"2027-03-14","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","club":"Ringerike","date":"2027-03-14","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","club":"Ringerike","date":"2027-03-14","end":"17:15","start":"16:00"}
+]

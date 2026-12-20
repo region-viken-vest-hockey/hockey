@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","club":"Kongsberg","date":"2026-10-02","end":"18:30","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","club":"Kongsberg","date":"2026-10-02","end":"20:00","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","club":"Kongsberg","date":"2026-10-03","end":"10:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Solberg SK - Elite","club":"Kongsberg","date":"2026-10-03","end":"12:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy","club":"Kongsberg","date":"2026-10-03","end":"14:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Junior (Runar Andreassen) - Bandy junior","club":"Kongsberg","date":"2026-10-04","end":"10:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Nordre Sande IL","club":"Kongsberg","date":"2026-10-04","end":"13:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Konnerud IL","club":"Kongsberg","date":"2026-10-04","end":"16:00","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U15. Kongsberg vs. Frisk Asker 2","club":"Kongsberg","date":"2026-10-04","end":"17:45","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","club":"Kongsberg","date":"2026-10-05","end":"17:30","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","club":"Kongsberg","date":"2026-10-05","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","club":"Kongsberg","date":"2026-10-05","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","club":"Kongsberg","date":"2026-10-06","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeyskole","club":"Kongsberg","date":"2026-10-06","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","club":"Kongsberg","date":"2026-10-06","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KVGS","club":"Kongsberg","date":"2026-10-07","end":"11:00","start":"10:00"}
+]

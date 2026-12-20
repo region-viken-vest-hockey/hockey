@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. U8-JU8-9-10","date":"2026-11-05","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. JU10-12 (Ledig plats)","date":"2026-11-05","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. U11-12-13","date":"2026-11-05","end":"19:40","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-11-05","end":"21:00","kind":"external","start":"19:50"}
+]

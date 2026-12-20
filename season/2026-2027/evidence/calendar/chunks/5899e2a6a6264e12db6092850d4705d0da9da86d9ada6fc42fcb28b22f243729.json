@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-12-30","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt nyttårsaften","date":"2026-12-31","end":"23:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 1. nyttårsdag","date":"2027-01-01","end":"23:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite U18","date":"2027-01-02","end":"11:20","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2027-01-02","end":"12:50","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-01-02","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-01-03","end":"10:20","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-01-03","end":"13:50","kind":"external","start":"10:30"}
+]

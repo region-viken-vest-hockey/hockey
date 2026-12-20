@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU10 Serierunde","date":"2027-01-31","end":"16:50","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Ski","date":"2027-01-31","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-01-31","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-01","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-01","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-01","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-01","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-02-01","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-01","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-02-02","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-02","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-02","end":"19:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-02-02","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-02-02","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-03","end":"09:30","kind":"external","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-03","end":"13:30","kind":"external","start":"10:00"}
+]

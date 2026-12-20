@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - O19 21:30-22:30","club":"Skien","date":"2027-01-11","end":"22:30","order_id":"1176555","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2027-01-12","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 13:45-15:15","club":"Skien","date":"2027-01-12","end":"15:15","order_id":"1199768","start":"13:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","club":"Skien","date":"2027-01-12","end":"17:00","order_id":"1171493","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 17:15-18:15","club":"Skien","date":"2027-01-12","end":"18:15","order_id":"1195257","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/U9 (JU8) 17:15-18:15","club":"Skien","date":"2027-01-12","end":"18:15","order_id":"1195258","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","club":"Skien","date":"2027-01-12","end":"19:30","order_id":"1171502","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","club":"Skien","date":"2027-01-12","end":"19:30","order_id":"1195259","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Larvik Bandy 19:45-21:15","club":"Skien","date":"2027-01-12","end":"21:15","order_id":"1147311","start":"19:45"}
+]

@@ -19,9 +19,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from tournament_scheduler.season.state import canonical_state_revision
+
+from .canonical_calendar_chunks import read_calendar_chunk
+from .canonical_schedule_calendar import externalize_schedule_calendar, inline_schedule_calendar
 
 from .canonical_season_partitions import DECISIONS_PARTITIONS
 
@@ -92,12 +95,39 @@ def encode_layout(
     schedule: Mapping[str, Any],
     decisions: Mapping[str, Any],
     layout: str,
+    unchanged_schedule_bytes: bytes | None = None,
 ) -> dict[str, bytes]:
-    """Return ``{relative_path: bytes}`` for every canonical file of one layout."""
+    """Return ``{relative_path: bytes}`` for every canonical file of one layout.
 
+    ``unchanged_schedule_bytes`` are the stored ``schedule.json`` bytes when the
+    logical schedule did not change: they are kept verbatim, so a decision-only
+    commit never rewrites the schedule file or re-encodes a legacy inline one.
+
+    Calendar chunk files referenced by ``schedule.json`` are returned under
+    ``evidence/``; they are immutable and installed with the same atomic swap.
+    """
+
+    stored_schedule, chunk_files = externalize_schedule_calendar(schedule)
+    if unchanged_schedule_bytes is not None:
+        chunk_files = {}
+    files = _encode_primary(
+        season, schedule, stored_schedule, decisions, layout, unchanged_schedule_bytes
+    )
+    return {**chunk_files, **files}
+
+
+def _encode_primary(
+    season: str,
+    schedule: Mapping[str, Any],
+    stored_schedule: Mapping[str, Any],
+    decisions: Mapping[str, Any],
+    layout: str,
+    unchanged_schedule_bytes: bytes | None,
+) -> dict[str, bytes]:
+    schedule_bytes = unchanged_schedule_bytes or json_bytes(stored_schedule)
     if layout == LAYOUT_MONOLITHIC:
         return {
-            SCHEDULE_FILE_NAME: json_bytes(schedule),
+            SCHEDULE_FILE_NAME: schedule_bytes,
             MONOLITHIC_DECISIONS_FILE_NAME: json_bytes(decisions),
         }
     if layout != LAYOUT_PARTITIONED:
@@ -108,7 +138,7 @@ def encode_layout(
         raise SeasonStateError(
             f"Refusing to partition canonical decisions with unassigned keys: {unassigned}"
         )
-    files: dict[str, bytes] = {SCHEDULE_FILE_NAME: json_bytes(schedule)}
+    files: dict[str, bytes] = {SCHEDULE_FILE_NAME: schedule_bytes}
     entries: list[dict[str, str]] = [
         {
             "name": SCHEDULE_PARTITION_NAME,
@@ -155,7 +185,27 @@ def _verified_partition(files: Mapping[str, bytes], entry: Mapping[str, Any]) ->
     return _parse_json(data, name)
 
 
-def decode_files(files: Mapping[str, bytes], season: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def _restore_schedule(
+    schedule: dict[str, Any], read_evidence: Callable[[str], bytes]
+) -> dict[str, Any]:
+    try:
+        return inline_schedule_calendar(schedule, read_evidence)
+    except (OSError, ValueError, KeyError) as exc:
+        raise SeasonStateError(f"Canonical schedule calendar evidence is unreadable: {exc}") from exc
+
+
+def decode_schedule_file(payload: dict[str, Any], season_directory: Path) -> dict[str, Any]:
+    """Validate a stored ``schedule.json`` payload and restore its logical calendar facts."""
+
+    schedule = validate_schedule_payload(payload)
+    return _restore_schedule(schedule, lambda name: read_calendar_chunk(season_directory, name))
+
+
+def decode_files(
+    files: Mapping[str, bytes],
+    season: str,
+    read_evidence: Callable[[str], bytes] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Assemble ``(schedule, decisions)`` from in-memory partition bytes and verify one revision.
 
     This is the single decoder. The store uses it on disk and the migration uses
@@ -180,6 +230,7 @@ def decode_files(files: Mapping[str, bytes], season: str) -> tuple[dict[str, Any
         raise SeasonStateError("Canonical manifest partitions do not match the layout")
 
     schedule = validate_schedule_payload(_verified_partition(files, by_name[SCHEDULE_PARTITION_NAME]))
+    schedule = _restore_schedule(schedule, read_evidence or (lambda name: files[name]))
     decisions: dict[str, Any] = {}
     for partition in DECISIONS_PARTITIONS:
         part = _verified_partition(files, by_name[partition.name])
@@ -213,7 +264,7 @@ def decode_layout(season_directory: Path, season: str) -> tuple[dict[str, Any], 
                 files[name] = (season_directory / name).read_bytes()
             except OSError as exc:
                 raise SeasonStateError(f"Canonical file {name} is unreadable: {exc}") from exc
-    return decode_files(files, season)
+    return decode_files(files, season, lambda name: read_calendar_chunk(season_directory, name))
 
 
 __all__ = [
@@ -229,6 +280,7 @@ __all__ = [
     "SeasonStateError",
     "decode_files",
     "decode_layout",
+    "decode_schedule_file",
     "detect_layout",
     "encode_layout",
     "json_bytes",

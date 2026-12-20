@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2026-12-11","end":"19:45","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U18. Kongsberg vs. Gjøvik","date":"2026-12-11","end":"22:15","kind":"external","start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2026-12-12","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall (UTEN KØLLE OG PUCK)","date":"2026-12-12","end":"12:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"11:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-12-12","end":"14:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"12:30"}
+]

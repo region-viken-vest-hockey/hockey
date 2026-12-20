@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2027-03-05","end":"22:00","kind":"external","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-06","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-03-06","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"JU12 Turnering","date":"2027-03-06","end":"13:35","kind":"external","start":"11:55"},
+{"availability":"fixed_busy","calendar_event":"JU18 - Stavanger","date":"2027-03-06","end":"16:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU18 - Stavanger","date":"2027-03-07","end":"11:30","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Rik - Vålerenga","date":"2027-03-07","end":"20:00","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2027-03-07","end":"21:50","kind":"external","start":"21:00"}
+]

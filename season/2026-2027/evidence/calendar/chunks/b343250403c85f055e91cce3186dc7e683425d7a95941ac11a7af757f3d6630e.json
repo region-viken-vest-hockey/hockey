@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"x","date":"2027-02-26","end":"10:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-26","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"x","date":"2027-02-26","end":"15:30","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-26","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2027-02-26","end":"19:20","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp U18, oppvarming 19:20, kamp 20:00. Jar/Jutul-Mangl Star","date":"2027-02-26","end":"22:05","kind":"external","start":"19:20"},
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","date":"2027-02-26","end":"24:00","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2027-02-27","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2027-02-27","end":"14:20","kind":"external","start":"13:00"}
+]

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-12-20","end":"10:20","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-20","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Oppv brukt is. Kjøre 14:10. Kamp U18 Elite Jar/Jutul.Stjernen","date":"2026-12-20","end":"16:35","kind":"external","start":"13:50"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-20","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-12-20","end":"19:20","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"Team Piraja","date":"2026-12-20","end":"20:35","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2026-12-20","end":"21:35","kind":"external","start":"20:45"},
+{"availability":"fixed_busy","calendar_event":"Lonely Wolves","date":"2026-12-20","end":"23:05","kind":"external","start":"21:45"},
+{"availability":"fixed_busy","calendar_event":"Ukentlig prepping","date":"2026-12-21","end":"13:00","kind":"external","start":"07:45"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-21","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Roger og venner","date":"2026-12-22","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"NTG Lærere/Preben","date":"2026-12-22","end":"14:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-22","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","date":"2026-12-22","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-22","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2026-12-22","end":"22:50","kind":"external","start":"21:30"}
+]

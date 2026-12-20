@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-10-18","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 Serierunde","date":"2026-10-18","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul","date":"2026-10-18","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-10-18","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Sandefjord","date":"2026-10-18","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien","date":"2026-10-18","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U14","date":"2026-10-18","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-10-18","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-19","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-19","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2026-10-19","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-10-19","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2026-10-19","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-19","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2026-10-20","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-20","end":"13:30","kind":"external","start":"10:00"}
+]

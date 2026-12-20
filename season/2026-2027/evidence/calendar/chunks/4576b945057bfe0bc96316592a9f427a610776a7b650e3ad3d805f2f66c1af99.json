@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2027-03-20","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2027-03-20","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2027-03-20","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U7+8","date":"2027-03-20","end":"12:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2027-03-20","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-03-20","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-03-21","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-21","end":"13:50","kind":"external","start":"10:30"}
+]
