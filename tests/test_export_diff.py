@@ -916,3 +916,26 @@ def test_p2_4_removed_booking_artifact_is_booking_evidence(tmp_path: Path) -> No
     booking_paths = [e["path"] for e in report["booking_evidence"]]
     assert "booking_reconciliation.json" in booking_paths
     assert fail_on_triggered(report, "booking-evidence")
+
+
+def test_new_public_bundle_page_added_is_expected_but_removal_is_not(tmp_path: Path) -> None:
+    projection = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    _export(tmp_path, "a", projection=projection, extras=("season_changes.html",))
+    _export(tmp_path, "b", projection=projection, extras=("cancelled_tournaments.html", "surprise.json"))
+
+    artifacts = _by_path(_diff(tmp_path, "a", "b"))
+    assert artifacts["cancelled_tournaments.html"]["expected"] is True
+    assert artifacts["season_changes.html"]["status"] == "removed"
+    assert artifacts["season_changes.html"]["expected"] is False
+    assert artifacts["surprise.json"]["expected"] is False
+
+
+def test_abbreviated_age_counters_are_not_presentation_changes(tmp_path: Path) -> None:
+    projection = _projection(_tournament("t1", "2026-10-10", "13:00", "Hall", "Asker"))
+    _export(tmp_path, "a", projection=projection, age="94d siden")
+    _export(tmp_path, "b", projection=projection, age="3m siden")
+
+    assert _by_path(_diff(tmp_path, "a", "b"))["season_plan.html"]["status"] == "identical"
+    for age in ("5t siden", "30s siden", "2 dager siden", "9 days ago"):
+        _export(tmp_path, f"c-{age}", projection=projection, age=age)
+        assert _by_path(_diff(tmp_path, "a", f"c-{age}"))["season_plan.html"]["status"] == "identical"

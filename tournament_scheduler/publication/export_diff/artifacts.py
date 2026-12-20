@@ -21,7 +21,11 @@ from typing import Any
 
 METADATA_SHEET = "Eksportmetadata"
 _VOLATILE_ICS = ("DTSTAMP", "CREATED", "LAST-MODIFIED")
-_AGE_COUNTER = re.compile(r"\b\d+\s+(?:days?|dager?|dag)\s+(?:ago|siden)\b", re.IGNORECASE)
+# Long forms ("3 days ago", "3 dager siden") and the abbreviated forms the
+# exported pages print ("94d siden", "5m siden", "2t siden", "30s siden").
+_AGE_COUNTER = re.compile(
+    r"\b\d+(?:\s+(?:days?|dager?|dag)|\s*[smtd])\s+(?:ago|siden)\b", re.IGNORECASE
+)
 _WHITESPACE = re.compile(r"\s+")
 SAMPLE_LIMIT = 5
 
