@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-10-15","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-15","end":"22:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-16","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-10-16","end":"17:50","kind":"external","start":"17:00"}
+]

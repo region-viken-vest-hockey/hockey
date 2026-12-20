@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Hvit - Lillehammer","date":"2026-10-31","end":"14:40","kind":"external","start":"13:20"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-31","end":"15:00","kind":"external","start":"14:40"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14C Jar - Gjøvik","date":"2026-10-31","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-31","end":"17:00","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16B Jar - Bergen","date":"2026-10-31","end":"19:15","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-11-01","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"12:30","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"14:00","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - 3. div senior Jar - Holmen","date":"2026-11-01","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"16:30","kind":"external","start":"16:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - 2015","date":"2026-11-01","end":"19:00","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-01","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-02","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-02","end":"15:00","kind":"external","start":"08:00"}
+]

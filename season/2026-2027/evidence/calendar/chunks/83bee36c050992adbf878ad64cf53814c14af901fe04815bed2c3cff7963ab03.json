@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 12:15-13:15","date":"2026-12-05","end":"13:15","kind":"external","order_id":"1195288","resources":["bane-1","bane-2"],"start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - 4. div. Menn: Skien - Kråkene Moss 16:00-17:45","date":"2026-12-05","end":"17:45","kind":"external","order_id":"1176889","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Felles målvaktstrening for aldersbestemte lag fra U8 til U14 09:30-11:00","date":"2026-12-06","end":"11:00","kind":"external","order_id":"1220697","resources":["bane-1","bane-2"],"start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Oppvarming på brukt is 12:30-12:45","date":"2026-12-06","end":"12:45","kind":"external","order_id":"1172973","resources":["bane-1","bane-2"],"start":"12:30"}
+]

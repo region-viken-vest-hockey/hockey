@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U15A Jar - Sparta","date":"2027-01-08","end":"21:15","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-08","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-09","end":"10:00","kind":"external","start":"08:00"}
+]

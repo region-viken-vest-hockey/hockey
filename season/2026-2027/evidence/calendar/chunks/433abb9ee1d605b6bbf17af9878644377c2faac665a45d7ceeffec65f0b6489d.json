@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-01-09","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-01-09","end":"12:00","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U8","club":"Jar","date":"2027-01-09","end":"14:35","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","club":"Jar","date":"2027-01-09","end":"16:40","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16B Jar - Kongsvinger","club":"Jar","date":"2027-01-09","end":"19:15","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2027-01-10","end":"11:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15B Jar - Vålerenga","club":"Jar","date":"2027-01-10","end":"12:45","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-10","end":"13:00","start":"12:45"}
+]

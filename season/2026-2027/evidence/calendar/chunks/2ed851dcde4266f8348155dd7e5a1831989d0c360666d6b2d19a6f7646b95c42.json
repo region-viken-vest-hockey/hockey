@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Drammen Ballklubb","date":"2026-10-11","end":"09:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Nordre Sande IL","date":"2026-10-11","end":"10:30","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Eiker Falcons","date":"2026-10-11","end":"12:30","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Drammen Ballklubb","date":"2026-10-11","end":"14:00","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"KVGS","date":"2026-10-12","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-10-12","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2026-10-12","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2026-10-12","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-10-13","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2026-10-13","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeyskole","date":"2026-10-13","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","date":"2026-10-13","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KVGS","date":"2026-10-14","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","date":"2026-10-14","end":"12:30","kind":"external","start":"11:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-10-14","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU16","date":"2026-10-14","end":"18:30","kind":"external","start":"17:00"}
+]

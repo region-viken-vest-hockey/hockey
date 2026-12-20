@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-29","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-01-29","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U15 - Jar","date":"2027-01-29","end":"21:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2027-01-29","end":"22:35","kind":"external","start":"21:15"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-30","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-30","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U10 Turnering","date":"2027-01-31","end":"12:20","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-31","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-31","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-31","end":"17:15","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Norsewomen","date":"2027-01-31","end":"18:35","kind":"external","start":"17:25"},
+{"availability":"fixed_busy","calendar_event":"Hockey4fun","date":"2027-01-31","end":"19:25","kind":"external","start":"18:35"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2027-01-31","end":"20:50","kind":"external","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2027-01-31","end":"21:50","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-02-01","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-01","end":"11:15","kind":"external","start":"10:00"}
+]

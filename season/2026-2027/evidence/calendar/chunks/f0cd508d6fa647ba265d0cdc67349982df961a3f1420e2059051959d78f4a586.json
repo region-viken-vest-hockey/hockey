@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-21","end":"10:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-11-21","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-11-21","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Moss","date":"2026-11-21","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2026-11-21","end":"15:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Drop in Skills","date":"2026-11-21","end":"17:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-11-22","end":"11:00","kind":"external","start":"09:30"}
+]

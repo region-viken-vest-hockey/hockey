@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U16","club":"Jar","date":"2027-01-15","end":"21:30","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-16","end":"10:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-01-16","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2027-01-16","end":"12:00","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Blå - Ski","club":"Jar","date":"2027-01-16","end":"13:20","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Hvit - Skedsmo","club":"Jar","date":"2027-01-16","end":"14:45","start":"13:25"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16B Jar - Nidaros","club":"Jar","date":"2027-01-16","end":"17:00","start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16A Jar - Furuset","club":"Jar","date":"2027-01-16","end":"19:15","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2027-01-17","end":"11:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","club":"Jar","date":"2027-01-17","end":"13:20","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U8","club":"Jar","date":"2027-01-17","end":"17:35","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-17","end":"20:00","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-17","end":"21:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-18","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-18","end":"15:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-18","end":"17:00","start":"15:00"}
+]

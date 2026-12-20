@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-02-23","end":"22:30","kind":"external","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-02-24","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-24","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-02-24","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2027-02-24","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-24","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-24","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-02-24","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"Keepertrening","date":"2027-02-24","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-02-24","end":"20:45","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2027-02-24","end":"22:20","kind":"external","start":"21:00"}
+]

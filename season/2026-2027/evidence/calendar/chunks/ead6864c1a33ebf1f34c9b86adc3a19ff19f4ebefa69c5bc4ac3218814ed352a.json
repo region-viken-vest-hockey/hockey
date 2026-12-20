@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 13:30-14:30","date":"2027-02-06","end":"14:30","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Oppvarming 14:45-15:00","date":"2027-02-06","end":"15:00","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - TIF Viking/Bergen 15:15-17:30","date":"2027-02-06","end":"17:30","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 Skien - Tromsø 17:30-19:15","date":"2027-02-06","end":"19:15","kind":"external","order_id":"1172973","resources":["bane-1","bane-2"],"start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 11:30-12:30","date":"2027-02-07","end":"12:30","kind":"external","order_id":"1195290","resources":["bane-1","bane-2"],"start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Girlhockey 13:00-14:30","date":"2027-02-07","end":"14:30","kind":"external","order_id":"1210422","resources":["bane-1","bane-2"],"start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 16:30-17:30","date":"2027-02-07","end":"17:30","kind":"external","order_id":"1195296","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","date":"2027-02-07","end":"18:45","kind":"external","order_id":"1171490","resources":["bane-1","bane-2"],"start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2027-02-07","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2027-02-08","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:00-13:30","date":"2027-02-08","end":"13:30","kind":"external","order_id":"1208608","resources":["bane-1","bane-2"],"start":"12:00"}
+]

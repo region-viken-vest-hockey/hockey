@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-30","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-01-02","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-01-02","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-01-02","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-01-02","end":"13:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-01-02","end":"14:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-01-02","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-01-03","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2027-01-03","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","date":"2027-01-03","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","date":"2027-01-03","end":"22:50","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2027-01-04","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-01-04","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-01-04","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-01-04","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-01-04","end":"19:50","kind":"external","start":"19:00"}
+]

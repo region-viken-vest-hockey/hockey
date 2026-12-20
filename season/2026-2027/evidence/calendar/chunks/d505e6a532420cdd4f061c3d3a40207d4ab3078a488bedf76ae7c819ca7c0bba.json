@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-12-19","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-12-19","end":"21:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-20","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-12-20","end":"19:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2026-12-20","end":"20:20","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","date":"2026-12-20","end":"21:20","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","date":"2026-12-20","end":"22:20","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-12-21","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-21","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-21","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-21","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-21","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-21","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2026-12-21","end":"22:20","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-12-22","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-12-22","end":"17:50","kind":"external","start":"17:00"}
+]

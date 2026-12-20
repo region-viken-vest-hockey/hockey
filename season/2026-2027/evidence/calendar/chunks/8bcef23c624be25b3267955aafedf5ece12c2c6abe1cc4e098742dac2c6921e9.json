@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Ullevål Idrettslag - Bandyavdelingen 14:00-15:30","club":"Skien","date":"2026-11-07","end":"15:30","order_id":"1181432","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - U16 16:00-17:15","club":"Skien","date":"2026-11-07","end":"17:15","order_id":"1043917","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - JU16 17:30-18:45","club":"Skien","date":"2026-11-07","end":"18:45","order_id":"1043917","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Ullevål Idrettslag - Bandyavdelingen 08:00-09:00","club":"Skien","date":"2026-11-08","end":"09:00","order_id":"1181432","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - JU16 09:15-10:30","club":"Skien","date":"2026-11-08","end":"10:30","order_id":"1043917","start":"09:15"},
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - U16 internkamp 3x20 10:45-13:15","club":"Skien","date":"2026-11-08","end":"13:15","order_id":"1043917","start":"10:45"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 13:30-15:00","club":"Skien","date":"2026-11-08","end":"15:00","order_id":"1208907","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 15:15-16:15","club":"Skien","date":"2026-11-08","end":"16:15","order_id":"1192013","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 16:30-17:30","club":"Skien","date":"2026-11-08","end":"17:30","order_id":"1192013","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","club":"Skien","date":"2026-11-08","end":"18:45","order_id":"1192013","start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","club":"Skien","date":"2026-11-08","end":"19:45","order_id":"1192013","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","club":"Skien","date":"2026-11-09","end":"10:00","order_id":"1194481","start":"08:00"}
+]

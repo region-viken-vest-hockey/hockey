@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Kvinner/JU16","club":"Jar","date":"2026-11-12","end":"20:30","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-12","end":"21:30","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-12","end":"23:00","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-13","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-13","end":"12:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-13","end":"13:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-13","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-13","end":"17:30","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2026-11-13","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15A Jar - Vålerenga","club":"Jar","date":"2026-11-13","end":"20:15","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","club":"Jar","date":"2026-11-13","end":"21:45","start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-14","end":"10:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-11-14","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-11-14","end":"12:00","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10 Serieturnering","club":"Jar","date":"2026-11-14","end":"14:30","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-14","end":"15:00","start":"14:30"}
+]

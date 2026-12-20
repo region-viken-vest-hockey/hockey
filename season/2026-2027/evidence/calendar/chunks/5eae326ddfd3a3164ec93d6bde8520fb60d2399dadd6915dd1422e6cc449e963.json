@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 13:30-14:30","date":"2027-02-20","end":"14:30","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 11:30-12:30","date":"2027-02-21","end":"12:30","kind":"external","order_id":"1195290","resources":["bane-1","bane-2"],"start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 16:30-17:30","date":"2027-02-21","end":"17:30","kind":"external","order_id":"1195296","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","date":"2027-02-21","end":"18:45","kind":"external","order_id":"1171490","resources":["bane-1","bane-2"],"start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2027-02-21","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2027-02-22","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 17:15-18:15","date":"2027-02-23","end":"18:15","kind":"external","order_id":"1195257","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/U9 (JU8) 17:15-18:15","date":"2027-02-23","end":"18:15","kind":"external","order_id":"1195258","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","date":"2027-02-23","end":"19:30","kind":"external","order_id":"1195259","resources":["bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-09:30","date":"2027-02-24","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:15-18:15","date":"2027-02-24","end":"18:15","kind":"external","order_id":"1195261","resources":["bane-1"],"start":"17:15"}
+]

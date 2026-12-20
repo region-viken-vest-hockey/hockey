@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","date":"2026-12-04","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2026-12-04","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2026-12-05","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall (UTEN KØLLE OG PUCK)","date":"2026-12-05","end":"14:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"12:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-12-05","end":"15:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Furuset 2","date":"2026-12-05","end":"18:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Regionssamling - U14","date":"2026-12-06","end":"12:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Regionsamling U14","date":"2026-12-06","end":"14:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"KIF Ishockey - Kamp JU14 - Kongsberg vs. Storhamar","date":"2026-12-06","end":"15:30","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"KVGS","date":"2026-12-07","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-12-07","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2026-12-07","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2026-12-07","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-12-08","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"}
+]

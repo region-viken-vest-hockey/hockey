@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12","club":"Ringerike","date":"2026-11-10","end":"19:30","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","club":"Ringerike","date":"2026-11-10","end":"20:30","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","club":"Ringerike","date":"2026-11-10","end":"21:30","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","club":"Ringerike","date":"2026-11-10","end":"22:30","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"Wang","club":"Ringerike","date":"2026-11-11","end":"09:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Buskerud Fylkeskom.","club":"Ringerike","date":"2026-11-11","end":"10:45","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Ringerike","date":"2026-11-11","end":"12:15","start":"11:00"}
+]

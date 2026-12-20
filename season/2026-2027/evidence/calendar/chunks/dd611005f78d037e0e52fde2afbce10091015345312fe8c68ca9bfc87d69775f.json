@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-23","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-23","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","date":"2027-01-23","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2027-01-23","end":"17:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2027-01-24","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Manglerud Star","date":"2027-01-24","end":"12:30","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","date":"2027-01-24","end":"14:10","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U7","date":"2027-01-24","end":"16:50","kind":"external","start":"14:15"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","date":"2027-01-24","end":"18:40","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-24","end":"20:00","kind":"external","start":"19:00"}
+]

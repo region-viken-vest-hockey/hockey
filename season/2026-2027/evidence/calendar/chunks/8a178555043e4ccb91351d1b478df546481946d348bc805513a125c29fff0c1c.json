@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2027-03-19","end":"20:30","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2027-03-19","end":"22:00","kind":"external","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-20","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-03-20","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-03-21","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-03-21","end":"15:50","kind":"external","start":"15:00"}
+]

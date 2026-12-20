@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2027-03-03","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 18:30-20:00","date":"2027-03-03","end":"20:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 20:15-21:15","date":"2027-03-03","end":"21:15","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 G 21:30-22:30","date":"2027-03-03","end":"22:30","kind":"external","order_id":"1176556","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2027-03-04","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:00-13:40","date":"2027-03-04","end":"13:40","kind":"external","order_id":"1200022","resources":["bane-1","bane-2"],"start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2027-03-04","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","date":"2027-03-04","end":"18:15","kind":"external","order_id":"1195273","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2027-03-04","end":"18:15","kind":"external","order_id":"1195275","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","date":"2027-03-04","end":"19:30","kind":"external","order_id":"1195277","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","date":"2027-03-04","end":"20:45","kind":"external","order_id":"1195278","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","date":"2027-03-04","end":"22:00","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2027-03-05","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","date":"2027-03-05","end":"11:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 13:45-15:15","date":"2027-03-05","end":"15:15","kind":"external","order_id":"1199768","resources":["bane-1","bane-2"],"start":"13:45"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","date":"2027-03-05","end":"16:30","kind":"external","order_id":"1152155","resources":["bane-1","bane-2"],"start":"15:30"}
+]

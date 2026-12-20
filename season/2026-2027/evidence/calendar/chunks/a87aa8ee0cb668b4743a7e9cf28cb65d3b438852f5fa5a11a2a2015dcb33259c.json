@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering JU10","club":"Jar","date":"2027-03-06","end":"17:10","start":"14:50"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","club":"Jar","date":"2027-03-06","end":"20:00","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2027-03-07","end":"10:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16A Jar - Nidaros","club":"Jar","date":"2027-03-07","end":"12:15","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15A Jar - Stjernen","club":"Jar","date":"2027-03-07","end":"14:00","start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-07","end":"14:20","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Oppvarming","club":"Jar","date":"2027-03-07","end":"15:00","start":"14:20"},
+{"availability":"fixed_busy","calendar_event":"Booking - U18 Elite Jar - Stavanger","club":"Jar","date":"2027-03-07","end":"17:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - 3. div senior Jar - Grüner","club":"Jar","date":"2027-03-07","end":"20:00","start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-07","end":"21:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-08","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-08","end":"15:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-08","end":"17:00","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U12","club":"Jar","date":"2027-03-08","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","club":"Jar","date":"2027-03-08","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2027-03-08","end":"20:00","start":"19:00"}
+]

@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-11-01","end":"16:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Ringerike","date":"2026-11-01","end":"16:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Tønsberg","date":"2026-11-01","end":"16:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-11-01","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-11-01","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-01","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-11-02","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-02","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2026-11-02","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-11-02","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2026-11-02","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-02","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2026-11-03","end":"09:30","kind":"external","start":"08:30"}
+]

@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2027-01-18","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-01-18","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-01-18","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-01-18","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-01-18","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-01-18","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2027-01-18","end":"22:20","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Mellom-Nes FUS barnehage","date":"2027-01-19","end":"11:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2027-01-19","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-01-19","end":"17:50","kind":"external","start":"17:00"}
+]

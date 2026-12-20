@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2026-10-24","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2026-10-24","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2026-10-24","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U7+8","date":"2026-10-24","end":"12:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-10-24","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp JU14 Jutul - Kongsberg","date":"2026-10-24","end":"15:50","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Hauger Bandy 2015","date":"2026-10-24","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hauger Bandy 2012","date":"2026-10-24","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stabæk Bandy","date":"2026-10-24","end":"19:45","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2026-10-24","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-10-25","end":"09:20","kind":"external","start":"08:00"}
+]

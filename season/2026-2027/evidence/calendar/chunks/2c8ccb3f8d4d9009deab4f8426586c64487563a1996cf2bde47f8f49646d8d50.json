@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"HalloVenn","date":"2026-10-30","end":"22:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"HalloVenn","date":"2026-10-31","end":"22:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Drammen Ballklubb","date":"2026-11-01","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skiold Bandy","date":"2026-11-01","end":"11:30","kind":"external","start":"10:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-11-01","end":"13:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy - Ekstra økt","date":"2026-11-01","end":"15:00","kind":"external","start":"13:00"}
+]
