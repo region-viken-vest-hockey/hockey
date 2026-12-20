@@ -26,6 +26,16 @@ _VOLATILE_ICS = ("DTSTAMP", "CREATED", "LAST-MODIFIED")
 _AGE_COUNTER = re.compile(
     r"\b\d+(?:\s+(?:days?|dager?|dag)|\s*[smtd])\s+(?:ago|siden)\b", re.IGNORECASE
 )
+# Volatile, non-content text in exported HTML: the generation stamp
+# ("2026-12-20 17:06 CET"), scrape totals/per-source counts ("9 kilder · 8797
+# hendelser", "(1280 hendelser, <age>)", reported precisely by the booking
+# evidence comparison instead), age-derived freshness badges and the note that a
+# listing predates the latest scrape. Schedule dates and every other visible
+# text still count as content.
+_GENERATED_STAMP = re.compile(r"\b\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? [A-Z]{3,5}\b")
+_SCRAPE_TOTALS = re.compile(r"\b\d+ kilder(?: ·|,) \d+ hendelser\b|^\d+ hendelser$")
+_SOURCE_COUNT = re.compile(r"\(\d+ hendelser, <age>\)")
+_VOLATILE_PART = re.compile(r"^(?:Fersk|Utdatert|\(hendelsesliste fra <age>\))$")
 _WHITESPACE = re.compile(r"\s+")
 SAMPLE_LIMIT = 5
 
@@ -146,7 +156,10 @@ class _TextExtractor(HTMLParser):
     def handle_data(self, data: str) -> None:
         if not self._skip:
             text = _AGE_COUNTER.sub("<age>", _WHITESPACE.sub(" ", data)).strip()
-            if text:
+            text = _GENERATED_STAMP.sub("<timestamp>", text)
+            text = _SCRAPE_TOTALS.sub("<scrape totals>", text)
+            text = _SOURCE_COUNT.sub("(<N> hendelser, <age>)", text)
+            if text and not _VOLATILE_PART.match(text):
                 self.parts.append(text)
 
 
