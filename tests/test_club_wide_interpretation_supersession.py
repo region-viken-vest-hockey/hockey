@@ -237,7 +237,7 @@ FRISK_BLOCKED = [
     ("rvv-0127", "U11 Serierunde", "15:00", "17:20"),
     ("rvv-0134", "U7 Serierunde", "13:00", "14:50"),
     ("rvv-0135", "U10 Serierunde", "16:30", "18:50"),
-    ("rvv-0179", "JU8 Serierunde", "13:00", "14:20"),
+    ("rvv-0179", "JU8 Serierunde", "12:00", "13:50"),  # calendar moved 2026-12-20 (#1036)
     ("rvv-0181", "U11 Serierunde", "14:30", "16:50"),
     ("rvv-0191", "U9 Serierunde", "13:30", "15:50"),
 ]

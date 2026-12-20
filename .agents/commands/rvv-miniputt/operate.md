@@ -107,8 +107,6 @@ Report the result in operator terms:
 - verification and semantic-audit result;
 - resulting canonical/export revision or fingerprint when relevant;
 - the readiness `workflow_version` (`workflow_commit` for Git);
-- whether the result is ready for review or publication.
-- **next action:** always end with the single recommended next step, derived from the current state rather than a generic menu, plus any alternative the operator might reasonably prefer. Use this ladder and name the first unmet step: dirty working tree or failed preflight -> decide commit-via-PR versus restore; canonical change not yet verified -> verification; verified change not yet merged -> PR/CI/merge; merged change not yet exported -> `season export`; export without a current semantic audit -> audit; audited export not yet published -> publication dry-run (publication still requires explicit operator authorization); published run without a merged checkpoint PR -> checkpoint PR, merged before any further season change; everything recorded -> remaining open findings, source warnings and upcoming (not past) tournaments needing action. State the question as a single yes/no or choice the operator can answer in one word, and never take a mutating or public step on the strength of a suggestion alone.
-- scope reviews to tournaments dated today or later; a past tournament's stale association or competing candidate is not actionable and should be reported, if at all, as ignored historical noise.
+- review/publication readiness, and the next action (`guide.md`).
 
 Do not claim global optimality unless the repository actually proves it.
