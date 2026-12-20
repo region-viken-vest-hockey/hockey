@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2027-03-11","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Narvik","date":"2027-03-11","end":"21:00","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-03-11","end":"22:15","kind":"external","start":"21:10"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-03-12","end":"07:50","kind":"external","start":"06:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-03-12","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-12","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-03-12","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-03-12","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U18 - Kråkene Moss","date":"2027-03-12","end":"21:30","kind":"external","start":"19:00"}
+]

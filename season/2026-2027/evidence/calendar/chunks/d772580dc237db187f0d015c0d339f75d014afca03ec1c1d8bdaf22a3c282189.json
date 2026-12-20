@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-12-13","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-13","end":"11:30","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-kval U15 Jar- sparta","date":"2026-12-13","end":"13:30","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - JU14 Jar - Lillehammer","date":"2026-12-13","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-13","end":"16:45","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U18 2. div Jar - Ullensaker","date":"2026-12-13","end":"19:00","kind":"external","start":"16:45"}
+]

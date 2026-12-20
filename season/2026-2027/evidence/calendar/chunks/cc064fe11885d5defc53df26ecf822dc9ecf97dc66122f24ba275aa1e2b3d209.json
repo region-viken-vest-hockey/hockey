@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Isbilkurs","date":"2027-01-08","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-08","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-08","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-01-08","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2027-01-08","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U15 - Comet","date":"2027-01-08","end":"22:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-09","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"U14 - Comet","date":"2027-01-09","end":"13:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Storhamar","date":"2027-01-09","end":"19:00","kind":"external","start":"13:15"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-10","end":"08:20","kind":"external","start":"07:30"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-10","end":"10:15","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU12 Turnering","date":"2027-01-10","end":"12:10","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-10","end":"14:50","kind":"external","start":"13:35"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-10","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-10","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18 - Furuset/lørenskog","date":"2027-01-10","end":"19:30","kind":"external","start":"17:00"}
+]

@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-12","end":"09:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-12","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-12","end":"13:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-12","end":"19:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-12","end":"23:00","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-13","end":"14:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-13","end":"22:00","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"17:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"13:00","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"14:30","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"17:00","kind":"external","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"19:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2027-02-14","end":"20:00","kind":"external","start":"19:00"}
+]

@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-11-20","end":"19:20","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U18","date":"2026-11-20","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-11-20","end":"22:05","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","date":"2026-11-20","end":"24:00","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2026-11-21","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2026-11-21","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2026-11-21","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U7+8","date":"2026-11-21","end":"12:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-11-21","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp JU14 Jutul-Furuset","date":"2026-11-21","end":"16:00","kind":"external","start":"14:30"}
+]

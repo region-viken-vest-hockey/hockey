@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-21","end":"23:00","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"17:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"19:30","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"20:30","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"22:00","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-22","end":"23:00","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-23","end":"09:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-23","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-23","end":"19:30","start":"15:00"}
+]

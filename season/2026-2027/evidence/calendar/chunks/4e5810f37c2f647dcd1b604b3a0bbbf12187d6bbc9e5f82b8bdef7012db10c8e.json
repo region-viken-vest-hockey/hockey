@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kongsberg Sykehus","date":"2027-01-07","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2027-01-08","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","date":"2027-01-08","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2027-01-08","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2027-01-09","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U15. Kongsberg vs. Nes","date":"2027-01-09","end":"13:00","kind":"external","start":"11:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2027-01-09","end":"14:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Kråkene Moss","date":"2027-01-09","end":"18:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"KIS (MYPA)","date":"2027-01-11","end":"14:45","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2027-01-11","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-01-11","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2027-01-12","end":"18:00","kind":"external","start":"17:00"}
+]

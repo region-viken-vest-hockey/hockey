@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","club":"Holmen","date":"2027-01-30","end":"14:50","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2027-01-30","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","club":"Holmen","date":"2027-01-31","end":"18:20","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","club":"Holmen","date":"2027-01-31","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","club":"Holmen","date":"2027-01-31","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","club":"Holmen","date":"2027-01-31","end":"22:50","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","club":"Holmen","date":"2027-02-01","end":"16:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","club":"Holmen","date":"2027-02-01","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","club":"Holmen","date":"2027-02-01","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","club":"Holmen","date":"2027-02-01","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2027-02-01","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","club":"Holmen","date":"2027-02-01","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","club":"Holmen","date":"2027-02-01","end":"22:20","start":"21:30"}
+]

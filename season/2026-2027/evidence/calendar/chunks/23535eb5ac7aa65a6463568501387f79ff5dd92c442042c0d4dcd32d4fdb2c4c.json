@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Stavanger 2 15:15-17:30","date":"2026-11-29","end":"17:30","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2026-11-29","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2026-11-30","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 16:30-18:30","date":"2026-11-30","end":"18:30","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Parahockeyklubb - Kjelkehockey 18:45-20:00","date":"2026-11-30","end":"20:00","kind":"external","order_id":"1147189","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 20:15-21:15","date":"2026-11-30","end":"21:15","kind":"external","order_id":"1195477","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - O19 21:30-22:30","date":"2026-11-30","end":"22:30","kind":"external","order_id":"1176555","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-12-01","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2026-12-01","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 17:15-18:15","date":"2026-12-01","end":"18:15","kind":"external","order_id":"1195257","resources":["bane-1"],"start":"17:15"}
+]

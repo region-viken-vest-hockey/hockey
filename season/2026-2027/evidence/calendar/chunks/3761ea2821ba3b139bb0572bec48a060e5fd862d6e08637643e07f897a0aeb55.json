@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy - Ekstra økt","date":"2026-11-07","end":"13:30","kind":"external","start":"11:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall uten puck og kølle","date":"2026-11-07","end":"15:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Nes.","date":"2026-11-07","end":"18:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Drammen Ballklubb","date":"2026-11-08","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-11-08","end":"13:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy - Ekstra økt","date":"2026-11-08","end":"15:00","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Miniputt (U11)","date":"2026-11-08","end":"17:30","kind":"external","start":"15:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-11-09","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2026-11-09","end":"17:30","kind":"external","start":"16:30"}
+]

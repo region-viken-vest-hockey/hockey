@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 14:00-16:00","club":"Skien","date":"2026-12-03","end":"16:00","order_id":"1212078","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","club":"Skien","date":"2026-12-03","end":"17:00","order_id":"1171493","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","club":"Skien","date":"2026-12-03","end":"18:15","order_id":"1195273","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","club":"Skien","date":"2026-12-03","end":"18:15","order_id":"1195275","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","club":"Skien","date":"2026-12-03","end":"19:30","order_id":"1195277","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","club":"Skien","date":"2026-12-03","end":"20:45","order_id":"1195278","start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","club":"Skien","date":"2026-12-03","end":"22:00","order_id":"1171506","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 08:00-15:30","club":"Skien","date":"2026-12-04","end":"15:30","order_id":"1207140","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","club":"Skien","date":"2026-12-04","end":"16:30","order_id":"1152155","start":"15:30"}
+]

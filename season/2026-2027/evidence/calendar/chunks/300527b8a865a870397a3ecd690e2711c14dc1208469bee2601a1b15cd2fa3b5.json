@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - 2018","date":"2026-10-10","end":"15:30","kind":"external","start":"13:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-10","end":"17:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-10","end":"19:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - G2018","date":"2026-10-11","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-10-11","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-11","end":"12:30","kind":"external","start":"11:00"}
+]

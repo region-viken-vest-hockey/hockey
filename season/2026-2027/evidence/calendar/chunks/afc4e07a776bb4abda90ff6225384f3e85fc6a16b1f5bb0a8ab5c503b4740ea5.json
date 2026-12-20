@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","club":"Holmen","date":"2027-02-10","end":"16:00","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skills Academy","club":"Holmen","date":"2027-02-10","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","club":"Holmen","date":"2027-02-10","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","club":"Holmen","date":"2027-02-10","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","club":"Holmen","date":"2027-02-10","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2027-02-10","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","club":"Holmen","date":"2027-02-10","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","club":"Holmen","date":"2027-02-10","end":"20:50","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","club":"Holmen","date":"2027-02-10","end":"22:20","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","club":"Holmen","date":"2027-02-11","end":"08:50","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","club":"Holmen","date":"2027-02-11","end":"14:20","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","club":"Holmen","date":"2027-02-11","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","club":"Holmen","date":"2027-02-11","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","club":"Holmen","date":"2027-02-11","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","club":"Holmen","date":"2027-02-11","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2027-02-11","end":"19:50","start":"19:00"}
+]

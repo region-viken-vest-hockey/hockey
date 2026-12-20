@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kamp U13 Jutul - Gjøvik","date":"2027-02-27","end":"15:50","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-02-27","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-02-28","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-28","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp U13 Jutul - Jar","date":"2027-02-28","end":"16:50","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-02-28","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2027-02-28","end":"19:20","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"Team Piraja","date":"2027-02-28","end":"20:35","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2027-02-28","end":"21:35","kind":"external","start":"20:45"},
+{"availability":"fixed_busy","calendar_event":"Lonely Wolves","date":"2027-02-28","end":"23:05","kind":"external","start":"21:45"}
+]

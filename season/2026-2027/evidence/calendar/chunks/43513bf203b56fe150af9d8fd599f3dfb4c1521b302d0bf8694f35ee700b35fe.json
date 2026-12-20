@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Angeltveit + Emilsen","date":"2026-10-09","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Hansen Vekst","date":"2026-10-09","end":"14:30","kind":"external","start":"13:15"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2026-10-09","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-10-09","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-10-09","end":"19:20","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U18","date":"2026-10-09","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2026-10-10","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2026-10-10","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2026-10-10","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U7+8","date":"2026-10-10","end":"12:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-10-10","end":"14:20","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Stabæk Bandy","date":"2026-10-10","end":"15:20","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Hauger Bandy 2015","date":"2026-10-10","end":"16:20","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Hauger Bandy 2012","date":"2026-10-10","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Stabæk Bandy","date":"2026-10-10","end":"19:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2026-10-10","end":"23:00","kind":"external","start":"20:00"}
+]

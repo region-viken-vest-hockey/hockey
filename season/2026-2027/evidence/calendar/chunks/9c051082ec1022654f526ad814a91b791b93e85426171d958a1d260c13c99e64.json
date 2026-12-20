@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-14","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-15","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-15","end":"09:40","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","date":"2026-10-15","end":"15:30","kind":"external","start":"14:30"}
+]

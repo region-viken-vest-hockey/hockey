@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2026-11-06","end":"21:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-11-07","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-11-07","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-11-07","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-11-07","end":"13:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-11-07","end":"15:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-07","end":"17:20","kind":"external","start":"16:00"}
+]

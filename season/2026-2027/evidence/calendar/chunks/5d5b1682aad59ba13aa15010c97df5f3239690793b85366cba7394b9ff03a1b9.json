@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-02-26","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-26","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-02-26","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-02-26","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U18 - Stange sportsklubb","date":"2027-02-26","end":"21:30","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-27","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-02-27","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U13 - Sparta","date":"2027-02-27","end":"14:30","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-02-28","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-02-28","end":"15:50","kind":"external","start":"15:00"}
+]

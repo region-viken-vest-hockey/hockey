@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU16 - Nidaros","date":"2027-02-07","end":"13:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U20 - Stavanger","date":"2027-02-07","end":"16:50","kind":"external","start":"13:50"},
+{"availability":"fixed_busy","calendar_event":"U15A - Lørenskog","date":"2027-02-07","end":"18:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-02-07","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-08","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-08","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-08","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-08","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-02-08","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-08","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-02-09","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-09","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-09","end":"19:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-02-09","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-02-09","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-10","end":"09:30","kind":"external","start":"08:15"}
+]

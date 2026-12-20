@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","date":"2027-01-22","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2027-01-22","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2027-01-23","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Ishockey - Miniputt (U11)","date":"2027-01-23","end":"13:00","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp JU16. Kongsberg vs. Sparta Sarpsborg","date":"2027-01-23","end":"17:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Rosenhoff","date":"2027-01-24","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U15. Kongsberg vs. Ullensaker","date":"2027-01-24","end":"17:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18 kamp. Kongsberg vs. Gjøvik","date":"2027-01-24","end":"19:30","kind":"external","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"KIS (MYPA)","date":"2027-01-25","end":"14:45","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2027-01-25","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-01-25","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2027-01-26","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeyskole","date":"2027-01-26","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","date":"2027-01-26","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","date":"2027-01-27","end":"12:30","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU16","date":"2027-01-27","end":"18:30","kind":"external","start":"17:00"}
+]

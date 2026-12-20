@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-12","end":"10:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-12-12","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-12-12","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Frisk Asker","date":"2026-12-12","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Hvit - Gjøvik","date":"2026-12-12","end":"14:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-Kval U15 Sparta - Storhamar","date":"2026-12-12","end":"17:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-12","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-Kval U15 Jar - Storhamar","date":"2026-12-12","end":"20:00","kind":"external","start":"18:00"}
+]

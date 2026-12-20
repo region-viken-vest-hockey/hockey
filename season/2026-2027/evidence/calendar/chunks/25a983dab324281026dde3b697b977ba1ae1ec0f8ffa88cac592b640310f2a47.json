@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","date":"2027-01-15","end":"24:00","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2027-01-16","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2027-01-16","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2027-01-16","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U7+8","date":"2027-01-16","end":"12:50","kind":"external","start":"12:00"}
+]

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-12-22","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-22","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-22","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-22","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-22","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-22","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-22","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-28","end":"16:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-28","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-28","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-28","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-28","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-28","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-29","end":"16:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-29","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-29","end":"18:50","kind":"external","start":"18:00"}
+]

@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-18","end":"20:45","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-11-18","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-19","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Espira Barnehage","date":"2026-11-19","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2026-11-19","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Fotografering Bredde","date":"2026-11-19","end":"19:10","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"JU18 - Furuset","date":"2026-11-19","end":"22:15","kind":"external","start":"19:20"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-11-20","end":"07:50","kind":"external","start":"06:30"}
+]

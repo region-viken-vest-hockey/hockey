@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - MORGENAKADEMI","club":"Jar","date":"2026-11-04","end":"07:45","start":"06:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-04","end":"13:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-04","end":"14:30","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","club":"Jar","date":"2026-11-04","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-11-04","end":"17:00","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","club":"Jar","date":"2026-11-04","end":"18:30","start":"17:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14: Skien - Grüner 14:00-15:30","date":"2026-10-31","end":"15:30","kind":"external","order_id":"1172955","resources":["bane-1","bane-2"],"start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - 4. div. Menn: Skien - Furuset 2 16:00-17:45","date":"2026-10-31","end":"17:45","kind":"external","order_id":"1176889","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Kamper U9: Skien, Frisk Asker3, Holmen Hockey Hvit, Jar Hvit, Jotul Rød, Frisk Asker 4, Tønsberg 11:15-13:50","date":"2026-11-01","end":"13:50","kind":"external","order_id":"1194498","resources":["bane-1","bane-2"],"start":"11:15"}
+]

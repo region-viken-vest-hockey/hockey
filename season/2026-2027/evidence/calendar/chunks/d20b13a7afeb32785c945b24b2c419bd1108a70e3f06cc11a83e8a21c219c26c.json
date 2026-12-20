@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","club":"Skien","date":"2027-01-22","end":"22:30","order_id":"1176554","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-12:00","club":"Skien","date":"2027-01-23","end":"12:00","order_id":"1163973","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 12:15-13:15","club":"Skien","date":"2027-01-23","end":"13:15","order_id":"1195288","start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 13:30-14:30","club":"Skien","date":"2027-01-23","end":"14:30","order_id":"1171506","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU10: Skien, Jar Blå, Frisk Asker Orange, Jar hvit, Frisk Asker Svart 11:15-13:35","club":"Skien","date":"2027-01-24","end":"13:35","order_id":"1194498","start":"11:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 Skien - Hasle-Løren 15:00-16:45","club":"Skien","date":"2027-01-24","end":"16:45","order_id":"1172973","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","club":"Skien","date":"2027-01-24","end":"18:45","order_id":"1171490","start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","club":"Skien","date":"2027-01-24","end":"19:45","order_id":"1171510","start":"18:45"}
+]

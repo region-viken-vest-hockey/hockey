@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-16","end":"20:45","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-12-16","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-17","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Frisk Asker","date":"2026-12-17","end":"20:45","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2026-12-17","end":"22:15","kind":"external","start":"21:10"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-12-18","end":"07:50","kind":"external","start":"06:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-12-18","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-18","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-18","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-12-18","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U18 - Furuset/Lørenskog","date":"2026-12-18","end":"21:30","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-12-19","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U14 - Ski","date":"2026-12-19","end":"14:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-20","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-12-20","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-12-20","end":"17:15","kind":"external","start":"16:00"}
+]

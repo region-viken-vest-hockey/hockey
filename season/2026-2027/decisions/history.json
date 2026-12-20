@@ -62949,6 +62949,45 @@
       "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-20T16:06:14.598648+00:00",
+      "details": {
+        "blocked_sources": [],
+        "calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
+        "planned_tournament_reconciliation": {
+          "Kongsberg": {
+            "count": 8,
+            "requires_review_count": 8
+          },
+          "Ringerike": {
+            "count": 22,
+            "requires_review_count": 0
+          }
+        },
+        "previous_calendar_fingerprint": "624ebd8acee9c0988466aec504821ecaa4d77e30e38821fc9c9166dec3f551f1",
+        "previous_snapshot": {
+          "calendar_fingerprint": "624ebd8acee9c0988466aec504821ecaa4d77e30e38821fc9c9166dec3f551f1",
+          "captured_at": "2026-12-20T16:06:14.598648+00:00",
+          "had_prior_calendar_evidence": true,
+          "had_prior_source_policy": true,
+          "path": "evidence/calendar/snapshots/3d3e64a8ffeb6016429455619436f11447b522cdec966d3c5e421109df26e7e6.json",
+          "sha256": "3d3e64a8ffeb6016429455619436f11447b522cdec966d3c5e421109df26e7e6",
+          "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
+        },
+        "source_count": 9,
+        "source_policy_changes": [],
+        "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
+        "stage2_fingerprint": "e1990261590624717e376f26fa638e4f0e2444df61cc00f0d7bb706d88b32db4",
+        "target_club": null
+      },
+      "event": "refresh_calendar_evidence",
+      "note": "operator-requested calendar refresh",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }

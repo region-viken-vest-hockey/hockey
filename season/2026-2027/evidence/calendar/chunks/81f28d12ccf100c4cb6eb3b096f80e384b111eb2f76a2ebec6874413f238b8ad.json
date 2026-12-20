@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-19","end":"10:00","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-19","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-19","end":"17:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2027-03-19","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","date":"2027-03-19","end":"20:00","kind":"external","start":"18:30"}
+]

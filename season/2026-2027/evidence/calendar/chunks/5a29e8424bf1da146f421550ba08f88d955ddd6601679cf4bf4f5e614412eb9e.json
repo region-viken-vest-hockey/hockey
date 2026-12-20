@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Kvinner/JU16","club":"Jar","date":"2026-12-10","end":"20:30","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-10","end":"21:30","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-10","end":"23:00","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-11","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-11","end":"12:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-11","end":"13:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-11","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Julsehow","club":"Jar","date":"2026-12-11","end":"21:00","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","club":"Jar","date":"2026-12-11","end":"22:00","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-12","end":"10:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-12-12","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-12-12","end":"12:00","start":"11:00"}
+]

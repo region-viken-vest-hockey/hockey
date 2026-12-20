@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - MORGENAKADEMI","date":"2026-12-16","end":"07:45","kind":"external","start":"06:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-16","end":"13:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-16","end":"14:30","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","date":"2026-12-16","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-16","end":"17:00","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","date":"2026-12-16","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2026-12-16","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15A Jar - Sparta","date":"2026-12-16","end":"21:45","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-16","end":"23:00","kind":"external","start":"21:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-17","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-17","end":"09:40","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","date":"2026-12-17","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-17","end":"16:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U11","date":"2026-12-17","end":"18:00","kind":"external","start":"16:30"}
+]

@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-06","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-03-06","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-06","end":"13:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-03-06","end":"15:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2027-03-06","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-07","end":"15:35","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-07","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-07","end":"18:20","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2027-03-07","end":"19:50","kind":"external","start":"18:30"}
+]

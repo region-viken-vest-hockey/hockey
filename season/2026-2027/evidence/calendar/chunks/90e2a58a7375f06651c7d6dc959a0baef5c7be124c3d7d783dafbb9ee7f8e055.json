@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2026-12-23","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Stengt julaften","date":"2026-12-24","end":"23:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 1. juledag","date":"2026-12-25","end":"23:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 2. juledag","date":"2026-12-26","end":"23:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2026-12-26","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-12-27","end":"10:20","kind":"external","start":"09:00"}
+]

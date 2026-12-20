@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Holmen","date":"2026-11-21","end":"17:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U14A - Lørenskog/Furuset","date":"2026-11-21","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-21","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-22","end":"11:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U11 Serierunde","date":"2026-11-22","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul","date":"2026-11-22","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-11-22","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen","date":"2026-11-22","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-11-22","end":"15:20","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-22","end":"16:50","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"JU14/JU16","date":"2026-11-22","end":"18:20","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-22","end":"23:50","kind":"external","start":"19:00"}
+]

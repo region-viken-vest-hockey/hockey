@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-01","end":"13:15","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2027-01-01","end":"23:30","kind":"external","start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-02","end":"12:45","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-02","end":"14:15","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-02","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-03","end":"12:45","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-03","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-03","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-03","end":"17:15","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Norsewomen","date":"2027-01-03","end":"18:35","kind":"external","start":"17:25"}
+]

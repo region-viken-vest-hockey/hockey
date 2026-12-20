@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-09","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-09","end":"17:30","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2026-10-09","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","club":"Jar","date":"2026-10-09","end":"20:00","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","club":"Jar","date":"2026-10-09","end":"21:30","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-10","end":"10:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-10-10","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","club":"Jar","date":"2026-10-10","end":"12:00","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Stjernen","club":"Jar","date":"2026-10-10","end":"13:30","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-10","end":"13:45","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - 2018","club":"Jar","date":"2026-10-10","end":"15:30","start":"13:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-10","end":"17:30","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-10","end":"19:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - G2018","club":"Jar","date":"2026-10-11","end":"09:30","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2026-10-11","end":"11:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-11","end":"12:30","start":"11:00"}
+]

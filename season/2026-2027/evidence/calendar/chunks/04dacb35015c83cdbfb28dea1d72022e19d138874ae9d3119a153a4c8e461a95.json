@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. U8-JU8-9-10","date":"2027-03-04","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. JU10-12 (Ledig plats)","date":"2027-03-04","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"Stasjonstr. U11-12-13","date":"2027-03-04","end":"19:40","kind":"external","start":"18:40"}
+]

@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-10-16","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-10-16","end":"20:30","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2026-10-16","end":"22:00","kind":"external","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-10-17","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U14 - Ullensaker","date":"2026-10-17","end":"18:00","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-18","end":"11:20","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U18 - TFF Viking/Bergen","date":"2026-10-18","end":"14:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-10-18","end":"16:30","kind":"external","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-10-18","end":"16:30","kind":"external","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"U15 - Stjernen","date":"2026-10-18","end":"19:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2026-10-18","end":"20:50","kind":"external","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-10-18","end":"21:50","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-10-19","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-19","end":"11:15","kind":"external","start":"10:00"}
+]

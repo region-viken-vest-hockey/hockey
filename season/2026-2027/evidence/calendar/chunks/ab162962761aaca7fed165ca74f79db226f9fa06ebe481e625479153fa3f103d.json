@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hockey 4 fun","club":"Ringerike","date":"2026-11-17","end":"18:20","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"JU10","club":"Ringerike","date":"2026-11-17","end":"18:20","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"U9","club":"Ringerike","date":"2026-11-17","end":"18:20","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"U11","club":"Ringerike","date":"2026-11-17","end":"19:20","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"U12","club":"Ringerike","date":"2026-11-17","end":"19:20","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"JU18 - Vålerenga","club":"Ringerike","date":"2026-11-17","end":"22:25","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","club":"Ringerike","date":"2026-11-18","end":"09:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Ringerike","date":"2026-11-18","end":"11:15","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Wang Åpen dag","club":"Ringerike","date":"2026-11-18","end":"14:00","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","club":"Ringerike","date":"2026-11-18","end":"16:15","start":"14:00"}
+]
