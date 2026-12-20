@@ -94,6 +94,7 @@ def _render_canonical_season_export(
     # scrape state. It is fingerprint-verified before use.
     from ..pipeline.public_export_context import (
         PublicExportContextError,
+        overlay_canonical_calendar_evidence,
         resolve_promoted_public_export_context,
     )
 
@@ -104,6 +105,13 @@ def _render_canonical_season_export(
         )
     except PublicExportContextError as exc:
         raise SeasonStateError(str(exc)) from exc
+    # The promoted snapshot is verified above and stays frozen; only source
+    # freshness/counts are overlaid on a copy from the canonical calendar
+    # evidence so pages do not keep reporting the promotion-time scrape.
+    public_export_context = overlay_canonical_calendar_evidence(
+        public_export_context,
+        ((schedule.get("verification_context") or {}).get("calendar_evidence")),
+    )
 
     from tournament_scheduler.publication.export_lifecycle import find_published_exports_for_season
 

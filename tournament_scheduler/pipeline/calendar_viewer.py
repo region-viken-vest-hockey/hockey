@@ -353,10 +353,10 @@ def generate_html(
     for name in source_names:
         color = color_map[name]
         entry = sources.get(name, {})
-        cnt = entry.get("event_count", 0)
-        ts = entry.get("scrape_timestamp", "")
+        cnt, ts = entry.get("event_count", 0), entry.get("scrape_timestamp", "")
         age = _age_string(ts)
         freshness = _cache_status(entry)
+        list_note = f'<span class="club-stats">(hendelsesliste fra {_age_string(lt)})</span> ' if (lt := entry.get("events_scrape_timestamp")) and lt != ts else ""
         human_url, machine_url = _source_urls(name, entry)
         human_link = (
             f'<a class="source-link" href="{_escape_html(human_url)}" target="_blank" '
@@ -376,7 +376,7 @@ def generate_html(
             f'<label class="filter-item" style="--cbg:{color["bg"]};--cborder:{color["border"]}">'
             f'<input type="checkbox" class="club-filter" data-club="{_escape_html(name)}" checked>'
             f'<span class="club-label">{_escape_html(name)}</span> '
-            f'<span class="club-stats">({cnt} hendelser, {age})</span> '
+            f'<span class="club-stats">({cnt} hendelser, {age})</span> {list_note}'
             f'<span class="club-freshness">{_escape_html(freshness)}</span>'
             f'{human_link}{feed_link}'
             f'</label>'

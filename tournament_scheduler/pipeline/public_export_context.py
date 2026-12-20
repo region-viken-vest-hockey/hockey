@@ -29,6 +29,7 @@ links).
 
 from __future__ import annotations
 
+import copy
 import logging
 from pathlib import Path
 from typing import Any
@@ -214,11 +215,75 @@ def resolve_promoted_public_export_context(
     return context
 
 
+def overlay_canonical_calendar_evidence(
+    context: dict[str, Any] | None,
+    calendar_evidence: Any,
+) -> dict[str, Any] | None:
+    """Return *context* with source freshness taken from canonical calendar evidence.
+
+    The promoted snapshot is immutable and fingerprint-verified, so it keeps
+    describing the scrape taken at promotion even after
+    ``season refresh-calendars`` records newer evidence. Pages built from it
+    then show promotion-time ages and event counts ("93d siden"). The canonical
+    ``verification_context.calendar_evidence`` is the authority for *when* each
+    source was last read and how many events it held, so overlay exactly those
+    summary fields on a copy. The raw event listing is not retained in the
+    canonical store; it is kept as promoted and each overlaid source records
+    ``events_scrape_timestamp`` (when that listing was taken) so a page can say so.
+
+    The verified input is never mutated; with no usable evidence the context is
+    returned unchanged.
+    """
+    if not isinstance(context, dict) or not isinstance(calendar_evidence, dict):
+        return context
+    calendar = context.get("calendar")
+    sources = calendar.get("sources") if isinstance(calendar, dict) else None
+    evidence_sources = calendar_evidence.get("sources")
+    refreshed_at = str(calendar_evidence.get("refreshed_at") or "")
+    if not isinstance(sources, dict) or not isinstance(evidence_sources, list) or not refreshed_at:
+        return context
+
+    result = copy.deepcopy(context)
+    result_sources = result["calendar"]["sources"]
+    overlaid = 0
+    for evidence in evidence_sources:
+        if not isinstance(evidence, dict):
+            continue
+        entry = result_sources.get(str(evidence.get("name") or ""))
+        if not isinstance(entry, dict):
+            continue
+        fetched_at = str(evidence.get("fetched_at") or "")
+        if not fetched_at:
+            continue
+        entry.setdefault("events_scrape_timestamp", entry.get("scrape_timestamp", ""))
+        entry["scrape_timestamp"] = fetched_at
+        entry["event_count"] = int(evidence.get("event_count") or 0)
+        entry["blocked"] = bool(evidence.get("blocked"))
+        overlaid += 1
+    if not overlaid:
+        return context
+
+    total = sum(int(e.get("event_count") or 0) for e in result_sources.values() if isinstance(e, dict))
+    promoted_updated_at = str((result.get("scrape") or {}).get("updated_at") or "")
+    result["calendar"]["total_events"] = total
+    result["calendar"].setdefault("_meta", {})["updated_at"] = refreshed_at
+    scrape = result.setdefault("scrape", {})
+    scrape["total_events"] = total
+    scrape["updated_at"] = refreshed_at
+    result["calendar_evidence_overlay"] = {
+        "calendar_fingerprint": str(calendar_evidence.get("calendar_fingerprint") or ""),
+        "promoted_scrape_updated_at": promoted_updated_at,
+        "refreshed_at": refreshed_at,
+    }
+    return result
+
+
 __all__ = [
     "PUBLIC_EXPORT_CONTEXT_SCHEMA_VERSION",
     "PublicExportContextError",
     "build_public_export_context",
     "fingerprint_public_export_context",
+    "overlay_canonical_calendar_evidence",
     "resolve_promoted_public_export_context",
     "verify_public_export_context",
 ]
