@@ -6,6 +6,8 @@ import difflib
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
+from tournament_scheduler.pipeline.pages_bundle import DEFAULT_ALLOWED_FILENAMES
+
 from .artifacts import SAMPLE_LIMIT, Artifact, normalize_artifact
 from .booking import booking_has_changes, summarize_booking_evidence
 
@@ -26,6 +28,21 @@ EXPECTED_PRESENCE_VARIES = frozenset(
         "evidence_bundle.json",
     }
 )
+
+
+def _presence_expected(name: str, status: str) -> bool:
+    """Whether an artifact appearing/disappearing is expected.
+
+    Draft-vs-published lifecycle files may be present on either side. A page
+    in the public bundle definition may legitimately be *added* relative to an
+    older export (pages are introduced over time); one disappearing is not.
+    """
+
+    if name in EXPECTED_PRESENCE_VARIES:
+        return True
+    return status == ADDED and name in DEFAULT_ALLOWED_FILENAMES
+
+
 _METADATA_NAMES = frozenset(
     {
         "export_manifest.json",
@@ -179,12 +196,13 @@ def compare_directories(
     for rel in sorted(before | after):
         name = PurePosixPath(rel).name
         if rel not in after or rel not in before:
+            status = REMOVED if rel in before else ADDED
             entries.append(
                 {
                     "path": rel,
-                    "status": REMOVED if rel in before else ADDED,
+                    "status": status,
                     "classification": "added_removed",
-                    "expected": name in EXPECTED_PRESENCE_VARIES,
+                    "expected": _presence_expected(name, status),
                 }
             )
             continue
