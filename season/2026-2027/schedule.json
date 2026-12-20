@@ -40858,11 +40858,8 @@
   },
   "plan_schema_version": 1,
   "promoted_from": {
-    "export_fresh_at": "2026-11-01T09:49:37.894839+00:00",
-    "export_fresh_revision": "ca86a104b8677d3e880f292d2fda7c97e5c33e55c3b1e004bf1d69ae498485d9",
-    "export_stale": true,
-    "export_stale_at": "2026-12-20T16:06:14.598648+00:00",
-    "export_stale_reason": "calendar evidence refreshed",
+    "export_fresh_at": "2026-12-20T22:16:56.339736+00:00",
+    "export_fresh_revision": "a9ffd05e4b52b4acdf7c3548a7244890ca42e89e745fe41e3c75b8c332b1ea02",
     "public_export_context_fingerprint": "f5ac564e3b0f7eac33196110185cb082556676d5fe9f8bbd33ea0be77bbfc415",
     "run_id": "20260918T135604Z-8d38f146",
     "stage3_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",

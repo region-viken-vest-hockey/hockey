@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "audit_id": "f3f6da8f086091a3",
+  "generated_at": "2026-12-20T22:24:17.656029+00:00",
+  "run_id": "legacy",
+  "export_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+  "audit_context_fingerprint": "f0bc98078b7c38cbbf5fda1cb7946f2d80adf59ea098d1a4fbad3fc50755861d",
+  "source_fingerprints": {
+    "input_fingerprint": {},
+    "effective_config_fingerprint": null
+  },
+  "prompt_version": 2,
+  "runbook_version": "bd8ea8bbe3e04958",
+  "backend": "claude",
+  "execution_mode": "interactive",
+  "status": "REVIEW_REQUIRED",
+  "checklist_findings": [
+    {
+      "item_id": 1,
+      "question": "Antall cuper pr lag?",
+      "finding": "Unchanged by this export. The only published-to-canonical delta is rvv-0179 (start/end/duration), with no participant changes. Season-wide participation shortfalls/target deviations remain as before and were not re-assessed team by team.",
+      "severity": "minor",
+      "confidence": "medium",
+      "evidence": [
+        "publication_scope delta: changed=[rvv-0179], participant_changes=[]",
+        "publication_readiness reasons: participation_shortfalls=128, participation_target_deviation=22 (pre-existing season debt)"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 2,
+      "question": "Antall hjemmeturneringer pr lag?",
+      "finding": "Unchanged. Host of rvv-0179 remains Frisk Asker; no hosting-responsibility transfer in the delta. Pre-existing hosting_balance_imbalances (16) and 9 unplaced tournament obligations persist.",
+      "severity": "minor",
+      "confidence": "medium",
+      "evidence": [
+        "publication_scope: no blocking, no held",
+        "readiness: hosting_balance_imbalances=16, tournament_placement_shortfall=9"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 3,
+      "question": "Lengde på turneringer?",
+      "finding": "rvv-0179 (JU8, 3 rounds, 6 games) now runs 12:00-13:50 = 110 min, below the 120 min JU8 governing minimum. This is the real calendar booking (Frisk Asker calendar), adopted per operator decision; it is retained as a visible ice_time_governing_minimum feasibility finding, not hidden. Previously 80 min.",
+      "severity": "minor",
+      "confidence": "high",
+      "evidence": [
+        "audit-evidence --tournament rvv-0179: tournament_duration 110 min, required_duration_minutes 110",
+        "booking-status: calendar matches, 12:00-13:50"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 4,
+      "question": "Er det faktisk ledig tid på is?",
+      "finding": "rvv-0179 interval is backed by an accepted, source-backed calendar association (event 4c8658b7...) and the host calendar matches the exact interval. No overlap with neighbouring Askerhallen events that day (Hockeyskolen ends 11:50, rvv-0181 starts 14:30). Unrelated season-wide external_calendar_conflicts (22) are not part of this delta.",
+      "severity": "info",
+      "confidence": "high",
+      "evidence": [
+        "publication_scope: booked_tournament_ids=[rvv-0179]",
+        "no rvv-0179 record in audit-evidence for external calendar conflicts"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 5,
+      "question": "Deltar vertsklubben i samme turnering?",
+      "finding": "No change to rosters; delta contains no participant changes.",
+      "severity": "info",
+      "confidence": "high",
+      "evidence": [
+        "participant_changes=[]"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 6,
+      "question": "Deltar hvert lag maksimalt én gang per dag?",
+      "finding": "Only the start/end time of rvv-0179 moved earlier on the same date; no team gained another tournament that day. Deterministic verification ok=true, no violations. No same-day team conflict records for rvv-0179.",
+      "severity": "info",
+      "confidence": "medium",
+      "evidence": [
+        "deterministic_verify_result.ok=true, violations=[]"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 7,
+      "question": "Er det normalt maks 2 lag fra samme klubb, med 3 kun som synlig unntak?",
+      "finding": "No roster change in the delta; not re-examined season-wide.",
+      "severity": "info",
+      "confidence": "medium",
+      "evidence": [
+        "participant_changes=[]"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 8,
+      "question": "Er eksportformatene konsistente?",
+      "finding": "Export consistency checks all match: csv games 2331/2331, overview 183/183, ical 183/183, excel 183/183; mismatches=[] unknown=[]. Published-to-canonical delta: 1 changed, 182 unchanged, 0 schema errors.",
+      "severity": "info",
+      "confidence": "high",
+      "evidence": [
+        "export_consistency_summary.mismatches=[]",
+        "export_dir export/2026-12-20T2214"
+      ],
+      "could_not_establish": false
+    },
+    {
+      "item_id": 9,
+      "question": "Ser harnesset andre materielle problemer eller manglende regler vi ikke allerede har tenkt på?",
+      "finding": "No new problems found in the delta. Verdict is REVIEW_REQUIRED (not PASS) because the full-season readiness remains REVIEW_REQUIRED from pre-existing planning debt (participation shortfalls, hosting imbalances, manual calendar placements, 9 unplaced obligations, 22 external calendar conflicts) which this scoped change neither introduces nor fixes. Deterministic publication scope is ELIGIBLE for rvv-0179 only.",
+      "severity": "minor",
+      "confidence": "medium",
+      "evidence": [
+        "publication_readiness.status=REVIEW_REQUIRED",
+        "publication_scope.status=ELIGIBLE, held=[], blocking=[]"
+      ],
+      "could_not_establish": false
+    }
+  ],
+  "potential_missing_rule": [],
+  "could_not_independently_establish": [
+    "Season-wide team-by-team participation and hosting counts were not recomputed; they are unchanged by this delta and carried as pre-existing debt."
+  ],
+  "artifact_type": "semantic_audit",
+  "selected_candidate_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+  "publication_gate_status": "operator_review_required"
+}
