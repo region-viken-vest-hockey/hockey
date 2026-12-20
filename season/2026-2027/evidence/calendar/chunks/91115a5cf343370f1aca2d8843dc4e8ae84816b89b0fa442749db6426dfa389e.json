@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-19","end":"15:30","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-03-19","end":"17:30","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2027-03-19","end":"18:30","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","club":"Jar","date":"2027-03-19","end":"20:00","start":"18:30"}
+]

@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Roger og venner","club":"Jutul","date":"2026-12-22","end":"13:00","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"NTG Lærere/Preben","club":"Jutul","date":"2026-12-22","end":"14:30","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","club":"Jutul","date":"2026-12-22","end":"17:20","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","club":"Jutul","date":"2026-12-22","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","club":"Jutul","date":"2026-12-22","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","club":"Jutul","date":"2026-12-22","end":"22:50","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","club":"Jutul","date":"2026-12-23","end":"08:20","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Stengt julaften","club":"Jutul","date":"2026-12-24","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 1. juledag","club":"Jutul","date":"2026-12-25","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 2. juledag","club":"Jutul","date":"2026-12-26","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","club":"Jutul","date":"2026-12-26","end":"23:00","start":"20:00"}
+]

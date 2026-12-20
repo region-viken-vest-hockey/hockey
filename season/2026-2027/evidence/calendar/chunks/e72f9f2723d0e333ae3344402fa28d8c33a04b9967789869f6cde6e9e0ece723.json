@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Eiker Falcons","date":"2026-10-01","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall - Uten puck og kølle","date":"2026-10-02","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2026-10-02","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","date":"2026-10-02","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2026-10-03","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Solberg SK - Elite","date":"2026-10-03","end":"12:00","kind":"external","start":"10:00"}
+]

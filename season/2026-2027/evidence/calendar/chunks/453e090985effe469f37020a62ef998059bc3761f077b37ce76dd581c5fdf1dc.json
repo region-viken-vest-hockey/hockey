@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-12","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"NRG-U","date":"2027-03-12","end":"14:20","kind":"external","start":"12:50"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-03-12","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-12","end":"17:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2027-03-12","end":"19:20","kind":"external","start":"18:00"}
+]

@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-01-26","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-26","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-26","end":"19:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-01-26","end":"20:50","kind":"external","start":"20:00"}
+]

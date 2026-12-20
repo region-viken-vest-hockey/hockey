@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2027-03-01","end":"22:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-01","end":"23:00","kind":"external","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-02","end":"07:15","kind":"external","start":"06:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-02","end":"08:00","kind":"external","start":"07:15"}
+]

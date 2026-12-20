@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","club":"Frisk Asker","date":"2026-12-17","end":"10:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","club":"Frisk Asker","date":"2026-12-17","end":"13:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2026-12-17","end":"17:50","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U13","club":"Frisk Asker","date":"2026-12-17","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","club":"Frisk Asker","date":"2026-12-17","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","club":"Frisk Asker","date":"2026-12-17","end":"20:50","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","club":"Frisk Asker","date":"2026-12-17","end":"22:20","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","club":"Frisk Asker","date":"2026-12-18","end":"13:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2026-12-18","end":"17:50","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14/JU16 Juleavslutning","club":"Frisk Asker","date":"2026-12-18","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U13","club":"Frisk Asker","date":"2026-12-18","end":"19:50","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U15","club":"Frisk Asker","date":"2026-12-18","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2026-12-19","end":"10:50","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","club":"Frisk Asker","date":"2026-12-19","end":"11:50","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"JU8/JU10","club":"Frisk Asker","date":"2026-12-19","end":"12:50","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U8","club":"Frisk Asker","date":"2026-12-19","end":"13:50","start":"13:00"}
+]

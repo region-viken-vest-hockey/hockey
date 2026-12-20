@@ -22,7 +22,8 @@ Set up a fresh RVV Hockey checkout with the repository-supported toolchain:
   - ./$VENV_DIR virtual environment
   - locked Python dependencies
   - Playwright Chromium (default)
-  - dependency-lock, lint and quick verification
+  - gitleaks (via mise when available; Docker is the fallback) for the secret scan
+  - dependency-lock, lint, quick tests and secret-scan verification
 
 Environment overrides:
   PYTHON_VERSION=3.12       Python minor version to provision
@@ -102,8 +103,25 @@ fi
 echo "Installing project dependencies ..."
 PYTHON_BIN="$VENV_PY" VENV_DIR="$VENV_DIR" INSTALL_PLAYWRIGHT="$INSTALL_PLAYWRIGHT" sh "$ROOT_DIR/scripts/install.sh"
 
+# The full `scripts/check` gate ends with a secret scan that needs gitleaks (or
+# Docker). Provision the mise-pinned gitleaks here so a fresh checkout does not
+# pass bootstrap and then fail its first `make check`.
+if ! command -v gitleaks >/dev/null 2>&1 && ! command -v docker >/dev/null 2>&1; then
+  if command -v mise >/dev/null 2>&1; then
+    echo "Installing mise-pinned gitleaks ..."
+    mise install gitleaks
+    gitleaks_bin=$(mise which gitleaks)
+    PATH="$(dirname "$gitleaks_bin"):$PATH"
+    export PATH
+  else
+    echo "Error: the secret scan needs gitleaks or Docker, and mise is not installed to provide gitleaks." >&2
+    echo "Install mise (https://mise.jdx.dev), gitleaks or Docker, then re-run scripts/bootstrap." >&2
+    exit 1
+  fi
+fi
+
 echo "Verifying bootstrap environment ..."
-"$ROOT_DIR/scripts/check" dependency-lock lint quick
+"$ROOT_DIR/scripts/check" dependency-lock lint quick secret-scan
 
 echo ""
 echo "Bootstrap complete."

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"BCC Event Sti - Påskecup 09:00-16:30","club":"Skien","date":"2027-03-23","end":"16:30","order_id":"225722","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","club":"Skien","date":"2027-03-23","end":"19:30","order_id":"1195259","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-09","end":"09:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-09","end":"11:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-09","end":"19:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-09","end":"23:00","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-10","end":"14:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-10","end":"22:00","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-11","end":"17:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-11","end":"19:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-11","end":"20:00","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-11","end":"21:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-11","end":"22:00","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-12","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-12","end":"11:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-10-12","end":"14:30","start":"13:30"}
+]

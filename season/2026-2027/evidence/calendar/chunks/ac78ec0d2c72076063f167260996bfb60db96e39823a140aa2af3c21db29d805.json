@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kamp Jar/Jutul U16-Mangl Star","date":"2026-10-20","end":"22:05","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-10-20","end":"23:05","kind":"external","start":"22:15"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2026-10-21","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Emilsen kunstløp","date":"2026-10-21","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2026-10-21","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-10-21","end":"16:50","kind":"external","start":"16:00"}
+]

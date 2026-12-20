@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Lørenskog","date":"2026-11-07","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14C Jar - Tønsberg","date":"2026-11-07","end":"15:00","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Drop in Skills","date":"2026-11-07","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Regionssamling JU16/U15","date":"2026-11-07","end":"19:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2026-11-08","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-08","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-08","end":"14:30","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U20 1. div Jar - Skedsmo","date":"2026-11-08","end":"16:45","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - OLDBOYS","date":"2026-11-08","end":"19:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-08","end":"20:00","kind":"external","start":"19:00"}
+]

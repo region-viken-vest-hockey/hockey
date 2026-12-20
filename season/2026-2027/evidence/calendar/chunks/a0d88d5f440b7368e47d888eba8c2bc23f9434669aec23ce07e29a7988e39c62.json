@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-02-20","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-02-20","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2027-02-20","end":"14:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering JU10","date":"2027-02-20","end":"16:55","kind":"external","start":"14:35"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","date":"2027-02-20","end":"19:20","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2027-02-21","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2027-02-21","end":"13:20","kind":"external","start":"11:00"}
+]

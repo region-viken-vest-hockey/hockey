@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","club":"Skien","date":"2026-10-15","end":"17:00","order_id":"1171493","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","club":"Skien","date":"2026-10-15","end":"18:15","order_id":"1195273","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","club":"Skien","date":"2026-10-15","end":"18:15","order_id":"1195275","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","club":"Skien","date":"2026-10-15","end":"19:30","order_id":"1195277","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","club":"Skien","date":"2026-10-15","end":"20:45","order_id":"1195278","start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","club":"Skien","date":"2026-10-15","end":"22:00","order_id":"1171506","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2026-10-16","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","club":"Skien","date":"2026-10-16","end":"11:00","order_id":"1194481","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","club":"Skien","date":"2026-10-16","end":"16:30","order_id":"1152155","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 16:45-17:45","club":"Skien","date":"2026-10-16","end":"17:45","order_id":"1195281","start":"16:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:00-19:00","club":"Skien","date":"2026-10-16","end":"19:00","order_id":"1195283","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF 19:30-22:30","club":"Skien","date":"2026-10-16","end":"22:30","order_id":"1201043","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 12:15-13:15","club":"Skien","date":"2026-10-17","end":"13:15","order_id":"1195288","start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Ullevål Idrettslag - Bandyavdelingen 13:30-15:00","club":"Skien","date":"2026-10-17","end":"15:00","order_id":"1136880","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Nidaros 15:15-17:30","club":"Skien","date":"2026-10-17","end":"17:30","order_id":"1168111","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Ullevål Idrettslag - Bandyavdelingen 09:00-11:00","club":"Skien","date":"2026-10-18","end":"11:00","order_id":"1136880","start":"09:00"}
+]

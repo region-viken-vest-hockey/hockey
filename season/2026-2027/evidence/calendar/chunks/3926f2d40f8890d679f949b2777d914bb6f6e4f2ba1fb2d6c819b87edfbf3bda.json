@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Dønski Hockey Viken","date":"2027-01-12","end":"09:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Roger og venner","date":"2027-01-12","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"NTG Lærere/Preben","date":"2027-01-12","end":"14:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-01-12","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-01-12","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2027-01-12","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14 + KVINNER","date":"2027-01-12","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp U16 Jutul/Jar 2 - Furset/Lsk 2","date":"2027-01-12","end":"21:35","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2027-01-12","end":"22:50","kind":"external","start":"21:45"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2027-01-13","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-01-13","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2027-01-13","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2027-01-13","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2027-01-13","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2027-01-13","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2027-01-13","end":"20:50","kind":"external","start":"20:00"}
+]

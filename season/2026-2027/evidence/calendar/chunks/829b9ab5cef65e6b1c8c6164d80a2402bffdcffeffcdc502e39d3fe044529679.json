@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-11","end":"09:40","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","date":"2027-03-11","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-11","end":"16:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U11","date":"2027-03-11","end":"18:00","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-03-11","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Kvinner/JU16","date":"2027-03-11","end":"20:30","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-11","end":"21:30","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Veteran Jar - Hasle/Løren","date":"2027-03-11","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-12","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-12","end":"10:00","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-12","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-12","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2027-03-12","end":"17:00","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","date":"2027-03-12","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-12","end":"21:00","kind":"external","start":"18:00"}
+]

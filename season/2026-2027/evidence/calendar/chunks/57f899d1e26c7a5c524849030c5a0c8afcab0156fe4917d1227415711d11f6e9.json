@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-02-08","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","date":"2027-02-08","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2027-02-09","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeyskole","date":"2027-02-09","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","date":"2027-02-09","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U10/U11","date":"2027-02-09","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","date":"2027-02-10","end":"12:30","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU16","date":"2027-02-10","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-02-10","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U12/JU12","date":"2027-02-10","end":"19:30","kind":"external","start":"18:30"}
+]

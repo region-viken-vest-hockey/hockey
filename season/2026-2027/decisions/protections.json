@@ -9018,6 +9018,767 @@
       ]
     }
   ],
+  "placement_infeasibility_proofs": [
+    {
+      "age_group": "U12",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 4,
+        "external_calendar_conflict": 436,
+        "ice_time_governing_minimum": 8,
+        "no_host_representing_alternate_roster": 24
+      },
+      "candidate_count": 225,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "f382a3b453d5f307be17d5a02f32774a6a1ff1d5757af5696a7bc0b8102b6e3d",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U12:2026-10-17:1",
+      "obligation_id": "unplaced_placement:U12:2026-10-17:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 225,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-10-17",
+      "status": "active"
+    },
+    {
+      "age_group": "U11",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 8,
+        "external_calendar_conflict": 512,
+        "ice_time_governing_minimum": 8
+      },
+      "candidate_count": 265,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "84d93cb911ab43e3a85cb174d10f162246f32ff5776207119e3bcd4ca48d0161",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U11:2026-11-07:1",
+      "obligation_id": "unplaced_placement:U11:2026-11-07:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 265,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-11-07",
+      "status": "active"
+    },
+    {
+      "age_group": "U9",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 2,
+        "external_calendar_conflict": 1080,
+        "ice_time_governing_minimum": 6
+      },
+      "candidate_count": 545,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "886decd7db642a571b6d47dc4d27dd6aade820bd709f6617360bc63b16ef1489",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U9:2026-11-28:1",
+      "obligation_id": "unplaced_placement:U9:2026-11-28:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 545,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-11-28",
+      "status": "active"
+    },
+    {
+      "age_group": "U11",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 8,
+        "external_calendar_conflict": 752,
+        "ice_time_governing_minimum": 8
+      },
+      "candidate_count": 385,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "d27a5127e7b4f7dafb39fa61c81b15ebb76245231b3028795655a136b4f41956",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U11:2026-12-06:1",
+      "obligation_id": "unplaced_placement:U11:2026-12-06:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 385,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-12-06",
+      "status": "active"
+    },
+    {
+      "age_group": "U11",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 6,
+        "external_calendar_conflict": 2052,
+        "ice_time_governing_minimum": 6
+      },
+      "candidate_count": 1033,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "df57b61b115453521d5d78c4eb1f99dad1459ee93754d8017d548d3d46f296f5",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U11:2027-02-20:1",
+      "obligation_id": "unplaced_placement:U11:2027-02-20:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 1033,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2027-02-20",
+      "status": "active"
+    },
+    {
+      "age_group": "U12",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 6,
+        "external_calendar_conflict": 468,
+        "ice_time_governing_minimum": 6,
+        "no_host_representing_alternate_roster": 16
+      },
+      "candidate_count": 241,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "a9e3379a930d89a3929fe3e3e7e2525cdb9d269f3654deb511d586ef0a33b0ec",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U12:2027-03-14:1",
+      "obligation_id": "unplaced_placement:U12:2027-03-14:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 241,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2027-03-14",
+      "status": "active"
+    },
+    {
+      "age_group": "U12",
+      "blocked_reasons": {
+        "external_calendar_conflict": 964,
+        "ice_time_governing_minimum": 12,
+        "no_host_representing_alternate_roster": 16
+      },
+      "candidate_count": 489,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "8ce25edd55e53dafbe9c5af41283e252dba793d07cee9ef6fe57ca3f0a619981",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U12:2026-12-27:1",
+      "obligation_id": "unplaced_placement:U12:2026-12-27:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 489,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-12-27",
+      "status": "active"
+    },
+    {
+      "age_group": "U10",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 4,
+        "external_calendar_conflict": 934,
+        "ice_time_governing_minimum": 6,
+        "no_host_representing_alternate_roster": 16
+      },
+      "candidate_count": 473,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "5e647f3c4a42c8de61588bc0a96dd5658ab2e7ee866331e3124458d8d2069b46",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U10:2026-12-27:1",
+      "obligation_id": "unplaced_placement:U10:2026-12-27:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 473,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-12-27",
+      "status": "active"
+    },
+    {
+      "age_group": "U10",
+      "blocked_reasons": {
+        "duplicate_participation_same_date": 4,
+        "external_calendar_conflict": 948,
+        "ice_time_governing_minimum": 40
+      },
+      "candidate_count": 497,
+      "canonical_revision": "f183cdda7b45f3251e6165291147b82e7ad5b1ff50ce5c983dd356a2dbddc0ed",
+      "capacity_fingerprint": "14f84d188d69c92d440ee279a7fdc40d518f845a4f12055b87d86a72733201cb",
+      "coverage_status": "proven_infeasible",
+      "feasible_count": 0,
+      "id": "unplaced_placement:U10:2026-12-26:1",
+      "obligation_id": "unplaced_placement:U10:2026-12-26:1",
+      "proven_infeasible": true,
+      "reason": "bounded_search_zero_feasible_candidates",
+      "recorded_at": "2026-12-14T12:02:10.587310+00:00",
+      "recorded_by": "niclas",
+      "rejected_count": 497,
+      "responsible_host": "Jar",
+      "schema_version": 1,
+      "search_capability": {
+        "family": "unplaced_placement",
+        "fingerprint": "f94bcc6d09e381c6",
+        "parameters": {
+          "dimensions": [
+            "same_date_start_time",
+            "same_host_date",
+            "participant_reselection",
+            "capacity_release",
+            "coupled_cross_age_exchange",
+            "bounded_neighborhood"
+          ],
+          "generated_start_times": [
+            "10:00",
+            "10:30",
+            "11:00",
+            "11:30",
+            "12:00",
+            "12:30",
+            "13:00",
+            "13:30",
+            "14:00",
+            "14:30",
+            "15:00",
+            "15:30",
+            "16:00",
+            "16:30",
+            "17:00",
+            "17:30"
+          ],
+          "max_blocker_dates": 3,
+          "max_blockers": 2,
+          "max_date_candidates": 20,
+          "max_options_per_obligation": 12,
+          "max_release_dates": 3,
+          "max_start_times_per_date": 8,
+          "start_time_sampling": "representative_day_coverage"
+        },
+        "version": "4"
+      },
+      "search_scope": {
+        "attempted": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "inapplicable": [],
+        "supported": [
+          "same_date_start_time",
+          "same_host_date",
+          "participant_reselection",
+          "capacity_release",
+          "coupled_cross_age_exchange",
+          "bounded_neighborhood"
+        ],
+        "untried": []
+      },
+      "source_date": "2026-12-26",
+      "status": "active"
+    }
+  ],
   "request_constraints": [
     {
       "created_at": "2026-09-21T06:53:22.608646+00:00",

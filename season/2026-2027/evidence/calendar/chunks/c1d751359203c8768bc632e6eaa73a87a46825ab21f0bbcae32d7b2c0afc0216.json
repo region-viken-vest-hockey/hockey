@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2026-12-01","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","club":"Skien","date":"2026-12-01","end":"17:00","order_id":"1171493","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 17:15-18:15","club":"Skien","date":"2026-12-01","end":"18:15","order_id":"1195257","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/U9 (JU8) 17:15-18:15","club":"Skien","date":"2026-12-01","end":"18:15","order_id":"1195258","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","club":"Skien","date":"2026-12-01","end":"19:30","order_id":"1171502","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","club":"Skien","date":"2026-12-01","end":"19:30","order_id":"1195259","start":"18:30"}
+]

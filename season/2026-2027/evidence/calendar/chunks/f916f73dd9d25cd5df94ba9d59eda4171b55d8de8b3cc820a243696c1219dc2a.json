@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Dønski vgs","date":"2027-01-21","end":"09:35","kind":"external","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Rosenvilde vgs","date":"2027-01-21","end":"14:50","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-01-21","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul JU8-14","date":"2027-01-21","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-01-21","end":"19:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2027-01-21","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"ABIK-kamper","date":"2027-01-21","end":"22:50","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL.","date":"2027-01-22","end":"08:20","kind":"external","start":"07:20"}
+]

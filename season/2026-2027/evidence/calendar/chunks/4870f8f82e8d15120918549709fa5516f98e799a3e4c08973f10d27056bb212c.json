@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2026-11-29","end":"15:15","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2026-11-29","end":"17:00","kind":"external","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2026-11-29","end":"19:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","date":"2026-11-29","end":"20:00","kind":"external","start":"19:00"}
+]

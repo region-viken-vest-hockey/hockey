@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-11-27","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","date":"2026-11-27","end":"11:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"09:30"}
+]

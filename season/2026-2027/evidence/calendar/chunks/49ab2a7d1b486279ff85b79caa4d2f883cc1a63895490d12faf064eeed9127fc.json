@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2026-10-14","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 18:30-20:00","date":"2026-10-14","end":"20:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 20:15-21:15","date":"2026-10-14","end":"21:15","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 G 21:30-22:30","date":"2026-10-14","end":"22:30","kind":"external","order_id":"1176556","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-10-15","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"}
+]

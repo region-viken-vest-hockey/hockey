@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-03-09","end":"22:30","kind":"external","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-03-10","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-10","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-03-10","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2027-03-10","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-03-10","end":"18:30","kind":"external","start":"17:40"}
+]

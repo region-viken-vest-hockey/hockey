@@ -71,20 +71,20 @@ class FormatterRunner:
 
             try:
                 formatter = fmt_config.formatter
-                extra = fmt_config.extra_kwargs or {}
+                options = {**ctx, **(fmt_config.extra_kwargs or {})}
 
                 # Special handling for formatters with multiple outputs
                 if fmt_config.format == Format.CSV and hasattr(formatter, "format_with_overview"):
-                    games_result, overview_result = formatter.format_with_overview(plan, **ctx, **extra)
+                    games_result, overview_result = formatter.format_with_overview(plan, **options)
                     artifacts[games_result.file_name] = (games_result.content, fmt_config.format, fmt_config.privacy)
                     artifacts[overview_result.file_name] = (overview_result.content, fmt_config.format, fmt_config.privacy)
                 elif fmt_config.format == Format.Spond and hasattr(formatter, "format_schedule_attachment"):
-                    main_result = formatter.format(plan, **ctx, **extra)
-                    attach_result = formatter.format_schedule_attachment(plan, **ctx, **extra)
+                    main_result = formatter.format(plan, **options)
+                    attach_result = formatter.format_schedule_attachment(plan, **options)
                     artifacts[main_result.file_name] = (main_result.content, fmt_config.format, fmt_config.privacy)
                     artifacts[attach_result.file_name] = (attach_result.content, fmt_config.format, fmt_config.privacy)
                 else:
-                    fmt_result = formatter.format(plan, **ctx, **extra)
+                    fmt_result = formatter.format(plan, **options)
                     artifacts[fmt_result.file_name] = (fmt_result.content, fmt_config.format, fmt_config.privacy)
 
             except Exception as e:

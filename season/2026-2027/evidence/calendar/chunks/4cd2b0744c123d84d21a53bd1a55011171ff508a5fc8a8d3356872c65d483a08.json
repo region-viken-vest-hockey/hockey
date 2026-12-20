@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-22","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-22","end":"10:00","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-22","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-22","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-22","end":"17:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2027-01-22","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15A Jar - Manglerud Star","date":"2027-01-22","end":"20:15","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2027-01-22","end":"21:45","kind":"external","start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-23","end":"10:00","kind":"external","start":"08:00"}
+]

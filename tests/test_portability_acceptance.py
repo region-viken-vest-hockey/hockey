@@ -1159,7 +1159,7 @@ class TestPortContracts:
         assert isinstance(result, FormatterResult)
         assert result.format == Format.ICS
         assert result.mime_type == "text/calendar"
-        assert "BEGIN:VCALENDAR" in result.content
+        assert b"BEGIN:VCALENDAR" in result.content
 
     def test_format_spond_season_plan(self) -> None:
         """Spond formatter produces valid result."""
@@ -1175,8 +1175,8 @@ class TestPortContracts:
         assert isinstance(result, FormatterResult)
         assert result.format == Format.HTML
         assert result.mime_type == "text/html"
-        assert "<!DOCTYPE html>" in result.content
-        assert "Hockey Season Schedule" in result.content
+        assert b"<!DOCTYPE html>" in result.content
+        assert b"Hockey Season Schedule" in result.content
 
     def test_export_manifest_fingerprint(self) -> None:
         """Export manifest fingerprint is deterministic."""

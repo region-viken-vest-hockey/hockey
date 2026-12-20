@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-10-24","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-25","end":"11:50","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U18B - Stavanger","date":"2026-10-25","end":"14:50","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-25","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2026-10-25","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Storhamar/Ullensaker","date":"2026-10-25","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-10-25","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-26","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-26","end":"15:50","kind":"external","start":"14:00"}
+]

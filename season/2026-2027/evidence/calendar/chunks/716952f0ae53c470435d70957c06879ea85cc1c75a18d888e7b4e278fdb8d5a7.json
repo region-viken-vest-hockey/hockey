@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-11-06","end":"07:50","kind":"external","start":"06:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-11-06","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Løkkehockey Åpen is","date":"2026-11-06","end":"16:30","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-06","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-06","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-11-06","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-11-06","end":"20:30","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2026-11-06","end":"22:00","kind":"external","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-07","end":"09:50","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-11-07","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U13 - Manglerud","date":"2026-11-07","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U12 Turnering","date":"2026-11-07","end":"15:10","kind":"external","start":"13:30"}
+]

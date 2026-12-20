@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2027-02-14","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","date":"2027-02-14","end":"13:20","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","date":"2027-02-14","end":"15:05","kind":"external","start":"13:25"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar - Jutul","date":"2027-02-14","end":"16:45","kind":"external","start":"15:25"}
+]

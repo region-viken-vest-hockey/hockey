@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"09:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"11:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"13:15","start":"11:45"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"14:30","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"18:00","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"22:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-04","end":"23:00","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-05","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-05","end":"15:00","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-05","end":"17:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2026-11-05","end":"18:30","start":"17:30"}
+]

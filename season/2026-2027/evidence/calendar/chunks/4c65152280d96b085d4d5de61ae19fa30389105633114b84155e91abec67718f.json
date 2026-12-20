@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:30-14:30","date":"2027-03-10","end":"14:30","kind":"external","order_id":"1208608","resources":["bane-1","bane-2"],"start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2027-03-10","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:15-18:15","date":"2027-03-10","end":"18:15","kind":"external","order_id":"1195261","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2027-03-10","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"}
+]
