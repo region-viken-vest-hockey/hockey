@@ -60,7 +60,13 @@ scripts/rvv-miniputt season publication-evidence --season <season> --json
 
 Review `published_to_canonical_delta` by stable tournament id: added / removed, placement (date/start/arena/host), participants, occupied duration/end, cancellation and guest reservations. Unchanged tournaments keep their full operational state. `decision_changes` separately reports approval, booking, protection and request-constraint changes; these are evidence-only and never justify a schedule change.
 
-For a presentation-only republish, also compare the generated public presentation with the exact immutable snapshot identified by `active_publication`; do not use moving `latest/` as the comparison authority. Compare `season_plan.html` and any separately published presentation assets that changed. Classify the differences into a compact operator-facing table with at least these categories:
+For a presentation-only republish, also compare the generated public presentation with the exact immutable snapshot identified by `active_publication`; do not use moving `latest/` as the comparison authority. Run the read-only comparer instead of any manual or ad-hoc comparison:
+
+```bash
+scripts/rvv-miniputt season export-diff --season <season> --from published --to current --json
+```
+
+It refuses to compare different seasons or a `published` export that does not match the active publication, compares artifacts by content (workbook cells without the `Eksportmetadata` sheet, CSV/ICS rows, HTML visible text, JSON paths), reuses the publication-evidence canonical delta for tournament data, lists booking-evidence status transitions per tournament, and flags added/removed artifacts as expected or unexpected. Output is byte-stable. It never exits non-zero unless `--fail-on tournament-data` (or `booking-evidence`, `unexpected-artifacts`) is given; a refusal exits 2. Treat `tournament_data.status` other than `unchanged` (including `not_determinable`) as not presentation-only. Classify the differences into a compact operator-facing table with at least these categories:
 
 | Area | Published | Generated | Effect |
 |---|---|---|---|
