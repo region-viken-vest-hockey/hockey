@@ -357,6 +357,12 @@ def generate_html(
         ts = entry.get("scrape_timestamp", "")
         age = _age_string(ts)
         freshness = _cache_status(entry)
+        listed_ts = entry.get("events_scrape_timestamp", "")
+        list_note = (
+            f'<span class="club-stats">(hendelsesliste fra {_age_string(listed_ts)})</span> '
+            if listed_ts and listed_ts != ts
+            else ""
+        )
         human_url, machine_url = _source_urls(name, entry)
         human_link = (
             f'<a class="source-link" href="{_escape_html(human_url)}" target="_blank" '
@@ -377,6 +383,7 @@ def generate_html(
             f'<input type="checkbox" class="club-filter" data-club="{_escape_html(name)}" checked>'
             f'<span class="club-label">{_escape_html(name)}</span> '
             f'<span class="club-stats">({cnt} hendelser, {age})</span> '
+            f'{list_note}'
             f'<span class="club-freshness">{_escape_html(freshness)}</span>'
             f'{human_link}{feed_link}'
             f'</label>'
