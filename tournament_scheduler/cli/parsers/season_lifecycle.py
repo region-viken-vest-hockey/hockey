@@ -118,6 +118,39 @@ def add_season_lifecycle_parsers(season_sub: argparse._SubParsersAction) -> None
         "--json", action="store_true", help="Print the publication evidence report as JSON"
     )
 
+    season_export_diff = season_sub.add_parser(
+        "export-diff",
+        help="Read-only deterministic comparison of two season exports (or an export against the published run)",
+    )
+    season_export_diff.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    season_export_diff.add_argument(
+        "--from", dest="from_ref", required=True, help="Export id, or 'published' (active publication)"
+    )
+    season_export_diff.add_argument(
+        "--to", dest="to_ref", required=True, help="Export id, or 'current' (latest export of the season)"
+    )
+    season_export_diff.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    season_export_diff.add_argument(
+        "--export-root", default=None, help="Export history root (default: export/ next to --root)"
+    )
+    season_export_diff.add_argument(
+        "--fail-on",
+        choices=("tournament-data", "booking-evidence", "unexpected-artifacts"),
+        default=None,
+        help="Exit 1 when this kind of difference exists (default: never; refusals exit 2)",
+    )
+    season_export_diff.add_argument("--json", action="store_true", help="Print the stable JSON report")
+    season_export_diff.add_argument(
+        "--pages-ref",
+        default=None,
+        dest="pages_ref",
+        help=(
+            "Local git ref (e.g. 'origin/gh-pages') whose 'latest/_season_meta.json' "
+            "identifies the active publication run; required when --from published is used. "
+            "No fetch is performed."
+        ),
+    )
+
     season_seal = season_sub.add_parser(
         "seal-published",
         help=(
