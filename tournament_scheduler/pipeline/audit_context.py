@@ -896,7 +896,9 @@ def _assemble_raw_audit_evidence(*, work_dir: "str | Path") -> dict[str, Any]:
     publication_readiness = plan_dict.get("publication_readiness") if isinstance(plan_dict, dict) else None
     if not publication_readiness:
         publication_readiness = publication_readiness_with_plan_placements(
-            deterministic_verify_result, plan_dict
+            deterministic_verify_result,
+            plan_dict,
+            export_checkpoint.get("generated_at") if isinstance(export_checkpoint, dict) else None,
         )
 
     approval_status: dict[str, Any] | None = None

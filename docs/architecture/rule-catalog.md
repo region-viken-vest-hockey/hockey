@@ -247,6 +247,7 @@ candidate regresses a higher-priority operational obligation.
 | `unexplained_hosting_responsibility_transfer` (finding) | `hosting_responsibility` |
 | `unplaced_placement` (finding) | `tournament_placement_obligation` |
 | `unplaced_tournament_placement` (finding) | `tournament_placement_obligation` |
+| `completed_tournament_placement_shortfall` (finding) | `tournament_placement_obligation` |
 | `hosting_balance_imbalances` (finding) | `hosting_proportional_balance` |
 | `hosting_balance_imbalance` (finding) | `hosting_proportional_balance` |
 | `participation_target_deviation` (finding) | `participation_target` |
@@ -846,7 +847,7 @@ candidate regresses a higher-priority operational obligation.
 **Canonical owner:** `tournament_scheduler.placement.normalization`  
 **Input / fact source:** candidate placements + host calendar availability  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
-**Codes:** verifier — · finding `unplaced_placement`, `unplaced_tournament_placement` · score —  
+**Codes:** verifier — · finding `unplaced_placement`, `unplaced_tournament_placement`, `completed_tournament_placement_shortfall` · score —  
 **Providers:** mutation `unplaced_placement_repair`, `host_placement_repair` · search —  
 **Evidence / report:** `plan.unresolved_tournament_placements`, `manual work items`  
 **Tests:** `tests/test_placement_normalization.py`, `tests/test_unplaced_placement_repair.py`  

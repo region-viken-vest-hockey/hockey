@@ -738,7 +738,11 @@ _OBLIGATIONS: tuple[RuleEntry, ...] = (
         mutation_providers=("unplaced_placement_repair", "host_placement_repair"),
         evidence_projection=("plan.unresolved_tournament_placements", "manual work items"),
         tests=("tests/test_placement_normalization.py", "tests/test_unplaced_placement_repair.py"),
-        finding_codes=("unplaced_placement", "unplaced_tournament_placement"),
+        finding_codes=(
+            "unplaced_placement",
+            "unplaced_tournament_placement",
+            "completed_tournament_placement_shortfall",
+        ),
         convergence_directions=(("unplaced_tournament_placement", "unplaced_placement"),),
     ),
     RuleEntry(
