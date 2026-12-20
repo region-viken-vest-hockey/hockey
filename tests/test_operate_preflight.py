@@ -192,7 +192,10 @@ def test_preflight_after_reviewed_calendar_refresh_commit(tmp_path: Path, monkey
     _git(checkout, "switch", "-c", "calendar-refresh")
     _git(checkout, "add", "--", season_path)
     snapshot_path = f"{season_path}/{refreshed['previous_snapshot']['path']}"
-    assert _git(checkout, "diff", "--cached", "--name-only", "--diff-filter=A") == snapshot_path
+    added = _git(checkout, "diff", "--cached", "--name-only", "--diff-filter=A").splitlines()
+    # Evidence is content-chunked, so a refresh adds the snapshot manifest plus chunk files.
+    assert snapshot_path in added
+    assert all(path.startswith(f"{season_path}/evidence/calendar/") for path in added)
     _git(
         checkout, "-c", "user.name=Test Operator", "-c", "user.email=operator@example.invalid",
         "commit", "-m", "Record scoped calendar refresh",
