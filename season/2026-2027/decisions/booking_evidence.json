@@ -4594,9 +4594,12 @@
       "event_fingerprint": "35aaf86a3e682e054672d4ff58e32c9b90075fc54dec4ac0c473f400bc5cb7c2",
       "id": "calendar_booking:35aaf86a3e682e054672d4ff58e32c9b90075fc54dec4ac0c473f400bc5cb7c2:rvv-0179",
       "note": "Maintainer decision: the calendar is authoritative for the booked start; adopting the calendar block",
+      "release_note": "Old 13:00-14:20 calendar event no longer exists; Frisk Asker calendar now shows JU8 Serierunde 12:00-13:50. Calendar is the source of truth (operator decision 2026-12-20); rebinding to the new event.",
+      "released_at": "2026-12-20T21:44:03.668348+00:00",
+      "released_by": "niclas-lindgren",
       "source_revision": "3165f2a6cab7fa30d80113625b265382d4c7551436baec1dd60f7c3d1c67837c",
       "start": "13:00",
-      "status": "active",
+      "status": "released",
       "title": "JU8 Serierunde",
       "tournament_facts": {
         "age_group": "JU8",
@@ -4994,6 +4997,37 @@
         "end_time": "19:55",
         "round_count": "3",
         "start_time": "18:15"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-20T21:44:07.694212+00:00",
+      "created_by": "niclas-lindgren",
+      "date": "2027-03-13",
+      "end": "13:50",
+      "event_fingerprint": "4c8658b74c3f871b087fbb358f023b5f7b7a5e276333c64c9ac02bb5f895d9f5",
+      "id": "calendar_booking:4c8658b74c3f871b087fbb358f023b5f7b7a5e276333c64c9ac02bb5f895d9f5:rvv-0179",
+      "note": "Frisk Asker calendar moved JU8 Serierunde to 12:00-13:50; calendar is the source of truth (operator decision 2026-12-20)",
+      "source_revision": "02ac3b083b653990ca9b544da298872258fe585ded814fc798455ef06d22e316",
+      "start": "12:00",
+      "status": "active",
+      "title": "JU8 Serierunde",
+      "tournament_facts": {
+        "age_group": "JU8",
+        "arena": "Askerhallen",
+        "date": "2027-03-13",
+        "host_club": "Frisk Asker",
+        "start_time": "12:00"
+      },
+      "tournament_id": "rvv-0179",
+      "tournament_interval": {
+        "age_group": "JU8",
+        "date": "2027-03-13",
+        "duration_minutes": "110",
+        "end_time": "13:50",
+        "round_count": "3",
+        "start_time": "12:00"
       }
     }
   ],
@@ -16786,33 +16820,6 @@
     },
     {
       "arena": "Askerhallen",
-      "booking_feasibility_warnings": [
-        "ice_time_governing_minimum"
-      ],
-      "calendar_fingerprint": "ddb3395c5750cc89504f30590d0e2346a32deb40110e0178d1c19a4094c9fd33",
-      "checked_at": "2026-10-31T07:42:21.048712+00:00",
-      "checked_by": "niclasl",
-      "date": "2027-03-13",
-      "event_fingerprint": "35aaf86a3e682e054672d4ff58e32c9b90075fc54dec4ac0c473f400bc5cb7c2",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0179:2026-10-31T07:42:21.048712+00:00",
-      "note": "Maintainer decision: the calendar is authoritative for the booked start; adopting the calendar block",
-      "reason": "operator_confirmed_calendar_booking_association",
-      "source_calendar_status": "known",
-      "source_revision": "3165f2a6cab7fa30d80113625b265382d4c7551436baec1dd60f7c3d1c67837c",
-      "start_time": "13:00",
-      "status": "confirmed_booked",
-      "tournament_facts": {
-        "age_group": "JU8",
-        "arena": "Askerhallen",
-        "date": "2027-03-13",
-        "host_club": "Frisk Asker",
-        "start_time": "13:00"
-      },
-      "tournament_id": "rvv-0179"
-    },
-    {
-      "arena": "Askerhallen",
       "calendar_fingerprint": "ddb3395c5750cc89504f30590d0e2346a32deb40110e0178d1c19a4094c9fd33",
       "checked_at": "2026-10-31T07:42:22.115357+00:00",
       "checked_by": "niclasl",
@@ -17530,6 +17537,33 @@
         "start_time": "18:15"
       },
       "tournament_id": "rvv-0173"
+    },
+    {
+      "arena": "Askerhallen",
+      "booking_feasibility_warnings": [
+        "ice_time_governing_minimum"
+      ],
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-20T21:44:07.368044+00:00",
+      "checked_by": "niclas-lindgren",
+      "date": "2027-03-13",
+      "event_fingerprint": "4c8658b74c3f871b087fbb358f023b5f7b7a5e276333c64c9ac02bb5f895d9f5",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0179:2026-12-20T21:44:07.368044+00:00",
+      "note": "Frisk Asker calendar moved JU8 Serierunde to 12:00-13:50; calendar is the source of truth (operator decision 2026-12-20)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "02ac3b083b653990ca9b544da298872258fe585ded814fc798455ef06d22e316",
+      "start_time": "12:00",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "JU8",
+        "arena": "Askerhallen",
+        "date": "2027-03-13",
+        "host_club": "Frisk Asker",
+        "start_time": "12:00"
+      },
+      "tournament_id": "rvv-0179"
     }
   ]
 }
