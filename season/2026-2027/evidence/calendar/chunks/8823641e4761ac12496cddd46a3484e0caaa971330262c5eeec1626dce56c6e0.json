@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF 08:00-09:30","date":"2026-11-04","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 16:00-17:00","date":"2026-11-04","end":"17:00","kind":"external","order_id":"1192024","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 17:15-18:15","date":"2026-11-04","end":"18:15","kind":"external","order_id":"1192024","resources":["bane-1","bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER 18:30-20:00","date":"2026-11-04","end":"20:00","kind":"external","order_id":"1192036","resources":["bane-1","bane-2"],"start":"18:30"}
+]

@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","date":"2026-12-18","end":"09:30","kind":"external","order_id":"1152160","resources":["bane-1","bane-2"],"start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","date":"2026-12-18","end":"11:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","date":"2026-12-18","end":"16:30","kind":"external","order_id":"1152155","resources":["bane-1","bane-2"],"start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 16:45-17:45","date":"2026-12-18","end":"17:45","kind":"external","order_id":"1195281","resources":["bane-1","bane-2"],"start":"16:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Nissedisco. 18:00-19:00","date":"2026-12-18","end":"19:00","kind":"external","order_id":"1224724","resources":["bane-1","bane-2"],"start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 19:15-21:15","date":"2026-12-18","end":"21:15","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"19:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2026-12-18","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-12:00","date":"2026-12-19","end":"12:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Oppvarming 14:45-15:00","date":"2026-12-19","end":"15:00","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Comet Halden 15:15-17:30","date":"2026-12-19","end":"17:30","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"15:15"}
+]

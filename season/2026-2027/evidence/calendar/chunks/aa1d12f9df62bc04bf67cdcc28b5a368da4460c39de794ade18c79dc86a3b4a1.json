@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Rigg","date":"2027-03-12","end":"23:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - NC Finale","date":"2027-03-13","end":"19:30","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - NC Finale","date":"2027-03-14","end":"19:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-14","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-14","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-15","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-15","end":"15:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-15","end":"17:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U12","date":"2027-03-15","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","date":"2027-03-15","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2027-03-15","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","date":"2027-03-15","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2027-03-15","end":"22:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-15","end":"23:00","kind":"external","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-16","end":"07:15","kind":"external","start":"06:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-16","end":"08:00","kind":"external","start":"07:15"}
+]

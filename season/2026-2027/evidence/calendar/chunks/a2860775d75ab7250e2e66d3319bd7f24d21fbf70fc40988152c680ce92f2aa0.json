@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-02-06","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Lillehammer","date":"2027-02-06","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","date":"2027-02-06","end":"15:10","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16A Jar - Frisk Asker","date":"2027-02-06","end":"19:15","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2027-02-07","end":"11:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15B Jar - Lørenskog","date":"2027-02-07","end":"12:45","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14C Jar - Comet","date":"2027-02-07","end":"14:15","kind":"external","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2027-02-07","end":"16:35","kind":"external","start":"14:15"},
+{"availability":"fixed_busy","calendar_event":"Booking - U18 2. div Jar2 - Tønsberg","date":"2027-02-07","end":"19:00","kind":"external","start":"16:45"}
+]

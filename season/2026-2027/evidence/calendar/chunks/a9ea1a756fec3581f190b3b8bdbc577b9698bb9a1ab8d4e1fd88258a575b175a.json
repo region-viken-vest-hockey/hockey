@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-28","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-28","end":"17:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-01-28","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","date":"2027-01-28","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-29","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-29","end":"17:50","kind":"external","start":"14:00"}
+]

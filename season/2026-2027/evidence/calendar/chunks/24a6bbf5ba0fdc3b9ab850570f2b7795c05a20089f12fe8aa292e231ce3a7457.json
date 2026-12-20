@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2026-10-23","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","club":"Skien","date":"2026-10-23","end":"11:00","order_id":"1194481","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"ENRX B.I.L - Rink Bandy 15:30-16:30","club":"Skien","date":"2026-10-23","end":"16:30","order_id":"1152155","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 16:45-17:45","club":"Skien","date":"2026-10-23","end":"17:45","order_id":"1195281","start":"16:45"}
+]

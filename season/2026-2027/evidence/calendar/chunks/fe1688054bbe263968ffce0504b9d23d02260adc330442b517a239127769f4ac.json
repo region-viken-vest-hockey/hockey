@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2026-11-11","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-11-11","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2026-11-11","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2026-11-11","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-11-11","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-11-11","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-11-11","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-11-11","end":"23:20","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Dønski vgs","date":"2026-11-12","end":"09:35","kind":"external","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Stensrud Bandy","date":"2026-11-12","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2026-11-12","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul JU8-14","date":"2026-11-12","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-11-12","end":"19:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-11-12","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"ABIK-kamper","date":"2026-11-12","end":"22:50","kind":"external","start":"21:00"}
+]

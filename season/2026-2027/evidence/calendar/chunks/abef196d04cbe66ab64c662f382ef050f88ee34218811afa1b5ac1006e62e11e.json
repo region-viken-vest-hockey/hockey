@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-27","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-12-27","end":"16:50","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2026-12-27","end":"19:05","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"BSK","date":"2026-12-28","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-28","end":"15:20","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-28","end":"17:50","kind":"external","start":"16:30"}
+]

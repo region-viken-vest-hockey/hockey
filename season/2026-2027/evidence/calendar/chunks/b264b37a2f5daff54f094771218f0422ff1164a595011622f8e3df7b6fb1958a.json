@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","club":"Holmen","date":"2026-10-30","end":"20:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","club":"Holmen","date":"2026-10-31","end":"09:20","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","club":"Holmen","date":"2026-10-31","end":"10:50","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","club":"Holmen","date":"2026-10-31","end":"11:50","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","club":"Holmen","date":"2026-10-31","end":"13:20","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","club":"Holmen","date":"2026-10-31","end":"14:50","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2026-10-31","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U20","club":"Holmen","date":"2026-10-31","end":"20:20","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Skeid bandy","club":"Holmen","date":"2026-11-01","end":"13:20","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","club":"Holmen","date":"2026-11-01","end":"15:50","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","club":"Holmen","date":"2026-11-01","end":"18:20","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","club":"Holmen","date":"2026-11-01","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","club":"Holmen","date":"2026-11-01","end":"21:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","club":"Holmen","date":"2026-11-01","end":"22:50","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","club":"Holmen","date":"2026-11-02","end":"16:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","club":"Holmen","date":"2026-11-02","end":"17:50","start":"17:00"}
+]

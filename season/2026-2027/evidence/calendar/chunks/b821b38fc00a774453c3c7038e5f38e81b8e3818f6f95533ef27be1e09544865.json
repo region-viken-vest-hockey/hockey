@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10","date":"2027-01-04","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-04","end":"19:50","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-04","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Brann","date":"2027-01-05","end":"09:40","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-05","end":"11:15","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2027-01-05","end":"16:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-01-05","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"Hockey 4 fun","date":"2027-01-05","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU10","date":"2027-01-05","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-01-05","end":"18:30","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-05","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-05","end":"19:30","kind":"external","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-05","end":"20:30","kind":"external","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2027-01-05","end":"21:30","kind":"external","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-01-05","end":"22:30","kind":"external","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-01-06","end":"09:45","kind":"external","start":"08:00"}
+]

@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","club":"Ringerike","date":"2027-01-30","end":"09:50","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","club":"Ringerike","date":"2027-01-30","end":"11:45","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U10 Turnering","club":"Ringerike","date":"2027-01-31","end":"12:20","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U11","club":"Ringerike","date":"2027-01-31","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","club":"Ringerike","date":"2027-01-31","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","club":"Ringerike","date":"2027-01-31","end":"17:15","start":"16:00"}
+]

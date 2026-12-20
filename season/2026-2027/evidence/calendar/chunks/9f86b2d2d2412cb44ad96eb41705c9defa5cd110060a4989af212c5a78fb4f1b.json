@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/U9 (JU8) 17:15-18:15","date":"2026-12-01","end":"18:15","kind":"external","order_id":"1195258","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","date":"2026-12-01","end":"19:30","kind":"external","order_id":"1171502","resources":["bane-1"],"start":"18:30"}
+]

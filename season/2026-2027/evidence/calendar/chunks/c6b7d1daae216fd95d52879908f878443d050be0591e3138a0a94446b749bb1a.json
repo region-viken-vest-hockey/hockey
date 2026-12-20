@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2027-02-02","end":"22:50","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2027-02-03","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-02-03","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2027-02-03","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2027-02-03","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2027-02-03","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2027-02-03","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2027-02-03","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2027-02-03","end":"22:20","kind":"external","start":"21:00"}
+]

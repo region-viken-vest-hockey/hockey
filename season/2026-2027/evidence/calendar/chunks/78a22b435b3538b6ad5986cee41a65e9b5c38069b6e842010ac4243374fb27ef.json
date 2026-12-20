@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-03-14","end":"11:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Kongsberg","date":"2027-03-14","end":"13:50","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"JU16 - Kongsberg","date":"2027-03-14","end":"16:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12 Serierunde","date":"2027-03-14","end":"18:50","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-03-14","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-03-15","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-03-15","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-03-15","end":"16:50","kind":"external","start":"16:00"}
+]

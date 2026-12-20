@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 12:00-13:30","date":"2026-10-09","end":"13:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:00-18:00","date":"2026-10-09","end":"18:00","kind":"external","order_id":"1192286","resources":["bane-1","bane-2"],"start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - Jenter 18:30-19:45","date":"2026-10-09","end":"19:45","kind":"external","order_id":"1192334","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Hockey 20:00-21:30","date":"2026-10-09","end":"21:30","kind":"external","order_id":"1192789","resources":["bane-1","bane-2"],"start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-12:00","date":"2026-10-10","end":"12:00","kind":"external","order_id":"1194461","resources":["bane-1","bane-2"],"start":"09:00"}
+]

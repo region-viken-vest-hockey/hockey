@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kamp JU14 Jutul-Hasle-Løren","date":"2027-02-06","end":"15:50","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp u16 Jar/Jutul 2 - Åsane","date":"2027-02-06","end":"18:05","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-02-06","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-02-07","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-07","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-02-07","end":"15:05","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Lonely Wolves","date":"2027-02-07","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2027-02-07","end":"18:35","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Team Piraja","date":"2027-02-07","end":"19:50","kind":"external","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2027-02-07","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jutul OB - Grüner Eastenders","date":"2027-02-07","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-02-08","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","date":"2027-02-08","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2027-02-08","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11-12-13","date":"2027-02-08","end":"19:20","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2027-02-08","end":"20:50","kind":"external","start":"19:30"}
+]

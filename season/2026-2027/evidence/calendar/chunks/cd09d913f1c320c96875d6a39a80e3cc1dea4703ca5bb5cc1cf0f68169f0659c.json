@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2027-01-06","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 18:30-20:00","date":"2027-01-06","end":"20:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"18:30"}
+]

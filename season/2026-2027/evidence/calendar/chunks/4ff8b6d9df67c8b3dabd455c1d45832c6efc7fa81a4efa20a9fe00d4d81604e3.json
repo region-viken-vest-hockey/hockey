@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","date":"2026-11-26","end":"20:45","kind":"external","order_id":"1195278","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","date":"2026-11-26","end":"22:00","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"21:00"}
+]

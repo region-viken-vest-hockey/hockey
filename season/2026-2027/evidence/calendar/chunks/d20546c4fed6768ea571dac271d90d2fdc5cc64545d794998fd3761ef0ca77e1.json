@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-29","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-30","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-30","end":"12:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-30","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-30","end":"17:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","date":"2026-10-30","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U15","date":"2026-10-30","end":"20:00","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2026-10-30","end":"21:30","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Christian Nordvik","date":"2026-10-30","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-31","end":"10:00","kind":"external","start":"08:00"}
+]

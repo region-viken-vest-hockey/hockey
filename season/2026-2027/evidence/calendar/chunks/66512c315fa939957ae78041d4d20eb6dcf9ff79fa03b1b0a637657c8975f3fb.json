@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Julehockey","date":"2026-12-23","end":"19:00","kind":"external","start":"16:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall (UTEN PUCK OG KØLLE)","date":"2026-12-28","end":"13:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"11:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-12-28","end":"15:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"13:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-12-29","end":"13:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"11:00"}
+]

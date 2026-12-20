@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2027-02-25","end":"18:15","kind":"external","order_id":"1195275","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 09:30-11:00","date":"2027-02-26","end":"11:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 16:45-17:45","date":"2027-02-26","end":"17:45","kind":"external","order_id":"1195281","resources":["bane-1","bane-2"],"start":"16:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Stjernen 2 15:15-17:30","date":"2027-02-28","end":"17:30","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2027-03-01","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:00-13:30","date":"2027-03-01","end":"13:30","kind":"external","order_id":"1208608","resources":["bane-1","bane-2"],"start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 16:30-18:30","date":"2027-03-01","end":"18:30","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Parahockeyklubb - Kjelkehockey 18:45-20:00","date":"2027-03-01","end":"20:00","kind":"external","order_id":"1147189","resources":["bane-1","bane-2"],"start":"18:45"}
+]

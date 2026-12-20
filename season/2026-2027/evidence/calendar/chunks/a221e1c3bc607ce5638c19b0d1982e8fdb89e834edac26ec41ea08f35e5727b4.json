@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-28","end":"19:20","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-29","end":"13:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","date":"2026-12-29","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite U18","date":"2026-12-29","end":"16:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14 + KVINNER","date":"2026-12-29","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2026-12-30","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-30","end":"13:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","date":"2026-12-30","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-30","end":"16:20","kind":"external","start":"15:00"}
+]

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11: Skien, Jar Rød, Tønsberg Hvit, Frisk Asker 1, Ringerike Svart, Jar Hvit 11:15-13:35","date":"2026-12-20","end":"13:35","kind":"external","order_id":"1194498","resources":["bane-1","bane-2"],"start":"11:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 14:00-15:00","date":"2026-12-20","end":"15:00","kind":"external","order_id":"1195281","resources":["bane-1","bane-2"],"start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2026-12-21","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:30-18:30","date":"2026-12-21","end":"18:30","kind":"external","order_id":"1195477","resources":["bane-1","bane-2"],"start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U16 og U19 18:45-20:00","date":"2026-12-21","end":"20:00","kind":"external","order_id":"1231597","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-Lag 20:15-21:15","date":"2026-12-21","end":"21:15","kind":"external","order_id":"1226933","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - O19 21:30-22:30","date":"2026-12-21","end":"22:30","kind":"external","order_id":"1176555","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 16:00-17:00","date":"2026-12-22","end":"17:00","kind":"external","order_id":"1227793","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/U9 17:15-18:15","date":"2026-12-22","end":"18:15","kind":"external","order_id":"1226933","resources":["bane-1","bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","date":"2026-12-22","end":"19:30","kind":"external","order_id":"1213082","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Larvik Bandy 19:45-21:15","date":"2026-12-22","end":"21:15","kind":"external","order_id":"1147311","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2026-12-22","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-09:30","date":"2026-12-23","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"BAMBLE OG OMEGN INTERNASJONALE FORENING (BOIF) 13:00-14:00","date":"2026-12-23","end":"14:00","kind":"external","order_id":"1220338","resources":["bane-1","bane-2"],"start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking 10:00-12:00","date":"2026-12-26","end":"12:00","kind":"external","order_id":"1196333","resources":["bane-1","bane-2"],"start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 20:00-21:00","date":"2026-12-28","end":"21:00","kind":"external","order_id":"1226933","resources":["bane-1","bane-2"],"start":"20:00"}
+]

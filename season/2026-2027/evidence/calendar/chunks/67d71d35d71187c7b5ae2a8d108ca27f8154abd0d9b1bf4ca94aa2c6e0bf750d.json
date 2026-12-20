@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-12-04","end":"09:45","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-04","end":"16:30","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-04","end":"17:30","kind":"external","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-12-04","end":"18:40","kind":"external","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-12-04","end":"19:40","kind":"external","start":"18:50"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2026-12-04","end":"21:10","kind":"external","start":"19:50"}
+]

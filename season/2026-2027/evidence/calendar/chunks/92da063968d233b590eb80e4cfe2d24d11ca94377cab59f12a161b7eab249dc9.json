@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U10","club":"Jar","date":"2027-01-23","end":"14:20","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","club":"Jar","date":"2027-01-23","end":"17:20","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2027-01-24","end":"11:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Manglerud Star","club":"Jar","date":"2027-01-24","end":"12:30","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","club":"Jar","date":"2027-01-24","end":"14:10","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U7","club":"Jar","date":"2027-01-24","end":"16:50","start":"14:15"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","club":"Jar","date":"2027-01-24","end":"18:40","start":"17:00"}
+]

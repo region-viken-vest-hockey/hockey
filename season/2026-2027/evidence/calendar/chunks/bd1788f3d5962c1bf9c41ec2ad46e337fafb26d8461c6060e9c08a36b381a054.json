@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"NTG Lærere/Preben","date":"2027-02-16","end":"14:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-02-16","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-16","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2027-02-16","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","date":"2027-02-16","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jar/Jutul 1  U16-Ullensaker","date":"2027-02-16","end":"22:05","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2027-02-17","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-02-17","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2027-02-17","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2027-02-17","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2027-02-17","end":"18:50","kind":"external","start":"18:00"}
+]

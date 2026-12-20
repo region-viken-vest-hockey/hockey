@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-10","end":"10:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-10-10","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2026-10-10","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Stjernen","date":"2026-10-10","end":"13:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-10-10","end":"13:45","kind":"external","start":"13:30"}
+]

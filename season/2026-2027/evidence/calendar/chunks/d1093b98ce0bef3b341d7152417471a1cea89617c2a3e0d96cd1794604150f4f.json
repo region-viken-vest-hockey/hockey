@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Larvik Bandy 19:45-21:15","date":"2026-12-01","end":"21:15","kind":"external","order_id":"1147311","resources":["bane-1","bane-2"],"start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2026-12-01","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-09:30","date":"2026-12-02","end":"09:30","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 09:50-11:30","date":"2026-12-02","end":"11:30","kind":"external","order_id":"1200022","resources":["bane-1","bane-2"],"start":"09:50"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","date":"2026-12-02","end":"17:00","kind":"external","order_id":"1171493","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:15-18:15","date":"2026-12-02","end":"18:15","kind":"external","order_id":"1195261","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","date":"2026-12-02","end":"18:15","kind":"external","order_id":"1195264","resources":["bane-2"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 18:30-20:00","date":"2026-12-02","end":"20:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 20:15-21:15","date":"2026-12-02","end":"21:15","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"20:15"}
+]

@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","club":"Jutul","date":"2027-03-26","end":"24:00","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","club":"Jutul","date":"2027-03-27","end":"23:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Solberg SK: Elite bandy","club":"Kongsberg","date":"2026-09-27","end":"12:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Konnerud IL","club":"Kongsberg","date":"2026-09-27","end":"17:30","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Solberg Damelag","club":"Kongsberg","date":"2026-09-27","end":"19:30","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"MIF A-lag","club":"Kongsberg","date":"2026-09-27","end":"21:00","start":"19:30"}
+]

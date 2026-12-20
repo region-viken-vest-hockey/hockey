@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2026-12-07","end":"22:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-07","end":"23:00","kind":"external","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-08","end":"07:15","kind":"external","start":"06:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-08","end":"08:00","kind":"external","start":"07:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-08","end":"09:40","kind":"external","start":"08:30"}
+]
