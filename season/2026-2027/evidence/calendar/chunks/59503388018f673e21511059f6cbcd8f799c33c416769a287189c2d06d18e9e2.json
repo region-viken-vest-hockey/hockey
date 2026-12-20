@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"BCC Event Sti - Påskecup 09:00-16:30","date":"2027-03-23","end":"16:30","kind":"external","order_id":"225722","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","date":"2027-03-23","end":"19:30","kind":"external","order_id":"1195259","resources":["bane-2"],"start":"18:30"}
+]

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+from functools import partial
 from pathlib import Path
 import subprocess
 
@@ -147,3 +148,67 @@ def test_preflight_refuses_stale_dirty_main_without_discarding_work(tmp_path: Pa
     assert report["workflow_version"] is None
     assert _git(checkout, "rev-parse", "HEAD") == old_head
     assert (checkout / "workflow.txt").read_text(encoding="utf-8") == local_contents
+
+
+def test_preflight_after_reviewed_calendar_refresh_commit(tmp_path: Path, monkeypatch) -> None:
+    from tests.test_refresh_calendar_evidence import _patch_refresh_inputs, _promote
+    from tournament_scheduler.application.canonical_season.store_facade import (
+        booking_status_report,
+        refresh_calendars,
+    )
+
+    _origin, seed, checkout = _repositories(tmp_path)
+    season = "2026-2027"
+    club = "Kongsberg"
+    _promote(seed, host_club=club)
+    season_path = f"season/{season}"
+    _git(seed, "add", "--", season_path)
+    _git(seed, "commit", "-m", "Promote test baseline")
+    _git(seed, "push", "origin", "main")
+    initial = preflight.prepare(checkout)
+    assert initial["status"] == "READY", initial
+
+    _patch_refresh_inputs(monkeypatch, busy=True, club=club, source_name=club)
+    root = checkout / "season"
+    booking_status = partial(booking_status_report, season=season, root=root, host_club=club)
+    refresh = partial(refresh_calendars, season=season, root=root, club=club, actor="Test Operator")
+    before = booking_status()
+    preview = refresh(dry_run=True)
+    assert preview["changed"] is True
+    assert _git(checkout, "status", "--porcelain", "--", season_path) == ""
+    assert booking_status()["canonical_state_revision"] == before["canonical_state_revision"]
+
+    refreshed = refresh()
+    recheck = booking_status()
+    assert recheck["canonical_state_revision"] != before["canonical_state_revision"]
+    assert recheck["canonical_state_revision"] == refreshed["canonical_state_revision"]
+    assert before["tournaments"][0]["interval_comparison"]["status"] == "no_observed_interval"
+    assert recheck["tournaments"][0]["interval_comparison"]["status"] == "matches"
+    dirty = preflight.prepare(checkout)
+    assert dirty["status"] == "REVIEW_REQUIRED"
+    assert dirty["reason_code"] == "local_changes"
+    assert dirty["workflow_version"] is None
+
+    _git(checkout, "switch", "-c", "calendar-refresh")
+    _git(checkout, "add", "--", season_path)
+    snapshot_path = f"{season_path}/{refreshed['previous_snapshot']['path']}"
+    assert _git(checkout, "diff", "--cached", "--name-only", "--diff-filter=A") == snapshot_path
+    _git(
+        checkout, "-c", "user.name=Test Operator", "-c", "user.email=operator@example.invalid",
+        "commit", "-m", "Record scoped calendar refresh",
+    )
+    refresh_head = _git(checkout, "rev-parse", "HEAD")
+    assert preflight.prepare(checkout)["reason_code"] == "not_on_default_line"
+    _git(checkout, "push", "origin", "calendar-refresh")
+    _git(checkout, "switch", "main")
+
+    # Model a maintainer landing the reviewed commit on the authoritative remote.
+    _git(seed, "fetch", "origin", "calendar-refresh")
+    _git(seed, "merge", "--ff-only", "FETCH_HEAD")
+    _git(seed, "push", "origin", "main")
+    ready = preflight.prepare(checkout)
+    assert ready["status"] == "READY", ready
+    assert ready["update_performed"] is True
+    assert ready["workflow_version"] == refresh_head
+    assert _git(checkout, "status", "--porcelain", "--", season_path) == ""
+    assert booking_status()["canonical_state_revision"] == recheck["canonical_state_revision"]

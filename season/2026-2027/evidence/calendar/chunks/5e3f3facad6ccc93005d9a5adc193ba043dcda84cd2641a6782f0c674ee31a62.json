@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U16","date":"2026-11-16","end":"22:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-16","end":"23:00","kind":"external","start":"22:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-17","end":"07:15","kind":"external","start":"06:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-17","end":"08:00","kind":"external","start":"07:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-17","end":"09:40","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-17","end":"14:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - IDRETT ETTER SKOLE","date":"2026-11-17","end":"15:30","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-17","end":"16:30","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U11","date":"2026-11-17","end":"17:30","kind":"external","start":"16:30"}
+]

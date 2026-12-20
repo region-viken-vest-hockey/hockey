@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-10","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-10","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-10","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-03-10","end":"22:20","kind":"external","start":"21:00"}
+]

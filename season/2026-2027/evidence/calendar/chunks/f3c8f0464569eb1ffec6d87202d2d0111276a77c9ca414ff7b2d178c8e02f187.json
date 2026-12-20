@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 09:00-12:00","date":"2026-11-28","end":"12:00","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 12:15-13:15","date":"2026-11-28","end":"13:15","kind":"external","order_id":"1195288","resources":["bane-1","bane-2"],"start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 13:30-14:30","date":"2026-11-28","end":"14:30","kind":"external","order_id":"1171506","resources":["bane-1","bane-2"],"start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8: Frisk Asker, Jar, Jutul Kittens, Skien 11:45-14:20","date":"2026-11-29","end":"14:20","kind":"external","order_id":"1194498","resources":["bane-1","bane-2"],"start":"11:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Oppvarming 14:45-15:00","date":"2026-11-29","end":"15:00","kind":"external","order_id":"1168111","resources":["bane-1","bane-2"],"start":"14:45"}
+]

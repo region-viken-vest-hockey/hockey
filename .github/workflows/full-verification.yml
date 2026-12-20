@@ -61,6 +61,12 @@ jobs:
       # canonical invocation. Includes the real canonical input.xlsx planner
       # path that the quick PR lane deliberately skips.
       - name: Run full hermetic verification
+        # Pin the setup-python interpreter by absolute path. The mise shims
+        # directory precedes it on PATH, so a bare `python3.12` resolves
+        # through a mise shim that does not see the locked dependencies in
+        # every phase (the rules-report phase failed with a missing openpyxl).
+        env:
+          PYTHON: ${{ env.pythonLocation }}/bin/python
         run: scripts/check full
 
       - name: Upload full-lane artifacts on failure

@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2027-01-07","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:00-13:40","club":"Skien","date":"2027-01-07","end":"13:40","order_id":"1200022","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - TTG U18 16:00-17:00","club":"Skien","date":"2027-01-07","end":"17:00","order_id":"1171493","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","club":"Skien","date":"2027-01-07","end":"18:15","order_id":"1195273","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 17:15-18:15","club":"Skien","date":"2027-01-07","end":"18:15","order_id":"1195275","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U14 18:30-19:30","club":"Skien","date":"2027-01-07","end":"19:30","order_id":"1195277","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 19:45-20:45","club":"Skien","date":"2027-01-07","end":"20:45","order_id":"1195278","start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - A-lag 21:00-22:00","club":"Skien","date":"2027-01-07","end":"22:00","order_id":"1171506","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"STIFTELSEN TELEMARK TOPPIDRETT GYMNAS - Ishockey 08:30-09:30","club":"Skien","date":"2027-01-08","end":"09:30","order_id":"1152160","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Telemark toppidrett ungdomsskole Skien AS - Hockey 10:00-11:00","club":"Skien","date":"2027-01-08","end":"11:00","order_id":"1191613","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 11:45-13:15","club":"Skien","date":"2027-01-08","end":"13:15","order_id":"1194481","start":"11:45"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 13:45-15:15","club":"Skien","date":"2027-01-08","end":"15:15","order_id":"1199768","start":"13:45"}
+]

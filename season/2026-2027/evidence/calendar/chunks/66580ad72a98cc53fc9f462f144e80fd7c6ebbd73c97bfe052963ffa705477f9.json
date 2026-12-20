@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - JU16 10:45-12:00","date":"2026-11-07","end":"12:00","kind":"external","order_id":"1043917","resources":["bane-1","bane-2"],"start":"10:45"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 12:15-13:45","date":"2026-11-07","end":"13:45","kind":"external","order_id":"1208907","resources":["bane-1","bane-2"],"start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"Ullevål Idrettslag - Bandyavdelingen 14:00-15:30","date":"2026-11-07","end":"15:30","kind":"external","order_id":"1181432","resources":["bane-1","bane-2"],"start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"NORGES ISHOCKEYFORBUND - U16 16:00-17:15","date":"2026-11-07","end":"17:15","kind":"external","order_id":"1043917","resources":["bane-1","bane-2"],"start":"16:00"}
+]

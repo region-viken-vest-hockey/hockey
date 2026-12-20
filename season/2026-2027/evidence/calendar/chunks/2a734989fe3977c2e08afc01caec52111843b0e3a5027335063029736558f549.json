@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U18 Bredde","date":"2027-03-09","end":"22:30","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - MORGENAKADEMI","date":"2027-03-10","end":"07:45","kind":"external","start":"06:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-10","end":"13:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-03-10","end":"14:30","kind":"external","start":"13:00"}
+]

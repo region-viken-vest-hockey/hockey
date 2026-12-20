@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-27","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-12-27","end":"16:50","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-27","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Team Piraja","date":"2026-12-27","end":"19:20","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2026-12-27","end":"20:20","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"BSK","date":"2026-12-28","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-28","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-29","end":"13:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","date":"2026-12-29","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","date":"2026-12-29","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-29","end":"21:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2026-12-29","end":"22:50","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Veritas B.IL","date":"2026-12-30","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-30","end":"13:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","date":"2026-12-30","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2026-12-30","end":"18:50","kind":"external","start":"17:30"}
+]

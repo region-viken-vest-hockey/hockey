@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U10 Serieturnering","date":"2026-11-14","end":"14:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-11-14","end":"15:00","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U11","date":"2026-11-14","end":"17:30","kind":"external","start":"15:00"}
+]

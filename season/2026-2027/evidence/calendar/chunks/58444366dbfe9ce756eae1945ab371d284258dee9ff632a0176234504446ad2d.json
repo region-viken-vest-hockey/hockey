@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-01-16","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-01-17","end":"09:50","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-01-17","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp U18 Jutul/Jar u18-Vålerenga. Oppvarming brukt is. 14:10. Kjøre. Kampstart 14:30","date":"2027-01-17","end":"16:35","kind":"external","start":"13:50"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-01-17","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Pondus Penguins","date":"2027-01-17","end":"19:20","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"Team Piraja","date":"2027-01-17","end":"20:35","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Gullhaug Highstickers","date":"2027-01-17","end":"21:35","kind":"external","start":"20:45"},
+{"availability":"fixed_busy","calendar_event":"Lonely Wolves","date":"2027-01-17","end":"23:05","kind":"external","start":"21:45"},
+{"availability":"fixed_busy","calendar_event":"Jutul ESH","date":"2027-01-18","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","date":"2027-01-18","end":"17:20","kind":"external","start":"16:30"}
+]

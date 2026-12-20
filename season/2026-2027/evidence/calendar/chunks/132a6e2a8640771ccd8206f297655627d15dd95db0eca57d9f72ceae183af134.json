@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-17","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-18","end":"08:00","kind":"external","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-18","end":"12:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-18","end":"13:00","kind":"external","start":"12:00"}
+]

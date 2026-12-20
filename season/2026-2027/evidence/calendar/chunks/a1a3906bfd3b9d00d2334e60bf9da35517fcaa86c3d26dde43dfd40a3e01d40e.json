@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U14A Jar - Frisk Asker","club":"Jar","date":"2026-12-12","end":"13:30","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13 Jar Hvit - Gjøvik","club":"Jar","date":"2026-12-12","end":"14:50","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-Kval U15 Sparta - Storhamar","club":"Jar","date":"2026-12-12","end":"17:00","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-12","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-Kval U15 Jar - Storhamar","club":"Jar","date":"2026-12-12","end":"20:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","club":"Jar","date":"2026-12-13","end":"11:00","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-13","end":"11:30","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - FC-kval U15 Jar- sparta","club":"Jar","date":"2026-12-13","end":"13:30","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - JU14 Jar - Lillehammer","club":"Jar","date":"2026-12-13","end":"16:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-13","end":"16:45","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U18 2. div Jar - Ullensaker","club":"Jar","date":"2026-12-13","end":"19:00","start":"16:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-13","end":"20:00","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-13","end":"21:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-14","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-14","end":"15:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-12-14","end":"17:00","start":"15:00"}
+]

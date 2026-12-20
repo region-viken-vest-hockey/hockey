@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 Skien - Sparta Sarpsborg 2 13:00-14:45","club":"Skien","date":"2027-03-07","end":"14:45","order_id":"1172973","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U18: Skien - Furuset 15:15-17:30","club":"Skien","date":"2027-03-07","end":"17:30","order_id":"1168111","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","club":"Skien","date":"2027-03-07","end":"18:45","order_id":"1171490","start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","club":"Skien","date":"2027-03-07","end":"19:45","order_id":"1171510","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","club":"Skien","date":"2027-03-08","end":"10:00","order_id":"1194481","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hjalmar Johansen vgs 12:00-13:30","club":"Skien","date":"2027-03-08","end":"13:30","order_id":"1208608","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"HERKULES SKØYTER - Kortbane 16:30-18:30","club":"Skien","date":"2027-03-08","end":"18:30","order_id":"1163973","start":"16:30"}
+]

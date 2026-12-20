@@ -29,6 +29,7 @@ write.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import tempfile
@@ -51,12 +52,12 @@ from tournament_scheduler.infrastructure.canonical_season_layout import (
     SEASON_STATE_SCHEMA_VERSION,
     SeasonStateError,
     decode_layout,
+    decode_schedule_file,
     detect_layout,
     encode_layout,
     json_bytes,
     load_json,
     validate_decisions_payload,
-    validate_schedule_payload,
 )
 from tournament_scheduler.season.state import canonical_state_revision
 
@@ -168,7 +169,7 @@ def _load_schedule_unlocked(season: str, *, root: str | os.PathLike[str] = DEFAU
     directory = season_dir(season, root=root)
     if detect_layout(directory) == LAYOUT_PARTITIONED:
         return decode_layout(directory, season)[0]
-    return validate_schedule_payload(load_json(schedule_path(season, root=root)))
+    return decode_schedule_file(load_json(schedule_path(season, root=root)), directory)
 
 
 def load_schedule(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> dict[str, Any]:
@@ -329,6 +330,17 @@ def _write_season_state_atomic(
         )
 
 
+def _unchanged_schedule_bytes(season_directory: Path, schedule: dict[str, Any]) -> bytes | None:
+    """The stored ``schedule.json`` bytes when they already encode ``schedule``."""
+
+    try:
+        data = (season_directory / SCHEDULE_FILE_NAME).read_bytes()
+        stored = decode_schedule_file(json.loads(data), season_directory)
+    except (OSError, ValueError, SeasonStateError):
+        return None
+    return data if stored == schedule else None
+
+
 def _write_season_state_locked(
     season_directory: Path,
     schedule_payload: dict[str, Any],
@@ -339,6 +351,7 @@ def _write_season_state_locked(
     extra_evidence: Mapping[str, bytes] | None = None,
     expected_revision: str | None = None,
     layout: str | None = None,
+    reencode_schedule: bool = False,
 ) -> None:
     """Install the canonical season-state files as one crash-durable boundary.
 
@@ -390,9 +403,17 @@ def _write_season_state_locked(
                 )
 
         staged_files: list[Path] = []
+        calendar_chunks: dict[str, bytes] = {}
         for relative, data in encode_layout(
-            season_directory.name, schedule_payload, decisions_payload, target_layout
+            season_directory.name,
+            schedule_payload,
+            decisions_payload,
+            target_layout,
+            None if reencode_schedule else _unchanged_schedule_bytes(season_directory, schedule_payload),
         ).items():
+            if relative.startswith(f"{EVIDENCE_DIR_NAME}/"):
+                calendar_chunks[relative] = data
+                continue
             (staging / relative).parent.mkdir(parents=True, exist_ok=True)
             (staging / relative).write_bytes(data)
             staged_files.append(staging / relative)
@@ -414,8 +435,8 @@ def _write_season_state_locked(
         # Newly archived evidence files are written into this same staged tree
         # before the swap, so a schedule/decisions reference to them and the
         # artifact itself are installed as one atomic boundary.
-        if extra_evidence:
-            _write_extra_evidence(staging, extra_evidence)
+        if extra_evidence or calendar_chunks:
+            _write_extra_evidence(staging, {**calendar_chunks, **(extra_evidence or {})})
 
         # fsync the newly written primary files and any evidence files that had
         # to be copied (hardlinked evidence is already durable on disk).

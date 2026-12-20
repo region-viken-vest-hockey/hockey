@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"U8","club":"Frisk Asker","date":"2027-03-08","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","club":"Frisk Asker","date":"2027-03-08","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","club":"Frisk Asker","date":"2027-03-08","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-03-08","end":"22:20","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","club":"Frisk Asker","date":"2027-03-09","end":"09:30","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","club":"Frisk Asker","date":"2027-03-09","end":"13:30","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-03-09","end":"19:50","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","club":"Frisk Asker","date":"2027-03-09","end":"20:50","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","club":"Frisk Asker","date":"2027-03-09","end":"22:20","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2027-03-10","end":"09:30","start":"08:15"}
+]

@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18 - Nidaros","date":"2027-02-06","end":"19:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U13 - Lørenskog","date":"2027-02-07","end":"12:30","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-02-07","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-02-07","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-02-07","end":"17:15","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Rik2 - Stange","date":"2027-02-07","end":"19:30","kind":"external","start":"17:30"}
+]

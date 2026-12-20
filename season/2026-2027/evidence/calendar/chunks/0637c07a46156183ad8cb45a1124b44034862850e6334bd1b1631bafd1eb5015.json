@@ -1,0 +1,18 @@
+[
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-10-22","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U10/U11","date":"2026-10-22","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2026-10-22","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF skøyter","date":"2026-10-22","end":"20:00","kind":"external","start":"18:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall - Uten puck og kølle","date":"2026-10-23","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2026-10-23","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18 kamp. Kongsberg vs. Tønsberg","date":"2026-10-23","end":"21:00","kind":"external","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2026-10-23","end":"22:00","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Rekreasjonslaget","date":"2026-10-24","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Solberg SK - Elite","date":"2026-10-24","end":"11:30","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy","date":"2026-10-24","end":"13:30","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy - Ekstra","date":"2026-10-24","end":"15:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Eiker Falcons","date":"2026-10-25","end":"12:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"KIF Ishockey - Jentehockeyens dag","date":"2026-10-25","end":"13:30","kind":"external","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"Konnerud IL","date":"2026-10-25","end":"17:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Solberg Damelag","date":"2026-10-25","end":"19:30","kind":"external","start":"18:00"}
+]

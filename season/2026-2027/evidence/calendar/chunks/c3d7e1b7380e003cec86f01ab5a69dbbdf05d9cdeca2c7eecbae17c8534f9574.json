@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2026-12-22","end":"19:50","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14/JU16","club":"Frisk Asker","date":"2026-12-22","end":"20:50","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Frisk Asker","date":"2026-12-23","end":"13:50","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U10","club":"Frisk Asker","date":"2026-12-23","end":"14:50","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","club":"Frisk Asker","date":"2026-12-23","end":"16:50","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U14","club":"Frisk Asker","date":"2026-12-23","end":"18:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Old Boys","club":"Frisk Asker","date":"2026-12-23","end":"22:20","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Frisk Asker","date":"2026-12-24","end":"22:30","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Frisk Asker","date":"2026-12-25","end":"22:30","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","club":"Frisk Asker","date":"2026-12-26","end":"19:00","start":"08:00"}
+]

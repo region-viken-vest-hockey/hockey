@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-09","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-09","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U8","date":"2027-01-09","end":"14:35","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Serieturnering U12","date":"2027-01-09","end":"16:40","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U16B Jar - Kongsvinger","date":"2027-01-09","end":"19:15","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U10","date":"2027-01-10","end":"11:00","kind":"external","start":"09:30"}
+]

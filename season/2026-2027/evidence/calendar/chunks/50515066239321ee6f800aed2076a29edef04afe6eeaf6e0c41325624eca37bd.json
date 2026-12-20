@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-05","end":"14:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-05","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-05","end":"18:00","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-06","end":"13:20","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U12","date":"2026-12-06","end":"14:20","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U13","date":"2026-12-06","end":"15:20","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U14","date":"2026-12-06","end":"16:20","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker JU16","date":"2026-12-06","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U18","date":"2026-12-06","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2026-12-06","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","date":"2026-12-06","end":"21:20","kind":"external","start":"20:00"}
+]

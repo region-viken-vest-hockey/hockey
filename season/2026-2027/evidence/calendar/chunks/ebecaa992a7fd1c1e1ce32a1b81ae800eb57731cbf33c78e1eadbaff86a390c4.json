@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stengt 1. nyttårsdag","club":"Jutul","date":"2027-01-01","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","club":"Jutul","date":"2027-01-02","end":"14:20","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","club":"Jutul","date":"2027-01-02","end":"23:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","club":"Jutul","date":"2027-01-03","end":"10:20","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","club":"Jutul","date":"2027-01-03","end":"13:50","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Bursdag","club":"Jutul","date":"2027-01-03","end":"15:00","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","club":"Jutul","date":"2027-01-03","end":"18:05","start":"17:00"}
+]

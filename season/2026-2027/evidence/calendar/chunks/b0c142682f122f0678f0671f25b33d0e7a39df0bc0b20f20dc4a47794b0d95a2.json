@@ -1,0 +1,13 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-04","end":"15:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-01-04","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-01-04","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-01-04","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-04","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-01-05","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-05","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-05","end":"19:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-01-05","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-01-05","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-06","end":"09:30","kind":"external","start":"08:15"}
+]

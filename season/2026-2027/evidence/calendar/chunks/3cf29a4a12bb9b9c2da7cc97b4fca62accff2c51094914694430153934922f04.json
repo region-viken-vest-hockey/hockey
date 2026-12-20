@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2026-10-15","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","date":"2026-10-15","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-16","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-16","end":"17:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U15C - Sparta","date":"2026-10-16","end":"19:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U15A - VIF","date":"2026-10-16","end":"21:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-17","end":"10:50","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","date":"2026-10-17","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2026-10-17","end":"13:20","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U13 Oransje - Tønsberg","date":"2026-10-17","end":"14:50","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-10-17","end":"16:20","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U16 - Jar","date":"2026-10-17","end":"18:50","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-10-17","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-18","end":"11:50","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U18B - Nidaros","date":"2026-10-18","end":"14:50","kind":"external","start":"12:30"}
+]

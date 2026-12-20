@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U11 16:30-17:30","date":"2027-01-10","end":"17:30","kind":"external","order_id":"1195296","resources":["bane-1","bane-2"],"start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:45-18:45","date":"2027-01-10","end":"18:45","kind":"external","order_id":"1171490","resources":["bane-1","bane-2"],"start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2027-01-10","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"}
+]

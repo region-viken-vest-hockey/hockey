@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-05","end":"13:00","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-05","end":"19:30","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-05","end":"23:00","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-06","end":"14:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-06","end":"22:00","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-06","end":"15:45","start":"14:15"},
+{"availability":"fixed_busy","calendar_event":"Booket","club":"Tønsberg","date":"2027-03-06","end":"19:15","start":"16:15"}
+]
