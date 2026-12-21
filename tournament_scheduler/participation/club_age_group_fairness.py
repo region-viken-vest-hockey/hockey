@@ -19,6 +19,10 @@ from datetime import date
 from typing import Any, Iterable, Mapping, Optional
 
 from tournament_scheduler.planning.half import tournament_half
+from tournament_scheduler.participation.targets import (
+    LATE_ENTRY_KEY,
+    resolve_half_target,
+)
 
 BOOKED_OPERATIONAL_STATE = "booked"
 HALVES = ("before_christmas", "after_christmas", "unsplit")
@@ -44,6 +48,7 @@ def build_club_age_group_participation_report(
     targets_by_age_group: Optional[Mapping[str, Mapping[str, Any]]] = None,
     split_date: Any = None,
     age_group: Optional[str] = None,
+    start_date: Any = None,
 ) -> dict[str, Any]:
     """Return per club x age-group booked and unconfirmed participation.
 
@@ -63,6 +68,33 @@ def build_club_age_group_participation_report(
     registered: Counter[tuple[str, str]] = Counter()
     for club, _label, group in roster:
         registered[(club, group)] += 1
+    # Late entrants have no opportunity before they were registered, so that
+    # half is excluded from their expected participation (pro-rated target).
+    teams = [team for team in teams]
+    team_problem = {
+        "teams": teams,
+        "christmas_split_date": split_date,
+        "start_date": start_date,
+        "participation_targets_by_age_group": dict(targets_by_age_group or {}),
+    }
+    expected: dict[tuple[str, str], dict[str, int]] = defaultdict(_empty_halves)
+    late_entries: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    demand: dict[str, dict[str, int]] = defaultdict(_empty_halves)
+    for team in teams:
+        identity = (str(team.get("club") or ""), str(team.get("label") or ""), str(team.get("age_group") or ""))
+        skipped = []
+        for half in ("before_christmas", "after_christmas"):
+            target = resolve_half_target(identity, team_problem, half, team=team)
+            if target == 0 and team.get(LATE_ENTRY_KEY) and half == "before_christmas":
+                skipped.append(half)
+            if isinstance(target, int):
+                expected[(identity[0], identity[2])][half] += target
+                demand[identity[2]][half] += target
+        if team.get(LATE_ENTRY_KEY):
+            late_entries[(identity[0], identity[2])].append(
+                {"team": identity[1], "entry_effective_from": str(team[LATE_ENTRY_KEY]), "halves_not_counted": skipped}
+            )
+    places: dict[str, dict[str, int]] = defaultdict(_empty_halves)
 
     booked: dict[tuple[str, str], dict[str, int]] = defaultdict(_empty_halves)
     unconfirmed: dict[tuple[str, str], dict[str, int]] = defaultdict(_empty_halves)
@@ -93,6 +125,7 @@ def build_club_age_group_participation_report(
         state = str(booking_states.get(tournament_id) or "unknown")
         tournament_states[state] += 1
         half = tournament_half(date.fromisoformat(str(tournament["date"])), split)
+        places[tournament_age_group][half] += len(team_identities)
         is_booked = state == BOOKED_OPERATIONAL_STATE
         club_bucket = booked if is_booked else unconfirmed
         team_bucket = team_booked if is_booked else team_unconfirmed
@@ -126,6 +159,8 @@ def build_club_age_group_participation_report(
                 "target_per_team": {
                     half: targets.get(half) for half in ("before_christmas", "after_christmas") if half in targets
                 },
+                "expected_participations": dict(expected.get((club, group), _empty_halves())),
+                "late_entry_teams": late_entries.get((club, group), []),
                 "unconfirmed_participations": {"total": unconfirmed_total, **unconfirmed_halves},
                 "cancelled_excluded": cancelled.get((club, group), 0),
                 "provisional": bool(reasons),
@@ -174,8 +209,22 @@ def build_club_age_group_participation_report(
                 "provisional": row["provisional"],
             }
 
+    capacity: dict[str, dict[str, Any]] = {}
+    for group in sorted(set(demand) | set(places)):
+        if age_group and group != age_group:
+            continue
+        capacity[group] = {
+            half: {
+                "places": places[group][half],
+                "demand": demand[group][half],
+                "shortfall": max(0, demand[group][half] - places[group][half]),
+            }
+            for half in ("before_christmas", "after_christmas")
+        }
+
     return {
         "basis": "booked_reality",
+        "capacity_by_age_group": capacity,
         "counted_operational_states": [BOOKED_OPERATIONAL_STATE],
         "age_group": age_group,
         "tournament_booking_states": dict(sorted(tournament_states.items())),

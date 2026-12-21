@@ -31,6 +31,11 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from tournament_scheduler.participation.target_evidence import (
+    _evidence_entries,
+    evidence_covers_deviation,
+    search_evidence_from_acceptances,
+)
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.repair.capability import COVERAGE_BOUNDED_EXHAUSTED, COVERAGE_PROVEN_INFEASIBLE
 
@@ -139,78 +144,6 @@ def counts_as_unresolved_shortfall(
     return classification in UNRESOLVED_CLUB_POOL_CLASSIFICATIONS
 
 
-def _evidence_entries(raw: Any) -> List[Mapping[str, Any]]:
-    """Normalize one identity's search/acceptance evidence into a list.
-
-    A caller may attach a single evidence mapping (the original contract) or a
-    sequence of mappings when the same team has a separate acceptance/outcome per
-    deviation scope (season, before-christmas, after-christmas).
-    """
-    if isinstance(raw, Mapping):
-        return [raw]
-    if isinstance(raw, (list, tuple)):
-        return [entry for entry in raw if isinstance(entry, Mapping)]
-    return []
-
-
-def evidence_covers_deviation(
-    evidence: Mapping[str, Any],
-    *,
-    scope: str,
-    direction: str,
-    actual: int,
-    target: int,
-) -> bool:
-    """True when one evidence/acceptance entry still explains this deviation.
-
-    Coverage is deliberately contextual rather than unconditional. An entry may
-    narrow itself with ``scope``, ``direction``, ``target`` and
-    ``accepted_deviation`` (the signed deviation the operator/search outcome
-    applies to). A target change, a direction flip or a deviation worse than the
-    accepted bound therefore stops the entry applying, instead of silently
-    masking an avoidable regression. Entries that declare none of these fields
-    keep the original unconditional behaviour.
-    """
-    declared_scope = evidence.get("scope")
-    if declared_scope is not None and str(declared_scope) != scope:
-        return False
-    declared_direction = evidence.get("direction")
-    if declared_direction is not None and str(declared_direction) != direction:
-        return False
-    declared_target = evidence.get("target")
-    if isinstance(declared_target, int) and not isinstance(declared_target, bool):
-        if declared_target != target:
-            return False
-    bound = evidence.get("accepted_deviation")
-    if isinstance(bound, int) and not isinstance(bound, bool):
-        if abs(actual - target) > abs(bound):
-            return False
-    return True
-
-
-def search_evidence_from_acceptances(
-    records: Iterable[Mapping[str, Any]],
-) -> Dict[TeamIdentity, List[Dict[str, Any]]]:
-    """Group persisted operator acceptances into verifier ``search_evidence``.
-
-    The acceptance record shape is owned by the canonical season-store layer, but
-    the mapping into the verifier evidence contract (keyed by team identity,
-    each entry a mapping with ``status``/coverage fields) belongs here, next to
-    :func:`evidence_covers_deviation`, so every canonical verification path
-    builds the exact same evidence.
-    """
-    evidence: Dict[TeamIdentity, List[Dict[str, Any]]] = {}
-    for record in records:
-        if not isinstance(record, Mapping):
-            continue
-        identity = (
-            str(record.get("club") or ""),
-            str(record.get("label") or ""),
-            str(record.get("age_group") or ""),
-        )
-        evidence.setdefault(identity, []).append(dict(record))
-    return evidence
-
 
 # ---------------------------------------------------------------------------
 # target / hard-max resolution
@@ -265,6 +198,47 @@ def _team_lookup(problem: Optional[Mapping[str, Any]]) -> Dict[TeamIdentity, Map
     return lookup
 
 
+LATE_ENTRY_KEY = "entry_effective_from"
+
+
+def late_entry_before_fraction(
+    identity: TeamIdentity,
+    problem: Optional[Mapping[str, Any]],
+    *,
+    team: Optional[Mapping[str, Any]] = None,
+) -> float:
+    """Share of the before-Christmas half a late-registered team could play.
+
+    ``1.0`` for a team without an entry date (or one entered before the season
+    window opened, or when the window start is unknown -- never silently waive
+    a target on missing data); ``0.0`` once the half is over; otherwise the
+    calendar fraction of the half remaining at ``entry_effective_from``.
+    """
+    problem = problem or {}
+    team = team if team is not None else _team_lookup(problem).get(identity)
+    entry = _parse_date((team or {}).get(LATE_ENTRY_KEY))
+    split = split_date_for(problem)
+    if entry is None or split is None:
+        return 1.0
+    if entry >= split:
+        return 0.0
+    start = _parse_date(problem.get("start_date"))
+    if start is None or entry <= start:
+        return 1.0
+    return (split - entry).days / (split - start).days
+
+
+def late_entry_skips_half(
+    identity: TeamIdentity,
+    problem: Optional[Mapping[str, Any]],
+    half: str,
+    *,
+    team: Optional[Mapping[str, Any]] = None,
+) -> bool:
+    """Whether a late-registered team has no opportunity at all in *half*."""
+    return half == "before_christmas" and late_entry_before_fraction(identity, problem, team=team) <= 0.0
+
+
 def resolve_season_target(
     identity: TeamIdentity,
     problem: Optional[Mapping[str, Any]],
@@ -279,6 +253,10 @@ def resolve_season_target(
     """
     problem = problem or {}
     team = team if team is not None else _team_lookup(problem).get(identity)
+    if late_entry_before_fraction(identity, problem, team=team) < 1.0:
+        # Pro-rated: only the part of the before half after entry counts.
+        halves = [resolve_half_target(identity, problem, h, team=team) for h in HALVES]
+        return None if any(h is None for h in halves) else sum(halves)  # type: ignore[arg-type]
     explicit = (team or {}).get("target_tournament_count")
     if isinstance(explicit, int):
         return explicit
@@ -328,9 +306,20 @@ def resolve_half_target(
         else:
             before = int(round(season_target * before_weight / total_weight))
         before = max(0, min(season_target, before))
-        return {"before_christmas": before, "after_christmas": season_target - before}[half]
+        after = season_target - before
+        if half == "before_christmas":
+            return _prorate_before(before, identity, problem, team)
+        return after
     half_target = targets.get(half)
-    return half_target if isinstance(half_target, int) else None
+    if not isinstance(half_target, int):
+        return None
+    return _prorate_before(half_target, identity, problem, team) if half == "before_christmas" else half_target
+
+
+def _prorate_before(
+    target: int, identity: TeamIdentity, problem: Mapping[str, Any], team: Optional[Mapping[str, Any]]
+) -> int:
+    return int(round(target * late_entry_before_fraction(identity, problem, team=team)))
 
 
 def resolve_hard_max(
@@ -1107,6 +1096,9 @@ __all__ = [
     "evidence_covers_deviation",
     "search_evidence_from_acceptances",
     "resolve_hard_max",
+    "LATE_ENTRY_KEY",
+    "late_entry_before_fraction",
+    "late_entry_skips_half",
     "resolve_half_target",
     "resolve_season_target",
     "split_date_for",

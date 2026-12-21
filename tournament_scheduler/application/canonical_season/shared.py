@@ -15,6 +15,7 @@ from tournament_scheduler.season.banned_dates import project_banned_dates_into_p
 from tournament_scheduler.season.holiday_exceptions import project_exceptions_into_problem
 from tournament_scheduler.season.ice_time_overrides import project_overrides_into_problem
 from tournament_scheduler.shape.guest_slots import GUEST_SLOT_OPEN, active_guest_slots
+from tournament_scheduler.participation.late_entry import project_late_entries_into_problem
 from tournament_scheduler.participation.withdrawals import project_into_problem
 from tournament_scheduler.infrastructure.canonical_revision_history import (
     load_canonical_schedule_at_revision,
@@ -314,15 +315,14 @@ def _resolve_plan_problem(
         resolved = dict(candidate_problem) if isinstance(candidate_problem, Mapping) else None
     if resolved is None:
         return None
+    resolved = project_late_entries_into_problem(resolved, schedule)
     if decisions is not None:
         resolved = project_exceptions_into_problem(resolved, decisions)
         resolved = project_banned_dates_into_problem(resolved, decisions)
         resolved = project_overrides_into_problem(resolved, decisions)
         resolved = project_associations_into_problem(resolved, decisions, schedule.get("plan") or {})
         resolved = project_manual_assertions_into_problem(resolved, decisions, schedule.get("plan") or {})
-        resolved = project_into_problem(
-            resolved, decisions=decisions, plan=schedule.get("plan") or {}
-        )
+        resolved = project_into_problem(resolved, decisions=decisions, plan=schedule.get("plan") or {})
     return resolved
 
 

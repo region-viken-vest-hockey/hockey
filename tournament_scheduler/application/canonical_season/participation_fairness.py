@@ -39,6 +39,7 @@ def participation_fairness_report(
         booking_states=booking_states,
         targets_by_age_group=resolved_problem.get("participation_targets_by_age_group") or {},
         split_date=resolved_problem.get("christmas_split_date"),
+        start_date=resolved_problem.get("start_date"),
         age_group=age_group,
     )
     report["season"] = season
