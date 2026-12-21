@@ -38,6 +38,8 @@ class ReadinessStatus(str, Enum):
 
 class ReadinessReason(str, Enum):
     READY_CURRENT = "ready_current"
+    # READY, but the tracked tree carries verified export-only bookkeeping (#1041).
+    READY_EXPORT_BOOKKEEPING = "ready_export_bookkeeping"
     # Backend freshness could not be established.
     REFRESH_FAILED = "refresh_failed"
     INSPECTION_FAILED = "inspection_failed"
@@ -55,6 +57,9 @@ class ReadinessReason(str, Enum):
     WRITER_LOCKED = "writer_locked"
     EVIDENCE_STALE = "evidence_stale"
     PUBLICATION_STATE_UNVERIFIED = "publication_state_unverified"
+
+
+READY_REASONS = frozenset({ReadinessReason.READY_CURRENT, ReadinessReason.READY_EXPORT_BOOKKEEPING})
 
 
 @dataclass(frozen=True)
@@ -77,8 +82,8 @@ class ReadinessReport:
 
     def __post_init__(self) -> None:
         ready = self.status is ReadinessStatus.READY
-        if ready != (self.reason_code is ReadinessReason.READY_CURRENT):
-            raise ValueError("READY if and only if the reason code is ready_current")
+        if ready != (self.reason_code in READY_REASONS):
+            raise ValueError("READY if and only if the reason code is a ready reason")
         if ready and not self.workflow_version:
             raise ValueError("READY must record the exact workflow_version used")
         if self.canonical_revision is not None and not self.canonical_revision:

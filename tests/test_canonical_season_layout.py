@@ -283,6 +283,8 @@ PERSISTENCE_BOUNDARY = {
     "infrastructure/local_canonical_season_store.py",
     "infrastructure/legacy_canonical_season_store.py",
     "infrastructure/git_canonical_season_store.py",
+    # Reads the physical partition files to recognise export-only bookkeeping (#1041).
+    "infrastructure/canonical_season_export_bookkeeping.py",
 }
 PARTITION_LITERALS = (
     '"decisions.json"',
