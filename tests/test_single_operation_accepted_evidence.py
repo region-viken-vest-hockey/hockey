@@ -143,7 +143,7 @@ def test_unrelated_move_is_admitted_while_the_exact_accepted_interval_stays(tmp_
     assert preview["verdict"]["status"] == STATUS_SAFE_TO_APPLY
     findings = preview["findings"]
     assert findings["classified"] is True
-    assert findings["buckets"]["unchanged_accepted"], "the accepted floor exception must stay visible"
+    assert findings["buckets"]["unchanged_accepted"] == [], "the floor is slot-search only: nothing to surface"
     assert findings["buckets"]["unchanged_unaccepted"] == []
     assert findings["acceptable"] is True
 

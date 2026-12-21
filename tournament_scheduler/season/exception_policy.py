@@ -42,6 +42,7 @@ from tournament_scheduler.booking.calendar_bookings import (
 )
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 from tournament_scheduler.rules.catalog import CATALOG_BY_ID
+from tournament_scheduler.shape.occupancy import surfaced_findings
 
 # Rule codes for which an exact, source-confirmed canonical exception may
 # downgrade an otherwise-hard violation to a durable follow-up finding. Kept as
@@ -180,7 +181,7 @@ def _split_accepted_violations(
             accepted.append(_accepted_exception_finding(tournament, item, violation_identity))
             continue
         blocking.append(item)
-    return {"accepted_exceptions": accepted, "blocking_violations": blocking}
+    return {"accepted_exceptions": surfaced_findings(accepted), "blocking_violations": blocking}
 
 
 def reclassify_accepted_exceptions(
@@ -213,7 +214,7 @@ def reclassify_accepted_exceptions(
                     )
                     continue
         blocking.append(item)
-    return {"accepted_exceptions": accepted, "blocking_violations": blocking}
+    return {"accepted_exceptions": surfaced_findings(accepted), "blocking_violations": blocking}
 
 
 def reclassify_accepted_source_interval(

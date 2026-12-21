@@ -93,12 +93,10 @@ def test_source_confirmed_below_floor_booking_reclassifies_to_finding():
     result = verify_final_candidate(_candidate(), problem)
 
     assert result["ok"], result["violations"]
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
     assert all(w.get("accepted_booking_interval") for w in result["booking_feasibility_warnings"])
     informational = result["publication_readiness"]["informational_reasons"]
-    assert any(item["code"] == "booking_feasibility_warnings" for item in informational)
+    assert not any(item["code"] == "booking_feasibility_warnings" for item in informational)
 
 
 def _accepted_short_booking_problem() -> dict:
@@ -151,9 +149,7 @@ def test_accepted_short_booking_does_not_mask_independent_team_double_booking():
     hard_codes = {violation["code"] for violation in result["violations"]}
     assert "team_double_booked_in_round" in hard_codes
     assert "ice_time_governing_minimum" not in hard_codes
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
 
 
 def test_accepted_short_booking_does_not_mask_actual_playing_shortfall():
@@ -170,9 +166,7 @@ def test_accepted_short_booking_does_not_mask_actual_playing_shortfall():
     assert [violation["code"] for violation in result["violations"]] == [
         "round_robin_missing_pair"
     ]
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
 
 
 def test_accepted_short_booking_with_valid_schedule_is_publishable_with_warning_only():
@@ -182,9 +176,7 @@ def test_accepted_short_booking_with_valid_schedule_is_publishable_with_warning_
 
     assert result["ok"] is True, result["violations"]
     assert result["violations"] == []
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
 
 
 def _ara_team(label: str) -> dict:
@@ -230,9 +222,7 @@ def test_accepted_short_booking_does_not_mask_real_arena_overlap():
     hard_codes = {violation["code"] for violation in result["violations"]}
     assert "arena_interval_conflict" in hard_codes
     assert "ice_time_governing_minimum" not in hard_codes
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
 
 
 def test_arena_collision_uses_exact_accepted_interval_at_the_boundary():

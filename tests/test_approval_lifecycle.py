@@ -818,9 +818,7 @@ def test_confirm_calendar_booking_aligns_canonical_interval_to_authoritative_eve
         "end_time": "12:30",
     }
     assert result["ice_time_override"]["minutes"] == 90
-    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == []
     # The warning must originate from ``verify_candidate``'s accepted-interval
     # path (the effective occupancy comes from the accepted interval override),
     # not an apply-time fallback that reclassifies an unmatched hard blocker.
@@ -2379,7 +2377,7 @@ def test_manual_assertion_stated_duration_updates_canonical_occupancy(tmp_path):
     )
     assert result["assertion"]["asserted_interval"]["duration_minutes"] == "45"
     assert result["interval_alignment"]["accepted_source_interval"]["end_time"] == "10:45"
-    assert result["booking_feasibility_warnings"]
+    assert result["booking_feasibility_warnings"] == []  # floor is slot-search only
     report = booking_status_report(season="2026-2027", root=root, problem=problem)
     row = _booking_row(report, "t1")
     assert row["status"] == "manually_booked"
@@ -2411,7 +2409,7 @@ def test_manual_assertion_below_floor_warning_carries_exact_evidence(tmp_path):
         stated_end="10:45",
     )
     warnings = result["booking_feasibility_warnings"]
-    assert [warning["code"] for warning in warnings] == ["ice_time_governing_minimum"]
+    assert [warning["code"] for warning in warnings] == []
     assert all(warning.get("accepted_booking_interval") for warning in warnings)
 
 
@@ -2438,7 +2436,7 @@ def test_manual_assertion_reconfirms_stale_below_floor_slot_with_fresh_evidence(
     )
     assert result["changed"] is True
     warnings = result["booking_feasibility_warnings"]
-    assert [warning["code"] for warning in warnings] == ["ice_time_governing_minimum"]
+    assert [warning["code"] for warning in warnings] == []
     assert all(warning.get("accepted_booking_interval") for warning in warnings)
 
     report = booking_status_report(season="2026-2027", root=root, problem=problem)
@@ -2495,9 +2493,7 @@ def test_below_floor_booking_findings_and_export_preflight_parity(tmp_path):
         note="host confirmed a 90-minute window",
         problem=problem,
     )
-    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == []
 
     # Reload canonical state fresh (same revision, projected overlays).
     schedule, decisions, plan, reloaded_problem = load_context("2026-2027", root=root)
@@ -2512,28 +2508,18 @@ def test_below_floor_booking_findings_and_export_preflight_parity(tmp_path):
         if finding.get("category") == "hard_violation"
     }
     assert "ice_time_governing_minimum" not in hard_codes
-    booking_findings = [
-        finding
-        for finding in findings["findings"]
-        if finding["code"] == "ice_time_governing_minimum"
-    ]
-    assert booking_findings and all(
-        finding.get("accepted_booking_interval") for finding in booking_findings
-    )
+    # The floor is slot-search only: no finding for a booked short interval.
+    assert not [f for f in findings["findings"] if f["code"] == "ice_time_governing_minimum"]
 
     # Export/preflight: the same revision-bound projection is hard-valid and
-    # preserves the exact short interval as a durable feasibility warning.
+    # carries no governing-floor warning.
     verification = verify_final_candidate(plan, reloaded_problem)
     assert verification["ok"] is True, verification["violations"]
-    warnings = verification["booking_feasibility_warnings"]
-    assert [warning["code"] for warning in warnings] == ["ice_time_governing_minimum"]
-    assert warnings[0]["configured_ice_time_minutes"] == 90
-    assert warnings[0]["minimum_required_minutes"] == 120
-    assert verification["publication_readiness"]["status"] == "REVIEW_REQUIRED"
+    assert verification["booking_feasibility_warnings"] == []
     informational = {
         item["code"] for item in verification["publication_readiness"]["informational_reasons"]
     }
-    assert "booking_feasibility_warnings" in informational
+    assert "booking_feasibility_warnings" not in informational
 
 
 def test_below_floor_booking_stage4_export_builder_stays_hard_valid(tmp_path):
@@ -2593,9 +2579,7 @@ def test_below_floor_booking_stage4_export_builder_stays_hard_valid(tmp_path):
         note="host confirmed a 90-minute window",
         problem=problem,
     )
-    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [warning["code"] for warning in result["booking_feasibility_warnings"]] == []
 
     # The Stage 2 checkpoint is what Stage 4 uses to rebuild the export
     # problem: the same event as a ``CalendarEvent`` serialization.
@@ -2632,9 +2616,7 @@ def test_below_floor_booking_stage4_export_builder_stays_hard_valid(tmp_path):
     candidate = extract_candidate({"plan": canonical_plan})
     verification = verify_final_candidate(candidate, built)
     assert verification["ok"] is True, verification["violations"]
-    assert [warning["code"] for warning in verification["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [warning["code"] for warning in verification["booking_feasibility_warnings"]] == []
     assert verification["publication_readiness"]["status"] == "REVIEW_REQUIRED"
 
     # Export parity: the projection the Stage 4 export rebuilds is the canonical

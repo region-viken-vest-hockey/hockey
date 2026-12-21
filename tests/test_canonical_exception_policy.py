@@ -99,15 +99,8 @@ def test_exact_accepted_interval_reclassifies_to_follow_up_finding():
     )
 
     assert classified["blocking_violations"] == []
-    assert len(classified["accepted_exceptions"]) == 1
-    finding = classified["accepted_exceptions"][0]
-    assert finding["code"] == "ice_time_governing_minimum"
-    assert finding["accepted_booking_interval"] is True
-    identity = finding["accepted_exception"]
-    assert identity["rule"] == "ice_time_governing_minimum"
-    assert identity["tournament_id"] == "t-accepted"
-    assert identity["interval"]["duration_minutes"] == "110"
-    assert identity["authority"] == "calendar_event_association"
+    # Slot-search-only: reclassified (never blocks) but not surfaced as a finding.
+    assert classified["accepted_exceptions"] == []
 
 
 def test_changed_interval_does_not_inherit_accepted_exception():
@@ -160,11 +153,8 @@ def test_source_interval_helper_requires_exact_current_interval():
         accepted_interval=accepted_interval,
         authority="manual_club_confirmation",
     )
-    assert matched["accepted_exceptions"]
+    assert matched["accepted_exceptions"] == []  # reclassified, but slot-search-only: not surfaced
     assert matched["blocking_violations"] == []
-    assert matched["accepted_exceptions"][0]["accepted_exception"]["authority"] == (
-        "manual_club_confirmation"
-    )
 
     # A source interval that no longer equals the candidate's occupied interval
     # is never grandfathered.
@@ -291,11 +281,9 @@ def test_unrelated_mutation_reports_unchanged_accepted_exception():
     assert result["ok"] is True
     classification = result["violation_classification"]
     assert classification["acceptable"] is True
-    assert len(classification["unchanged_accepted"]) == 1
+    assert classification["unchanged_accepted"] == []
     assert classification["regressions"] == []
-    assert result["booking_feasibility_warnings"][0]["accepted_exception"]["tournament_id"] == (
-        "t-accepted"
-    )
+    assert result["booking_feasibility_warnings"] == []
 
 
 def test_changed_accepted_interval_stays_hard_in_canonical_verification():
@@ -417,3 +405,26 @@ def test_classification_bucket_constants_are_stable():
         "unchanged_accepted",
         "unchanged_unaccepted",
     }
+
+
+def test_mixed_candidate_booked_short_interval_passes_but_new_short_placement_blocks():
+    """The floor is slot-search only (operator rule 2026-12-21).
+
+    An unchanged source-confirmed short booking neither blocks nor is surfaced,
+    while a newly proposed short placement in the same candidate stays hard.
+    """
+
+    candidate = {
+        "tournaments": [_tournament("t-accepted"), _tournament("t-new", date="2026-02-08")]
+    }
+    problem = _problem()
+    problem["ice_time_minutes_overrides"]["t-new"] = 90  # proposal: no booking evidence
+
+    classified = reclassify_accepted_exceptions(
+        problem,
+        candidate,
+        [_floor_violation("t-accepted", 110), _floor_violation("t-new", 90)],
+    )
+
+    assert classified["accepted_exceptions"] == []
+    assert [v["tournament_id"] for v in classified["blocking_violations"]] == ["t-new"]

@@ -1341,9 +1341,7 @@ def test_sealed_confirm_calendar_booking_reconciles_shorter_authoritative_interv
     assert result["interval_alignment"]["accepted_calendar_interval"]["start_time"] == "10:00"
     assert result["ice_time_override"]["minutes"] == 80
     assert result["ice_time_override"]["minimum_minutes"] == 120
-    assert [w["code"] for w in result["booking_feasibility_warnings"]] == [
-        "ice_time_governing_minimum"
-    ]
+    assert [w["code"] for w in result["booking_feasibility_warnings"]] == []
 
     loaded = service.load("2026-2027")
     tournament = next(t for t in loaded.schedule["plan"]["tournaments"] if t["id"] == "rvv-1")
@@ -3410,9 +3408,7 @@ def test_confirmed_short_booking_agrees_across_findings_audit_export_preflight_a
     # Findings: the accepted interval is a warning, not a hard violation.
     findings = verify_final_candidate(extract_candidate({"plan": plan}), verified_problem)
     assert findings["ok"] is True, findings["violations"]
-    warning = findings["booking_feasibility_warnings"][0]
-    assert warning["code"] == "ice_time_governing_minimum"
-    assert "80" in str(warning) and "11:20" in str(warning)
+    assert findings["booking_feasibility_warnings"] == []
 
     # Semantic audit: the audit context sees the same 80-minute interval.
     PipelineState(work_dir).write_stage(
@@ -3579,4 +3575,4 @@ def test_normalization_dry_run_keeps_an_accepted_short_booking_a_warning(tmp_pat
     )
     result = verify_final_candidate(extract_candidate({"plan": schedule["plan"]}), effective)
     warnings = [w for w in result["booking_feasibility_warnings"] if w["code"] == "ice_time_governing_minimum"]
-    assert [w["tournament_id"] for w in warnings] == ["rvv-2"]
+    assert warnings == []

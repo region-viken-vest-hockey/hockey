@@ -634,9 +634,9 @@ def test_source_confirmed_sub_round_shortfall_records_reality_and_surfaces_findi
         "duration_minutes": 10,
         "end_time": "10:10",
     }
-    # Governing-floor and playing-round shortfalls are both durable findings.
+    # Only the playing-round shortfall is a finding; the governing floor is slot-search only.
     codes = {warning["code"] for warning in result["booking_feasibility_warnings"]}
-    assert codes == {"ice_time_governing_minimum", "ice_time_playing_minimum"}
+    assert codes == {"ice_time_playing_minimum"}
     schedule = load_schedule("2026-2027", root=root)["plan"]
     assert schedule["tournaments"][0]["start_time"] == "10:00"
     decisions = load_decisions("2026-2027", root=root)

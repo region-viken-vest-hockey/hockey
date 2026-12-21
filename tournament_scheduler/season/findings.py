@@ -560,11 +560,11 @@ def _shape_findings(verification: Mapping[str, Any]) -> List[Dict[str, Any]]:
 def _booking_feasibility_findings(verification: Mapping[str, Any]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for warning in verification.get("booking_feasibility_warnings") or []:
-        tournament_id = str(warning.get("tournament_id") or "")
+        tournament_id, code = str(warning.get("tournament_id") or ""), str(warning.get("code") or "ice_time_playing_minimum")
         out.append(
             {
-                "finding_id": f"ice_time_governing_minimum:{tournament_id or 'booking'}",
-                "code": "ice_time_governing_minimum",
+                "finding_id": f"{code}:{tournament_id or 'booking'}",
+                "code": code,
                 "category": BOOKING_FEASIBILITY,
                 "severity": "follow_up",
                 "tournament_id": tournament_id or None,
@@ -572,7 +572,7 @@ def _booking_feasibility_findings(verification: Mapping[str, Any]) -> List[Dict[
                 "accepted_booking_interval": True,
                 "accepted_exception": warning.get("accepted_exception"),
                 "message": warning.get("message")
-                or "accepted booking interval below the governing floor",
+                or "accepted booking interval feasibility follow-up",
             }
         )
     return out

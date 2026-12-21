@@ -368,8 +368,7 @@ def confirm_calendar_booking(
         authority=BOOKING_AUTHORITY_CALENDAR,
     )
     booking_feasibility_warnings = classified["accepted_exceptions"]
-    if booking_feasibility_warnings:
-        verification = {**verification, "violations": classified["blocking_violations"]}
+    verification = {**verification, "violations": classified["blocking_violations"]}
     hard_blockers, unresolved_blockers = _attributable_blockers(verification, tournament_id)
     policy_blockers = reconciliation_policy_blockers(
         baseline_plan=plan,

@@ -63,6 +63,12 @@ def minimum_playing_requirement_minutes(
 SLOT_SEARCH_ONLY_CODES = frozenset({"ice_time_governing_minimum"})
 
 
+def surfaced_findings(items):
+    """Drop slot-search-only findings: a booked interval below the floor is never surfaced."""
+
+    return [item for item in items if str(item.get("code") or "") not in SLOT_SEARCH_ONLY_CODES]
+
+
 def governing_minimum_ice_time_minutes(age_group: str) -> int | None:
     """Return the governing per-series-round booking floor for *age_group*."""
     return NIHF_SERIES_ROUND_MINIMUM_MINUTES if age_group in NIHF_SERIES_ROUND_MINIMUM_AGE_GROUPS else None
