@@ -242,12 +242,48 @@ def _cmd_season_inspect_candidates(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_season_inspect_slots(args: argparse.Namespace) -> int:
+    """Handle ``rvv-miniputt season inspect slots`` -- rank tournaments for one team."""
+    from ..application.canonical_season_service import CanonicalSeasonService
+
+    result = CanonicalSeasonService(root=args.root).team_slot_candidates(
+        season=args.season,
+        team_label=args.team,
+        club=args.club,
+        today=args.from_date,
+        legal_only=args.legal_only,
+        limit=args.limit,
+    )
+    if args.json:
+        import json as _json
+
+        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        return 0
+    team = result["team"]
+    _console.print(
+        f"[green]✓[/green] {result['candidate_count']} slot(s) for {team['label']} ({team['club']}, {team['age_group']}) "
+        f"from {result['considered_from']}; plays {result['team_participations']}, target {result['team_target']}"
+    )
+    for item in result["candidates"]:
+        verdict = "safe" if item["verdict"].get("applicable") else "blocked: " + ", ".join(item["verdict"].get("blockers") or [])
+        displaced = item["displaced_team"]
+        _console.print(
+            f"  {item['rank']}. {item['tournament_id']} {item['date']} displaces {displaced['label']} "
+            f"({displaced['club']}, surplus {item['displaced_surplus']:+d}) [{verdict}]"
+        )
+    for vacancy in result["vacancies"]:
+        _console.print(f"  vacancy: {vacancy['tournament_id']} {vacancy['date']} has {vacancy['open_places']} open place(s)")
+    _console.print("  Read-only; apply several with 'season batch' replace_participant operations.")
+    return 0
+
+
 def _cmd_season_inspect(args: argparse.Namespace) -> int:
     """Dispatch ``rvv-miniputt season inspect <tournament|constraints|candidates>``."""
     handlers = {
         "tournament": _cmd_season_inspect_tournament,
         "constraints": _cmd_season_inspect_constraints,
         "candidates": _cmd_season_inspect_candidates,
+        "slots": _cmd_season_inspect_slots,
     }
     handler = handlers.get(args.inspect_command)
     if handler is None:

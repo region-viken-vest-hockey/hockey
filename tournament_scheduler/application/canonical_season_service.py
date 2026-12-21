@@ -71,6 +71,7 @@ from .canonical_season import (
     replacement_search as _replacement_search,
     roster as _roster,
     team_rename as _team_rename,
+    team_slot_ranking as _team_slot_ranking,
     retirement as _retirement,
     withdrawal as _withdrawal,
 )
@@ -282,6 +283,9 @@ class CanonicalSeasonService:
             replace_team_label=replace_team_label, eligible_clubs=eligible_clubs,
             eligible_team_labels=eligible_team_labels, legal_only=legal_only, limit=limit,
         )
+
+    def team_slot_candidates(self, *, season: str, team_label: str, **options: Any) -> dict[str, Any]:
+        return _team_slot_ranking.team_slot_candidates(self, season=season, team_label=team_label, **options)
 
     def add_request_constraint(
         self,
