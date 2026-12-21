@@ -453,6 +453,7 @@ def run(
             booking_reconciliation = calendar_booking_assessment(
                 season=resolved["season"],
                 root=resolved["root"],
+                as_of=as_of,
             )
             assessment_revision = str((booking_reconciliation or {}).get("canonical_state_revision") or "")
             if canonical_revision and not assessment_revision:

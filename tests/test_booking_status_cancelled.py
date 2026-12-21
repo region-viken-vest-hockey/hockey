@@ -178,3 +178,30 @@ def test_cancelled_tournament_excluded_from_booking_assessment_rows_and_counts(t
     assert assessment["counts"]["unmatched"] == 1
     assert report["counts"]["needs_attention"] == 0
     assert [row["tournament_id"] for row in report["cancelled_tournaments"]] == ["t2"]
+
+
+def test_completed_tournament_excluded_from_assessment_counts_when_as_of_given(tmp_path):
+    """A played tournament whose calendar event rolled off is not a booking
+    problem: with ``as_of`` it leaves unresolved/stale counts but stays a row
+    flagged ``completed`` (#1042, same predicate as #1019)."""
+
+    past = _tournament("t-past", date_str="2026-09-12", host="A")
+    future = _tournament("t-future", date_str="2026-10-10", host="A")
+
+    root = _promote(tmp_path, [past, future])
+    problem = _host_a_problem([])
+
+    unfiltered = calendar_booking_assessment(season="2026-2027", root=root, problem=problem)
+    assert unfiltered["counts"]["unresolved_tournaments"] == 2
+    assert "completed_tournaments" not in unfiltered["counts"]
+
+    assessment = calendar_booking_assessment(
+        season="2026-2027", root=root, problem=problem, as_of="2026-09-20"
+    )
+    by_id = {row["tournament_id"]: row for row in assessment["tournaments"]}
+    assert by_id["t-past"]["completed"] is True
+    assert "completed" not in by_id["t-future"]
+    assert assessment["unresolved"]["tournament_ids"] == ["t-future"]
+    assert assessment["counts"]["unresolved_tournaments"] == 1
+    assert assessment["counts"]["unmatched"] == 1
+    assert assessment["counts"]["completed_tournaments"] == 1

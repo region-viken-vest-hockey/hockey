@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from typing import Any, Iterable, Mapping
 
 from tournament_scheduler.booking.assessment_candidates import (
@@ -36,6 +37,7 @@ from tournament_scheduler.booking.ice_resources import (
 from tournament_scheduler.booking.interval_facts import event_fingerprint
 from tournament_scheduler.booking.primary_observation import shared_event_fingerprints as shared_event_fingerprints_for
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
+from tournament_scheduler.planning.completion import is_completed
 
 
 def booking_assessment(
@@ -47,6 +49,7 @@ def booking_assessment(
     season: str = "",
     clubs: Iterable[str] | None = None,
     date_window_days: int = DEFAULT_ASSESSMENT_DATE_WINDOW_DAYS,
+    as_of: str | date | datetime | None = None,
 ) -> dict[str, Any]:
     """Build a deterministic, read-only tournament<->event booking crosswalk.
 
@@ -56,6 +59,13 @@ def booking_assessment(
     state, never confirms a booking and never claims that calendar absence proves
     a tournament is unbooked -- suspicious/untrusted sources fail closed to
     ``not_checkable`` and unresolved semantics stay visible.
+
+    When ``as_of`` is given, tournaments dated before that day (the shared
+    ``planning.completion`` predicate, #1019) stay in ``tournaments`` with
+    ``completed: true`` but are excluded from the classification counts,
+    ``unresolved`` lists and stale-association findings: their calendar events
+    rolling off is not a booking problem (#1042). They are tallied under
+    ``counts["completed_tournaments"]``.
     """
 
     tournaments = list(_tournaments_by_id(plan).values())
@@ -168,6 +178,14 @@ def booking_assessment(
         tournament_by_id=tournament_by_id,
     )
 
+    completed_ids: set[str] = set()
+    for row in tournament_rows:
+        row_tournament = tournament_by_id.get(row["tournament_id"]) or {}
+        if is_completed(row_tournament.get("date"), as_of):
+            row["completed"] = True
+            completed_ids.add(row["tournament_id"])
+    active_rows = [row for row in tournament_rows if row["tournament_id"] not in completed_ids]
+
     counts: dict[str, int] = {
         ASSESSMENT_ASSOCIATED: 0,
         ASSESSMENT_MANUALLY_ASSERTED: 0,
@@ -179,22 +197,24 @@ def booking_assessment(
         ASSESSMENT_PRESUMED_UNSCHEDULED: 0,
         ASSESSMENT_NOT_CHECKABLE: 0,
     }
-    for row in tournament_rows:
+    for row in active_rows:
         counts[row["classification"]] = counts.get(row["classification"], 0) + 1
     counts["unresolved_tournaments"] = sum(
-        1 for row in tournament_rows if row["classification"] in _ASSESSMENT_UNRESOLVED
+        1 for row in active_rows if row["classification"] in _ASSESSMENT_UNRESOLVED
     )
     counts["unresolved_events"] = sum(
         1 for row in events_rows if row["unmatched"] or row["one_to_many"]
     )
-    findings = association_findings(problem=problem, plan=plan, decisions=decisions)
+    findings = association_findings(problem=problem, plan=plan, decisions=decisions, as_of=as_of)
     counts["stale_associations"] = sum(
         1 for finding in findings if finding.get("code") == "stale_calendar_booking_association"
     )
+    if as_of is not None:
+        counts["completed_tournaments"] = len(completed_ids)
 
     unresolved = {
         "tournament_ids": sorted(
-            row["tournament_id"] for row in tournament_rows if row["classification"] in _ASSESSMENT_UNRESOLVED
+            row["tournament_id"] for row in active_rows if row["classification"] in _ASSESSMENT_UNRESOLVED
         ),
         "event_fingerprints": sorted(
             row["event_fingerprint"] for row in events_rows if row["unmatched"] or row["one_to_many"]

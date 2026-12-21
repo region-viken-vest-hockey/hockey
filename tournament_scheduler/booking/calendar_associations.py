@@ -13,6 +13,7 @@ from tournament_scheduler.booking.booking_vocabulary import (
     IDENTITY_DRIFT_ASSOCIATION_REASONS,
 )
 from tournament_scheduler.booking.calendar_evidence import iter_events
+from tournament_scheduler.planning.completion import is_completed
 from tournament_scheduler.booking.interval_facts import (
     event_covers_tournament_interval,
     event_fingerprint,
@@ -173,8 +174,13 @@ def association_findings(
     problem: Mapping[str, Any] | None,
     plan: Mapping[str, Any] | None,
     decisions: Mapping[str, Any] | None,
+    as_of: Any = None,
 ) -> list[dict[str, Any]]:
-    """Return stale association findings caused by changed/removed facts."""
+    """Return stale association findings caused by changed/removed facts.
+
+    With ``as_of``, associations on completed tournaments (#1019 predicate) are
+    historical provenance, not current findings (#1042).
+    """
 
     events = {str(event.get("fingerprint") or ""): event for event in iter_events(problem)}
     tournaments = _tournaments_by_id(plan)
@@ -186,6 +192,7 @@ def association_findings(
         record
         for record in active_associations(decisions)
         if str(record.get("tournament_id") or "") not in cancelled_ids
+        and not is_completed((tournaments.get(str(record.get("tournament_id") or "")) or {}).get("date"), as_of)
     ]
     by_event: dict[str, list[dict[str, Any]]] = {}
     for record in active:

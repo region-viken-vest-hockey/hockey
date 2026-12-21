@@ -22,6 +22,11 @@ def add_season_booking_parsers(season_sub: argparse._SubParsersAction) -> None:
         default=7,
         help="Bounded +/- day window for plausible changed-date candidates (default: 7)",
     )
+    season_booking_assessment.add_argument(
+        "--as-of",
+        default=None,
+        help="YYYY-MM-DD reference day; tournaments before it are completed and not counted as unresolved (default: today)",
+    )
     season_booking_assessment.add_argument("--json", action="store_true", help="Print structured JSON")
 
     season_booking_candidates = season_sub.add_parser(

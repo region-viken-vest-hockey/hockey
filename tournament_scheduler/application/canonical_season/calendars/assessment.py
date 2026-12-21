@@ -122,6 +122,7 @@ def calendar_booking_assessment(
     club: str | None = None,
     problem: dict[str, Any] | None = None,
     date_window_days: int = 7,
+    as_of: Any = None,
 ) -> dict[str, Any]:
     """Return a read-only, revision/source-bound booking crosswalk for the season.
 
@@ -144,6 +145,7 @@ def calendar_booking_assessment(
         season=season,
         clubs=[club] if club else None,
         date_window_days=date_window_days,
+        as_of=as_of,
     )
 
 def calendar_booking_findings(service, *, season: str, problem: dict[str, Any] | None = None) -> dict[str, Any]:

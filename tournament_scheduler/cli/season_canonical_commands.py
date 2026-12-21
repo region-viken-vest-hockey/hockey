@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json as _json
+from datetime import date
 from typing import Any
 
 from rich.console import Console
@@ -442,6 +443,8 @@ def _cmd_season_booking_assessment(args: argparse.Namespace) -> int:
             club=args.club,
             root=args.root,
             date_window_days=args.date_window_days,
+            # Past tournaments are not booking work: CLI supplies the day (#1042).
+            as_of=args.as_of or date.today(),
         )
     )
     return 0
