@@ -1169,6 +1169,7 @@ def test_search_reports_the_same_pareto_surface(tmp_path: Path) -> None:
         assert option["objectives"] is not None
 
 
+@pytest.mark.slow
 def test_search_measures_bounded_search_options(tmp_path: Path) -> None:
     """A non-cheap bounded-search option is measured by reproducing its commit.
 
@@ -1390,6 +1391,7 @@ def test_non_applicable_options_preserve_category_escalation_reasons(
         assert "not proof of infeasibility" in result["note"]
 
 
+@pytest.mark.slow
 def test_hard_finding_reuses_the_common_stage3_repair_providers(tmp_path: Path) -> None:
     teams = _teams(["Nordby", "Sorby", "Tredje"])
     problem = _problem(teams)

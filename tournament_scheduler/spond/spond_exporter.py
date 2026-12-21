@@ -24,6 +24,7 @@ from typing import Iterable, Optional
 import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
+from tournament_scheduler.excel.sheet_style import bold_row
 from ..models import SeasonPlan, Tournament
 from tournament_scheduler.shape.occupancy import tournament_end_time
 from .spond_import import (
@@ -389,13 +390,11 @@ class SpondExporter:
 
     @staticmethod
     def _style_title_row(sheet: Worksheet, row_number: int) -> None:
-        for cell in sheet[row_number]:
-            cell.font = cell.font.copy(bold=True)
+        bold_row(sheet, row_number)
 
     @staticmethod
     def _style_header_row(sheet: Worksheet, row_number: int = 1) -> None:
-        for cell in sheet[row_number]:
-            cell.font = cell.font.copy(bold=True)
+        bold_row(sheet, row_number)
 
     @staticmethod
     def _configure_sheet(sheet: Worksheet) -> None:

@@ -244,6 +244,7 @@ FRISK_BLOCKED = [
 
 
 @pytest.mark.skipif(not (ROOT_SEASON / "2026-2027" / "schedule.json").exists(), reason="canonical season not present")
+@pytest.mark.slow
 def test_canonical_season_has_the_ten_frisk_asker_blocks_adopted(tmp_path):
     """Read-only end-state check on a copy of the canonical season (#567, #860).
 

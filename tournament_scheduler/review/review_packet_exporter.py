@@ -12,6 +12,7 @@ from typing import Any, Iterable, Optional
 import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
+from tournament_scheduler.excel.sheet_style import bold_row
 from ..clubs.distances import compute_team_travel_distances
 from tournament_scheduler.shape.guest_slots import guest_slot_summary
 from ..models import SeasonPlan, Tournament, find_duplicate_labels, team_key
@@ -429,8 +430,7 @@ class ReviewPacketExporter:
 
     @staticmethod
     def _style_header_row(sheet: Worksheet, row_number: int = 1) -> None:
-        for cell in sheet[row_number]:
-            cell.font = cell.font.copy(bold=True)
+        bold_row(sheet, row_number)
 
     @staticmethod
     def _autosize_columns(sheet: Worksheet, max_width: int = 60) -> None:

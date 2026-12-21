@@ -56,7 +56,7 @@ def _format_hhmm(minutes: int) -> str:
 def _game_round_count(tournament: Mapping[str, Any]) -> int:
     rounds: list[int] = []
     for game in tournament.get("games") or []:
-        if isinstance(game, Mapping):
+        if isinstance(game, dict) or isinstance(game, Mapping):
             try:
                 rounds.append(int(game.get("round_number") or 0))
             except (TypeError, ValueError):
@@ -77,11 +77,11 @@ def tournament_occupancy_interval_facts(
 
     # Local import breaks the season.state <-> calendar_bookings import
     # cycle; the projection helper itself is the single key definition.
-    from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
+    from tournament_scheduler.season.ice_time_overrides import override_minutes_for
 
     age_group = str(tournament.get("age_group") or "")
     start_time = str(tournament.get("start_time") or "")
-    override = overrides_from_problem(problem).get(str(tournament.get("id") or ""))
+    override = override_minutes_for(problem, str(tournament.get("id") or ""))
     duration = 0
     if override:
         duration = int(override)
