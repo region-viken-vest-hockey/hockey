@@ -11,7 +11,7 @@ An accepted exception is revision-bound and scoped to the precise facts the
 operator accepted (rule, tournament, host, arena, date, start, end and
 duration). It
 
-* stays visible in findings/audit/export as a durable follow-up finding,
+* stays a durable follow-up finding (never the slot-search-only floor),
 * does not block an unrelated canonical mutation, and
 * never authorizes a new, worsened or materially modified violation, because
   the underlying matcher

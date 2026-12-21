@@ -428,3 +428,33 @@ def test_mixed_candidate_booked_short_interval_passes_but_new_short_placement_bl
 
     assert classified["accepted_exceptions"] == []
     assert [v["tournament_id"] for v in classified["blocking_violations"]] == ["t-new"]
+
+
+def test_mixed_candidate_through_real_verifier_with_baseline():
+    """End to end through ``verify_canonical_candidate`` (real base verifier).
+
+    The baseline holds only the unchanged, source-confirmed 110-minute booking.
+    The candidate adds a new tournament proposed with a 90-minute booking and no
+    evidence. The booked interval produces no violation, finding or warning and
+    stays out of the regressions; the new short placement is a hard regression.
+    """
+
+    problem = _problem()
+    problem["ice_time_minutes_overrides"]["t-new"] = 90
+    baseline = verify_canonical_candidate({"tournaments": [_tournament("t-accepted")]}, problem)
+    assert baseline["ok"] is True
+    assert baseline["booking_feasibility_warnings"] == []
+
+    candidate = {
+        "tournaments": [_tournament("t-accepted"), _tournament("t-new", date="2026-02-08")]
+    }
+    result = verify_canonical_candidate(candidate, problem, baseline_verification=baseline)
+
+    assert result["ok"] is False
+    assert [(v["code"], v["tournament_id"]) for v in result["violations"]] == [
+        ("ice_time_governing_minimum", "t-new")
+    ]
+    assert result["booking_feasibility_warnings"] == []
+    classification = result["violation_classification"]
+    assert classification["unchanged_accepted"] == []
+    assert [v["tournament_id"] for v in classification["regressions"]] == ["t-new"]

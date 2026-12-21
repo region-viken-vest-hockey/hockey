@@ -249,9 +249,9 @@ def _reclassify_accepted_booking_floor(
     Thin compatibility wrapper over the shared policy owner
     :func:`tournament_scheduler.season.exception_policy.reclassify_accepted_exceptions`:
     the planning verifier stays strict, while an exact, fact-matching accepted
-    booking interval becomes a durable feasibility finding instead of a
-    new-placement planning violation (no second evidence engine or blanket
-    waiver).
+    booking interval is never blocked by the governing floor. The floor is
+    slot-search only (ADR 0005 rule 4), so it is not surfaced as a finding;
+    playing-round shortfalls remain durable feasibility findings.
     """
 
     classified = reclassify_accepted_exceptions(problem, candidate, violations)
