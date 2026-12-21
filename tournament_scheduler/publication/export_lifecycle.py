@@ -43,20 +43,6 @@ def read_export_manifest(export_dir: str | Path) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def derive_run_id(export_dir: str | Path) -> str | None:
-    """Default immutable Pages run id for an export bundle (issue #1040).
-
-    ``export/2026-12-20T2214`` (``export_id`` ``2026-12-20T2214``) maps to
-    ``run-2026-12-20T22-14``, the convention used by published runs. Returns
-    ``None`` when the bundle has no usable ``export_id``.
-    """
-    import re
-
-    manifest = read_export_manifest(export_dir) or {}
-    match = re.fullmatch(r"(\d{4}-\d{2}-\d{2}T\d{2})(\d{2})", str(manifest.get("export_id") or ""))
-    return f"run-{match.group(1)}-{match.group(2)}" if match else None
-
-
 def export_content_sha256(export_dir: str | Path) -> str:
     """Hash every artifact in an export directory (issue #682).
 

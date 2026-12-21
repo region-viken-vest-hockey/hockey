@@ -619,7 +619,7 @@ class TestPublishPagesApprovalGate:
         assert result.status == "ok"
         manifest = read_export_manifest(export_dir)
         assert manifest["lifecycle_status"] == "published"
-        assert manifest["pages_run_id"] == "legacy"
+        assert manifest["pages_run_id"] == "run-2026-09-01T10-00"
         assert manifest["pages_bundle_fingerprint"]
         assert "export_lifecycle_status=published" in result.evidence
 

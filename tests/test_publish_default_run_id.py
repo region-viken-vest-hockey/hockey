@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from tournament_scheduler.publication.export_lifecycle import derive_run_id
+from tournament_scheduler.publication.run_id import derive_run_id
 
 
 def _bundle(tmp_path, export_id):
