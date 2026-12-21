@@ -623,7 +623,11 @@ def _execute_publish_pages(
         export_dir = str(Path(html_path).parent)
 
     if run_id is None:
-        run_id = RunManifest(work_dir).read().get("run_id") or "unknown-run"
+        # Issue #1040: the run manifest id can be the shared "legacy" placeholder,
+        # which collides with the first publication. Prefer the exported bundle.
+        from tournament_scheduler.publication.run_id import derive_run_id
+
+        run_id = derive_run_id(export_dir) or RunManifest(work_dir).read().get("run_id") or "unknown-run"
 
     planning_checkpoint = state.read_stage(StageName.PLANNING) or {}
     plan_dict = planning_checkpoint.get("plan") if isinstance(planning_checkpoint, dict) else None

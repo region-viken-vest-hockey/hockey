@@ -102,7 +102,7 @@ def add_operator_gate_parsers(operator_sub: argparse._SubParsersAction) -> None:
         "--run-id",
         default=None,
         help="Override the run id used for the immutable /runs/<run-id>/ path "
-        "(default: the current run manifest's run_id)",
+        "(default: run-<export_id> derived from the export bundle, e.g. run-2026-12-20T22-14)",
     )
     op_publish.add_argument(
         "--repo-dir",
