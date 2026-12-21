@@ -406,6 +406,7 @@ def pick_scored_participants(
 
     candidate_order = {planner._team_key(team): index for index, team in enumerate(candidates)}
     selected: List[Team] = []
+    club_deficits: Dict[str, float] = {}  # per-pass memo; see club_share_deficit
 
     while remaining and len(selected) < count:
         hard_legal_pool = [team for team in remaining if _within_hard_club_cap(selected, team)]
@@ -415,7 +416,7 @@ def pick_scored_participants(
             team
             for team in hard_legal_pool
             if _within_club_cap(planner, selected, age_group, team)
-            or club_share_deficit(planner, age_group, period, team.club) >= CLUB_SHARE_DEFICIT_THRESHOLD
+            or club_share_deficit(planner, age_group, period, team.club, club_deficits) >= CLUB_SHARE_DEFICIT_THRESHOLD
         ]
         pool = legal_pool or hard_legal_pool
 
@@ -424,7 +425,7 @@ def pick_scored_participants(
             key=lambda team: (
                 participant_selection_score(
                     planner, selected, remaining, team, age_group, period,
-                    hosting_priority_clubs=hosting_priority_clubs,
+                    hosting_priority_clubs=hosting_priority_clubs, club_deficits=club_deficits,
                 ),
                 candidate_order[planner._team_key(team)],
             ),
@@ -446,8 +447,7 @@ def participant_selection_score(
     team: Team,
     age_group: str,
     period: Optional[str] = None,
-    *,
-    hosting_priority_clubs: Optional[Set[str]] = None,
+    *, hosting_priority_clubs: Optional[Set[str]] = None, club_deficits: Optional[Dict[str, float]] = None,
 ) -> float:
     """Return a single score for a candidate team (lower is better)."""
     team_key = planner._team_key(team)
@@ -463,7 +463,7 @@ def participant_selection_score(
 
     club_count = sum(1 for s in selected if s.club == team.club)
     max_club = max_club_teams_for(planner, age_group, team.club)
-    club_deficit = club_share_deficit(planner, age_group, period, team.club)
+    club_deficit = club_share_deficit(planner, age_group, period, team.club, club_deficits)
     if max_club > 0:
         if club_count >= max_club:
             # issue #324: a 3rd-or-later team from one club must outrank
