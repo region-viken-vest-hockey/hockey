@@ -276,7 +276,11 @@ _HARD: tuple[RuleEntry, ...] = (
             "reconciliation boundary and surfaced as a durable feasibility finding (the plan "
             "must adapt, not the recorded booking), not a new-placement planning violation. "
             "The accepted interval stays factual even when its format is operationally "
-            "unusable; that concern remains a separate durable finding/action."
+            "unusable; that concern remains a separate durable finding/action. "
+            "The governing floor (`ice_time_governing_minimum`) is a slot-search rule only: it "
+            "applies when looking for an empty slot, and is never reported when comparing "
+            "planned tournaments against booked ice or calendar evidence (booking status, "
+            "calendar refresh impact)."
         ),
         canonical_owner="tournament_scheduler.shape.occupancy",
         input_source="planning_problem ice_time_minutes + round_length_minutes + generated round count",

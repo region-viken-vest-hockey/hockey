@@ -71,7 +71,7 @@ Migrated 2025–2026 `Istid` values are historical booking-window evidence used 
 
 For 2026–2027, RVV deliberately keeps the longer windows that the published plan/clubs effectively used. The difference between the game-format minimum and `ice_time_minutes` is **intentional operational headroom**, not unused planner slack. It may be used for preparing/resurfacing the ice (including Zamboni time), placing/removing dividers and goals, getting teams on/off the ice, small delays, and other event turnover. That headroom is already part of the booked interval and must never be added again by a planner/export path.
 
-U7/JU7, U8/JU8, U9, U10/JU10 and U11 also have a 120-minute governing minimum per series round. The approved 2026–2027 booking windows (and the values root `input.xlsx` should carry) are:
+U7/JU7, U8/JU8, U9, U10/JU10 and U11 also have a 120-minute governing minimum per series round. That minimum applies only when searching for an empty slot to place a tournament; it is never relevant when comparing planned tournaments against booked ice time or calendar evidence (booking status and calendar refresh do not report it). The approved 2026–2027 booking windows (and the values root `input.xlsx` should carry) are:
 
 | Age group | `ice_time_minutes` | Format minimum | Intentional operational headroom |
 |---|---:|---:|---:|

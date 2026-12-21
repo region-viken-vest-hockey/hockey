@@ -10,6 +10,7 @@ from tournament_scheduler.booking.club_booking_sources import (
     club_booking_source_records,
 )
 from tournament_scheduler.booking.interval_facts import _parse_hhmm, tournament_occupancy_interval_facts
+from tournament_scheduler.shape.occupancy import SLOT_SEARCH_ONLY_CODES
 from tournament_scheduler.booking.manual_assertions import active_manual_assertions, manual_assertion_interval_follow_up
 
 
@@ -96,7 +97,11 @@ def _club_booking_source_projection(
                     "authority": row.get("authority"),
                     "stale_reasons": list(row.get("stale_reasons") or []),
                     "interval_follow_up": manual_assertion_interval_follow_up(assertion)
-                    + list(assertion.get("booking_feasibility_warnings") or []),
+                    + [
+                        code
+                        for code in (assertion.get("booking_feasibility_warnings") or [])
+                        if str(code) not in SLOT_SEARCH_ONLY_CODES
+                    ],
                 }
             )
         overlaps: list[list[str]] = []

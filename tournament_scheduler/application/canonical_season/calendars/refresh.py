@@ -79,6 +79,7 @@ def refresh_calendars(
     from tournament_scheduler.pipeline import stage1_config, stage2_scraping
     from tournament_scheduler.pipeline.state import PipelineState
     from tournament_scheduler.planning.contract import build_planning_problem, verify_candidate
+    from tournament_scheduler.planning.booking_comparison import without_slot_search_only
     from tournament_scheduler.season.maintenance import list_findings
 
     snapshot = service.load(season)
@@ -253,9 +254,11 @@ def refresh_calendars(
     preview_schedule["updated_at"] = fetched_at
 
     before_resolved_problem = _resolve_plan_problem(schedule, None, decisions)
-    verification_before = verify_candidate(plan, before_resolved_problem)
+    # Refresh compares planned tournaments with booked ice: slot-search-only floors
+    # (the governing booking minimum) are not part of that comparison.
+    verification_before = without_slot_search_only(verify_candidate(plan, before_resolved_problem))
     resolved_problem = _resolve_plan_problem(preview_schedule, None, decisions)
-    verification = verify_candidate(plan, resolved_problem)
+    verification = without_slot_search_only(verify_candidate(plan, resolved_problem))
     findings_before = list_findings(season, root=service.store.root)
 
     reconcile_scope = (target_club,) if target_club else _AUTO_REFRESH_RECONCILE_CLUBS
