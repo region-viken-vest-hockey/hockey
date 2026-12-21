@@ -211,6 +211,26 @@ def overrides_from_problem(problem: Mapping[str, Any] | None) -> dict[str, int]:
     return resolved
 
 
+def override_minutes_for(problem: Mapping[str, Any] | None, tournament_id: str) -> int | None:
+    """Return the projected override for one tournament, or ``None``.
+
+    Equivalent to ``overrides_from_problem(problem).get(tournament_id)`` without
+    rebuilding the whole mapping, which matters on per-candidate hot paths.
+    """
+
+    raw = (problem or {}).get(ICE_TIME_OVERRIDES_PROBLEM_KEY) or {}
+    if not isinstance(raw, Mapping):
+        return None
+    minutes = raw.get(tournament_id)
+    if minutes is None:
+        return None
+    try:
+        value = int(minutes)
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
 def project_overrides_into_problem(
     problem: Mapping[str, Any] | None,
     decisions: Mapping[str, Any],
