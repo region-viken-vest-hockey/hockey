@@ -53,7 +53,7 @@ GATED_WRITES = frozenset(
 READ_ONLY = frozenset(
     {
         "load", "season_baseline_show", "history_inventory", "request_constraint_report", "change_request_ledger",
-        "tournament_inspection", "constraint_inspection", "replacement_candidates",
+        "tournament_inspection", "constraint_inspection", "replacement_candidates", "team_slot_candidates",
         "holiday_date_exception_report", "banned_date_report", "withdrawal_report", "preview_retire_team",
         "season_lifecycle_report", "verify_sealed_reconciliation", "publication_evidence_report",
         "guest_slot_report", "guest_slot_candidates", "change_protection_report", "calendar_booking_candidates",

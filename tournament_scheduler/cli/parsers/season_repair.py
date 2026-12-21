@@ -100,6 +100,19 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_inspect_candidates.add_argument("--limit", type=int, default=None, help="Maximum number of candidates to return")
     season_inspect_candidates.add_argument("--json", action="store_true", help="Print the candidates as JSON")
 
+    season_inspect_slots = season_inspect_sub.add_parser(
+        "slots",
+        help="Rank the future tournaments where one team could take a place, and who it would displace",
+    )
+    season_inspect_slots.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    season_inspect_slots.add_argument("--team", required=True, help="Registered team label to place")
+    season_inspect_slots.add_argument("--club", default=None, help="Club, when the team label is ambiguous")
+    season_inspect_slots.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    season_inspect_slots.add_argument("--from-date", default=None, help="Ignore tournaments before YYYY-MM-DD (default: today)")
+    season_inspect_slots.add_argument("--legal-only", action="store_true", help="Only slots the replacement gates mark safe to apply")
+    season_inspect_slots.add_argument("--limit", type=int, default=None, help="Maximum number of slots to return")
+    season_inspect_slots.add_argument("--json", action="store_true", help="Print the ranking as JSON")
+
     season_repair = season_sub.add_parser(
         "repair-options",
         help="Enumerate deterministic repair options for one selected finding",

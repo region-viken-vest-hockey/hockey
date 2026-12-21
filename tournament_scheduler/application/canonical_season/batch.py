@@ -14,6 +14,7 @@ from tournament_scheduler.season.change_protections import (
     append_change_protections,
     build_move_protections,
     build_net_roster_protections,
+    build_participant_replacement_protections,
     protection_violations,
 )
 from tournament_scheduler.season.request_constraints import (
@@ -52,6 +53,14 @@ from .removal_policy import (
     require_no_avoidable_underfill,
     require_registered_removal_target,
 )
+from .batch_operations import (
+    _batch_operation_tournament_ids,
+    _normalize_batch_operation,
+)
+from .batch_replace import (
+    apply_batch_replacement,
+    replacement_batch_consequences,
+)
 from .roster import _apply_swap_to_plan
 from .withdrawal import _apply_remove_participant_to_plan
 
@@ -65,100 +74,6 @@ from .cancel_restore_consequences import (
     restoration_team_consequences,
 )
 from .restoration import _apply_restore_to_plan
-
-_BATCH_MOVE_FIELDS: tuple[str, ...] = ("date", "arena", "host_club", "start_time")
-
-
-def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
-    """Validate and normalize one atomic-batch operation payload."""
-
-    if not isinstance(raw, Mapping):
-        raise SeasonStateError("Each batch operation must be a JSON object")
-    op = str(raw.get("op") or raw.get("operation") or raw.get("action") or "").strip().lower()
-    if op in ("move", "placement_move"):
-        tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
-        if not tournament_id:
-            raise SeasonStateError("A batch move operation requires tournament_id")
-        operation = {
-            "op": "move",
-            "tournament_id": tournament_id,
-            "date": raw.get("date"),
-            "arena": raw.get("arena"),
-            "host_club": raw.get("host_club"),
-            "start_time": raw.get("start_time"),
-            "allow_cross_half": bool(raw.get("allow_cross_half", False)),
-        }
-        if not any(operation[field] is not None for field in _BATCH_MOVE_FIELDS):
-            raise SeasonStateError(
-                f"A batch move for {tournament_id} requires at least one placement field"
-            )
-        return operation
-    if op in ("swap", "swap_participants", "participant_swap"):
-        resolved = {
-            "tournament_a": str(raw.get("tournament_a") or raw.get("tournament_a_id") or "").strip(),
-            "team_a": str(raw.get("team_a") or raw.get("team_a_label") or "").strip(),
-            "tournament_b": str(raw.get("tournament_b") or raw.get("tournament_b_id") or "").strip(),
-            "team_b": str(raw.get("team_b") or raw.get("team_b_label") or "").strip(),
-        }
-        missing = sorted(key for key, value in resolved.items() if not value)
-        if missing:
-            raise SeasonStateError(
-                "A batch swap_participants operation requires " + ", ".join(missing)
-            )
-        return {"op": "swap_participants", **resolved}
-    if op in ("cancel", "cancel_tournament"):
-        tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
-        if not tournament_id:
-            raise SeasonStateError("A batch cancel operation requires tournament_id")
-        return {
-            "op": "cancel",
-            "tournament_id": tournament_id,
-            "reason": str(raw.get("reason") or raw.get("note") or ""),
-        }
-    if op in ("restore", "restore_tournament", "uncancel"):
-        tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
-        if not tournament_id:
-            raise SeasonStateError("A batch restore operation requires tournament_id")
-        return {
-            "op": "restore",
-            "tournament_id": tournament_id,
-            "reason": str(raw.get("reason") or raw.get("note") or ""),
-        }
-    if op in ("remove_participant", "remove-participant", "participant_removal", "withdraw"):
-        tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
-        remove_team = str(
-            raw.get("remove_team") or raw.get("team") or raw.get("remove_team_label") or ""
-        ).strip()
-        if not tournament_id or not remove_team:
-            raise SeasonStateError(
-                "A batch remove_participant operation requires tournament_id and remove_team"
-            )
-        return {
-            "op": "remove_participant",
-            "tournament_id": tournament_id,
-            "remove_team": remove_team,
-            "reconcile_withdrawal": bool(raw.get("reconcile_withdrawal", False)),
-        }
-    raise SeasonStateError(f"Unsupported batch operation {op!r}")
-
-
-def _batch_operation_tournament_ids(operation: Mapping[str, Any]) -> tuple[str, ...]:
-    """Return the tournament ids one normalized batch operation references."""
-
-    op = operation.get("op")
-    if op == "move":
-        return (str(operation.get("tournament_id") or ""),)
-    if op == "swap_participants":
-        return (
-            str(operation.get("tournament_a") or ""),
-            str(operation.get("tournament_b") or ""),
-        )
-    if op in ("cancel", "restore"):
-        return (str(operation.get("tournament_id") or ""),)
-    if op == "remove_participant":
-        return (str(operation.get("tournament_id") or ""),)
-    return ()
-
 
 def batch_maintenance(
     service,
@@ -314,6 +229,7 @@ def batch_maintenance(
     applied_cancellations: list[dict[str, Any]] = []
     applied_restorations: list[dict[str, Any]] = []
     applied_removals: list[dict[str, Any]] = []
+    applied_replacements: list[dict[str, Any]] = []
     # A durable withdrawal is one decision per team identity; the affected
     # tournament ids are provenance, not the scope of the eligibility
     # reduction. Collect every reconciled removal and build one record each.
@@ -419,6 +335,10 @@ def batch_maintenance(
                 reconciled_withdrawals.setdefault(removed_identity, set()).add(
                     str(operation["tournament_id"])
                 )
+        elif op == "replace_participant":
+            applied_replacements.append(
+                apply_batch_replacement(candidate_plan, operation, problem=resolved_problem)
+            )
         else:  # pragma: no cover - normalization already rejects unknown operators
             raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
@@ -516,6 +436,20 @@ def batch_maintenance(
                 created_at=now,
                 source_revision=before_canonical_revision,
                 source_event="participant_removal",
+            )
+        )
+
+    for replacement in applied_replacements:
+        new_protections.extend(
+            build_participant_replacement_protections(
+                removed_team=replacement["removed_team"],
+                added_team=replacement["added_team"],
+                tournament_id=replacement["tournament_id"],
+                request_id=resolved_request_id,
+                actor=resolved_actor,
+                note=note,
+                created_at=now,
+                source_revision=before_canonical_revision,
             )
         )
 
@@ -661,6 +595,10 @@ def batch_maintenance(
         )
         for key, consequence in removal_retained.items():
             team_consequences.setdefault(key, consequence)
+    for key, consequence in replacement_batch_consequences(
+        before_plan, candidate_plan, applied_replacements, problem=resolved_problem
+    ).items():
+        team_consequences.setdefault(key, consequence)
     cancelled_ids = [
         str(cancellation.get("tournament_id") or "")
         for cancellation in applied_cancellations
@@ -801,6 +739,7 @@ def batch_maintenance(
         "cancellations": applied_cancellations,
         "restorations": applied_restorations,
         "removals": applied_removals,
+        "replacements": applied_replacements,
         "removed_team_consequences": removed_team_consequences,
         "before_schedule_revision": before_fingerprint,
         "before_canonical_revision": before_canonical_revision,
@@ -926,6 +865,7 @@ def batch_maintenance(
             "cancellations": applied_cancellations,
             "restorations": applied_restorations,
             "removals": applied_removals,
+            "replacements": applied_replacements,
             "protections_added": [
                 str(protection.get("id") or "") for protection in new_protections
             ],

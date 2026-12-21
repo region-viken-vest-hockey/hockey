@@ -34,6 +34,8 @@ from tournament_scheduler.application.canonical_season.store_facade import (
     set_manual_booking_assertion,
     swap_participants,
 )
+from tournament_scheduler.application.canonical_season.batch import batch_maintenance as batch_service
+from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.testing.reviewed_export import (
     build_problem_from_candidate,
     write_reviewed_stage4_export,
@@ -1020,3 +1022,142 @@ def test_batch_cancel_one_and_restore_another_attributes_only_the_net_count_chan
     # Y1/Z1 regain an appearance, W1/V1 lose one; K1/X1 net to zero.
     assert count_teams == {"Y1", "Z1", "W1", "V1"}
     assert "K1" not in count_teams and "X1" not in count_teams
+
+
+def _svc_batch(*, service, **kwargs):
+    return batch_service(service, **kwargs)
+
+
+_ACCEPT_SINGLE_APPEARANCE = ["W1=temporal_coverage_materially_worse"]
+
+
+def _replace_ops() -> list[dict]:
+    return [
+        {"op": "replace_participant", "tournament_id": "u10-a-20260912", "remove_team": "Y1", "add_team": "C1"},
+        {"op": "replace_participant", "tournament_id": "u10-b-20260920", "remove_team": "W1", "add_team": "D1"},
+    ]
+
+
+def test_batch_replace_participant_covers_several_tournaments_atomically(tmp_path: Path) -> None:
+    _work_dir, root = _promote(tmp_path)
+    preview = _svc_batch(
+        season="2026-2027",
+        service=CanonicalSeasonService(root=root),
+        operations=_replace_ops(),
+        scope=["u10-a-20260912", "u10-b-20260920"],
+        request_id="late-team-room",
+        actor="tester",
+        dry_run=True,
+        accept_regressions=_ACCEPT_SINGLE_APPEARANCE,
+        accept_regression_reason="displaced single-appearance teams reviewed",
+    )
+    assert [r["removed_team"]["label"] for r in preview["replacements"]] == ["Y1", "W1"]
+    assert [r["added_team"]["label"] for r in preview["replacements"]] == ["C1", "D1"]
+    assert {"Y|Y1|U10", "W|W1|U10", "C|C1|U10", "D|D1|U10"} <= set(preview["team_consequences"])
+    assert preview["dry_run"] is True
+    before = _schedule_bytes(root)
+
+    # A stale token refuses before any write.
+    with pytest.raises(SeasonStateError):
+        _svc_batch(
+            season="2026-2027",
+            service=CanonicalSeasonService(root=root),
+            operations=_replace_ops(),
+            scope=["u10-a-20260912", "u10-b-20260920"],
+            request_id="late-team-room",
+            actor="tester",
+            expected_revision="stale-revision",
+        )
+    assert _schedule_bytes(root) == before
+
+    result = _svc_batch(
+        season="2026-2027",
+        service=CanonicalSeasonService(root=root),
+        operations=_replace_ops(),
+        scope=["u10-a-20260912", "u10-b-20260920"],
+        request_id="late-team-room",
+        actor="tester",
+        expected_revision=preview["before_canonical_revision"],
+        expected_token=preview["reviewed_token"],
+        accept_regressions=_ACCEPT_SINGLE_APPEARANCE,
+        accept_regression_reason="displaced single-appearance teams reviewed",
+    )
+    assert result["committed"] is True, result.get("refusal_reasons")
+    by_id = _tournaments_by_id(root)
+    assert {t["label"] for t in by_id["u10-a-20260912"]["teams"]} == {"K1", "X1", "C1", "Z1"}
+    assert {t["label"] for t in by_id["u10-b-20260920"]["teams"]} == {"K1", "X1", "D1", "V1"}
+
+
+def test_batch_replace_participant_requires_all_fields_and_a_registered_incoming_team(tmp_path: Path) -> None:
+    _work_dir, root = _promote(tmp_path)
+    with pytest.raises(SeasonStateError):
+        _svc_batch(
+            season="2026-2027", service=CanonicalSeasonService(root=root), scope=["u10-a-20260912"], request_id="r", actor="t",
+            operations=[{"op": "replace_participant", "tournament_id": "u10-a-20260912", "remove_team": "Z1"}],
+        )
+    with pytest.raises(SeasonStateError, match="not a registered"):
+        _svc_batch(
+            season="2026-2027", service=CanonicalSeasonService(root=root), scope=["u10-a-20260912"], request_id="r", actor="t",
+            operations=[
+                {"op": "replace_participant", "tournament_id": "u10-a-20260912", "remove_team": "Z1", "add_team": "NOPE"}
+            ],
+        )
+
+
+def test_team_slot_ranking_lists_future_slots_with_displaced_team_and_verdicts(tmp_path: Path) -> None:
+    _work_dir, root = _promote(tmp_path)
+    service = CanonicalSeasonService(root=root)
+    before = _schedule_bytes(root)
+
+    result = service.team_slot_candidates(season="2026-2027", team_label="C1", today="2026-09-15")
+
+    assert before == _schedule_bytes(root)  # read-only
+    assert result["team"]["label"] == "C1"
+    # The 12 Sep tournament is in the past relative to the cutoff; C1 already plays c.
+    assert {c["tournament_id"] for c in result["candidates"]} == {"u10-b-20260920", "u10-c-20261018"}
+    by_id = {c["tournament_id"]: c for c in result["candidates"]}
+    assert all(c["verdict"]["blockers"] == ["already_participant"] for c in result["candidates"] if c["tournament_id"] == "u10-c-20261018")
+    assert {c["displaced_team"]["label"] for c in result["candidates"] if c["tournament_id"] == "u10-b-20260920"} == {"K1", "X1", "W1", "V1"}
+    assert by_id["u10-b-20260920"]["rank"] >= 1
+    # Hosts cannot be displaced from their own tournament.
+    host = next(c for c in result["candidates"] if c["displaced_team"]["label"] == "X1")
+    assert host["verdict"]["applicable"] is False
+
+    with pytest.raises(SeasonStateError):
+        service.team_slot_candidates(season="2026-2027", team_label="NOPE")
+
+
+def test_published_history_replay_applies_batch_replacements() -> None:
+    from tournament_scheduler.publication.mutation_history import replay_recorded_mutations
+
+    def key(club: str, label: str) -> str:
+        return "␟".join([club, label, "U10"]) if False else None  # placeholder, replaced below
+
+    from tournament_scheduler.publication.baseline import PARTICIPANT_SEPARATOR as sep
+
+    old, new, keep = (sep.join(p) for p in (("Y", "Y1", "U10"), ("C", "C1", "U10"), ("K", "K1", "U10")))
+    seed = {
+        "t1": {
+            "id": "t1", "date": "2026-09-12", "start_time": "10:00", "duration_minutes": 120,
+            "end_time": "12:00", "arena": "Arena A", "host_club": "K", "age_group": "U10",
+            "participants": [keep, old],
+        }
+    }
+    history = [
+        {
+            "event": "batch_maintenance",
+            "details": {
+                "replacements": [
+                    {
+                        "tournament_id": "t1",
+                        "age_group": "U10",
+                        "removed_team": {"club": "Y", "label": "Y1", "age_group": "U10"},
+                        "added_team": {"club": "C", "label": "C1", "age_group": "U10"},
+                    }
+                ]
+            },
+        }
+    ]
+    projection, applied = replay_recorded_mutations(seed, history)
+    assert set(projection["t1"]["participants"]) == {keep, new}
+    assert [item["event"] for item in applied] == ["batch_replacement"]

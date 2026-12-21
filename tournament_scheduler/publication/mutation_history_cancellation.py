@@ -1,4 +1,4 @@
-"""Replay of batch cancellation/restoration history onto a published projection."""
+"""Replay of batch cancellation/restoration/replacement history onto a published projection."""
 
 from __future__ import annotations
 
@@ -32,3 +32,25 @@ def apply_batch_cancel_restore(
             entry["cancelled"] = cancelled
             entry["cancellation_reason"] = str(record.get("reason") or "") if cancelled else ""
             applied.append({"event": event, "tournament_id": tournament_id})
+
+
+def apply_batch_replacements(
+    projection: dict[str, dict[str, Any]],
+    details: Mapping[str, Any],
+    applied: list[dict[str, Any]],
+    replace: Any,
+    participant_key: Any,
+    error: type[Exception] = _BatchHistoryError,
+) -> None:
+    """Apply a batch's participant replacements, one tournament at a time."""
+
+    for record in details.get("replacements") or []:
+        if not isinstance(record, Mapping):
+            raise error("batch replacement history entry is not an object")
+        tournament_id = str(record.get("tournament_id") or "")
+        age_group = str(record.get("age_group") or "")
+        removed_team, added_team = record.get("removed_team"), record.get("added_team")
+        if not (tournament_id and age_group and isinstance(removed_team, Mapping) and isinstance(added_team, Mapping)):
+            raise error("batch replacement history is missing tournament id, age group or teams")
+        replace(projection.get(tournament_id), participant_key(removed_team, age_group), participant_key(added_team, age_group))
+        applied.append({"event": "batch_replacement", "tournament_id": tournament_id})

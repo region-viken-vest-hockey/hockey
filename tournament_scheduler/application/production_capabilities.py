@@ -162,9 +162,9 @@ PRODUCTION_CAPABILITIES: tuple[ProductionCapability, ...] = (
         public_api=(
             "CanonicalSeasonService.tournament_inspection",
             "CanonicalSeasonService.constraint_inspection",
-            "CanonicalSeasonService.replacement_candidates",
+            "CanonicalSeasonService.replacement_candidates", "CanonicalSeasonService.team_slot_candidates",
         ),
-        implementation_owner="tournament_scheduler/application/canonical_season/inspection.py + replacement_search.py",
+        implementation_owner="tournament_scheduler/application/canonical_season/inspection.py + replacement_search.py + team_slot_ranking.py",
         invariants=(
             *_CANONICAL_READ_CONTRACT,
             "Read-only inspection never mutates canonical schedule or decisions and never invents evidence, approval or candidates.",

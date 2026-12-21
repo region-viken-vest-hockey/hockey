@@ -43,6 +43,7 @@ from tournament_scheduler.publication.projection_guard import (
 
 from tournament_scheduler.publication.mutation_history_cancellation import (
     apply_batch_cancel_restore,
+    apply_batch_replacements,
 )
 from tournament_scheduler.publication.baseline import (
     PARTICIPANT_SEPARATOR,
@@ -284,6 +285,7 @@ def replay_recorded_mutations(
             apply_batch_cancel_restore(
                 projection, details, applied, error=PublishedMutationHistoryError
             )
+            apply_batch_replacements(projection, details, applied, _replace_participant, _participant_key, PublishedMutationHistoryError)
             for removal in details.get("removals") or []:
                 if not isinstance(removal, Mapping):
                     raise PublishedMutationHistoryError("batch removal history entry is not an object")

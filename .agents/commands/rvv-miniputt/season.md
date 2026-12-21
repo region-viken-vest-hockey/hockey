@@ -51,7 +51,10 @@ scripts/rvv-miniputt season inspect constraints --season <season> --tournament-i
 scripts/rvv-miniputt season inspect candidates --season <season> --tournament-id <id>
 scripts/rvv-miniputt season inspect candidates --season <season> --tournament-id <id> \
   --replace "<participant-label>" --legal-only
+scripts/rvv-miniputt season inspect slots --season <season> --team "<team-label>" [--club <club>] --legal-only
 ```
+
+`season inspect slots` is the inverse of `inspect candidates`: it ranks the future (>= `--from-date`, default today) tournaments where one registered team could take a place and which participant it would displace, each through the replacement dry-run gates, ordered legal first then by the displaced team's surplus over its own (pro-rated) target. It also lists `vacancies` (rosters smaller than the age group's largest). Compose the chosen slots into one `season batch` scenario of `replace_participant` operations. A team registered late (`add-registered-team --effective-from`) is pro-rated: the before-Christmas share it could not play is not a deficit in fairness, consequence gates or slot ranking, and `participation-fairness` reports per age group capacity (places vs demand) instead of per-team regressions.
 
 `season inspect` is the read-only domain interface for routine investigation: one tournament with its roster, approval/booking state, relevant request constraints and decision history; request constraints filtered by team/tournament/date; and registered same-age replacement candidates for a tournament. With `--replace`, candidate discovery also validates each candidate through the same replacement gates as `season replace-participant --dry-run` and returns an explicit per-candidate `verdict` (`safe_to_apply`/`blocked` plus `blockers`); use `--legal-only` to keep only candidates that pass. This is the supported way to find a legal replacement, so do not loop `replace-participant` as a probe. Every command supports `--json` for exact evidence, and none of them mutate canonical state.
 
