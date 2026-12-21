@@ -55,6 +55,14 @@ def minimum_playing_requirement_minutes(
     return round_count * (round_length_minutes + max(0, round_buffer_minutes))
 
 
+#: Verifier/finding codes that constrain only *choosing* a slot (searching for empty
+#: ice for a new or moved tournament). They are never relevant when comparing planned
+#: tournaments against booked ice or calendar evidence: a booking is a fact, whatever
+#: its length, so booking/calendar status, refresh impact and follow-up must not report
+#: these (operator rule, 2026-12-21).
+SLOT_SEARCH_ONLY_CODES = frozenset({"ice_time_governing_minimum"})
+
+
 def governing_minimum_ice_time_minutes(age_group: str) -> int | None:
     """Return the governing per-series-round booking floor for *age_group*."""
     return NIHF_SERIES_ROUND_MINIMUM_MINUTES if age_group in NIHF_SERIES_ROUND_MINIMUM_AGE_GROUPS else None

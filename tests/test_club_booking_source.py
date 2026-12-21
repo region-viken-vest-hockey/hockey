@@ -245,7 +245,8 @@ def test_booked_source_interval_updates_canonical_occupancy(tmp_path):
     report = club_booking_sources(season="2026-2027", root=root, problem=problem)
     item = report["sources"][0]["tournaments"][0]
     assert item["canonical_interval"]["end_time"] == "14:20"
-    assert item["interval_follow_up"] == ["ice_time_governing_minimum"]
+    # Slot-search-only floors are not follow-up for a booked interval.
+    assert item["interval_follow_up"] == []
 
 
 def test_real_overlapping_source_intervals_are_rejected_as_hard_conflicts(tmp_path):

@@ -10,6 +10,7 @@ PLANNING_DIR = PACKAGE_ROOT / "planning"
 
 PLANNING_MODULES = {
     "club_share",
+    "booking_comparison",
     "club_profile_contract",
     "completion",
     "contract",

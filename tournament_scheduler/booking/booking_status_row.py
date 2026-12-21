@@ -37,6 +37,7 @@ from tournament_scheduler.booking.manual_assertions import (
     manual_assertion_stale_reasons,
 )
 from tournament_scheduler.booking.manual_booking_queue import operational_booking_state
+from tournament_scheduler.shape.occupancy import SLOT_SEARCH_ONLY_CODES
 from tournament_scheduler.booking.status_crosswalk import assessment_provenance_fields, explicit_interval_fields
 
 
@@ -91,7 +92,12 @@ def build_booking_status_row(
         else:
             status = manual_assertion_projection_status(manual)
             follow_up_reasons = manual_assertion_interval_follow_up(manual)
-            follow_up_reasons.extend(str(code) for code in (manual.get("booking_feasibility_warnings") or []))
+            # Booked ice is a fact: slot-search-only floors never need follow-up here.
+            follow_up_reasons.extend(
+                str(code)
+                for code in (manual.get("booking_feasibility_warnings") or [])
+                if str(code) not in SLOT_SEARCH_ONLY_CODES
+            )
             if status == BOOKING_MANUALLY_BOOKED and calendar_status == BOOKING_CONFIRMED_NOT_BOOKED:
                 conflict = True
                 follow_up_reasons.append("calendar_negative_conflicts_with_manual_booking")
