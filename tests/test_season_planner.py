@@ -409,6 +409,7 @@ class TestSeasonPlanner:
         assert all((team.label, "before_christmas") in period_shortfalls for team in roster.teams)
         assert not any((team.label, "after_christmas") in period_shortfalls for team in roster.teams)
 
+    @pytest.mark.slow
     def test_roster_size_packing_lets_every_team_reach_its_target(self, season_window):
         """issue #316: 17 U12 teams and 7 JU12 teams, each targeting 7
         tournaments at tournament capacity 4, are perfectly packable demand
@@ -2228,6 +2229,7 @@ class TestPerTeamGameCounts:
         assert len(tournament.teams) == team_count
         assert tournament.get_bye_rounds()
 
+    @pytest.mark.slow
     def test_jar_vs_kongsberg_team_counts_skew_is_bounded(self):
         """Reproduces the club-size-skew scenario from the canonical input.xlsx:
         Jar fields 7 U10 teams and 6 U11 teams, while Kongsberg fields only 1

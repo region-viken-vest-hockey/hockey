@@ -5,11 +5,21 @@ drawings, hyperlinks, comments or conditional-format parts), so the public XLSX
 sanitizer in ``pipeline/pages_bundle.py`` needs no exemption.
 """
 
+from copy import copy
+
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.worksheet import Worksheet
 
 HEADER_FILL = PatternFill(start_color="DCE6F1", end_color="DCE6F1", fill_type="solid")
 ATTENTION_FILL = PatternFill(start_color="FDE68A", end_color="FDE68A", fill_type="solid")
+
+
+def bold_row(sheet: Worksheet, row: int) -> None:
+    """Bold every cell of ``row`` keeping its other font attributes (``Font.copy`` is deprecated)."""
+    for cell in sheet[row]:
+        font = copy(cell.font)
+        font.bold = True
+        cell.font = font
 
 
 def style_header_row(sheet: Worksheet, row: int = 1) -> None:

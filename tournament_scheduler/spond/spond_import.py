@@ -27,6 +27,7 @@ import openpyxl
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
+from tournament_scheduler.excel.sheet_style import bold_row
 from ..models import SeasonPlan, Tournament
 from tournament_scheduler.shape.occupancy import tournament_end_time
 
@@ -190,8 +191,7 @@ def populate_spond_import_sheet(sheet, rows: list[SpondImportRow]) -> None:
     for row in rows:
         sheet.append(row.cells())
 
-    for cell in sheet[1]:
-        cell.font = cell.font.copy(bold=True)
+    bold_row(sheet, 1)
     for sheet_row in sheet.iter_rows(min_row=2):
         for column in _DATE_COLUMNS:
             sheet_row[column - 1].number_format = _DATE_FORMAT
