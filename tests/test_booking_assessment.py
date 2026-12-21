@@ -696,6 +696,8 @@ def test_booking_assessment_cli_is_read_only_and_structured(tmp_path, capsys):
                 "2026-2027",
                 "--root",
                 str(root),
+                "--as-of",
+                "2026-09-01",
                 "--json",
             ]
         )

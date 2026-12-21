@@ -745,6 +745,7 @@ class CanonicalSeasonService:
         club: str | None = None,
         problem: dict[str, Any] | None = None,
         date_window_days: int = 7,
+        as_of: Any = None,
     ) -> dict[str, Any]:
         return _calendars.calendar_booking_assessment(
             self,
@@ -752,6 +753,7 @@ class CanonicalSeasonService:
             club=club,
             problem=problem,
             date_window_days=date_window_days,
+            as_of=as_of,
         )
 
     def calendar_booking_findings(self, *, season: str, problem: dict[str, Any] | None = None) -> dict[str, Any]:

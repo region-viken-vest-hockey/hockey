@@ -586,12 +586,10 @@ def calendar_booking_assessment(
     club: str | None = None,
     problem: dict[str, Any] | None = None,
     date_window_days: int = 7,
+    as_of: Any = None,
 ) -> dict[str, Any]:
     return _service(root).calendar_booking_assessment(
-        season=season,
-        club=club,
-        problem=problem,
-        date_window_days=date_window_days,
+        season=season, club=club, problem=problem, date_window_days=date_window_days, as_of=as_of
     )
 
 

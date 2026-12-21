@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import os
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -333,6 +333,7 @@ def refresh_calendars(
                 canonical_state_revision=before_revision,
                 season=season,
                 clubs=reconcile_clubs_present,
+                as_of=date.today(),
             )
         return result
 
@@ -395,6 +396,7 @@ def refresh_calendars(
             canonical_state_revision=result["canonical_state_revision"],
             season=season,
             clubs=reconcile_clubs_present,
+            as_of=date.today(),
         )
     result["findings_before"] = {
         "finding_count": findings_before.get("finding_count"),
