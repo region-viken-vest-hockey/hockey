@@ -67,7 +67,9 @@ def _outlook_coverage_record(
             "navigation_complete": False,
             "exceptions": list(exceptions),
         }
-    if verified_months:
+    # A stable view is not by itself proof that data loaded: a period that
+    # yielded no events at all may be a failed/empty data fetch, so stay partial.
+    if verified_months and inspected:
         verified = set(verified_months)
         covered: set[date] = set()
         current = requested_start

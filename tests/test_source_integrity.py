@@ -267,6 +267,17 @@ def test_outlook_coverage_record_proves_verified_months_without_event_on_last_da
     assert coverage["observed_end"] == "2027-03-28"
 
 
+def test_outlook_coverage_record_period_without_any_events_stays_partial():
+    from tournament_scheduler.pipeline.scraper_outlook import _outlook_coverage_record
+
+    coverage = _outlook_coverage_record(
+        [], datetime(2027, 1, 1), datetime(2027, 1, 31), [], [date(2027, 1, 1)]
+    )
+
+    assert coverage["status"] == INTEGRITY_PARTIAL
+    assert coverage["navigation_complete"] is False
+
+
 def test_outlook_coverage_record_unverified_month_stays_partial():
     from tournament_scheduler.pipeline.scraper_outlook import _outlook_coverage_record
 
