@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from .pages_publish import (
@@ -16,6 +17,8 @@ from .pages_publish import (
     PagesPublishError,
     _git,
     _refresh_and_resolve_ref,
+    _branch_exists_locally,
+    _remote_url,
     _require_git_repo_root,
 )
 
@@ -107,3 +110,117 @@ def verify_published_run_snapshot(
             f"({report['meta_bundle_fingerprint']!r} != {expected_bundle_fingerprint!r})"
         )
     return report
+
+
+def _resolve_authoritative_sha(repo_root: str, *, remote: str, branch: str) -> str | None:
+    """Fetch *branch* from the configured remote and return its commit sha.
+
+    A configured remote is authoritative: if it cannot be refreshed the result
+    is ``None`` (never a possibly stale local branch). Only with no remote at all
+    does a local branch stand in (local-only publication/test repositories).
+    """
+
+    if remote and _remote_url(repo_root, remote):
+        if _git(["fetch", remote, branch], cwd=repo_root).returncode != 0:
+            return None
+        ref = "FETCH_HEAD"
+    elif _branch_exists_locally(repo_root, branch):
+        ref = branch
+    else:
+        return None
+    proc = _git(["rev-parse", "--verify", f"{ref}^{{commit}}"], cwd=repo_root)
+    return proc.stdout.strip() if proc.returncode == 0 and proc.stdout.strip() else None
+
+
+def recorded_pages_commits(repo_root: str, main_sha: str) -> set[str]:
+    """Every ``pages_commit`` recorded on the refreshed *main* commit.
+
+    Only evidence reachable from *main_sha* counts: an uncommitted file or an
+    unmerged feature branch cannot satisfy the guard. A publication is recorded
+    when its ``evidence/publications/*`` entry exists there, which covers a
+    checkpointed publication and a skipped one retained by a merged
+    reconciliation PR (#896/#902). Raises ``RuntimeError`` if main cannot be read.
+    """
+
+    tree = _git(["ls-tree", "-r", "--name-only", main_sha, "season/"], cwd=repo_root)
+    if tree.returncode != 0:
+        raise RuntimeError(f"cannot list evidence on main: {tree.stderr.strip()}")
+    commits: set[str] = set()
+    for name in tree.stdout.splitlines():
+        if not (
+            name.startswith("season/")
+            and "/evidence/publications/" in name
+            and name.endswith("/publication_evidence.json")
+        ):
+            continue
+        shown = _git(["show", f"{main_sha}:{name}"], cwd=repo_root)
+        if shown.returncode != 0:
+            raise RuntimeError(f"cannot read recorded evidence {name} on main")
+        try:
+            payload = json.loads(shown.stdout)
+        except ValueError as exc:
+            raise RuntimeError(f"recorded evidence {name} on main is malformed") from exc
+        commit = str(payload.get("pages_commit") or "").strip() if isinstance(payload, dict) else ""
+        if commit:
+            commits.add(commit)
+    return commits
+
+
+def find_unrecorded_publications(
+    *,
+    repo_dir: str = ".",
+    branch: str = "gh-pages",
+    remote: str = "origin",
+    main_branch: str = "main",
+) -> list[dict[str, str]]:
+    """Season publications on *branch* newer than the newest one recorded on main.
+
+    Fails closed: an uninspectable repository, ``gh-pages`` or ``main``, a failed
+    git command, or existing publications with no matching recorded evidence all
+    raise ``RuntimeError`` rather than reporting a clean history. Returns ``[]``
+    only when the history is proven clean (no season publication on the branch,
+    or the newest one is recorded); otherwise the newer unrecorded commits.
+    """
+
+    try:
+        repo_root = _require_git_repo_root(repo_dir)
+    except PagesPublishError as exc:
+        raise RuntimeError(f"publication history unverified: not a git repository ({exc})") from exc
+    pages_sha = _resolve_authoritative_sha(repo_root, remote=remote, branch=branch)
+    if pages_sha is None:
+        raise RuntimeError(f"publication history unverified: '{branch}' could not be refreshed or inspected")
+    main_sha = _resolve_authoritative_sha(repo_root, remote=remote, branch=main_branch)
+    if main_sha is None:
+        raise RuntimeError(
+            f"publication history unverified: '{main_branch}' could not be refreshed, so recorded evidence cannot be read"
+        )
+    log = _git(["log", "--format=%H%x09%s", "--grep", "Publish season run", pages_sha], cwd=repo_root)
+    if log.returncode != 0:
+        raise RuntimeError(f"publication history unverified: git log failed: {log.stderr.strip()}")
+    published = [line.partition("\t")[::2] for line in log.stdout.splitlines() if line.strip()]
+    if not published:
+        return []
+    recorded = recorded_pages_commits(repo_root, main_sha)
+    unrecorded: list[dict[str, str]] = []
+    for sha, subject in published:
+        if any(sha == r or sha.startswith(r) or r.startswith(sha) for r in recorded):
+            return unrecorded
+        unrecorded.append({"commit": sha, "subject": subject})
+    raise RuntimeError(
+        f"publication history unverified: '{branch}' has {len(published)} season publication(s) "
+        f"but none is recorded on '{main_branch}' (newest {published[0][0][:10]})"
+    )
+
+
+def assert_no_unrecorded_publications(*, repo_dir: str = ".", branch: str = "gh-pages") -> None:
+    """Refuse (RuntimeError) on an unrecorded or unverifiable season publication history."""
+
+    unrecorded = find_unrecorded_publications(repo_dir=repo_dir, branch=branch)
+    if unrecorded:
+        listing = ", ".join(f"{i['commit'][:10]} ({i['subject']})" for i in unrecorded)
+        raise RuntimeError(
+            f"Refusing publication: '{branch}' holds season publication(s) newer than the "
+            f"newest one recorded on main: {listing}. Merge the checkpoint PR that records it "
+            "(or a merged reconciliation PR that supersedes it and retains its "
+            "evidence/publications entry) before publishing again."
+        )

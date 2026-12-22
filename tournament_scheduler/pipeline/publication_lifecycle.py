@@ -219,11 +219,8 @@ def assert_publication_allowed(
     2. the export's own projection must still equal the current canonical
        projection, so an old export cannot republish a superseded schedule.
 
-    For a *replacement* publication it additionally verifies that the previous
-    published version is retained behind an immutable reference, so the public
-    snapshot being replaced stays reachable for rollback. A branch that cannot
-    be inspected reports ``unverified`` rather than pretending the previous
-    version was checked.
+    A replacement also needs its predecessor retained behind an immutable reference,
+    and ``branch`` must hold no season publication newer than the newest recorded (#907).
 
     Returns the reconciliation report when the season is sealed, ``None`` when
     the export is not a canonical-season export or the season is not sealed.
@@ -264,6 +261,9 @@ def assert_publication_allowed(
     )
     if recoverability is not None:
         report = {**report, "previous_publication": recoverability}
+    from .pages_snapshot import assert_no_unrecorded_publications
+
+    assert_no_unrecorded_publications(repo_dir=str(repo_dir), branch=branch)
     return report
 
 
