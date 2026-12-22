@@ -222,7 +222,7 @@ def assert_publication_allowed(
        projection, so an old export cannot republish a superseded schedule.
 
     Every canonical export also needs a verifiable publication history with no
-    season publication newer than the newest one recorded on main (#907); the
+    season publication missing an evidence entry on main (#907); the
     verified branch tip is stored in ``verified_base["pages_commit"]`` for the
     publisher's ``expected_base_commit``. A replacement needs its predecessor
     retained behind an immutable reference.

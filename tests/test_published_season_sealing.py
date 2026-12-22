@@ -3654,7 +3654,7 @@ def test_publication_guard_refuses_unrecorded_publication_until_reconciled(tmp_p
     newest, older = _publication_commits(local)
     _record_publication(local, "recorded", older)
 
-    with pytest.raises(RuntimeError, match="newer than the newest one recorded on main") as excinfo:
+    with pytest.raises(RuntimeError, match="not recorded on main") as excinfo:
         assert_publication_allowed(export_dir, repo_dir=local)
     assert newest[:10] in str(excinfo.value)
 
@@ -3669,7 +3669,7 @@ def test_publication_guard_ignores_evidence_not_merged_to_main(tmp_path: Path, w
     (commit,) = _publication_commits(local)
     _record_publication(local, "recorded", commit, where=where)
 
-    with pytest.raises(RuntimeError, match="none is recorded on 'main'"):
+    with pytest.raises(RuntimeError, match="not recorded on main"):
         assert_publication_allowed(export_dir, repo_dir=local)
 
 

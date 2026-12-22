@@ -7,6 +7,7 @@ plumbing. Recorded evidence is read from the refreshed ``main`` commit only.
 from __future__ import annotations
 
 import json
+import re
 
 from .pages_publish import (
     PagesPublishError,
@@ -15,6 +16,9 @@ from .pages_publish import (
     _remote_url,
     _require_git_repo_root,
 )
+
+
+_FULL_SHA = re.compile(r"[0-9a-f]{40}")
 
 
 def _resolve_authoritative_sha(repo_root: str, *, remote: str, branch: str) -> tuple[str | None, bool]:
@@ -77,6 +81,10 @@ def recorded_pages_commits(repo_root: str, main_sha: str) -> set[str]:
         commit = str(nested.get("pages_commit") or "").strip() if isinstance(nested, dict) else ""
         if not commit:
             raise RuntimeError(f"recorded evidence {name} on main has no publication_evidence.pages_commit")
+        if not _FULL_SHA.fullmatch(commit):
+            raise RuntimeError(
+                f"recorded evidence {name} on main has a malformed pages_commit {commit!r} (need a full 40-hex sha)"
+            )
         commits.add(commit)
     return commits
 
@@ -88,7 +96,7 @@ def find_unrecorded_publications(
     remote: str = "origin",
     main_branch: str = "main",
 ) -> tuple[list[dict[str, str]], str | None]:
-    """Season publications on *branch* newer than the newest one recorded on main.
+    """Season publications on *branch* with no evidence entry recorded on main.
 
     Returns ``(unrecorded, pages_sha)``; *pages_sha* is the verified branch tip
     (``None`` when the branch is proven absent, i.e. a genuine first publication).
@@ -118,15 +126,12 @@ def find_unrecorded_publications(
     if not published:
         return [], pages_sha
     recorded = recorded_pages_commits(repo_root, main_sha)
-    unrecorded: list[dict[str, str]] = []
-    for sha, subject in published:
-        if any(sha == r or sha.startswith(r) or r.startswith(sha) for r in recorded):
-            return unrecorded, pages_sha
-        unrecorded.append({"commit": sha, "subject": subject})
-    raise RuntimeError(
-        f"publication history unverified: '{branch}' has {len(published)} season publication(s) "
-        f"but none is recorded on '{main_branch}' (newest {published[0][0][:10]})"
-    )
+    # Every season publication must be recorded, not just the newest: a skipped
+    # checkpoint older than a recorded one is still a publication main never saw.
+    unrecorded = [
+        {"commit": sha, "subject": subject} for sha, subject in published if sha not in recorded
+    ]
+    return unrecorded, pages_sha
 
 
 def assert_no_unrecorded_publications(
@@ -142,8 +147,8 @@ def assert_no_unrecorded_publications(
     if unrecorded:
         listing = ", ".join(f"{i['commit'][:10]} ({i['subject']})" for i in unrecorded)
         raise RuntimeError(
-            f"Refusing publication: '{branch}' holds season publication(s) newer than the "
-            f"newest one recorded on main: {listing}. Merge the checkpoint PR that records it "
+            f"Refusing publication: '{branch}' holds season publication(s) not recorded on main "
+            f"(newest first): {listing}. Merge the checkpoint PR that records it "
             "(or a merged reconciliation PR that supersedes it and retains its "
             "evidence/publications entry) before publishing again."
         )
