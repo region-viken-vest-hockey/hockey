@@ -250,6 +250,45 @@ def test_outlook_coverage_record_requires_requested_days_not_just_month_heading(
     assert any("22 dato" in reason and "2027-03-07..2027-03-28" in reason for reason in coverage["exceptions"])
 
 
+def test_outlook_coverage_record_proves_verified_months_without_event_on_last_day():
+    from tournament_scheduler.pipeline.scraper_outlook import _outlook_coverage_record
+
+    coverage = _outlook_coverage_record(
+        [date(2027, 1, 5)],
+        datetime(2027, 1, 1),
+        datetime(2027, 3, 28),
+        [],
+        [date(2027, 1, 1), date(2027, 2, 1), date(2027, 3, 1)],
+    )
+
+    assert coverage["status"] == "complete"
+    assert coverage["navigation_complete"] is True
+    assert coverage["observed_start"] == "2027-01-01"
+    assert coverage["observed_end"] == "2027-03-28"
+
+
+def test_outlook_coverage_record_unverified_month_stays_partial():
+    from tournament_scheduler.pipeline.scraper_outlook import _outlook_coverage_record
+
+    coverage = _outlook_coverage_record(
+        [date(2027, 1, 5)],
+        datetime(2027, 1, 1),
+        datetime(2027, 3, 28),
+        [],
+        [date(2027, 1, 1), date(2027, 3, 1)],
+    )
+
+    assert coverage["status"] == INTEGRITY_PARTIAL
+    assert coverage["navigation_complete"] is False
+    assert "2027-02-01..2027-02-28" in coverage["exceptions"][0]
+
+    with_error = _outlook_coverage_record(
+        [], datetime(2027, 1, 1), datetime(2027, 1, 31), ["navigation failed"],
+        [date(2027, 1, 1)],
+    )
+    assert with_error["navigation_complete"] is False
+
+
 def test_outlook_iframe_records_only_rendered_dates(monkeypatch):
     from tournament_scheduler.pipeline.scraper_outlook import _run_outlook_scraper
 
@@ -445,6 +484,11 @@ def test_outlook_iframe_aligns_to_requested_start_month(monkeypatch):
     # stop at March rather than silently covering December..February.
     assert scraped_months == {"2027-01", "2027-02", "2027-03"}
     assert events.coverage["event_observed_end"] == "2027-03-03"
+    # Every requested month was verified loaded, so absence is provable even
+    # though no event sits on the last requested day.
+    assert events.coverage["status"] == "complete"
+    assert events.coverage["navigation_complete"] is True
+    assert events.coverage["observed_end"] == "2027-03-28"
 
 
 def test_outlook_dedup_keeps_distinct_same_name_same_day_bookings():

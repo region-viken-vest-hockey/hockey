@@ -3576,3 +3576,56 @@ def test_normalization_dry_run_keeps_an_accepted_short_booking_a_warning(tmp_pat
     result = verify_final_candidate(extract_candidate({"plan": schedule["plan"]}), effective)
     warnings = [w for w in result["booking_feasibility_warnings"] if w["code"] == "ice_time_governing_minimum"]
     assert warnings == []
+
+
+def test_publication_guard_refuses_unrecorded_publication_until_reconciled(
+    tmp_path: Path,
+) -> None:
+    import json
+    import subprocess
+
+    from tournament_scheduler.pipeline import pages_publish
+
+    local = tmp_path / "local"
+    _init_local_repo(local)
+    root = local / "season"
+    _write_canonical(root, _tournaments_abc())
+    _seal_full(
+        root,
+        publication_id="2026-09-21T0908",
+        canonical_revision=_current_revision(root),
+        run_id="run-recorded",
+    )
+    export_dir = _canonical_export_for_current_state(tmp_path, root, "2026-09-28T0908")
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "season_plan.html").write_text("<h1>plan</h1>", encoding="utf-8")
+    for run_id in ("run-recorded", "run-unrecorded"):
+        result = pages_publish.publish(
+            export_dir=str(bundle),
+            run_id=run_id,
+            repo_dir=str(local),
+            push=False,
+            bundle_fingerprint=f"bundle-{run_id}",
+        )
+        assert result.status == "ok"
+
+    def commit_of(run_id: str) -> str:
+        return subprocess.run(
+            ["git", "log", "--format=%H", "--grep", f"Publish season run {run_id}", "gh-pages"],
+            cwd=local, check=True, capture_output=True, text=True,
+        ).stdout.split()[0]
+
+    def record(name: str, commit: str) -> None:
+        entry = root / "2026-2027" / "evidence" / "publications" / name
+        entry.mkdir(parents=True, exist_ok=True)
+        (entry / "publication_evidence.json").write_text(json.dumps({"pages_commit": commit}))
+
+    record("recorded", commit_of("run-recorded"))
+    with pytest.raises(RuntimeError, match="newer than the newest recorded") as excinfo:
+        assert_publication_allowed(export_dir, repo_dir=local)
+    assert commit_of("run-unrecorded")[:10] in str(excinfo.value)
+
+    # A recorded reconciliation of the skipped publication clears the block.
+    record("reconciled", commit_of("run-unrecorded"))
+    assert_publication_allowed(export_dir, repo_dir=local)

@@ -13,7 +13,8 @@ from typing import Any
 
 from ..models import CalendarEvent
 from ..utils.calendar_cache import CalendarCache
-from .source_integrity import INTEGRITY_PARTIAL, with_coverage
+from .scraper_outlook_coverage import _missing_date_ranges, _outlook_coverage_record  # noqa: F401
+from .source_integrity import with_coverage
 
 
 def _run_outlook_scraper(
@@ -44,6 +45,7 @@ def _run_outlook_scraper(
     raw_html: str = ""
     norwegian_months = OutlookCalendarScraper(cache).norwegian_months
     inspected_dates: list[date] = []
+    verified_months: list[date] = []
     coverage_exceptions: list[str] = []
 
     start_month = start_date.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -94,6 +96,26 @@ def _run_outlook_scraper(
                         )
                         break
                     page_content = iframe.content()
+                    # Load proof: the displayed month must be read from the
+                    # navigation control (not assumed) and the rendered view
+                    # must be unchanged after a further wait, i.e. event data
+                    # has finished loading for this view.
+                    iframe.wait_for_timeout(1000)
+                    try:
+                        settled_content = iframe.content()
+                    except Exception:
+                        settled_content = None
+                    if current_month is None:
+                        coverage_exceptions.append(
+                            f"Outlook displayed month was unreadable for requested month {expected_month:%Y-%m}."
+                        )
+                    elif settled_content != page_content:
+                        coverage_exceptions.append(
+                            f"Outlook month {expected_month:%Y-%m} was still changing after load; event data not verified."
+                        )
+                        page_content = settled_content or page_content
+                    else:
+                        verified_months.append(expected_month)
                     raw_html += page_content
                     month_events = _parse_outlook_calendar(page_content, norwegian_months)
                     inspected_dates.extend(
@@ -177,7 +199,9 @@ def _run_outlook_scraper(
 
     return with_coverage(
         unique,
-        **_outlook_coverage_record(inspected_dates, start_date, end_date, coverage_exceptions),
+        **_outlook_coverage_record(
+            inspected_dates, start_date, end_date, coverage_exceptions, verified_months
+        ),
     ), raw_html
 
 
@@ -292,90 +316,6 @@ def _calendar_event_date(event: CalendarEvent) -> date | None:
         except ValueError:
             continue
     return None
-
-
-def _missing_date_ranges(
-    inspected: set[date],
-    start: date,
-    end: date,
-) -> list[tuple[date, date]]:
-    missing: list[tuple[date, date]] = []
-    run_start: date | None = None
-    current = start
-    from datetime import timedelta
-
-    while current <= end:
-        if current not in inspected:
-            if run_start is None:
-                run_start = current
-        elif run_start is not None:
-            missing.append((run_start, current - timedelta(days=1)))
-            run_start = None
-        current += timedelta(days=1)
-    if run_start is not None:
-        missing.append((run_start, end))
-    return missing
-
-
-def _outlook_coverage_record(
-    inspected_dates: list[date],
-    start_date: datetime,
-    end_date: datetime,
-    exceptions: list[str],
-) -> dict[str, Any]:
-    requested_start = start_date.date()
-    requested_end = end_date.date()
-    inspected = sorted(set(inspected_dates))
-    event_observed_start = min(inspected).isoformat() if inspected else None
-    event_observed_end = max(inspected).isoformat() if inspected else None
-    base: dict[str, Any] = {
-        "requested_start": requested_start.isoformat(),
-        "requested_end": requested_end.isoformat(),
-        "observed_start": None,
-        "observed_end": None,
-        "event_observed_start": event_observed_start,
-        "event_observed_end": event_observed_end,
-        "event_observed_day_count": len(inspected),
-        "requested_day_count": (requested_end - requested_start).days + 1,
-    }
-    if exceptions:
-        return {
-            **base,
-            "status": INTEGRITY_PARTIAL,
-            "navigation_complete": False,
-            "exceptions": list(exceptions),
-        }
-    if not inspected:
-        return {
-            **base,
-            "status": INTEGRITY_PARTIAL,
-            "navigation_complete": False,
-            "exceptions": ["Outlook-kalenderen viste ingen datoer som kunne bekrefte dekning."],
-        }
-    missing = _missing_date_ranges(set(inspected), requested_start, requested_end)
-    if missing:
-        summary = ", ".join(
-            start.isoformat() if start == end else f"{start.isoformat()}..{end.isoformat()}"
-            for start, end in missing[:5]
-        )
-        more = "" if len(missing) <= 5 else f" (+{len(missing) - 5} flere)"
-        missing_days = sum((end - start).days + 1 for start, end in missing)
-        return {
-            **base,
-            "status": INTEGRITY_PARTIAL,
-            "navigation_complete": False,
-            "exceptions": [
-                f"Outlook event-data hadde ingen hentede hendelser for {missing_days} dato(er): {summary}{more}; kalenderdekningen er ikke uavhengig bekreftet."
-            ],
-        }
-    return {
-        **base,
-        "status": INTEGRITY_PARTIAL,
-        "navigation_complete": False,
-        "exceptions": [
-            "Outlook browser-skrapingen har ikke uavhengig bevis for at event-data var ferdig lastet for hele perioden."
-        ],
-    }
 
 
 def _parse_date_param_calendar(
