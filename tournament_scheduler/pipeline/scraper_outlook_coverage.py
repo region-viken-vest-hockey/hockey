@@ -35,13 +35,16 @@ def _outlook_coverage_record(
     end_date: datetime,
     exceptions: list[str],
     verified_months: list[date] | None = None,
+    completeness_proven: bool = False,
 ) -> dict[str, Any]:
     """Build the Outlook coverage record.
 
     ``verified_months`` are months whose view was navigated to, confirmed by the
     calendar's own displayed-month control and observed to be fully loaded. When
     every requested day falls in a verified month the record is complete with
-    ``navigation_complete=True``; any gap, navigation error or unverifiable load
+    ``navigation_complete=True`` *only when* ``completeness_proven`` is set by a
+    source-specific independent signal (e.g. a finished data response); stable
+    HTML and one parsed event cannot prove a month fully loaded. Any gap, navigation error or unverifiable load
     stays partial. Without verified months (date-parameter pages, which expose no
     independent load proof) coverage is never claimed.
     """
@@ -89,6 +92,16 @@ def _outlook_coverage_record(
                 "navigation_complete": False,
                 "exceptions": [
                     f"Outlook-kalenderen hadde ikke verifisert innlastede måneder for: {summary}; kalenderdekningen er ikke bekreftet."
+                ],
+            }
+        if not completeness_proven:
+            return {
+                **base,
+                "status": INTEGRITY_PARTIAL,
+                "navigation_complete": False,
+                "exceptions": [
+                    "Outlook-månedene er navigert og stabile, men kilden har ingen uavhengig bekreftelse "
+                    "på at hele månedens hendelsesdata er lastet; dekningen er ikke bevist."
                 ],
             }
         return {

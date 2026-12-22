@@ -261,6 +261,7 @@ def test_outlook_coverage_record_proves_verified_months_without_event_on_last_da
         datetime(2027, 3, 28),
         [],
         [date(2027, 1, 1), date(2027, 2, 1), date(2027, 3, 1)],
+        completeness_proven=True,
     )
 
     assert coverage["status"] == "complete"
@@ -294,6 +295,26 @@ def test_outlook_coverage_record_unverified_month_stays_partial():
     assert coverage["status"] == INTEGRITY_PARTIAL
     assert coverage["navigation_complete"] is False
     assert "2027-02-01..2027-02-28" in coverage["exceptions"][0]
+
+
+def test_outlook_stable_verified_months_without_independent_proof_stay_partial():
+    """Stable HTML plus one event per month (e.g. a truncated or partially
+    loaded month) is not proof of complete loading: positive matching is kept,
+    absence is not proven."""
+    from tournament_scheduler.pipeline.scraper_outlook import _outlook_coverage_record
+
+    coverage = _outlook_coverage_record(
+        [date(2027, 1, 5), date(2027, 2, 5)],
+        datetime(2027, 1, 1),
+        datetime(2027, 2, 28),
+        [],
+        [date(2027, 1, 1), date(2027, 2, 1)],
+    )
+
+    assert coverage["status"] == INTEGRITY_PARTIAL
+    assert coverage["navigation_complete"] is False
+    assert coverage["event_observed_day_count"] == 2
+    assert "ikke bevist" in coverage["exceptions"][0]
 
     with_error = _outlook_coverage_record(
         [], datetime(2027, 1, 1), datetime(2027, 1, 31), ["navigation failed"],
@@ -506,11 +527,11 @@ def test_outlook_iframe_aligns_to_requested_start_month(monkeypatch, unloaded_mo
         return
     assert scraped_months == {"2027-01", "2027-02", "2027-03"}
     assert events.coverage["event_observed_end"] == "2027-03-03"
-    # Every requested month was verified loaded, so absence is provable even
-    # though no event sits on the last requested day.
-    assert events.coverage["status"] == "complete"
-    assert events.coverage["navigation_complete"] is True
-    assert events.coverage["observed_end"] == "2027-03-28"
+    # Every month was navigated, stable and non-empty, but with no source-specific
+    # load proof the scraper must not claim complete coverage.
+    assert events.coverage["status"] == "partial"
+    assert events.coverage["navigation_complete"] is False
+    assert "ikke bevist" in events.coverage["exceptions"][0]
 
 
 def test_outlook_dedup_keeps_distinct_same_name_same_day_bookings():
