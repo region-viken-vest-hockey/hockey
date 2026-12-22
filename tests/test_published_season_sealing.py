@@ -3456,6 +3456,7 @@ def test_confirmed_short_booking_agrees_across_findings_audit_export_preflight_a
         pages_commit="commit-1",
         pages_branch="gh-pages",
     )
+    _init_local_repo(tmp_path)  # a first publication needs an inspectable git repo (gh-pages proven absent)
     assert assert_publication_allowed(export_dir, repo_dir=tmp_path) is None
     report = record_publication_seal(export_dir, repo_dir=tmp_path)
     assert report is not None and report["state"] == "published_sealed"
@@ -3596,11 +3597,19 @@ def _publication_commits(repo: Path) -> list[str]:
 
 def _record_publication(repo: Path, name: str, commit: str, *, where: str = "main") -> None:
     """Write a publication evidence entry as uncommitted, feature-branch or merged-on-main."""
-    import json
+    from tournament_scheduler.publication.evidence import (
+        build_publication_evidence,
+        write_publication_evidence,
+    )
 
+    evidence = build_publication_evidence(
+        run_id=f"run-{name}", canonical_revision="rev", projection_fingerprint="fp", pages_commit=commit,
+    )
+    write_publication_evidence(
+        season_root=repo / "season", season="2026-2027", publication_id=name, evidence=evidence,
+        previous_publication=None, republish_delta=None, canonical_revision="rev",
+    )
     entry = repo / "season" / "2026-2027" / "evidence" / "publications" / name
-    entry.mkdir(parents=True, exist_ok=True)
-    (entry / "publication_evidence.json").write_text(json.dumps({"pages_commit": commit}))
     if where == "uncommitted":
         return
     if where == "feature":
@@ -3673,3 +3682,22 @@ def test_publication_guard_fails_closed_without_inspectable_main(tmp_path: Path)
     with pytest.raises(RuntimeError, match="'main' could not be refreshed"):
         assert_publication_allowed(export_dir, repo_dir=local)
 
+
+
+def test_publication_guard_reports_verified_base_and_rejects_malformed_evidence(tmp_path: Path) -> None:
+    local, export_dir = _guard_fixture(tmp_path, ("run-recorded",))
+    (commit,) = _publication_commits(local)
+    _record_publication(local, "recorded", commit)
+
+    verified: dict = {}
+    assert_publication_allowed(export_dir, repo_dir=local, verified_base=verified)
+    # The publisher is handed the exact branch tip that was verified.
+    assert verified["pages_commit"] == _git_out(local, "rev-parse", "gh-pages")
+
+    bad = local / "season" / "2026-2027" / "evidence" / "publications" / "bad"
+    bad.mkdir(parents=True)
+    (bad / "publication_evidence.json").write_text('{"pages_commit": "flat-not-nested"}')
+    _git_out(local, "add", str(bad))
+    _git_out(local, "commit", "-q", "-m", "bad evidence")
+    with pytest.raises(RuntimeError, match="no publication_evidence.pages_commit"):
+        assert_publication_allowed(export_dir, repo_dir=local)

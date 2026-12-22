@@ -209,6 +209,8 @@ def assert_publication_allowed(
     *,
     repo_dir: str | os.PathLike[str] = ".",
     branch: str = "gh-pages",
+    remote: str = "origin",
+    verified_base: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Refuse to publish an export that cannot be defended against the sealed baseline.
 
@@ -219,8 +221,11 @@ def assert_publication_allowed(
     2. the export's own projection must still equal the current canonical
        projection, so an old export cannot republish a superseded schedule.
 
-    A replacement also needs its predecessor retained behind an immutable reference,
-    and ``branch`` must hold no season publication newer than the newest recorded (#907).
+    Every canonical export also needs a verifiable publication history with no
+    season publication newer than the newest one recorded on main (#907); the
+    verified branch tip is stored in ``verified_base["pages_commit"]`` for the
+    publisher's ``expected_base_commit``. A replacement needs its predecessor
+    retained behind an immutable reference.
 
     Returns the reconciliation report when the season is sealed, ``None`` when
     the export is not a canonical-season export or the season is not sealed.
@@ -231,9 +236,18 @@ def assert_publication_allowed(
         return None
     season = context["season"]
     decisions = context["decisions"]
+    from .pages_snapshot import previous_publication_recoverability
+    from .publication_history import assert_no_unrecorded_publications
+
+    def _history_clear() -> None:
+        pages_commit = assert_no_unrecorded_publications(repo_dir=str(repo_dir), branch=branch, remote=remote)
+        if verified_base is not None:
+            verified_base["pages_commit"] = pages_commit
+
     from ..application.canonical_season.store_facade import verify_sealed_reconciliation
 
     if not is_published_sealed(decisions):
+        _history_clear()
         return None
 
     baseline = active_baseline(decisions)
@@ -253,86 +267,17 @@ def assert_publication_allowed(
             f"{report.get('unexplained_delta')}"
         )
 
-    recoverability = _previous_publication_recoverability(
+    recoverability = previous_publication_recoverability(
         season=season,
         baseline=baseline,
         repo_dir=repo_dir,
         branch=branch,
+        remote=remote,
     )
     if recoverability is not None:
         report = {**report, "previous_publication": recoverability}
-    from .pages_snapshot import assert_no_unrecorded_publications
-
-    assert_no_unrecorded_publications(repo_dir=str(repo_dir), branch=branch)
+    _history_clear()
     return report
-
-
-def _previous_publication_recoverability(
-    *,
-    season: str,
-    baseline: Mapping[str, Any] | None,
-    repo_dir: str | os.PathLike[str],
-    branch: str,
-) -> dict[str, Any] | None:
-    """Verify the replaced public bundle is retained behind an immutable reference.
-
-    Requires a concrete run id and a *verified* immutable snapshot (refreshed
-    remote target, matching ``_meta.json`` run id and recorded bundle
-    fingerprint). An unverifiable target is refused: a replacement must prove its
-    predecessor is still reachable for rollback.
-    """
-
-    if not isinstance(baseline, Mapping):
-        return None
-    evidence = baseline.get("publication_evidence")
-    run_id = ""
-    expected_bundle_fingerprint = ""
-    if isinstance(evidence, Mapping):
-        run_id = str(evidence.get("run_id") or "")
-        expected_bundle_fingerprint = str(evidence.get("bundle_fingerprint") or "")
-    if not run_id:
-        from tournament_scheduler.publication.export_lifecycle import find_published_exports_for_season
-
-        publication_id = str(baseline.get("publication_id") or "")
-        for record in find_published_exports_for_season(season, season_root=_season_root(repo_dir)):
-            if str(record.get("export_id") or "") == publication_id:
-                run_id = str(record.get("pages_run_id") or "")
-                expected_bundle_fingerprint = expected_bundle_fingerprint or str(
-                    record.get("pages_bundle_fingerprint") or ""
-                )
-                break
-    if not run_id:
-        raise RuntimeError(
-            "Refusing publication: the previous published baseline "
-            f"{baseline.get('publication_id')!r} has no immutable run id; rollback "
-            "cannot be verified. Backfill it with 'season seal-published' before "
-            "replacing the public snapshot."
-        )
-
-    from . import pages_snapshot
-
-    snapshot = pages_snapshot.verify_published_run_snapshot(
-        run_id,
-        repo_dir=str(repo_dir),
-        branch=branch,
-        expected_bundle_fingerprint=expected_bundle_fingerprint or None,
-    )
-    if not snapshot["verifiable"] or not snapshot["retained"] or snapshot["problems"]:
-        detail = "; ".join(snapshot["problems"]) or "snapshot could not be verified"
-        raise RuntimeError(
-            "Refusing publication: the previous published run "
-            f"{run_id!r} is not verifiably retained as an immutable "
-            f"/runs/{run_id}/ snapshot on '{branch}' ({detail}); the version being "
-            "replaced would not be recoverable."
-        )
-    return {
-        "publication_id": baseline.get("publication_id"),
-        "run_id": run_id,
-        "bundle_fingerprint": expected_bundle_fingerprint,
-        "snapshot_ref": snapshot["ref"],
-        "meta_bundle_fingerprint": snapshot["meta_bundle_fingerprint"],
-        "run_snapshot_retained": "true",
-    }
 
 
 def record_publication_seal(
