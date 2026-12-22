@@ -238,6 +238,13 @@ def _source_health_result(
         integrity = source.get("integrity")
         if not isinstance(integrity, Mapping):
             integrity = evaluate_source_integrity(source, previous_event_count=previous_event_count)
+        # Observed events are positive evidence; only proven coverage makes the
+        # absence of an event a negative claim. Surface both so "events matched"
+        # is never read as "free slot proven".
+        evidence.append(f"event_count={len(source_events)}")
+        evidence.append(
+            f"absence_proven={bool(integrity.get('coverage_proven') and integrity.get('trusted_for_negative_claim'))}"
+        )
         if integrity.get("status") and integrity.get("status") != INTEGRITY_COMPLETE:
             status = "warning"
             requires_human = True
