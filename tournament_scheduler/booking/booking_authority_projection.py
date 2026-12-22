@@ -16,10 +16,10 @@ def governing_floor_finding(
     """Return the governing-floor discrepancy finding for an accepted interval.
 
     A source-confirmed booking may record an exact interval shorter than the
-    governing *planning* floor. That interval is preserved exactly and the
-    shortfall is surfaced as a durable feasibility finding -- never a
-    new-placement planning violation. Inadequate actual playing time and true
-    arena overlaps are checked separately and remain hard.
+    governing *planning* floor. That interval is preserved exactly and never
+    blocks; ``surfaced_findings`` drops this slot-search-only finding before it
+    reaches any report (ADR 0005 rule 4). Inadequate actual playing time and
+    true arena overlaps are checked separately and remain hard.
     """
 
     from tournament_scheduler.shape.occupancy import governing_minimum_ice_time_minutes

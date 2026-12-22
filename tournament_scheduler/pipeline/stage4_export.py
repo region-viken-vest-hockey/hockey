@@ -287,7 +287,7 @@ def run(
         export_candidate = dict(plan_dict)
     # The pre-serialization hard gate must route through the final verifier so
     # a source-confirmed accepted booking interval below the governing floor
-    # is reclassified into a non-blocking feasibility warning here, exactly as
+    # is reclassified into a non-blocking, unreported interval here, exactly as
     # publish_hard_verification and the pipeline orchestrator's hard-gate
     # already do; ``verify_candidate`` alone stays strict for new placements
     # and would otherwise re-block an export that reconciliation/apply already

@@ -271,21 +271,20 @@ _HARD: tuple[RuleEntry, ...] = (
             "A tournament's configured ice_time_minutes is the complete hall occupancy window. "
             "It must be at least the actual rounds times round length plus the per-round "
             "changeover buffer. A proposed placement must also meet any governing "
-            "per-series-round booking floor; a source-confirmed accepted booking interval "
-            "below that floor or below the planned round structure is recorded exactly at the "
-            "reconciliation boundary and surfaced as a durable feasibility finding (the plan "
-            "must adapt, not the recorded booking), not a new-placement planning violation. "
-            "The accepted interval stays factual even when its format is operationally "
-            "unusable; that concern remains a separate durable finding/action. "
+            "per-series-round booking floor. A source-confirmed accepted booking interval "
+            "below the planned round structure is recorded exactly at the reconciliation "
+            "boundary and surfaced as a durable `ice_time_playing_minimum` feasibility finding "
+            "(the plan must adapt, not the recorded booking), not a new-placement violation; "
+            "it stays factual even when its format is operationally unusable. "
             "The governing floor (`ice_time_governing_minimum`) is a slot-search rule only: it "
-            "applies when looking for an empty slot, and is never reported when comparing "
-            "planned tournaments against booked ice or calendar evidence (booking status, "
-            "calendar refresh impact)."
+            "applies when looking for an empty slot and is never a violation, finding, warning "
+            "or follow-up when reconciling planned tournaments against booked ice or calendar "
+            "evidence (booking status, calendar refresh, findings, audit, export, seal; ADR 0005 rule 4)."
         ),
         canonical_owner="tournament_scheduler.shape.occupancy",
         input_source="planning_problem ice_time_minutes + round_length_minutes + generated round count",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        evidence_projection=("verify_candidate.violations", "verify_final_candidate.booking_feasibility_warnings", "calendar_bookings governing_floor_finding"),
+        evidence_projection=("verify_candidate.violations", "verify_final_candidate.booking_feasibility_warnings"),
         tests=("tests/test_occupancy.py", "tests/test_planning_contract.py", "tests/test_stage1_config.py"),
         verifier_codes=("ice_time_playing_minimum", "ice_time_governing_minimum"),
         finding_codes=("booking_feasibility_warnings",),

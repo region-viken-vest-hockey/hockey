@@ -2400,7 +2400,7 @@ class TestHardVerificationBeforeExport:
 
         assert result["verify_result"]["ok"] is True, result["verify_result"]["violations"]
         warnings = result["verify_result"].get("booking_feasibility_warnings") or []
-        assert [w["code"] for w in warnings] == ["ice_time_governing_minimum"]
+        assert [w["code"] for w in warnings] == []
         assert all(w.get("accepted_booking_interval") for w in warnings)
 
     def test_unsupported_below_floor_booking_still_blocks_export(self, tmp_path):

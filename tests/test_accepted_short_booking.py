@@ -160,10 +160,7 @@ def test_accepted_shorter_u9_booking_replaces_planned_interval(tmp_path):
     }
     assert result["ice_time_override"]["minutes"] == 60
     # The planned-round and governing shortfalls are separate durable findings.
-    assert {warning["code"] for warning in result["booking_feasibility_warnings"]} == {
-        "ice_time_governing_minimum",
-        "ice_time_playing_minimum",
-    }
+    assert {warning["code"] for warning in result["booking_feasibility_warnings"]} == {"ice_time_playing_minimum"}
 
     schedule = load_schedule("2026-2027", root=root)["plan"]
     placement = next(t for t in schedule["tournaments"] if t["id"] == "rvv-0116")
@@ -258,10 +255,7 @@ def test_accepted_sub_round_booking_records_reality_and_surfaces_finding(tmp_pat
         "duration_minutes": 10,
         "end_time": "17:40",
     }
-    assert {w["code"] for w in result["booking_feasibility_warnings"]} == {
-        "ice_time_governing_minimum",
-        "ice_time_playing_minimum",
-    }
+    assert {w["code"] for w in result["booking_feasibility_warnings"]} == {"ice_time_playing_minimum"}
     schedule = load_schedule("2026-2027", root=root)["plan"]
     assert schedule["tournaments"][0]["start_time"] == "17:30"
     decisions = load_decisions("2026-2027", root=root)

@@ -109,7 +109,7 @@ def test_accepted_booked_duration_verifies_with_shortfall_as_warning_only(tmp_pa
     assert verdict["ok"] is True, verdict["violations"]
     assert verdict["violations"] == []
     warning_codes = {w["code"] for w in verdict["booking_feasibility_warnings"]}
-    assert ("ice_time_governing_minimum" in warning_codes) is shortfall
+    assert "ice_time_governing_minimum" not in warning_codes  # slot-search only
 
 
 def _end(start: str, minutes: int) -> str:
