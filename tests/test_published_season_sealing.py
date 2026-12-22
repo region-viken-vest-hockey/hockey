@@ -3692,7 +3692,7 @@ def test_publication_guard_reports_verified_base_and_rejects_malformed_evidence(
     verified: dict = {}
     assert_publication_allowed(export_dir, repo_dir=local, verified_base=verified)
     # The publisher is handed the exact branch tip that was verified.
-    assert verified["pages_commit"] == _git_out(local, "rev-parse", "gh-pages")
+    assert verified["expected_base_commit"] == _git_out(local, "rev-parse", "gh-pages")
 
     bad = local / "season" / "2026-2027" / "evidence" / "publications" / "bad"
     bad.mkdir(parents=True)

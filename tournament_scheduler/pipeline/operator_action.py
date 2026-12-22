@@ -936,7 +936,7 @@ def _execute_publish_pages(
         remote=remote,
         push=push,
         bundle_fingerprint=bundle_fp,
-        expected_base_commit=verified_base.get("pages_commit") if push and remote else None,
+        **(verified_base if push and remote else {}),
         publication_scope=bundle_publication_scope,
     )
     publish_result.evidence = (

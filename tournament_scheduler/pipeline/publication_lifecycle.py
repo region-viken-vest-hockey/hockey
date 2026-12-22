@@ -223,8 +223,8 @@ def assert_publication_allowed(
 
     Every canonical export also needs a verifiable publication history with no
     season publication missing an evidence entry on main (#907); the
-    verified branch tip is stored in ``verified_base["pages_commit"]`` for the
-    publisher's ``expected_base_commit``. A replacement needs its predecessor
+    verified branch state is stored in ``verified_base`` as ``publish()`` kwargs
+    (``expected_base_commit`` / ``expect_absent``). A replacement needs its predecessor
     retained behind an immutable reference.
 
     Returns the reconciliation report when the season is sealed, ``None`` when
@@ -242,7 +242,7 @@ def assert_publication_allowed(
     def _history_clear() -> None:
         pages_commit = assert_no_unrecorded_publications(repo_dir=str(repo_dir), branch=branch, remote=remote)
         if verified_base is not None:
-            verified_base["pages_commit"] = pages_commit
+            verified_base.update(expected_base_commit=pages_commit, expect_absent=pages_commit is None)
 
     from ..application.canonical_season.store_facade import verify_sealed_reconciliation
 
