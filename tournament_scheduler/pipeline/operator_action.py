@@ -911,11 +911,11 @@ def _execute_publish_pages(
             ))
 
     publication_guard: dict[str, Any] | None = None
+    verified_base: dict[str, Any] = {}
     try:
         from .publication_lifecycle import assert_publication_allowed
-
         publication_guard = assert_publication_allowed(
-            export_dir, repo_dir=repo_dir, branch=branch
+            export_dir, repo_dir=repo_dir, branch=branch, remote=remote, verified_base=verified_base
         )
     except Exception as exc:  # noqa: BLE001 - fail closed on a sealed-season guard failure.
         return _with_collision_warning(CapabilityResult.blocked(
@@ -936,6 +936,7 @@ def _execute_publish_pages(
         remote=remote,
         push=push,
         bundle_fingerprint=bundle_fp,
+        **(verified_base if push and remote else {}),
         publication_scope=bundle_publication_scope,
     )
     publish_result.evidence = (

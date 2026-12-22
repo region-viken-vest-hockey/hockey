@@ -382,6 +382,7 @@ def publish(
     push: bool = True,
     bundle_fingerprint: str | None = None,
     expected_base_commit: str | None = None,
+    expect_absent: bool = False,
     publication_scope: str = "season",
 ) -> CapabilityResult:
     """Publish *export_dir* (a Stage 4 export bundle) to the Pages branch.
@@ -401,6 +402,11 @@ def publish(
     republish of byte-identical content must still produce byte-identical
     output so the existing no-op-on-no-changes behavior isn't broken by
     this file.
+
+    A preflight that verified the branch pins what it saw: *expected_base_commit*
+    requires the remote tip (and the commit actually built on) to equal it, and
+    *expect_absent* requires the branch to exist neither locally nor on *remote*.
+    Either mismatch publishes nothing.
     """
     if publication_scope not in PUBLICATION_SCOPES:
         return CapabilityResult.failed(
@@ -436,6 +442,12 @@ def publish(
 
         local_exists = _branch_exists_locally(repo_root, branch)
         remote_exists = push and _branch_exists_on_remote(repo_root, remote, branch)
+        if expect_absent and (local_exists or remote_exists):
+            return CapabilityResult.failed(
+                f"'{branch}' finnes nå ({'lokalt' if local_exists else remote}), men preflight bekreftet at den ikke fantes. "
+                "Ingenting ble publisert.",
+                capability="pages_publish",
+            )
 
         if not local_exists and remote_exists:
             proc = _git(["branch", "--track", branch, f"{remote}/{branch}"], cwd=repo_root)
@@ -462,6 +474,13 @@ def publish(
                         f"fast-forwardes automatisk — løs manuelt før publisering.",
                         capability="pages_publish",
                     )
+            built_on = _git(["rev-parse", "HEAD"], cwd=tmp_dir).stdout.strip()
+            if push and expected_base_commit is not None and built_on != expected_base_commit:
+                return CapabilityResult.failed(
+                    f"Publiseringen ville bygget på {built_on[:12]}, ikke den verifiserte {expected_base_commit[:12]} "
+                    "(lokal branch er foran eller har endret seg). Ingenting ble publisert.",
+                    capability="pages_publish",
+                )
         else:
             proc = _git(["worktree", "add", "--detach", tmp_dir, "HEAD"], cwd=repo_root)
             if proc.returncode != 0:

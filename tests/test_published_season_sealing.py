@@ -2134,6 +2134,7 @@ def test_publication_guard_refuses_when_previous_run_snapshot_is_missing(
         bundle_fingerprint="bundle-never-published-run",
     )
     assert result.status == "ok"
+    _record_all_publications(local)
     report = assert_publication_allowed(export_dir, repo_dir=local)
     assert report["previous_publication"]["run_snapshot_retained"] == "true"
 
@@ -2828,6 +2829,7 @@ def test_publication_guard_allows_republish_with_active_override(tmp_path: Path)
         == "ok"
     )
 
+    _record_all_publications(local)
     report = assert_publication_allowed(export_dir, repo_dir=local)
     assert report is not None
     assert report["ok"] is True
@@ -3454,6 +3456,7 @@ def test_confirmed_short_booking_agrees_across_findings_audit_export_preflight_a
         pages_commit="commit-1",
         pages_branch="gh-pages",
     )
+    _init_local_repo(tmp_path)  # a first publication needs an inspectable git repo (gh-pages proven absent)
     assert assert_publication_allowed(export_dir, repo_dir=tmp_path) is None
     report = record_publication_seal(export_dir, repo_dir=tmp_path)
     assert report is not None and report["state"] == "published_sealed"
@@ -3576,3 +3579,125 @@ def test_normalization_dry_run_keeps_an_accepted_short_booking_a_warning(tmp_pat
     result = verify_final_candidate(extract_candidate({"plan": schedule["plan"]}), effective)
     warnings = [w for w in result["booking_feasibility_warnings"] if w["code"] == "ice_time_governing_minimum"]
     assert warnings == []
+
+
+def _git_out(repo: Path, *args: str) -> str:
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=repo, check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def _publication_commits(repo: Path) -> list[str]:
+    """Season publication commits on gh-pages, newest first."""
+    return _git_out(repo, "log", "--format=%H", "--grep", "Publish season run", "gh-pages").split()
+
+
+def _record_publication(repo: Path, name: str, commit: str, *, where: str = "main") -> None:
+    """Write a publication evidence entry as uncommitted, feature-branch or merged-on-main."""
+    from tournament_scheduler.publication.evidence import (
+        build_publication_evidence,
+        write_publication_evidence,
+    )
+
+    evidence = build_publication_evidence(
+        run_id=f"run-{name}", canonical_revision="rev", projection_fingerprint="fp", pages_commit=commit,
+    )
+    write_publication_evidence(
+        season_root=repo / "season", season="2026-2027", publication_id=name, evidence=evidence,
+        previous_publication=None, republish_delta=None, canonical_revision="rev",
+    )
+    entry = repo / "season" / "2026-2027" / "evidence" / "publications" / name
+    if where == "uncommitted":
+        return
+    if where == "feature":
+        _git_out(repo, "checkout", "-q", "-b", f"checkpoint-{name}")
+    _git_out(repo, "add", str(entry))
+    _git_out(repo, "commit", "-q", "-m", f"checkpoint {name}")
+    if where == "feature":
+        _git_out(repo, "checkout", "-q", "main")
+
+
+def _record_all_publications(repo: Path) -> None:
+    for index, commit in enumerate(_publication_commits(repo)):
+        _record_publication(repo, f"auto-{index}", commit)
+
+
+def _guard_fixture(tmp_path: Path, runs: tuple[str, ...]):
+    from tournament_scheduler.pipeline import pages_publish
+
+    local = tmp_path / "local"
+    _init_local_repo(local)
+    root = local / "season"
+    _write_canonical(root, _tournaments_abc())
+    _seal_full(
+        root, publication_id="2026-09-21T0908",
+        canonical_revision=_current_revision(root), run_id=runs[0],
+    )
+    export_dir = _canonical_export_for_current_state(tmp_path, root, "2026-09-28T0908")
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "season_plan.html").write_text("<h1>plan</h1>", encoding="utf-8")
+    for run_id in runs:
+        result = pages_publish.publish(
+            export_dir=str(bundle), run_id=run_id, repo_dir=str(local),
+            push=False, bundle_fingerprint=f"bundle-{run_id}",
+        )
+        assert result.status == "ok"
+    return local, export_dir
+
+
+def test_publication_guard_refuses_unrecorded_publication_until_reconciled(tmp_path: Path) -> None:
+    local, export_dir = _guard_fixture(tmp_path, ("run-recorded", "run-unrecorded"))
+    newest, older = _publication_commits(local)
+    _record_publication(local, "recorded", older)
+
+    with pytest.raises(RuntimeError, match="not recorded on main") as excinfo:
+        assert_publication_allowed(export_dir, repo_dir=local)
+    assert newest[:10] in str(excinfo.value)
+
+    # A merged reconciliation retaining the skipped publication's entry clears it.
+    _record_publication(local, "reconciled", newest)
+    assert_publication_allowed(export_dir, repo_dir=local)
+
+
+@pytest.mark.parametrize("where", ["uncommitted", "feature"])
+def test_publication_guard_ignores_evidence_not_merged_to_main(tmp_path: Path, where: str) -> None:
+    local, export_dir = _guard_fixture(tmp_path, ("run-recorded",))
+    (commit,) = _publication_commits(local)
+    _record_publication(local, "recorded", commit, where=where)
+
+    with pytest.raises(RuntimeError, match="not recorded on main"):
+        assert_publication_allowed(export_dir, repo_dir=local)
+
+
+def test_publication_guard_fails_closed_without_inspectable_main(tmp_path: Path) -> None:
+    local, export_dir = _guard_fixture(tmp_path, ("run-recorded",))
+    (commit,) = _publication_commits(local)
+    _record_publication(local, "recorded", commit)
+    _git_out(local, "branch", "-m", "main", "trunk")
+
+    with pytest.raises(RuntimeError, match="'main' could not be refreshed"):
+        assert_publication_allowed(export_dir, repo_dir=local)
+
+
+
+def test_publication_guard_reports_verified_base_and_rejects_malformed_evidence(tmp_path: Path) -> None:
+    local, export_dir = _guard_fixture(tmp_path, ("run-recorded",))
+    (commit,) = _publication_commits(local)
+    _record_publication(local, "recorded", commit)
+
+    verified: dict = {}
+    assert_publication_allowed(export_dir, repo_dir=local, verified_base=verified)
+    # The publisher is handed the exact branch tip that was verified.
+    assert verified["expected_base_commit"] == _git_out(local, "rev-parse", "gh-pages")
+
+    bad = local / "season" / "2026-2027" / "evidence" / "publications" / "bad"
+    bad.mkdir(parents=True)
+    (bad / "publication_evidence.json").write_text('{"pages_commit": "flat-not-nested"}')
+    _git_out(local, "add", str(bad))
+    _git_out(local, "commit", "-q", "-m", "bad evidence")
+    with pytest.raises(RuntimeError, match="no publication_evidence.pages_commit"):
+        assert_publication_allowed(export_dir, repo_dir=local)

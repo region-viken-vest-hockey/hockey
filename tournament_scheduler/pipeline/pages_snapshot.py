@@ -8,8 +8,10 @@ its file-length baseline; it never writes to the branch.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
-from typing import Any
+from pathlib import Path
+from typing import Any, Mapping
 
 from .pages_publish import (
     _GIT_TIMEOUT_SECONDS,
@@ -107,3 +109,71 @@ def verify_published_run_snapshot(
             f"({report['meta_bundle_fingerprint']!r} != {expected_bundle_fingerprint!r})"
         )
     return report
+
+
+def previous_publication_recoverability(
+    *,
+    season: str,
+    baseline: Mapping[str, Any] | None,
+    repo_dir: str | os.PathLike[str],
+    branch: str,
+    remote: str = "origin",
+) -> dict[str, Any] | None:
+    """Verify the replaced public bundle is retained behind an immutable reference.
+
+    Requires a concrete run id and a *verified* immutable snapshot (refreshed
+    remote target, matching ``_meta.json`` run id and recorded bundle
+    fingerprint). An unverifiable target is refused: a replacement must prove its
+    predecessor is still reachable for rollback.
+    """
+
+    if not isinstance(baseline, Mapping):
+        return None
+    evidence = baseline.get("publication_evidence")
+    run_id = ""
+    expected_bundle_fingerprint = ""
+    if isinstance(evidence, Mapping):
+        run_id = str(evidence.get("run_id") or "")
+        expected_bundle_fingerprint = str(evidence.get("bundle_fingerprint") or "")
+    if not run_id:
+        from tournament_scheduler.publication.export_lifecycle import find_published_exports_for_season
+
+        publication_id = str(baseline.get("publication_id") or "")
+        for record in find_published_exports_for_season(season, season_root=Path(repo_dir) / "season"):
+            if str(record.get("export_id") or "") == publication_id:
+                run_id = str(record.get("pages_run_id") or "")
+                expected_bundle_fingerprint = expected_bundle_fingerprint or str(
+                    record.get("pages_bundle_fingerprint") or ""
+                )
+                break
+    if not run_id:
+        raise RuntimeError(
+            "Refusing publication: the previous published baseline "
+            f"{baseline.get('publication_id')!r} has no immutable run id; rollback "
+            "cannot be verified. Backfill it with 'season seal-published' before "
+            "replacing the public snapshot."
+        )
+
+    snapshot = verify_published_run_snapshot(
+        run_id,
+        repo_dir=str(repo_dir),
+        branch=branch,
+        remote=remote,
+        expected_bundle_fingerprint=expected_bundle_fingerprint or None,
+    )
+    if not snapshot["verifiable"] or not snapshot["retained"] or snapshot["problems"]:
+        detail = "; ".join(snapshot["problems"]) or "snapshot could not be verified"
+        raise RuntimeError(
+            "Refusing publication: the previous published run "
+            f"{run_id!r} is not verifiably retained as an immutable "
+            f"/runs/{run_id}/ snapshot on '{branch}' ({detail}); the version being "
+            "replaced would not be recoverable."
+        )
+    return {
+        "publication_id": baseline.get("publication_id"),
+        "run_id": run_id,
+        "bundle_fingerprint": expected_bundle_fingerprint,
+        "snapshot_ref": snapshot["ref"],
+        "meta_bundle_fingerprint": snapshot["meta_bundle_fingerprint"],
+        "run_snapshot_retained": "true",
+    }
