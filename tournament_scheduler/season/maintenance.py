@@ -51,6 +51,7 @@ from tournament_scheduler.season.findings import (
     construct_findings,
     _require_finding,
 )
+from tournament_scheduler.season.findings_report import _request_constraint_context
 from tournament_scheduler.repair.coverage import (
     cheap_search_coverage,
 )
@@ -114,7 +115,6 @@ from tournament_scheduler.repair.apply import (
     MAX_PARETO_REPRESENTATIVES,  # noqa: F401
     _annotate_pareto,  # noqa: F401
     _effective_search_coverage,  # noqa: F401
-    _request_constraint_context,  # noqa: F401
     apply_repair,  # noqa: F401
     apply_repair_to_plan,  # noqa: F401
     baseline_for_plan,  # noqa: F401

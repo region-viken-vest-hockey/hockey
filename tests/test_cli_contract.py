@@ -155,6 +155,29 @@ def test_season_blockers_not_checkable_json_is_machine_readable(tmp_path: Path) 
     assert payload["prerequisite_failures"]
 
 
+def test_season_verify_change_not_checkable_json_is_machine_readable(tmp_path: Path) -> None:
+    result = _run_cli(
+        [
+            "season",
+            "verify-change",
+            "--season",
+            "2026-2027",
+            "--root",
+            str(tmp_path / "missing-season-root"),
+            "--request-id",
+            "some-request",
+            "--json",
+        ]
+    )
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert "Traceback" not in result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["contract"] == "canonical-change-verification/1"
+    assert payload["status"] == "NOT_CHECKABLE"
+    assert payload["exit_code"] == 2
+    assert payload["reasons"]
+
+
 def test_season_publication_evidence_json_is_machine_readable(tmp_path: Path) -> None:
     from tests.test_published_season_sealing import _tournaments_abc, _write_canonical
 

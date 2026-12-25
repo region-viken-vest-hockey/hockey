@@ -3,7 +3,7 @@
 Load for adding, moving, postponing, cancelling, repairing or changing a tournament roster. Read the relevant sections of `season.md` for the actual canonical command contract; this file orchestrates, never substitutes for repository validation. For calendar/booking claims also load `booking-management.md`; for distribution trade-offs load `schedule-quality.md`.
 
 ## Common workflow
-Establish lifecycle, canonical revision, tournament identity, approvals/locks, protections, constraints, accepted booking evidence and publication state. Assign a stable request id. Determine whether the operator requests investigation, a proposed change or execution. Preserve previous accepted intent. Use repository dry-runs, findings, revision-bound repair options and bounded search to compare complete candidates before writing. Prefer one atomic final mutation, then verify, refresh findings, export and audit as appropriate. Never infer permission to unapprove, accept regressions, reopen planning or publish.
+Establish lifecycle, canonical revision, tournament identity, approvals/locks, protections, constraints, accepted booking evidence and publication state. Assign a stable request id. Determine whether the operator requests investigation, a proposed change or execution. Preserve previous accepted intent. Use repository dry-runs, findings, revision-bound repair options and bounded search to compare complete candidates before writing. Prefer one atomic final mutation, then check the applied change (see **Verify the applied change**), export and audit as appropriate. Never infer permission to unapprove, accept regressions, reopen planning or publish.
 
 ## Move or postpone
 For an existing canonical tournament, load `.agents/skills/rvv-move-tournament/SKILL.md` and follow its calendar-first evidence contract before unapproving or mutating. Resolve the registered host/arena source, refresh and prove coverage of the proposed full interval, compare existing RVV bookings and conflicts, and distinguish a free candidate from accepted booking evidence. A failed/incomplete scrape does not mean the calendar does not exist or that ice is free. Reconcile to an authoritative accepted calendar booking's exact interval when present; otherwise keep the replacement pending until actual confirmation. Do not transfer old interval-specific booking evidence to a new placement. After mutation, run scoped publication validation before any authorized publication.
@@ -66,6 +66,25 @@ rvv-miniputt season preview --season 2026-2027 --operation repair \
 ```
 
 Its `consequences` block has basis `booked_reality`: `affected_teams` lists every team in a tournament the repair changes, with booked participation before and after, half-season counts and unconfirmed participations, and `provisional` is true when booking coverage is incomplete. `planned_affected_teams` gives the planned-schedule counts for the same teams. `material_regressions` carries the season-wide adoption regressions and each affected team's own regressions. Apply the option with `season apply-repair` against the same revision.
+
+## Verify the applied change
+After every applied schedule change (move, swap, replace, remove, cancel, restore, withdrawal, retirement, batch or repair), check what it did before exporting or closing the request. A successful apply only means that the gates allowed the write.
+
+```
+rvv-miniputt season verify-change --season 2026-2027 --request-id rotate-y1-w1 \
+  --finding <intended-finding-or-constraint-id> --json
+```
+
+Pass `--finding` once for each finding or request constraint the change was meant to resolve; a repair's own finding is included automatically. Use `--since-revision <reviewed-revision>` instead of `--request-id` to check the net effect of everything applied since that revision. The command never writes.
+
+| Status | Exit | Meaning and next step |
+|---|---|---|
+| `VERIFIED` | 0 | In effect, the intended findings are resolved, the season verifies, and no actionable finding is new or worse. |
+| `REGRESSED` | 1 | In effect and the season verifies, but `reasons` lists actionable findings that the change introduced or worsened and that still stand. Report each one. It can be the expected result of a reviewed cancellation. |
+| `NOT_VERIFIED` | 1 | A later change replaced it, an intended finding is still open, or the season fails hard verification or published-baseline reconciliation. Do not close the request. |
+| `NOT_CHECKABLE` | 2 | Unknown request id or revision, an intended finding that was not open before the change, or a change without recorded evidence. Never report this as success. |
+
+The JSON report has contract `canonical-change-verification/1`. `findings.buckets` classifies the change's own effects, `affected_teams` gives booked participation before and after with any `accepted_regressions`, and `later_changes` lists what was applied afterwards. The effects are recorded in the decision history when the change is applied, so later changes are not attributed to this one. Changes applied before that recording existed stay `NOT_CHECKABLE`, and team renames are not covered; use `season findings` and `season lifecycle` for the current state in those cases.
 
 ## Team retirement / season-age withdrawal
 Before treating a season/age-group withdrawal as roster removals, determine whether the withdrawing team or club owns any future hosting obligations in that age group. A genuine team retirement is not equivalent to `remove-participant` and must not leave an active home tournament behind with only visiting teams.

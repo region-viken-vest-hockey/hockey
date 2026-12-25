@@ -77,4 +77,5 @@ commands; this router owns the lifecycle boundary and inspection path above.
 - Changing an approved tournament, replacing one participant, or retiring a team -> `season/tournament-changes.md`
 - Removing a participant with no replacement or swapping participants -> `season/participant-changes.md`
 - Publication blockers and localized findings repair -> `season/blockers-and-repair.md`
+- Checking what an applied change did, right after apply (`season verify-change`) -> **Verify the applied change** in `tournament-maintenance.md`
 - Replanning around the published baseline, export and the normal promoted flow -> `season/replan-and-export.md`

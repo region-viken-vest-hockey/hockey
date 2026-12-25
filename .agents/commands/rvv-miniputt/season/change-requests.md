@@ -50,5 +50,5 @@ scripts/rvv-miniputt season release-protection \
 
 Then apply the newer change with `--request-id <new-request-id>`. Never release a protection merely to make an optimizer or convenient swap candidate fit. Generic `season apply` is also protection-aware, so a broader replan cannot quietly reverse accepted feedback.
 
-After any accepted mutation, re-run `season protections --json` and `season constraints --json`, and report which prior requests remain protected and which new protections/constraints were added.
+After any accepted mutation, run `season verify-change --request-id <id>` (see **Verify the applied change** in `../tournament-maintenance.md`), re-run `season protections --json` and `season constraints --json`, and report which prior requests remain protected and which new protections/constraints were added.
 

@@ -13,6 +13,8 @@ from tournament_scheduler.season.baseline_overlay import (
 from tournament_scheduler.season.state import (
     CHANGE_PROTECTIONS_KEY,
     PARTICIPATION_ACCEPTANCES_KEY,
+    acceptance_record_id as _acceptance_record_id,
+    active_participation_acceptances,
     canonical_state_revision,
     participation_acceptance_id,
 )
@@ -36,21 +38,6 @@ from .shared import (
     _attributable_blockers,
     _resolve_plan_problem,
 )
-
-def _acceptance_record_id(record: Mapping[str, Any]) -> str:
-    """Return the canonical acceptance id, migrating a legacy record on read.
-
-    A legacy record omitted ``age_group`` from its id. Recomputing from the
-    stored fields lets revocation match it before any write migrates the file.
-    """
-
-    club = str(record.get("club") or "")
-    label = str(record.get("label") or "")
-    age_group = str(record.get("age_group") or "")
-    scope = str(record.get("scope") or "")
-    if club and label and age_group and scope:
-        return participation_acceptance_id(club, label, age_group, scope)
-    return str(record.get("id") or "")
 
 
 def change_protection_report(
@@ -294,15 +281,7 @@ def unapprove_tournament(
 def load_participation_acceptances(service, season: str) -> list[dict[str, Any]]:
     """Return the active (non-revoked) operator participation acceptances."""
 
-    decisions = service.load(season).decisions
-    records = decisions.get(PARTICIPATION_ACCEPTANCES_KEY) or []
-    if not isinstance(records, list):
-        return []
-    return [
-        {**record, "id": _acceptance_record_id(record)}
-        for record in records
-        if isinstance(record, dict) and not record.get("revoked_at")
-    ]
+    return active_participation_acceptances(service.load(season).decisions)
 
 
 def record_participation_acceptance(

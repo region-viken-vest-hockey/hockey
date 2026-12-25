@@ -131,6 +131,35 @@ def participation_acceptance_id(club: str, label: str, age_group: str, scope: st
     return f"{PARTICIPATION_ACCEPTANCE_PREFIX}:{club}:{label}:{age_group}:{scope}"
 
 
+def acceptance_record_id(record: Mapping[str, Any]) -> str:
+    """Return the canonical acceptance id, migrating a legacy record on read.
+
+    A legacy record omitted ``age_group`` from its id. Recomputing from the
+    stored fields lets revocation match it before any write migrates the file.
+    """
+
+    club = str(record.get("club") or "")
+    label = str(record.get("label") or "")
+    age_group = str(record.get("age_group") or "")
+    scope = str(record.get("scope") or "")
+    if club and label and age_group and scope:
+        return participation_acceptance_id(club, label, age_group, scope)
+    return str(record.get("id") or "")
+
+
+def active_participation_acceptances(decisions: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return the active (non-revoked) participation acceptances of a loaded state."""
+
+    records = decisions.get(PARTICIPATION_ACCEPTANCES_KEY) or []
+    if not isinstance(records, list):
+        return []
+    return [
+        {**record, "id": acceptance_record_id(record)}
+        for record in records
+        if isinstance(record, dict) and not record.get("revoked_at")
+    ]
+
+
 def migrate_participation_acceptance_ids(decisions: dict[str, Any]) -> list[str]:
     """Rewrite legacy acceptance ids to include ``age_group``.
 
@@ -180,6 +209,8 @@ __all__ = [
     "SEASON_BASELINE_KEY",
     "SEASON_BASELINE_HISTORY_KEY",
     "SEASON_LIFECYCLE_KEY",
+    "acceptance_record_id",
+    "active_participation_acceptances",
     "canonical_state_revision",
     "compute_canonical_state_revision",
     "migrate_participation_acceptance_ids",

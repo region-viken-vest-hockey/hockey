@@ -28,6 +28,7 @@ from tournament_scheduler.publication.baseline import (
 )
 from tournament_scheduler.publication.mutation_history import reconcile_published_baseline
 
+from .change_evidence import record_change_evidence
 from .shared import published_baseline_reconciliation
 
 
@@ -66,6 +67,7 @@ def _commit(
     decisions[CANONICAL_STATE_REVISION_KEY] = compute_canonical_state_revision(
         snapshot.schedule, decisions
     )
+    record_change_evidence(service, snapshot.season, snapshot.schedule, decisions)
     committed = snapshot.with_decisions(decisions)
     service.store.write(
         committed,

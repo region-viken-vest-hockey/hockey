@@ -10,9 +10,9 @@ from __future__ import annotations
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
 from tournament_scheduler.participation.targets import search_evidence_from_acceptances
 from tournament_scheduler.season.request_constraints import host_sibling_preference_evidence
+from tournament_scheduler.season.state import active_participation_acceptances
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
 from tournament_scheduler.application.canonical_season.store_facade import load_decisions
-from tournament_scheduler.application.canonical_season.store_facade import load_participation_acceptances
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule
 from typing import Any
 from typing import Dict
@@ -45,6 +45,13 @@ def load_maintenance_context(
     """
     schedule = load_schedule(season, root=root)
     decisions = load_decisions(season, root=root)
+    return maintenance_context_from_state(schedule, decisions)
+
+
+def maintenance_context_from_state(
+    schedule: Dict[str, Any], decisions: Dict[str, Any]
+) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """Build the :func:`load_maintenance_context` tuple from an already loaded state."""
     problem = _problem_from_schedule(schedule)
     problem["canonical_baseline"] = build_canonical_baseline(schedule, decisions)
     plan = dict(schedule.get("plan") or {})
@@ -54,7 +61,7 @@ def load_maintenance_context(
     # honours an explicit operator_accepted decision -- and stops honouring it
     # once the target changes or the deviation gets worse.
     problem["participation_search_evidence"] = search_evidence_from_acceptances(
-        load_participation_acceptances(season, root=root)
+        active_participation_acceptances(decisions)
     )
     # Host sibling participation preference evidence for published-season
     # maintenance: a soft operational preference that repair providers should

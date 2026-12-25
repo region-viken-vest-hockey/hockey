@@ -328,6 +328,11 @@ def _cmd_season(args) -> int:
         if args.season_command == "booking-assessment":
             return _cmd_season_booking_assessment(args)
 
+        if args.season_command == "verify-change":
+            from .season_verify_change_command import _cmd_season_verify_change
+
+            return _cmd_season_verify_change(args)
+
         if args.season_command == "audit-calendar-completeness":
             return _cmd_season_audit_calendar_completeness(args)
 
