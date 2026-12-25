@@ -36,6 +36,8 @@ from tournament_scheduler.publication.projection_guard import (
 )
 from tournament_scheduler.publication.evidence import (
     build_publication_evidence,
+    decision_snapshot,
+    previous_publication_link,
     write_publication_evidence,
 )
 
@@ -280,6 +282,40 @@ def assert_publication_allowed(
     return report
 
 
+def pending_change_record(export_dir: str | os.PathLike[str], *, repo_dir: str | os.PathLike[str] = ".") -> dict[str, Any] | None:
+    """The change record for a canonical export that is about to be published.
+
+    Uses the evidence owner's comparison of canonical state with the published
+    baseline, which is also what the seal retains after the push. Returns ``None``
+    for a non-canonical export and for an export that is already sealed, because
+    neither is a new season publication. Raises when the comparison cannot be
+    trusted: the seal would refuse the same comparison after the push.
+    """
+
+    from ..application.canonical_season.store_facade import publication_evidence_report
+    from .publication_change_pages import entries_by_id
+
+    context = _publication_context(export_dir, repo_dir=repo_dir)
+    if context is None:
+        return None
+    decisions = context["decisions"]
+    baseline = active_baseline(decisions)
+    if baseline is not None and baseline.get("publication_id") == context["manifest"].get("export_id"):
+        return None
+    report = publication_evidence_report(context["season"], root=_season_root(repo_dir))
+    if report.get("blocked"):
+        raise RuntimeError(f"Refusing publication: {report.get('delta_error')}")
+    return {
+        "previous_publication": previous_publication_link(baseline),
+        "republish_delta": report["published_to_canonical_delta"],
+        "decision_changes": report["decision_changes"],
+        "before": entries_by_id((baseline or {}).get("tournaments")),
+        "after": context["published_projection"],
+        "protections": decisions.get("change_protections") or [],
+        "playing_time_findings": decision_snapshot(decisions).get("playing_time_findings") or [],
+    }
+
+
 def record_publication_seal(
     export_dir: str | os.PathLike[str],
     *,
@@ -345,5 +381,6 @@ def record_publication_seal(
 
 __all__ = [
     "assert_publication_allowed",
+    "pending_change_record",
     "record_publication_seal",
 ]

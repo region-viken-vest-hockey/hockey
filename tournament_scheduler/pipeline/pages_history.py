@@ -11,13 +11,16 @@ bundle fingerprint. Source export paths and commit shas are deliberately left ou
 
 from __future__ import annotations
 
-import html
 import json
 import re
 import subprocess
 from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
+
+from .pages_history_view import render_history_page
+from .publication_change_pages import change_page_href, write_change_pages
 
 HISTORY_DIRECTORY = "history"
 
@@ -25,8 +28,6 @@ HISTORY_DIRECTORY = "history"
 # existed have no scope group; their scope is "" and they are shown as unclassified, never guessed.
 PUBLISH_COMMIT_RE = re.compile(r"^Publish (?:(season|activities) )?run (\S+)$")
 ROLLBACK_COMMIT_RE = re.compile(r"^Rollback latest to (?:(season|activities) )?run (\S+)$")
-
-_KIND_LABELS = {"publish": "Publisert", "rollback": "Tilbakerullet til"}
 
 # ``git(args, cwd=...)`` -> CompletedProcess, supplied by pages_publish.
 GitRunner = Callable[..., subprocess.CompletedProcess]
@@ -87,6 +88,13 @@ def publication_log(git: GitRunner, cwd: str) -> list[dict[str, str]]:
     return entries
 
 
+def commit_times(git: GitRunner, cwd: str) -> dict[str, str]:
+    """Publication time of every commit on the branch, as :func:`publication_log` states it."""
+    proc = git(["log", "HEAD", "--date=iso-strict", "--format=%H%x1f%ad"], cwd=cwd)
+    lines = proc.stdout.splitlines() if proc.returncode == 0 else []
+    return {sha: _canonical_time(date) for sha, _, date in (line.partition("\x1f") for line in lines) if date}
+
+
 def publish_scopes(git: GitRunner, cwd: str, run_id: str) -> set[str]:
     """The scopes that *run_id* was published under, from the publication log. ``""`` means unclassified."""
     return {entry["scope"] for entry in publication_log(git, cwd) if entry["kind"] == "publish" and entry["run_id"] == run_id}
@@ -129,7 +137,8 @@ def _publication_time(prior: list[dict[str, str]]) -> str:
 
 
 def write_history_page(
-    branch_root: Path, *, run_id: str, kind: str, git: GitRunner, record: bool, scope: str = ""
+    branch_root: Path, *, run_id: str, kind: str, git: GitRunner, record: bool, scope: str = "",
+    season_root: Path | None = None, pending_changes: Mapping[str, Any] | None = None,
 ) -> tuple[str, str]:
     """Write ``/history/index.html`` in the worktree.
 
@@ -138,6 +147,10 @@ def write_history_page(
     history from the existing log (for example a branch published before this
     page existed). Either way the current entry carries the fingerprint of the
     content under ``latest/``, so verification can tell a cached older page apart.
+
+    The change pages under ``history/changes/`` are written first, from the evidence
+    retained under *season_root* and from *pending_changes* for the publication being
+    recorded, so the list only links pages that exist.
 
     Returns ``(commit_time, published_at)``. ``commit_time`` (ISO-8601 UTC) is the
     author date the caller must commit with (``git commit --date``), because
@@ -158,6 +171,15 @@ def write_history_page(
         published_at = entries[0]["date"] if entries else when
     history_dir = branch_root / HISTORY_DIRECTORY
     history_dir.mkdir(parents=True, exist_ok=True)
+    write_change_pages(
+        history_dir,
+        season_root=season_root,
+        commit_times=lambda: commit_times(git, str(branch_root)),
+        pending=pending_changes if record else None,
+        pending_time=when,
+    )
+    for entry in entries:
+        entry["changes_href"] = change_page_href(history_dir, entry["date"])
     (history_dir / "index.html").write_text(
         render_history_page(entries, season_run_id=season_run_id(branch_root)), encoding="utf-8"
     )
@@ -193,86 +215,3 @@ def compose_history(
         {"date": date, "kind": kind, "run_id": run_id, "scope": scope, "fingerprint": fingerprint},
         *entries,
     ]
-
-
-def render_history_page(entries: Iterable[Mapping[str, str]], season_run_id: str | None = None) -> str:
-    """Render the public history page. Two rows carry a current marker.
-
-    The first entry is the current deployment (``data-current``). The newest season
-    publication whose run id is *season_run_id* is the published season (``data-season-current``).
-    Entries with no scope are unclassified: they are labelled, and no season is assigned to them.
-    """
-    entries = list(entries)
-    season_index = next(
-        (
-            index
-            for index, entry in enumerate(entries)
-            if entry.get("scope") == "season" and season_run_id and entry.get("run_id") == season_run_id
-        ),
-        None,
-    )
-    rows: list[str] = []
-    unclassified = False
-    for index, entry in enumerate(entries):
-        run_id = html.escape(entry.get("run_id", ""))
-        fingerprint = html.escape(entry.get("fingerprint", ""))
-        published_at = html.escape(entry.get("date", ""))
-        scope = entry.get("scope", "")
-        current = "true" if index == 0 else "false"
-        season_marker = ' data-season-current="true"' if index == season_index else ""
-        label = _KIND_LABELS.get(entry.get("kind", ""), html.escape(entry.get("kind", "")))
-        statuses = []
-        if index == 0:
-            statuses.append("Gjeldende")
-        if index == season_index:
-            statuses.append("Gjeldende sesong")
-        if not scope:
-            statuses.append("Uklassifisert")
-            unclassified = True
-        if not statuses:
-            statuses.append("Tidligere")
-        rows.append(
-            f'<tr data-run-id="{run_id}" data-fingerprint="{fingerprint}" '
-            f'data-published-at="{published_at}" data-current="{current}" '
-            f'data-scope="{html.escape(scope)}"{season_marker}>'
-            f"<td>{html.escape(entry.get('date', ''))}</td>"
-            f"<td>{label} <code>{run_id}</code></td>"
-            f"<td>{', '.join(statuses)}</td>"
-            f'<td><a href="../runs/{run_id}/">Vis snapshot</a></td>'
-            "</tr>"
-        )
-    if rows:
-        body = (
-            '<table><thead><tr><th>Tidspunkt</th><th>Handling</th><th>Status</th><th>Snapshot</th></tr></thead>'
-            f"<tbody>{''.join(rows)}</tbody></table>"
-        )
-    else:
-        body = "<p>Ingen publiseringer er registrert ennå.</p>"
-    return (
-        "<!doctype html>\n"
-        '<html lang="no">\n'
-        "<head>\n"
-        '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        "<title>Publiseringshistorikk — RVV Miniputt</title>\n"
-        "<style>\n"
-        "body{font-family:system-ui,sans-serif;margin:16px;color:#1b1b1b}\n"
-        "table{border-collapse:collapse;width:100%}\n"
-        "th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd}\n"
-        "code{font-size:0.9em}\n"
-        "</style>\n"
-        "</head>\n"
-        "<body>\n"
-        "<h1>Publiseringshistorikk</h1>\n"
-        '<p>Hver publisering er et uforanderlig øyeblikksbilde. Den gjeldende versjonen er merket.</p>\n'
-        f"{body}\n"
-        + (
-            "<p>Uklassifiserte publiseringer ble gjort før publiseringsscope ble registrert. "
-            "Deres sesongstatus er ikke fastslått.</p>\n"
-            if unclassified
-            else ""
-        )
-        + '<p><a href="../latest/">Gå til gjeldende sesongplan</a></p>\n'
-        "</body>\n"
-        "</html>\n"
-    )

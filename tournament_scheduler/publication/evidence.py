@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
+from tournament_scheduler.publication.decision_snapshot import decision_snapshot, diff_decision_snapshot
 from tournament_scheduler.publication.projection_guard import diff_tournament_projection
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
@@ -180,163 +181,6 @@ def build_republish_delta(
     }
 
 
-def _normalized_booking_evidence(decisions: Mapping[str, Any]) -> list[dict[str, str]]:
-    """Deterministic, detail-preserving booking-evidence records.
-
-    Status alone loses the event/calendar reference that supports a
-    ``confirmed_booked`` conclusion, so a changed reference is invisible. Each
-    record keeps the identity and supporting fingerprints and is sorted so the
-    snapshot is stable across dictionary ordering.
-    """
-
-    records: list[dict[str, str]] = []
-    for entry in decisions.get("tournament_booking_evidence") or []:
-        if not isinstance(entry, Mapping):
-            continue
-        records.append(
-            {
-                "tournament_id": _text(entry.get("tournament_id")),
-                "evidence_id": _text(entry.get("id")),
-                "status": _text(entry.get("status") or entry.get("reason")),
-                "reason": _text(entry.get("reason")),
-                "event_fingerprint": _text(entry.get("event_fingerprint")),
-                "calendar_fingerprint": _text(entry.get("calendar_fingerprint")),
-                "checked_at": _text(entry.get("checked_at")),
-            }
-        )
-    return sorted(
-        records,
-        key=lambda item: (
-            item["tournament_id"],
-            item["evidence_id"],
-            item["status"],
-            item["event_fingerprint"],
-            item["checked_at"],
-        ),
-    )
-
-
-def _booking_by_tournament(records: Any) -> dict[str, list[dict[str, str]]]:
-    grouped: dict[str, list[dict[str, str]]] = {}
-    for entry in records or []:
-        if not isinstance(entry, Mapping):
-            continue
-        grouped.setdefault(_text(entry.get("tournament_id")), []).append(dict(entry))
-    return grouped
-
-
-def decision_snapshot(decisions: Mapping[str, Any] | None) -> dict[str, Any]:
-    """Compact approval/booking/protection/constraint snapshot.
-
-    Decision-only state is deliberately outside the schedule projection. It is
-    snapshotted here so a later republish can report which approvals, booking
-    evidence, protections and request constraints changed, without that report
-    ever being able to mask a schedule mutation.
-    """
-
-    resolved = decisions if isinstance(decisions, Mapping) else {}
-    records = resolved.get("decisions") if isinstance(resolved.get("decisions"), Mapping) else {}
-    approvals: dict[str, Any] = {}
-    for tournament_id, record in records.items():
-        if not isinstance(record, Mapping):
-            continue
-        approvals[str(tournament_id)] = {
-            "status": _text(record.get("status")),
-            "placement_locked": bool(record.get("placement_locked")),
-            "participants_locked": bool(record.get("participants_locked")),
-            "approved_fingerprint": record.get("approved_fingerprint"),
-        }
-
-    def _active_ids(key: str) -> list[str]:
-        entries = resolved.get(key) or []
-        return sorted(
-            _text(entry.get("id"))
-            for entry in entries
-            if isinstance(entry, Mapping) and _text(entry.get("status") or "active") == "active"
-        )
-
-    return {
-        "schema_version": PUBLICATION_EVIDENCE_SCHEMA_VERSION,
-        "approvals": approvals,
-        "change_protections": _active_ids("change_protections"),
-        "request_constraints": _active_ids("request_constraints"),
-        "booking_evidence": _normalized_booking_evidence(resolved),
-    }
-
-
-def diff_decision_snapshot(
-    before: Mapping[str, Any] | None,
-    after: Mapping[str, Any] | None,
-) -> dict[str, Any]:
-    """Compare two decision snapshots, separating evidence-only changes.
-
-    When the previous publication predates the decision snapshot (or was never
-    recorded), the comparison is explicitly reported as unavailable rather than
-    silently missing, so an operator is never told there were no approval or
-    booking changes when none could be checked.
-    """
-
-    if not isinstance(before, Mapping):
-        return {
-            "available": False,
-            "reason": "no_previous_decision_snapshot",
-            "changed": None,
-            "approval_changes": [],
-            "booking_changes": [],
-            "change_protections": {"added": [], "removed": []},
-            "request_constraints": {"added": [], "removed": []},
-        }
-    after = after if isinstance(after, Mapping) else {}
-
-    before_approvals = before.get("approvals") if isinstance(before.get("approvals"), Mapping) else {}
-    after_approvals = after.get("approvals") if isinstance(after.get("approvals"), Mapping) else {}
-    approval_changes = [
-        {
-            "tournament_id": tournament_id,
-            "before": before_approvals.get(tournament_id),
-            "after": after_approvals.get(tournament_id),
-        }
-        for tournament_id in sorted(set(before_approvals) | set(after_approvals))
-        if before_approvals.get(tournament_id) != after_approvals.get(tournament_id)
-    ]
-
-    def _set_diff(key: str) -> dict[str, list[str]]:
-        old = set(before.get(key) or [])
-        new = set(after.get(key) or [])
-        return {"added": sorted(new - old), "removed": sorted(old - new)}
-
-    before_bookings = _booking_by_tournament(before.get("booking_evidence"))
-    after_bookings = _booking_by_tournament(after.get("booking_evidence"))
-    booking_changes = [
-        {
-            "tournament_id": tournament_id,
-            "before": before_bookings.get(tournament_id, []),
-            "after": after_bookings.get(tournament_id, []),
-        }
-        for tournament_id in sorted(set(before_bookings) | set(after_bookings))
-        if before_bookings.get(tournament_id) != after_bookings.get(tournament_id)
-    ]
-
-    protections = _set_diff("change_protections")
-    constraints = _set_diff("request_constraints")
-    return {
-        "available": True,
-        "reason": None,
-        "approval_changes": approval_changes,
-        "booking_changes": booking_changes,
-        "change_protections": protections,
-        "request_constraints": constraints,
-        "changed": bool(
-            approval_changes
-            or booking_changes
-            or protections["added"]
-            or protections["removed"]
-            or constraints["added"]
-            or constraints["removed"]
-        ),
-    }
-
-
 def evidence_directory(
     season_root: str | Path,
     season: str,
@@ -472,6 +316,26 @@ def list_publication_evidence(season_root: str | Path, season: str) -> list[dict
     return records
 
 
+def seal_evidence_lines(report: Mapping[str, Any], guard: Mapping[str, Any] | None) -> list[str]:
+    """The operator-facing ``key=value`` lines for a recorded publication seal."""
+
+    previous = report.get("previous_publication") or {}
+    summary = (report.get("republish_delta") or {}).get("summary") or {}
+    lines = [
+        f"season_lifecycle_state={report.get('state')}",
+        f"published_baseline_projection={report.get('projection_fingerprint')}",
+        f"previous_publication_id={previous.get('publication_id')}",
+        f"republish_added={summary.get('added', 0)}",
+        f"republish_removed={summary.get('removed', 0)}",
+        f"republish_changed={summary.get('changed', 0)}",
+        f"publication_evidence={(report.get('evidence_files') or {}).get('json')}",
+    ]
+    retained = guard.get("previous_publication") if isinstance(guard, Mapping) else None
+    if retained:
+        lines.append(f"previous_run_retained={retained.get('run_snapshot_retained', 'unknown')}")
+    return lines
+
+
 def _render_markdown(record: Mapping[str, Any]) -> str:
     evidence = record.get("publication_evidence") or {}
     previous = record.get("previous_publication") or {}
@@ -544,6 +408,7 @@ __all__ = [
     "list_publication_evidence",
     "previous_publication_link",
     "read_publication_evidence",
+    "seal_evidence_lines",
     "validate_publication_evidence",
     "write_publication_evidence",
 ]

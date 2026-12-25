@@ -126,6 +126,8 @@ scripts/rvv-miniputt operator publish --confirm-public
 
 The publication boundary builds the sanitized public bundle, re-verifies parity, publishes to `/latest/` and the immutable `/runs/<run_id>/`, promotes the source export lifecycle, and appends the immutable publication baseline and the retained before/after evidence. It then verifies the public output.
 
+The same publish adds the public change page for this run and links it from `/history/` ("Vis endringer"). Use that link to tell clubs what was corrected. The page is generated from the publication evidence; never write or edit one by hand. "Ingen detaljer lagret" means that no usable evidence exists in the checkout for that publication.
+
 On success report: published URL, run id, canonical revision and the retained evidence path. On failure, published output is left unchanged; report the exact blocking gate and the operator question instead of improvising around it.
 
 ## 6. Reconcile and checkpoint expected post-publication bookkeeping

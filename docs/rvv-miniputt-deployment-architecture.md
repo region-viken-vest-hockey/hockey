@@ -77,6 +77,10 @@ This separation is deliberate: **raw export != public site**.
 
 The publication code manages static Pages snapshots on the `gh-pages` branch, including the current `latest/` view and retained run/history material needed for verification/rollback. A public `history/` page lists every publish and rollback newest first, marks the current run, and links each entry to its immutable `runs/<run-id>/` snapshot; it is generated from the `gh-pages` commit log by `pipeline/pages_history.py`, and verification checks it.
 
+Each season publication in that list also links a change page, `history/changes/<publication time>/`, showing added, removed, cancelled, resumed and changed tournaments. `publication/public_changes.py` projects the retained publication evidence through an allowlist of public facts; `pipeline/publication_changes_view.py` renders it and `pipeline/publication_change_pages.py` writes the pages. Notes, free-text reasons, actors, request ids and fingerprints are never shown; known reasons and sources become fixed labels.
+
+Evidence names the pushed commit, so it is retained only after the push. The page for the publication being made is therefore rendered before the push from the evidence owner's own published-to-canonical comparison at the verified revision, the same comparison the seal retains afterwards. Every later publish or rollback rewrites all change pages from the retained evidence in the checkout it runs from. Missing, damaged or unrenderable evidence never stops a publication: an existing page is kept, and a publication without a page is listed as "Ingen detaljer lagret".
+
 Canonical season publication fails closed unless the written `season_plan.html`, cancellation companion, `season_plan.xlsx`, and `season_plan_spond.xlsx` bytes reconstruct equivalent operational projections. The Spond workbook deliberately excludes cancelled tournaments; its import rows must otherwise contain exactly one row per active participant. The same repository-owned verifier can inspect the current remote `gh-pages:latest/` bytes without rebuilding or republishing:
 
 ```bash

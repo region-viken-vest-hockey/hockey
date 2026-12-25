@@ -1,0 +1,155 @@
+{
+  "record": {
+    "publication_id": "2026-12-20T2214",
+    "previous_publication": {
+      "publication_id": "2026-11-01T0949",
+      "published_at": "2026-11-01T09:53:56+00:00"
+    },
+    "republish_delta": {
+      "delta": {
+        "removed_tournament_ids": [],
+        "added_tournament_ids": [],
+        "schema_errors": [],
+        "field_changes": [
+          {
+            "tournament_id": "rvv-0179",
+            "fields": {
+              "start_time": {
+                "before": "13:00",
+                "after": "12:00"
+              },
+              "duration_minutes": {
+                "before": 80,
+                "after": 110
+              },
+              "end_time": {
+                "before": "14:20",
+                "after": "13:50"
+              }
+            }
+          }
+        ],
+        "placement_changes": [
+          {
+            "tournament_id": "rvv-0179",
+            "fields": {
+              "start_time": {
+                "before": "13:00",
+                "after": "12:00"
+              }
+            }
+          }
+        ],
+        "participant_changes": [],
+        "guest_slot_changes": [],
+        "cancellation_changes": [],
+        "duration_changes": [
+          {
+            "tournament_id": "rvv-0179",
+            "fields": {
+              "duration_minutes": {
+                "before": 80,
+                "after": 110
+              },
+              "end_time": {
+                "before": "14:20",
+                "after": "13:50"
+              }
+            }
+          }
+        ],
+        "changed": true
+      },
+      "summary": {
+        "published_tournament_count": 183,
+        "current_tournament_count": 183,
+        "added": 0,
+        "removed": 0,
+        "changed": 1,
+        "unchanged": 182,
+        "schema_errors": 0
+      }
+    },
+    "decision_changes": {
+      "available": true,
+      "reason": null,
+      "approval_changes": [
+        {
+          "tournament_id": "rvv-0179",
+          "before": {
+            "approved_fingerprint": "bab07f9609c410feef2ad0b4e5efbe807ffd29116a1932f77d294731d71e031b",
+            "participants_locked": false,
+            "placement_locked": true,
+            "status": "approved"
+          },
+          "after": {
+            "status": "approved",
+            "placement_locked": true,
+            "participants_locked": false,
+            "approved_fingerprint": "c1080a01cbe728dd3a15a8e59f77b80ecffe4b9d8218df3fa84d3a7c86e80e89"
+          }
+        }
+      ],
+      "booking_changes": [
+        {
+          "tournament_id": "rvv-0179",
+          "before": [
+            {
+              "calendar_fingerprint": "ddb3395c5750cc89504f30590d0e2346a32deb40110e0178d1c19a4094c9fd33",
+              "checked_at": "2026-10-31T07:42:21.048712+00:00",
+              "event_fingerprint": "35aaf86a3e682e054672d4ff58e32c9b90075fc54dec4ac0c473f400bc5cb7c2",
+              "evidence_id": "booking_evidence:rvv-0179:2026-10-31T07:42:21.048712+00:00",
+              "reason": "operator_confirmed_calendar_booking_association",
+              "status": "confirmed_booked",
+              "tournament_id": "rvv-0179"
+            }
+          ],
+          "after": [
+            {
+              "tournament_id": "rvv-0179",
+              "evidence_id": "booking_evidence:rvv-0179:2026-12-20T21:44:07.368044+00:00",
+              "status": "confirmed_booked",
+              "reason": "operator_confirmed_calendar_booking_association",
+              "event_fingerprint": "4c8658b74c3f871b087fbb358f023b5f7b7a5e276333c64c9ac02bb5f895d9f5",
+              "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+              "checked_at": "2026-12-20T21:44:07.368044+00:00"
+            }
+          ]
+        }
+      ],
+      "change_protections": {
+        "added": [],
+        "removed": []
+      },
+      "request_constraints": {
+        "added": [],
+        "removed": []
+      },
+      "changed": true
+    }
+  },
+  "published": [
+    {
+      "age_group": "JU8",
+      "arena": "Askerhallen",
+      "cancellation_reason": "",
+      "cancelled": false,
+      "date": "2027-03-13",
+      "duration_minutes": 110,
+      "end_time": "13:50",
+      "guest_slots": [],
+      "host_club": "Frisk Asker",
+      "id": "rvv-0179",
+      "participants": [
+        "Frisk Asker\u001fFrisk Asker\u001fJU8",
+        "Jar\u001fWildcats Turkis\u001fJU8",
+        "Jutul\u001fWildcats Rosa\u001fJU8",
+        "Skien\u001fSkien\u001fJU8"
+      ],
+      "projection_schema": "rvv.operational_tournament_projection",
+      "projection_schema_version": 2,
+      "start_time": "12:00",
+      "tournament_id": "rvv-0179"
+    }
+  ]
+}
