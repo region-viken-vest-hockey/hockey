@@ -111,12 +111,16 @@ def _adopt_event(
     dry_run: bool,
 ) -> list[str]:
     tournament_id, event = str(tournament["id"]), proposal["event"]
-    # A stated time that the calendar replaces is retired as history. A statement
-    # that agrees, or that stated no time, stays in force next to the event.
+    # A statement about a time that the calendar replaces is retired as history: the club
+    # stated another time, or it confirmed the planned time that now changes. A statement
+    # that agrees with the calendar stays in force next to the event.
+    planned = tournament_occupancy_interval_facts(tournament, context.problem)
+    moved = (planned["start_time"], planned["end_time"]) != (str(event["start"]), str(event["end"]))
     replaced = [
         str(record["id"])
         for record in context.assertions(tournament_id)
-        if any(
+        if moved
+        or any(
             str((record.get("stated_interval") or {}).get(key) or event[key]) != str(event[key])
             for key in ("date", "start", "end")
         )

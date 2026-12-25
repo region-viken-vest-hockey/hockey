@@ -27,7 +27,7 @@ These rules are generic source-authority rules, not a special case for one club 
 
 ### Replacing a provisional manual booking
 
-A calendar confirmation that corrects a tournament's interval does not by itself replace an earlier manual positive (`booking-set --status booked`) on the old window. Interval staleness alone does not prove that both describe the same booking, so the earlier assertion stays active and is reported as `stale` for an operator to resolve.
+A calendar confirmation that corrects a tournament's interval does not by itself replace an earlier manual positive (`booking-set --status booked`) on the old window. Interval staleness alone does not prove that both describe the same booking, so the earlier assertion stays active and is reported as `stale` for an operator to resolve. `season follow-calendar` does replace it, because it only adopts an event that names this tournament.
 
 To replace it, name the assertion in the same confirmation and record why:
 
