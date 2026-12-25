@@ -20,7 +20,7 @@ Load only the procedure the operation needs. The evidence steps above and the co
 
 - `booking-authority.md`: reconcile accepted bookings, choose the mutation owner for a changed fact, and replace a provisional manual booking.
 - `booking-calendar-audit.md`: word operator-facing reconciliation results, classify active calendar-audit buckets, and show source links.
-- `booking-missing-events.md`: handle a planned tournament without a booking, and an explicit complete-host-calendar reconciliation.
+- `booking-missing-events.md`: handle a planned tournament without a booking, find calendar tournaments missing from the plan, and an explicit complete-host-calendar reconciliation.
 
 ## Conflict and completion boundary
 

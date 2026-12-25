@@ -10,13 +10,14 @@ PUBLICATION_DIR = PACKAGE_ROOT / "publication"
 
 PUBLICATION_MODULES = {
     "baseline",
+    "decision_snapshot",
     "evidence",
     "export_lifecycle",
     "mutation_history",
     "mutation_history_cancellation",
     "projection_guard",
     "run_id",
-    "public_history",
+    "public_changes",
     "scope",
 }
 

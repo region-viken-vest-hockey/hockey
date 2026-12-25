@@ -20,6 +20,7 @@ Publish layout on the ``gh-pages`` branch::
     /.nojekyll
     /latest/...           overwritten on every publish
     /runs/<run-id>/...    written once per run id, never removed
+    /history/...          publication list and one change page per publication
 
 Implementation notes:
 
@@ -36,11 +37,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from tournament_scheduler.html.templates import PAGES_EMPTY_INDEX, PAGES_ROOT_INDEX
 
@@ -48,6 +50,7 @@ from .capability_result import CapabilityResult
 from .pages_history import (HISTORY_DIRECTORY, PublicationHistoryError, commit_subject, publication_log,
     publish_scopes, write_history_page)
 
+from .pages_urls import pages_urls as _pages_urls, parse_owner_repo as _parse_owner_repo
 from .pages_git import GIT_TIMEOUT_SECONDS as _GIT_TIMEOUT_SECONDS, PagesPublishError, git as _git
 
 # These assets are published independently from the season-plan bundle.
@@ -71,22 +74,6 @@ def _require_git_repo_root(repo_dir: str) -> str:
 def _remote_url(repo_root: str, remote: str) -> str:
     proc = _git(["config", "--get", f"remote.{remote}.url"], cwd=repo_root)
     return proc.stdout.strip() if proc.returncode == 0 else ""
-
-
-def _parse_owner_repo(remote_url: str) -> tuple[str, str] | None:
-    """Extract ``(owner, repo)`` from an SSH or HTTPS GitHub remote URL."""
-    remote_url = remote_url.strip()
-    match = re.match(r"^git@[^:]+:([^/]+)/(.+?)(\.git)?/?$", remote_url)
-    if match is None:
-        match = re.match(r"^https?://[^/]+/([^/]+)/(.+?)(\.git)?/?$", remote_url)
-    if match is None:
-        return None
-    return match.group(1), match.group(2)
-
-
-def _pages_urls(owner: str, repo: str, run_id: str) -> tuple[str, str]:
-    base = f"https://{owner}.github.io/{repo}"
-    return f"{base}/latest/", f"{base}/runs/{run_id}/"
 
 
 def _branch_exists_locally(repo_root: str, branch: str) -> bool:
@@ -384,6 +371,7 @@ def publish(
     expected_base_commit: str | None = None,
     expect_absent: bool = False,
     publication_scope: str = "season",
+    pending_changes: Mapping[str, Any] | None = None,
 ) -> CapabilityResult:
     """Publish *export_dir* (a Stage 4 export bundle) to the Pages branch.
 
@@ -407,6 +395,9 @@ def publish(
     requires the remote tip (and the commit actually built on) to equal it, and
     *expect_absent* requires the branch to exist neither locally nor on *remote*.
     Either mismatch publishes nothing.
+
+    *pending_changes* is the change record of the season publication being made; it is
+    rendered as this publication's change page and linked from ``/history/``.
     """
     if publication_scope not in PUBLICATION_SCOPES:
         return CapabilityResult.failed(
@@ -582,7 +573,8 @@ def publish(
             )
 
         when, published_at = write_history_page(
-            branch_root, run_id=run_id, kind="publish", git=_git, record=changed, scope=publication_scope
+            branch_root, run_id=run_id, kind="publish", git=_git, record=changed, scope=publication_scope,
+            season_root=Path(repo_root) / "season", pending_changes=pending_changes,
         )
         _git(["add", "-A"], cwd=tmp_dir)
         subject = commit_subject("publish", run_id, publication_scope) if changed else "Add publication history page"
@@ -753,7 +745,8 @@ def rollback_to_run(
             )
 
         when, published_at = write_history_page(
-            Path(tmp_dir), run_id=run_id, kind="rollback", git=_git, record=changed, scope=target_scope
+            Path(tmp_dir), run_id=run_id, kind="rollback", git=_git, record=changed, scope=target_scope,
+            season_root=Path(repo_root) / "season",
         )
         _git(["add", "-A"], cwd=tmp_dir)
         subject = commit_subject("rollback", run_id, target_scope) if changed else "Add publication history page"

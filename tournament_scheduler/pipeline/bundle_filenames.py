@@ -23,7 +23,6 @@ VARIANTS = {
     "calendars": ("kalendere", "kalendrar", "calendars"),
     "input": ("pameldte_lag", "pamelde_lag", "input"),
     "booking_reconciliation": ("booking_avstemming", "booking_avstemming", "booking_reconciliation"),
-    "public_history": ("publiseringshistorikk", "publiseringshistorikk", "public_history"),
     "review_packets": ("klubbenes_vurderingspakker", "klubbane_sine_vurderingspakkar", "review_packets"),
 }
 
