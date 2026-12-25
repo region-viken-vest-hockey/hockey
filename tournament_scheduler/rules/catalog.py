@@ -1094,15 +1094,16 @@ _DECISIONS: tuple[RuleEntry, ...] = (
         id="manual_placement_opt_in",
         classification=OPERATOR_DECISION,
         meaning=(
-            "An automatic canonical mutation may not newly introduce a manual/unt trusted-calendar "
-            "placement or host-confirmation dependency. A deliberate provisional placement "
-            "requires the exact explicit opt-in and is audited."
+            "An automatic canonical mutation may not newly introduce a fixed-busy, manual/untrusted-calendar "
+            "or host-confirmation placement. Only an operator exception for that exact placement, naming the "
+            "overridden rules, reason and source, authorizes it; it is never inherited by another placement "
+            "and is not a booking confirmation."
         ),
         canonical_owner="tournament_scheduler.season.acceptability",
-        input_source="current canonical baseline + candidate placements",
+        input_source="current canonical baseline + candidate placements + recorded or supplied placement exceptions",
         verifier_owner="tournament_scheduler.season.acceptability",
-        evidence_projection=("operational_acceptable / requires_operational_opt_in", "decisions.json audit"),
-        tests=("tests/test_operational_acceptability.py",),
+        evidence_projection=("operational_acceptable / required_placement_exceptions", "season audit-placements"),
+        tests=("tests/test_operational_acceptability.py", "tests/test_placement_exceptions.py"),
         finding_codes=("manual_placement",),
     ),
     RuleEntry(

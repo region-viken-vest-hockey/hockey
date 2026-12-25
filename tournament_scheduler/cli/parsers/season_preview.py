@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .common import add_operational_opt_in_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
+from .common import add_placement_exception_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
 
 
 def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
@@ -41,7 +41,7 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     season_preview.add_argument("--allow-cross-half", action="store_true", help="Allow a move across the Christmas boundary (move)")
     season_preview.add_argument("--option-id", default=None, help="Repair option id from season repair-options (repair)")
     season_preview.add_argument("--finding", default=None, help="Finding id the repair option resolves (repair, optional)")
-    add_operational_opt_in_flags(season_preview)
+    add_placement_exception_flags(season_preview)
     add_regression_acceptance_flags(season_preview)
     add_reviewed_consequence_flag(season_preview)
     season_preview.add_argument(

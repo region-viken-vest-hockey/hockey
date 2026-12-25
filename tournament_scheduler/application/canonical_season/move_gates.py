@@ -13,12 +13,14 @@ the compact summary without touching the legacy dry-run result, whose JSON
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
-from tournament_scheduler.season.acceptability import check_operational_acceptability
 from tournament_scheduler.season.change_protections import protection_violations
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
+from tournament_scheduler.season.state import canonical_state_revision
+
+from .placement_authorization import evaluate_scoped_placement
 
 
 @dataclass(frozen=True)
@@ -62,8 +64,9 @@ def evaluate_move_gates(
     plan: dict[str, Any],
     verification: Mapping[str, Any],
     problem: dict[str, Any] | None,
-    allow_manual_placement: bool,
-    allow_host_confirmation: bool,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
+    actor: str | None = None,
+    request_id: str | None = None,
     diagnostics: MoveDiagnostics | None = None,
 ) -> MoveGates:
     """Evaluate operational acceptability, change protections and request constraints.
@@ -71,15 +74,24 @@ def evaluate_move_gates(
     Order matches the apply path: operational acceptability reads the candidate
     as verified, then the candidate's derived state is reconciled in memory
     before protections and constraints are read. Nothing is persisted.
+
+    Only a scoped exception named in this operation or already recorded for this
+    exact placement authorizes new no-go work. Read-only discovery never applies
+    one, so a slot that needs an exception is always reported as blocked.
     """
 
-    operational = check_operational_acceptability(
+    discovery = diagnostics is not None and diagnostics.collect_preconditions
+    operational = evaluate_scoped_placement(
         schedule.get("plan") or {},
         before_verification,
         plan,
         verification,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        problem=problem,
+        revision=canonical_state_revision(schedule, decisions),
+        supplied=placement_exceptions,
+        decisions=None if discovery else decisions,
+        actor=actor,
+        request_id=request_id,
     )
     reconcile_plan_derived_state(plan, verification, problem=problem)
     gates = MoveGates(

@@ -8,6 +8,7 @@ from typing import Any
 
 from ..application.canonical_season.move_summary import render_move_summary_lines, summarize_move_dry_run
 from ..application.canonical_season_service import CanonicalSeasonService
+from .placement_exception_input import placement_exceptions_from_args, required_exception_lines
 
 
 def print_move_dry_run_summary(args: argparse.Namespace, *, problem: dict[str, Any] | None) -> int:
@@ -26,13 +27,14 @@ def print_move_dry_run_summary(args: argparse.Namespace, *, problem: dict[str, A
         problem=problem,
         allow_cross_half=args.allow_cross_half,
         request_id=args.request_id,
-        allow_manual_placement=args.allow_manual_placement,
-        allow_host_confirmation=args.allow_host_confirmation,
+        placement_exceptions=placement_exceptions_from_args(args),
         expected_revision=args.expected_revision,
     )
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         for line in render_move_summary_lines(summary):
+            print(line)
+        for line in required_exception_lines(summary):
             print(line)
     return 0

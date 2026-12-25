@@ -137,6 +137,9 @@ def project_move_summary(
         "violations": _violations(classification),
         "candidate_fingerprint": preview.get("candidate_fingerprint"),
     }
+    needed = gates.operational.get("required_placement_exceptions") if gates is not None else None
+    if needed:
+        summary["required_placement_exceptions"] = needed
     if include_consequences:
         summary["consequences"] = preview.get("consequences")
     return summary
@@ -165,9 +168,9 @@ def _reasons(checks: Mapping[str, bool], verification: Mapping[str, Any], classi
             reasons.extend(_reason("schedule_acceptable", item, "violation") for item in verification.get("violations") or [])
     if gates is not None:
         if not checks.get("consequences_acceptable", True):
-            # compare_operational_acceptability already excludes categories whose
-            # required opt-in is granted: regressions is its blocking evidence,
-            # unlike added_by_category, which includes permitted operational work.
+            # The scoped gate already excludes work an exact exception authorizes:
+            # regressions is its blocking evidence, unlike added_by_category,
+            # which includes authorized operational work.
             reasons.extend(
                 _reason("consequences_acceptable", item, str(item.get("category") or ""))
                 for item in gates.operational.get("regressions") or []

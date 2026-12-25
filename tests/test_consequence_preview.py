@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     CanonicalSeasonStore,
 )
 from tournament_scheduler.planning.contract import build_planning_problem
+from tournament_scheduler.season.placement_exceptions import parse_specification
 from tournament_scheduler.season.state import canonical_state_revision, schedule_fingerprint
 
 SEASON = "2026-2027"
@@ -410,7 +412,7 @@ def _fixed_busy_root(tmp_path: Path) -> tuple[Path, dict]:
     return root, problem
 
 
-def test_move_preview_opt_in_matches_apply(tmp_path: Path) -> None:
+def test_move_preview_exception_matches_apply(tmp_path: Path) -> None:
     root, problem = _fixed_busy_root(tmp_path)
     service = CanonicalSeasonService(root=root)
     move = {"operation": "move", "season": "2026-2027", "tournament_id": "T1", "date": "2026-10-17", "problem": problem}
@@ -419,7 +421,9 @@ def test_move_preview_opt_in_matches_apply(tmp_path: Path) -> None:
     assert blocked["verdict"]["status"] == STATUS_BLOCKED
     assert blocked["verdict"]["checks"]["consequences_acceptable"] is False
 
-    opted_in = preview_canonical_operation(service, **move, allow_manual_placement=True)
+    [needed] = blocked["details"]["operational_acceptability"]["required_placement_exceptions"]
+    exceptions = [parse_specification(needed["exception"], reason="club agreed", source="phone")]
+    opted_in = preview_canonical_operation(service, **move, placement_exceptions=exceptions)
     assert opted_in["verdict"]["status"] == STATUS_SAFE_TO_APPLY
 
     applied = service.move_tournament(
@@ -427,12 +431,12 @@ def test_move_preview_opt_in_matches_apply(tmp_path: Path) -> None:
         tournament_id="T1",
         date="2026-10-17",
         problem=problem,
-        allow_manual_placement=True,
+        placement_exceptions=exceptions,
     )
     assert applied["plan"]["tournaments"][0]["date"] == "2026-10-17"
 
 
-def test_cli_move_preview_forwards_manual_placement_opt_in(tmp_path: Path) -> None:
+def test_cli_move_preview_forwards_the_exact_exception_only(tmp_path: Path, capsys) -> None:
     from tournament_scheduler.cli.rvv_cli import main as cli_main
 
     root, _problem_unused = _fixed_busy_root(tmp_path)
@@ -443,4 +447,11 @@ def test_cli_move_preview_forwards_manual_placement_opt_in(tmp_path: Path) -> No
     ]
 
     assert cli_main(base) == 3
-    assert cli_main([*base, "--allow-manual-placement"]) == 0
+    capsys.readouterr()
+    assert cli_main([*base, "--allow-manual-placement"]) == 3
+    captured = capsys.readouterr()
+    assert "authorize nothing on a canonical season" in captured.err
+    [needed] = json.loads(captured.out)["details"]["operational_acceptability"]["required_placement_exceptions"]
+    exact = ["--placement-exception", needed["exception"], "--placement-exception-reason", "club agreed"]
+    assert cli_main([*base, *exact]) == 2
+    assert cli_main([*base, *exact, "--placement-exception-source", "phone"]) == 0

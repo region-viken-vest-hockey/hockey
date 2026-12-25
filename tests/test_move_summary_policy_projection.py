@@ -9,6 +9,7 @@ from tournament_scheduler.application.canonical_season.move_gates import MoveDia
 from tournament_scheduler.application.canonical_season.move_summary import project_move_summary
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonStore, SeasonStateError
+from tournament_scheduler.season.placement_exceptions import parse_specification
 
 
 def test_blocking_membership_is_not_inferred_from_bucket_names():
@@ -45,9 +46,9 @@ def test_hard_refusal_projection_does_not_parse_error_wording(tmp_path, capsys, 
     assert len(_reasons(summary, "schedule_acceptable")) == 5
 
 
-@pytest.mark.parametrize("manual", [False, True])
-@pytest.mark.parametrize("confirmation", [False, True])
-def test_operational_reasons_match_apply_for_every_permission_pair(tmp_path, monkeypatch, capsys, manual, confirmation):
+@pytest.mark.parametrize("named", [(), ("fixed_busy_placement",), ("host_confirmation_dependency",),
+                                   ("fixed_busy_placement", "host_confirmation_dependency")])
+def test_operational_reasons_match_apply_for_every_named_rule_set(tmp_path, monkeypatch, capsys, named):
     root = tmp_path / "season"
     _write(root)
     real_verify = placements.verify_canonical_candidate
@@ -62,24 +63,27 @@ def test_operational_reasons_match_apply_for_every_permission_pair(tmp_path, mon
         return result
 
     monkeypatch.setattr(placements, "verify_canonical_candidate", verify)
-    flags = (["--allow-manual-placement"] if manual else []) + (["--allow-host-confirmation"] if confirmation else [])
     before = _tree(root)
+    [needed] = _compact(capsys, root, SEASON, "u10-a", "--date", "2026-10-05")["required_placement_exceptions"]
+    assert needed["rules"] == ["fixed_busy_placement", "host_confirmation_dependency"]
+    scope = needed["exception"].replace(",".join(needed["rules"]), ",".join(named))
+    why = ("--placement-exception-reason", "agreed", "--placement-exception-source", "phone")
+    flags = ("--placement-exception", scope, *why) if named else ()
     summary = _compact(capsys, root, SEASON, "u10-a", "--date", "2026-10-05", *flags)
-    expected = ([] if manual else ["fixed_busy_placement"]) + ([] if confirmation else ["host_confirmation_dependency"])
+    expected = [rule for rule in needed["rules"] if rule not in named]
     reasons = _reasons(summary, "consequences_acceptable")
     assert [r["code"] for r in reasons] == expected
-    assert summary["verdict"]["applicable"] is (manual and confirmation)
+    assert summary["verdict"]["applicable"] is (not expected)
     assert _tree(root) == before
     service = CanonicalSeasonService(root=root)
     arguments = dict(season=SEASON, tournament_id="u10-a", date="2026-10-05",
-                     allow_manual_placement=manual, allow_host_confirmation=confirmation)
+                     placement_exceptions=[parse_specification(scope, reason="agreed", source="phone")] if named else None)
     if expected:
         with pytest.raises(SeasonStateError) as exc:
             service.move_tournament(**arguments)
         for reason in reasons:
             assert reason["message"] in str(exc.value)
-        for flag, allowed in (("allow_manual_placement", manual), ("allow_host_confirmation", confirmation)):
-            assert (flag in str(exc.value)) is (not allowed)
+        assert needed["exception"] in str(exc.value)
         assert _tree(root) == before
     else:
         service.move_tournament(**arguments)

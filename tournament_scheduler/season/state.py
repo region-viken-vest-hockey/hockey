@@ -47,6 +47,7 @@ SEASON_BASELINE_KEY = "season_baseline"
 SEASON_BASELINE_HISTORY_KEY = "season_baseline_history"
 CALENDAR_BOOKING_ASSOCIATIONS_KEY = "calendar_booking_associations"
 ICE_TIME_OVERRIDES_KEY = "ice_time_minutes_overrides"
+PLACEMENT_EXCEPTIONS_KEY = "placement_exceptions"
 
 
 def schedule_fingerprint(plan_dict: Mapping[str, Any]) -> str:
@@ -96,6 +97,10 @@ def compute_canonical_state_revision(
     placement_infeasibility_proofs = decisions.get(PLACEMENT_INFEASIBILITY_PROOFS_KEY)
     if placement_infeasibility_proofs:
         payload["placement_infeasibility_proofs"] = placement_infeasibility_proofs
+    # Same for scoped placement exceptions: present ones are canonical state.
+    placement_exceptions = decisions.get(PLACEMENT_EXCEPTIONS_KEY)
+    if placement_exceptions:
+        payload["placement_exceptions"] = placement_exceptions
     return stable_payload_sha256(payload)
 
 
@@ -163,6 +168,7 @@ __all__ = [
     "BANNED_DATES_KEY",
     "CALENDAR_BOOKING_ASSOCIATIONS_KEY",
     "CANONICAL_STATE_REVISION_KEY",
+    "PLACEMENT_EXCEPTIONS_KEY",
     "PLACEMENT_INFEASIBILITY_PROOFS_KEY",
     "CHANGE_PROTECTIONS_KEY",
     "CLUB_BOOKING_SOURCE_ASSERTIONS_KEY",

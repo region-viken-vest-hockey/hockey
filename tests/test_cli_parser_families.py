@@ -137,7 +137,7 @@ def test_intake_family_requires_registration_inputs(parser):
 def test_season_families_keep_required_identifiers_and_defaults(parser):
     args = parser.parse_args(["season", "move", "--season", "2026-2027", "--tournament-id", "t1", "--dry-run"])
     assert (args.season, args.tournament_id, args.root, args.dry_run) == ("2026-2027", "t1", "season", True)
-    assert args.allow_manual_placement is False
+    assert args.placement_exceptions is None
 
     args = parser.parse_args(["season", "approve", "--season", "s", "--tournament-id", "t1"])
     assert args.placement_locked is True

@@ -66,6 +66,7 @@ DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
                 "ice_time_minutes_overrides",
                 "participation_acceptances",
                 "participation_withdrawals",
+                "placement_exceptions",
                 "placement_infeasibility_proofs",
                 "request_constraints",
                 "season_baseline",

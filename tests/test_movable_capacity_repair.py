@@ -17,6 +17,7 @@ from tournament_scheduler.season.maintenance import (
     repair_options,
 )
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule, schedule_fingerprint
+from tournament_scheduler.season.placement_exceptions import parse_specification
 
 SEASON = "2026-2027"
 
@@ -275,7 +276,9 @@ def test_promoted_season_exposes_movable_capacity_finding_and_applies_atomically
     # auto-applicable Pareto front, and refused by default at the apply
     # boundary (the provider's self-report is not trusted).
     assert option["operational_acceptable"] is False
-    assert option["requires_operational_opt_in"] == ["allow_host_confirmation"]
+    assert option["requires_operational_opt_in"] == ["placement_exception"]
+    [needed] = option["required_placement_exceptions"]
+    assert "host_confirmation_dependency" in needed["rules"]
     assert option["option_id"] in report["pareto"]["operational_rejected_option_ids"]
     assert option["option_id"] not in report["pareto"]["non_dominated_option_ids"]
 
@@ -296,7 +299,7 @@ def test_promoted_season_exposes_movable_capacity_finding_and_applies_atomically
         findings["revision"],
         root=str(root),
         finding_id=movable["finding_id"],
-        allow_host_confirmation=True,
+        placement_exceptions=[parse_specification(needed["exception"], reason="host agreed", source="phone")],
     )
 
     assert result["ok"], result

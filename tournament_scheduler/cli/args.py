@@ -38,6 +38,7 @@ from .parsers.operator_gates import add_operator_gate_parsers
 from .parsers.operator_run import add_operator_run_parsers
 from .parsers.season_booking import add_season_booking_parsers
 from .parsers.season_calendar_completeness import add_season_calendar_completeness_parser
+from .parsers.season_placement_audit import add_season_placement_audit_parser
 from .parsers.season_constraints import add_season_constraint_parsers
 from .parsers.season_guest import add_season_guest_parsers
 from .parsers.season_lifecycle import add_season_lifecycle_parsers
@@ -89,6 +90,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_season_lifecycle_parsers(season_sub)
     add_season_booking_parsers(season_sub)
     add_season_calendar_completeness_parser(season_sub)
+    add_season_placement_audit_parser(season_sub)
     add_season_mutation_parsers(season_sub)
     add_registered_team_parser(season_sub)
     add_season_preview_parser(season_sub)

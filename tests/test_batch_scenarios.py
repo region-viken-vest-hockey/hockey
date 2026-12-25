@@ -272,7 +272,7 @@ def _rotation_preview(service: CanonicalSeasonService, **overrides) -> dict:
         {"operations": [{"op": "move", "tournament_id": DONOR, "date": "2026-09-13"}]},
         {"scope": [DONOR, RECIPIENT, "u10-c-20261018"]},
         {"request_id": "rotate-y1-w1-amended"},
-        {"allow_manual_placement": True},
+        {"accept_regression_reason": "another reason"},
     ],
     ids=["different_operations", "different_scope", "different_request_id", "different_gate_inputs"],
 )

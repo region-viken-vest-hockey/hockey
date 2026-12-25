@@ -21,6 +21,7 @@ from tournament_scheduler.season.acceptability import (
     check_operational_acceptability,
     operational_placement_profile,
 )
+from tournament_scheduler.season.placement_exceptions import parse_specification
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.application.canonical_season.store_facade import (
     SeasonStateError,
@@ -163,6 +164,7 @@ def test_move_onto_fixed_busy_ice_is_rejected_by_default(tmp_path: Path) -> None
         dry_run=True,
     )
     assert preview["move_preview"]["operational_acceptability"]["ok"] is False
+    [needed] = preview["move_preview"]["operational_acceptability"]["required_placement_exceptions"]
 
     applied = move_tournament(
         season=YEAR,
@@ -170,7 +172,7 @@ def test_move_onto_fixed_busy_ice_is_rejected_by_default(tmp_path: Path) -> None
         root=root,
         date="2026-10-17",
         problem=problem,
-        allow_manual_placement=True,
+        placement_exceptions=[parse_specification(needed["exception"], reason="club agreed", source="phone")],
     )
     assert applied["plan"]["tournaments"][0]["date"] == "2026-10-17"
 

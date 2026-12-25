@@ -25,6 +25,7 @@ REPAIR_MODULES = {
     "intra_club_distribution",
     "local_options",
     "movable_capacity",
+    "option_lookup",
     "participant_roster",
     "placement_preserving_roster",
     "responsibility_preserving",

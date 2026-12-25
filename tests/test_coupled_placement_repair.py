@@ -36,6 +36,7 @@ from tournament_scheduler.season.maintenance import (
     search,
 )
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule
+from tournament_scheduler.season.placement_exceptions import parse_specification
 
 YEAR = "2026-2027"
 
@@ -424,7 +425,7 @@ def test_coupled_candidate_on_fixed_busy_ice_is_classified_and_rejected_at_apply
     # as an automatic repair: it moves rvv-0156 onto Kongsberg's fixed_busy ice.
     assert option["operational_acceptable"] is False
     assert option["operational_work_added"] == {"fixed_busy_placement": ["rvv-0156"]}
-    assert option["requires_operational_opt_in"] == ["allow_manual_placement"]
+    assert option["requires_operational_opt_in"] == ["placement_exception"]
     assert option["option_id"] in report["pareto"]["operational_rejected_option_ids"]
     assert option["option_id"] not in report["pareto"]["non_dominated_option_ids"]
 
@@ -439,23 +440,18 @@ def test_coupled_candidate_on_fixed_busy_ice_is_classified_and_rejected_at_apply
     )
     assert result["ok"] is False
     assert result["reason"] == "operational_acceptability_regression"
-    assert result["required_opt_in_flags"] == ["allow_manual_placement"]
+    assert result["required_placement_exceptions"] == option["required_placement_exceptions"]
+    assert [needed["tournament_id"] for needed in result["required_placement_exceptions"]] == ["rvv-0156"]
     assert schedule_file.read_bytes() == before
 
 
-def test_coupled_candidate_can_be_opted_into_explicitly(tmp_path: Path) -> None:
+def test_coupled_candidate_applies_only_with_its_exact_exception(tmp_path: Path) -> None:
     root, _plan_dict, _problem_dict = _busy_season(tmp_path)
     finding = _clustering_finding(root)
 
-    report = repair_options(
-        YEAR,
-        finding["finding_id"],
-        root=root,
-        allow_manual_placement=True,
-    )
+    report = repair_options(YEAR, finding["finding_id"], root=root)
     option = _coupled_exchange_option(report)
-    assert option["operational_acceptable"] is True
-    assert option["option_id"] in report["pareto"]["non_dominated_option_ids"]
+    [needed] = option["required_placement_exceptions"]
 
     result = apply_repair(
         YEAR,
@@ -463,7 +459,7 @@ def test_coupled_candidate_can_be_opted_into_explicitly(tmp_path: Path) -> None:
         report["revision"],
         root=root,
         finding_id=finding["finding_id"],
-        allow_manual_placement=True,
+        placement_exceptions=[parse_specification(needed["exception"], reason="club agreed", source="phone")],
         accept_regressions=_COUPLED_TRADE_OFFS,
         regression_reason=_COUPLED_TRADE_OFF_REASON,
     )

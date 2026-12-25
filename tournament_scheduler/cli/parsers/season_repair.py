@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .common import add_operational_opt_in_flags
+from .common import add_placement_exception_flags, add_retired_opt_in_flags
 
 
 def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
@@ -132,7 +132,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
         help="Also run the bounded finding-directed search",
     )
     season_repair.add_argument("--json", action="store_true", help="Print options as JSON")
-    add_operational_opt_in_flags(season_repair)
+    add_retired_opt_in_flags(season_repair)
 
     season_search = season_sub.add_parser(
         "search",
@@ -152,7 +152,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
         help="Comma-separated search dimensions (default: participants,host)",
     )
     season_search.add_argument("--json", action="store_true", help="Print search result as JSON")
-    add_operational_opt_in_flags(season_search)
+    add_retired_opt_in_flags(season_search)
 
     season_apply_repair = season_sub.add_parser(
         "apply-repair",
@@ -201,7 +201,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
         default=None,
         help="Mandatory operator reason recorded with any accepted cross-rule regression",
     )
-    add_operational_opt_in_flags(season_apply_repair)
+    add_placement_exception_flags(season_apply_repair)
 
     season_accept_deviation = season_sub.add_parser(
         "accept-deviation",

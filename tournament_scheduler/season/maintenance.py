@@ -307,8 +307,6 @@ def repair_options(
     root: str = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     allow_search: bool = False,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
 ) -> Dict[str, Any]:
     """Enumerate deterministic repair options for one selected finding."""
     schedule, decisions, plan, problem = load_context(season, root=root)
@@ -326,8 +324,7 @@ def repair_options(
         finding,
         DEFAULT_DIMENSIONS,
         active_constraints=constraints,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        canonical_revision=revision,
     )
     return {
         "season": season,
@@ -351,8 +348,6 @@ def search(
     root: str = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     dimensions: Iterable[str] = ("participants", "host"),
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
 ) -> Dict[str, Any]:
     """Run the bounded finding-directed search and return verified non-dominated options."""
     resolved_dimensions = tuple(sorted({str(d) for d in dimensions}))
@@ -371,8 +366,7 @@ def search(
         finding,
         resolved_dimensions,
         active_constraints=constraints,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        canonical_revision=revision,
     )
     return {
         "season": season,

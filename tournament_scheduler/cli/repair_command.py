@@ -21,7 +21,9 @@ _console = Console()
 def _cmd_season_repair_options(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season repair-options`` and ``rvv-miniputt season search`` — show repair options."""
     from ..season.maintenance import repair_options, search
+    from .placement_exception_input import warn_retired_opt_ins
 
+    warn_retired_opt_ins(args)
     if args.season_command == "search":
         dimensions = [
             part.strip()
@@ -34,8 +36,6 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
             root=args.root,
             age_group=getattr(args, "age_group", None),
             dimensions=dimensions,
-            allow_manual_placement=bool(getattr(args, "allow_manual_placement", False)),
-            allow_host_confirmation=bool(getattr(args, "allow_host_confirmation", False)),
         )
     else:
         report = repair_options(
@@ -44,8 +44,6 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
             root=args.root,
             age_group=getattr(args, "age_group", None),
             allow_search=bool(args.allow_search),
-            allow_manual_placement=bool(getattr(args, "allow_manual_placement", False)),
-            allow_host_confirmation=bool(getattr(args, "allow_host_confirmation", False)),
         )
     if args.json:
         import json as _json
@@ -78,6 +76,7 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
 def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season apply-repair`` — apply a repair option."""
     from ..season.maintenance import apply_repair
+    from .placement_exception_input import placement_exceptions_from_args, print_required_exceptions
 
     result = apply_repair(
         args.season,
@@ -93,8 +92,7 @@ def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
             for part in str(getattr(args, "dimensions", "") or "").split(",")
             if part.strip()
         ],
-        allow_manual_placement=bool(getattr(args, "allow_manual_placement", False)),
-        allow_host_confirmation=bool(getattr(args, "allow_host_confirmation", False)),
+        placement_exceptions=placement_exceptions_from_args(args),
         accept_regressions=getattr(args, "accept_regressions", None),
         regression_reason=getattr(args, "accept_regression_reason", None),
     )
@@ -115,6 +113,7 @@ def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
             _console.print(
                 f"[red]✗[/red] Avvist ({result.get('reason')}); kanonisk revisjon uendret"
             )
+            print_required_exceptions(result.get("operational_acceptability"))
     return 0
 
 

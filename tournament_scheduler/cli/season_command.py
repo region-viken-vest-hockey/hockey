@@ -84,6 +84,7 @@ def _cmd_season(args) -> int:
         _cmd_season_holiday_date_exceptions,
     )
     from .season_calendar_completeness_command import _cmd_season_audit_calendar_completeness
+    from .season_placement_audit_command import _cmd_season_audit_placements
     from .calendar_management_command import (
         _cmd_season_refresh_calendars,
         _cmd_season_reconcile_config,
@@ -330,6 +331,9 @@ def _cmd_season(args) -> int:
         if args.season_command == "audit-calendar-completeness":
             return _cmd_season_audit_calendar_completeness(args)
 
+        if args.season_command == "audit-placements":
+            return _cmd_season_audit_placements(args)
+
         if args.season_command == "reconcile-calendar-bookings":
             return _cmd_season_reconcile_calendars(args)
 
@@ -388,5 +392,6 @@ def _cmd_season(args) -> int:
         return 1
 
     except SeasonStateError as exc:
-        _console.print(f"[red]✗[/red] {exc}")
+        # Unwrapped, so an exact value named by a refusal can be copied back.
+        _console.print(f"[red]✗[/red] {exc}", soft_wrap=True)
         return 1
