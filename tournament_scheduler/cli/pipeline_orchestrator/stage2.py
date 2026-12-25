@@ -144,6 +144,7 @@ def _run_stage2(
     from ...llm_judge import get_judge_if_headless
     from ...pipeline.stage2_scraping import run as stage2_run
     from ...pipeline.state import StageName
+    from ..stage2_progress_view import show_stage2_progress
 
     allow_missing_sources = getattr(args, "allow_missing_sources", False)
 
@@ -163,14 +164,15 @@ def _run_stage2(
             from ...pipeline.run_manifest import RunManifest
 
             _started = perf_counter()
-            scraping = stage2_run(
-                cfg,
-                state,
-                start,
-                end,
-                strict=strict,
-                allow_missing_sources=allow_missing_sources,
-            )
+            with show_stage2_progress(state.work_dir):
+                scraping = stage2_run(
+                    cfg,
+                    state,
+                    start,
+                    end,
+                    strict=strict,
+                    allow_missing_sources=allow_missing_sources,
+                )
             try:
                 RunManifest(state.work_dir).record_timing("stage2_seconds", perf_counter() - _started)
             except Exception as exc:

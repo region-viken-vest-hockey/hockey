@@ -18,7 +18,7 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 STAGE2_PROGRESS_FILENAME = "stage2_progress.json"
 
@@ -58,6 +58,16 @@ class Stage2ProgressTracker:
         self._source_started: dict[str, float] = {}
         self._write(finished=False)
 
+    @classmethod
+    def resume(cls, work_dir: Path, name: str) -> "Stage2ProgressTracker":
+        """Continue the persisted progress of an earlier run, to record a retry of *name*."""
+        previous = read_stage2_progress(work_dir) or {}
+        entries = {str(s["name"]): dict(s) for s in previous.get("sources") or [] if s.get("name")}
+        tracker = cls(work_dir, list(dict.fromkeys([*entries, name])))
+        tracker._started_at = str(previous.get("started_at") or tracker._started_at)
+        tracker._sources.update(entries)
+        return tracker
+
     @property
     def path(self) -> Path:
         return self._path
@@ -66,6 +76,9 @@ class Stage2ProgressTracker:
         with self._lock:
             entry = self._entry(name)
             entry["state"] = SOURCE_ACTIVE
+            entry["attempt"] = int(entry.get("attempt") or 0) + 1
+            for stale in ("event_count", "block_reason"):
+                entry.pop(stale, None)
             self._source_started[name] = time.monotonic()
             entry["started_at"] = _now_iso()
             self._write(finished=False)
@@ -163,6 +176,24 @@ def read_stage2_progress(work_dir: Path) -> dict[str, Any] | None:
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def retry_with_progress(
+    work_dir: str | Path, name: str, scrape: Callable[..., dict[str, Any]], *args: Any, **kwargs: Any
+) -> dict[str, Any]:
+    """Run one retry of *name* and record its attempt number and outcome."""
+    progress = Stage2ProgressTracker.resume(Path(work_dir), name)
+    progress.mark_active(name)
+    try:
+        result = scrape(*args, **kwargs)
+    except Exception as exc:
+        progress.mark_failed(name, str(exc))
+        raise
+    else:
+        progress.mark_result(name, result)
+        return result
+    finally:
+        progress.finish()
 
 
 def _now_iso() -> str:

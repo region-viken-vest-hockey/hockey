@@ -64,7 +64,12 @@ def classify_finding_resolution(finding: Mapping[str, Any]) -> dict[str, Any]:
                 reason = "bounded_search_zero_feasible_candidates"
                 blocking = False
                 evidence = {"search_coverage": dict(coverage)}
-    elif finding.get("accepted") or finding.get("acceptance_id"):
+    elif code == "participation_deviation" and finding.get("avoidability") == COVERAGE_PROVEN_INFEASIBLE:
+        status = PROVEN_INFEASIBLE_WITH_CURRENT_CAPACITY
+        reason = "fewer_tournaments_than_target"
+        blocking = False
+        evidence = {key: finding.get(key) for key in ("scope", "actual", "target")}
+    elif finding.get("accepted") or (finding.get("acceptance_id") and not finding.get("acceptance_stale")):
         status = ACCEPTED_AUTHORITATIVE_FACT
         reason = "accepted_canonical_decision"
         blocking = False

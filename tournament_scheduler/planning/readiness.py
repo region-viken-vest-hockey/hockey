@@ -9,6 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from tournament_scheduler.participation.shortages import (
+    club_shortages,
+    count_by_avoidability,
+    is_settled,
+    open_shortages,
+)
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
 from tournament_scheduler.planning.completion import split_completed
 
@@ -74,19 +80,27 @@ def publication_readiness(result: dict[str, Any], reference_date: str | None = N
     # blocks as `participation_shortfalls`. A pure intra-club label imbalance
     # (an aggregate-complete pool split 5+3) stays visible as informational
     # evidence but is not counted as an equivalent missing participation
-    # opportunity.
+    # opportunity. Neither does a shortage that no available tournament can cover, or
+    # one an operator accepted. An exhausted search is not proof, so it still blocks.
+    # One club, age group and period is one shortage, however many teams report it.
     participation_entries = [
         item for item in (result.get("manual_participation_placements") or []) if isinstance(item, dict)
     ]
-    unresolved_participation = [
-        item for item in participation_entries if item.get("counts_as_unresolved_shortfall", True)
-    ]
+    shortages = club_shortages(participation_entries)
+    unsettled = open_shortages(shortages)
+    settled = [shortage for shortage in shortages if is_settled(shortage)]
     intra_club_distribution = [
         item for item in participation_entries if not item.get("counts_as_unresolved_shortfall", True)
     ]
     informational_reasons: list[dict[str, Any]] = list(completed_reasons)
-    if unresolved_participation:
-        reasons.append({"code": "participation_shortfalls", "count": len(unresolved_participation)})
+    if unsettled:
+        by_avoidability = count_by_avoidability(unsettled)
+        reasons.append({"code": "participation_shortfalls", "count": len(unsettled), "by_avoidability": by_avoidability})
+    if settled:
+        by_avoidability = count_by_avoidability(settled)
+        informational_reasons.append(
+            {"code": "settled_participation_shortfalls", "count": len(settled), "by_avoidability": by_avoidability}
+        )
     if intra_club_distribution:
         informational_reasons.append(
             {"code": "intra_club_participation_distribution", "count": len(intra_club_distribution)}
@@ -107,6 +121,7 @@ def publication_readiness(result: dict[str, Any], reference_date: str | None = N
         for deviation in (result.get("participation_deviations") or [])
         if deviation.get("direction") == "over_target"
         and deviation.get("club_pool_classification") != INTRA_CLUB_DISTRIBUTION
+        and not is_settled(deviation)
     ]
     if over_target:
         reasons.append({"code": "participation_target_deviation", "count": len(over_target)})

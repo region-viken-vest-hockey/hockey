@@ -22,20 +22,22 @@ def _cmd_season_refresh_calendars(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season refresh-calendars`` — refresh calendar evidence."""
     from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import refresh_calendars
+    from .stage2_progress_view import show_stage2_progress
 
     state = PipelineState(args.work_dir)
-    result = refresh_calendars(
-        season=args.season,
-        root=args.root,
-        input_path=args.input,
-        work_dir=args.work_dir,
-        actor=args.actor,
-        note=args.note,
-        dry_run=args.dry_run,
-        club=args.club,
-        allow_missing_sources=args.allow_missing_sources,
-        allow_source_policy_change=args.accept_source_policy_change,
-    )
+    with show_stage2_progress(args.work_dir):
+        result = refresh_calendars(
+            season=args.season,
+            root=args.root,
+            input_path=args.input,
+            work_dir=args.work_dir,
+            actor=args.actor,
+            note=args.note,
+            dry_run=args.dry_run,
+            club=args.club,
+            allow_missing_sources=args.allow_missing_sources,
+            allow_source_policy_change=args.accept_source_policy_change,
+        )
     if not result.get("refused") and not args.dry_run:
         # New evidence and the plan that follows it are separate commits, so the
         # history shows what the calendar said and what it changed.

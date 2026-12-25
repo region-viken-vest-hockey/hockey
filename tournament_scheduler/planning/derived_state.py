@@ -157,6 +157,7 @@ def _reconciled_participation_shortfalls(
         # attached, so the exported page/publication readiness can distinguish
         # a genuine club-pool shortage from an intra-club label imbalance.
         for key in (
+            "avoidability",
             "club_pool_classification",
             "club_pool_significance",
             "counts_as_unresolved_shortfall",

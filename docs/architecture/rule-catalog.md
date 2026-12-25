@@ -252,6 +252,7 @@ candidate regresses a higher-priority operational obligation.
 | `hosting_balance_imbalance` (finding) | `hosting_proportional_balance` |
 | `participation_target_deviation` (finding) | `participation_target` |
 | `participation_shortfalls` (finding) | `participation_target` |
+| `settled_participation_shortfalls` (finding) | `participation_target` |
 | `participation_deviation` (finding) | `participation_target` |
 | `intra_club_participation_distribution` (finding) | `intra_club_participation_distribution` |
 | `home_representation` (finding) | `home_representation` |
@@ -889,7 +890,7 @@ candidate regresses a higher-priority operational obligation.
 **Canonical owner:** `tournament_scheduler.participation.targets`  
 **Input / fact source:** controlled workbook participation_targets_by_age_group / explicit team targets  
 **Verifier / measurement:** `tournament_scheduler.participation.targets.evaluate_participation`  
-**Codes:** verifier — · finding `participation_target_deviation`, `participation_shortfalls`, `participation_deviation` · score `participation.spread`, `participation.club_pool_unresolved_avoidable_deviation_count`, `participation.club_pool_unresolved_shortfall_count`, `participation.club_pool_unresolved_season_total_absolute_deviation`, `participation.club_pool_unresolved_max_team_season_deviation`, `participation.club_pool_unresolved_half_total_absolute_deviation`, `participation.club_pool_unresolved_max_team_half_deviation`  
+**Codes:** verifier — · finding `participation_target_deviation`, `participation_shortfalls`, `settled_participation_shortfalls`, `participation_deviation` · score `participation.spread`, `participation.club_pool_unresolved_avoidable_deviation_count`, `participation.club_pool_unresolved_shortfall_count`, `participation.club_pool_unresolved_season_total_absolute_deviation`, `participation.club_pool_unresolved_max_team_season_deviation`, `participation.club_pool_unresolved_half_total_absolute_deviation`, `participation.club_pool_unresolved_max_team_half_deviation`  
 **Providers:** mutation `tournament_scheduler.participation.deviation_repair` · search `tournament_scheduler.stage3.optimizer`  
 **Evidence / report:** `score_candidate.participation.*`, `verify_candidate.participation_deviations`, `rules_model participation_target_deviation`, `rules_model participation_shortfalls`  
 **Tests:** `tests/test_participation_targets.py`  

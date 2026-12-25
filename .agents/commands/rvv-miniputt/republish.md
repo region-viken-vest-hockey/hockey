@@ -124,6 +124,17 @@ Only when the operator explicitly authorized publication:
 scripts/rvv-miniputt operator publish --confirm-public
 ```
 
+For a presentation-only republish, bind the publication to what was reviewed. The preview reports `export_dir`, `canonical_revision`, `export_content_sha256` and `audit_id`; pass those four values back:
+
+```bash
+scripts/rvv-miniputt operator publish --dry-run
+scripts/rvv-miniputt operator publish --export-dir <export_dir> \
+  --expected-revision <canonical_revision> --expected-content-sha256 <export_content_sha256> \
+  --expected-audit-id <audit_id> --require-empty-public-delta --confirm-public
+```
+
+It refuses, and publishes nothing, when any of the four values changed, when a tournament fact or booking status differs from the last publication, when the published export is not available to compare with, or when the publication scope is not `ELIGIBLE`. Take the values from the preview that the operator reviewed; do not read them again just before publishing.
+
 The publication boundary builds the sanitized public bundle, re-verifies parity, publishes to `/latest/` and the immutable `/runs/<run_id>/`, promotes the source export lifecycle, and appends the immutable publication baseline and the retained before/after evidence. It then verifies the public output.
 
 The same publish adds the public change page for this run and links it from `/history/` ("Vis endringer"). Use that link to tell clubs what was corrected. The page is generated from the publication evidence; never write or edit one by hand. "Ingen detaljer lagret" means that no usable evidence exists in the checkout for that publication.

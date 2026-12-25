@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 
+from .operator_publish_binding import add_publish_binding_arguments
+
 
 def add_operator_gate_parsers(operator_sub: argparse._SubParsersAction) -> None:
     op_questions = operator_sub.add_parser(
@@ -143,20 +145,7 @@ def add_operator_gate_parsers(operator_sub: argparse._SubParsersAction) -> None:
         help="Acknowledge a specific flagged string as a false positive so it no longer blocks "
         "publication (issue #18); repeatable",
     )
-    op_publish.add_argument(
-        "--expected-revision",
-        default=None,
-        metavar="REVISION",
-        help="Publish only if the export was built at this canonical revision (issue #682); "
-        "requires --expected-content-sha256 and --export-dir",
-    )
-    op_publish.add_argument(
-        "--expected-content-sha256",
-        default=None,
-        metavar="SHA256",
-        help="Publish only if the artifacts in --export-dir hash to this value, as recorded "
-        "when the export was reviewed (issue #682); requires --expected-revision and --export-dir",
-    )
+    add_publish_binding_arguments(op_publish)
     op_publish.add_argument(
         "--confirm-public",
         action="store_true",

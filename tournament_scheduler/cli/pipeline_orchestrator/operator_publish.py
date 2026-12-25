@@ -65,6 +65,8 @@ def _execute_operator_publish(args: argparse.Namespace) -> "Any | None":
     if getattr(args, "expected_content_sha256", None):
         action_kwargs["expected_export_content_sha256"] = args.expected_content_sha256
         action_kwargs["expected_canonical_revision"] = args.expected_revision
+        action_kwargs["expected_audit_id"] = getattr(args, "expected_audit_id", None)
+        action_kwargs["require_empty_public_delta"] = getattr(args, "require_empty_public_delta", False)
     if getattr(args, "extra_public_files", None):
         from ...pipeline.pages_bundle import DEFAULT_ALLOWED_FILENAMES
 
@@ -139,6 +141,14 @@ def _binding_shape_refusal(args: argparse.Namespace) -> str | None:
     """
     expected_revision = getattr(args, "expected_revision", None)
     expected_content = getattr(args, "expected_content_sha256", None)
+    empty_delta = getattr(args, "require_empty_public_delta", False)
+    if empty_delta and not getattr(args, "expected_audit_id", None):
+        return "--require-empty-public-delta krever --expected-audit-id."
+    if empty_delta or getattr(args, "expected_audit_id", None):
+        if not (expected_revision and expected_content):
+            return "--expected-audit-id krever --expected-revision og --expected-content-sha256."
+        if (getattr(args, "publication_scope", None) or "season") != "season":
+            return "--expected-audit-id gjelder bare publisering av sesongen."
     if expected_revision is None and expected_content is None:
         return None
     if not (expected_revision and expected_content):

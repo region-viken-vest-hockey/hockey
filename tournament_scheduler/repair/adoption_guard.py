@@ -916,7 +916,7 @@ def _accepted_finding_ids(findings: Sequence[Mapping[str, Any]]) -> set[str]:
         if isinstance(finding, Mapping)
         and (
             finding.get("accepted")
-            or finding.get("acceptance_id")
+            or (finding.get("acceptance_id") and not finding.get("acceptance_stale"))
             or (
                 isinstance(finding.get("resolution"), Mapping)
                 and not bool(finding["resolution"].get("blocking", True))

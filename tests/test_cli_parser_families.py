@@ -239,7 +239,7 @@ def test_parser_modules_stay_transport_only():
                 if node.level == 0:
                     if (node.module or "").split(".")[0] not in stdlib:
                         violations.append(f"{module.name}: from {node.module} import ...")
-                elif node.level == 1 and node.module in (None, "common"):
+                elif node.level == 1 and (node.module is None or (PARSERS_DIR / f"{node.module}.py").is_file()):
                     continue
                 elif node.level == 3 and node.module == "season.waivers":
                     continue

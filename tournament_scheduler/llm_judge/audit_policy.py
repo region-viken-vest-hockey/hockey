@@ -38,7 +38,10 @@ def audit_policy_lines(context: dict[str, Any]) -> list[str]:
         "unrelated scanned source or from the absence of scanned sources.",
         "",
         "Soft policy (issue #327): a team's participation count coming in under its nominal "
-        "target is not automatically a defect. Check each shortfall's `category` in "
+        "target is not automatically a defect. `plan_audit_summary.participation_shortage_summary` "
+        "counts one shortage per club, age group and period: `proven_infeasible` and "
+        "`operator_accepted` are settled and never grounds for `REVIEW_REQUIRED`, while "
+        "`bounded_search_exhausted` is uncertain and must not be described as infeasible. Check each shortfall's `category` in "
         "`plan_audit_summary.unresolved_participation_shortfalls` against "
         "`plan_audit_summary.club_participation_fairness` -- a "
         "`participation_under_target_club_share_ok` shortfall means the team's club already "

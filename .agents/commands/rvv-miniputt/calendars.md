@@ -19,6 +19,11 @@ scripts/rvv-miniputt season refresh-calendars --season 2026-2027 --club Kongsber
 scripts/rvv-miniputt season refresh-calendars --season 2026-2027 --club Kongsberg
 ```
 
+While the calendars are fetched, one line for each finished, blocked or failed source
+is written to stderr, and a status line every 15 seconds when a source is slow. Another
+process can read the same facts from `stage2_progress.json` in the work directory. This
+is progress only: the refresh result decides whether a source can be trusted.
+
 A real refresh then makes the plan follow the new evidence (`season follow-calendar`)
 and prints each adjusted time and each case left for review; see
 `season/calendar-conflicts.md`. The dry run does not include that step.

@@ -152,6 +152,7 @@ def promote_export_manifest(
     pages_bundle_fingerprint: str | None,
     pages_commit: str | None,
     pages_branch: str | None,
+    audit_id: str | None = None,
 ) -> dict[str, Any]:
     """Mark an export as published, refusing fingerprint/run mismatches."""
     current = read_export_manifest(export_dir)
@@ -177,6 +178,7 @@ def promote_export_manifest(
             "pages_branch": pages_branch,
             "pages_run_id": pages_run_id,
             "pages_bundle_fingerprint": pages_bundle_fingerprint,
+            "audit_id": audit_id,
             "source_run_id": source_run_id or actual_run_id,
         }
     )

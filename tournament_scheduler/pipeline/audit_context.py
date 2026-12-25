@@ -34,6 +34,7 @@ from tournament_scheduler.planning.derived_state import (
     reconcile_plan_derived_state,
 )
 from ..planning.contract import HARD_MAX_CLUB_TEAMS_PER_TOURNAMENT
+from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability, open_shortages
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
 from tournament_scheduler.participation.withdrawals import withdrawn_team_count_for_tournament
 from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
@@ -545,6 +546,20 @@ def _collect_plan_audit_facts(
     }
 
 
+def _summarize_shortages(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count each missing club, age group and period once; the team rows are drill-down evidence."""
+
+    shortages = club_shortages(rows)
+    unsettled = open_shortages(shortages)
+    return {
+        "open_shortage_count": len(unsettled),
+        "by_avoidability": count_by_avoidability(shortages),
+        "examples": unsettled[:audit_evidence.EVIDENCE_OVERVIEW_MAX_EXAMPLES],
+        "team_row_count": len(rows),
+        "evidence_ref": "operator audit-evidence --category participation_shortfalls",
+    }
+
+
 def _summarize_club_pools(pools: list[dict[str, Any]]) -> dict[str, Any]:
     """Bounded overview of the club x age-group player-pool classifications.
 
@@ -685,7 +700,7 @@ def _summarize_plan_facts(facts: dict[str, Any]) -> dict[str, Any]:
             "hard_max_examples": facts["club_count_over_hard_max"][:audit_evidence.EVIDENCE_OVERVIEW_MAX_EXAMPLES],
             "evidence_ref": "operator audit-evidence --category same_club_participants",
         },
-        "unresolved_participation_shortfall_count": len(facts["unresolved_participation_shortfalls"]),
+        "participation_shortage_summary": _summarize_shortages(facts["unresolved_participation_shortfalls"]),
         "participation_club_pool_count": len(facts.get("participation_club_pools") or []),
         "participation_club_pool_summary": _summarize_club_pools(facts.get("participation_club_pools") or []),
         "home_representation_summary": _summarize_home_representation(

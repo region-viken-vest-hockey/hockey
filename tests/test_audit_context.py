@@ -157,7 +157,7 @@ def test_bound_final_operator_evidence_overrides_stale_stage3_manual_state(tmp_p
     context = build_audit_context(work_dir=tmp_path)
 
     assert context["publication_readiness"]["reasons"] == [{"code": "participation_shortfalls", "count": 1}]
-    assert context["plan_audit_summary"]["unresolved_participation_shortfall_count"] == 1
+    assert context["plan_audit_summary"]["participation_shortage_summary"]["team_row_count"] == 1
     evidence = build_audit_evidence(work_dir=tmp_path, category="participation_shortfalls")
     assert evidence["matched_record_count"] == 1
     assert evidence["records"][0]["detail"]["actual"] == "4"
@@ -189,7 +189,7 @@ def test_mismatched_final_operator_evidence_does_not_override_stage3_state(tmp_p
 
     context = build_audit_context(work_dir=tmp_path)
 
-    assert context["plan_audit_summary"]["unresolved_participation_shortfall_count"] == 1
+    assert context["plan_audit_summary"]["participation_shortage_summary"]["team_row_count"] == 1
     evidence = build_audit_evidence(work_dir=tmp_path, category="participation_shortfalls")
     assert evidence["records"][0]["detail"] == {"label": "stale-but-current-run"}
 
@@ -349,7 +349,7 @@ def test_context_includes_selected_plan_cross_checks(tmp_path):
     # carries only counts, and checklist item 1 references the queryable
     # categories rather than re-embedding the lists.
     assert summary["club_participation_fairness_count"] == 1
-    assert summary["unresolved_participation_shortfall_count"] == 1
+    assert summary["participation_shortage_summary"]["team_row_count"] == 1
     shortfalls = build_audit_evidence(work_dir=tmp_path, category="participation_shortfalls")
     assert shortfalls["records"][0]["finding_type"] == "participation_under_target_club_share_ok"
     fairness = build_audit_evidence(work_dir=tmp_path, category="club_participation_fairness")
