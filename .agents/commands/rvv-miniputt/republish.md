@@ -42,7 +42,7 @@ The `active_publication` block is the authoritative record: publication id, cano
 scripts/rvv-miniputt season export --season <season>
 ```
 
-This is the only regeneration step. Do **not** call `run`, `season replan`, planner `apply`, mutating `normalize-placements`, automatic rescrape, `reopen-planning` or any global regeneration. Export is schedule-preserving: if canonical state is inconsistent it fails closed and the operator must fix it through a proper canonical mutation, never by hand-editing canonical JSON.
+This is the only regeneration step. Do **not** call `run`, `season replan`, planner `apply`, mutating `normalize-placements`, automatic rescrape, `reopen-planning` or any global regeneration. Export is schedule-preserving: if canonical state is inconsistent it fails closed and the operator must fix it through a proper canonical mutation, never by hand-editing canonical JSON. For a conflict with a fixed external calendar interval, follow [`season/calendar-conflicts.md`](season/calendar-conflicts.md).
 
 When the change is presentation-only (renderer, template, CSS or JavaScript, with no intended season-state change), replace the export step above with:
 

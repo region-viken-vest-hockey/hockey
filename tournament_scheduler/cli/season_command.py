@@ -7,6 +7,7 @@ This module routes ``rvv-miniputt season`` subcommands to their owner modules.
 from __future__ import annotations
 
 from rich.console import Console
+from rich.markup import escape
 
 _console = Console()
 
@@ -397,6 +398,7 @@ def _cmd_season(args) -> int:
         return 1
 
     except SeasonStateError as exc:
-        # Unwrapped, so an exact value named by a refusal can be copied back.
-        _console.print(f"[red]✗[/red] {exc}", soft_wrap=True)
+        # Refusals can quote calendar titles, which must not be read as markup, and
+        # name exact values to copy back, which must not be wrapped.
+        _console.print(f"[red]✗[/red] {escape(str(exc))}", soft_wrap=True)
         return 1

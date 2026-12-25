@@ -54,7 +54,7 @@ from ..html import CANCELLED_TOURNAMENTS_FILENAME, SEASON_CHANGES_FILENAME
 from .stage1_config import load_effective_config
 from .state import PipelineState, StageName, StageStatus
 from ..serialization.season_plan import season_plan_from_dict
-from .stage4_export_canonical import canonical_decisions_document, export_approvals
+from .stage4_export_canonical import canonical_decisions_document, demotion_refusal_report, export_approvals
 from .stage4_helpers import build_tournament_placement_entries
 from .calendar_viewer import generate_html as _generate_calendars_html
 from .input_viewer import generate_html as _generate_input_html
@@ -237,6 +237,7 @@ def run(
     if allow_placement_normalization and isinstance(plan_dict, dict) and plan_dict.get("tournaments"):
         from tournament_scheduler.placement.normalization import normalize_unplaced_placements
 
+        original_plan = plan_dict
         plan_dict = copy.deepcopy(plan_dict)
         plan_checkpoint = {**plan_checkpoint, "plan": plan_dict}
         normalization_report = normalize_unplaced_placements(
@@ -255,15 +256,7 @@ def run(
                 status=StageStatus.FAILED,
             )
             raise ExportProjectionError(
-                {
-                    "summary": (
-                        f"Refusing canonical season export: {len(removed)} tournament(s) conflict with "
-                        "fixed external calendar intervals and would be demoted from the export. "
-                        "Resolve each conflict with an explicit canonical decision, then export again."
-                    ),
-                    "removed_tournament_ids": removed,
-                    "obligation_count": normalization_report.get("obligation_count"),
-                }
+                demotion_refusal_report(effective_config, original_plan, export_problem, normalization_report)
             )
 
     export_projection_guard: dict[str, Any] | None = None

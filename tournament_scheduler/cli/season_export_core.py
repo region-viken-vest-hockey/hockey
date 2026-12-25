@@ -152,7 +152,13 @@ def _render_canonical_season_export(
             strict=True,
             timestamped_export=args.timestamped_export,
             verification_problem=verification_problem,
-            effective_config_override=effective_config_from_verification_problem(verification_problem),
+            effective_config_override={
+                **effective_config_from_verification_problem(verification_problem),
+                # Approvals and booking status must come from the season being
+                # exported, also when --root names a copy of the season.
+                "canonical_season": args.season,
+                "canonical_season_root": str(args.root),
+            },
             use_pipeline_metadata=False,
             public_export_context=public_export_context,
             allow_placement_normalization=latest_published_export is None,

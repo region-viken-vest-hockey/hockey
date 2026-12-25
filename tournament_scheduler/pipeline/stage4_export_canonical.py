@@ -48,3 +48,27 @@ def export_approvals(effective_config: dict[str, Any], plan_dict: dict[str, Any]
     approval overlay.
     """
     return dict(canonical_decisions_document(effective_config, plan_dict).get("decisions", {}) or {})
+
+
+def demotion_refusal_report(
+    effective_config: dict[str, Any],
+    plan_dict: dict[str, Any],
+    problem: dict[str, Any] | None,
+    normalization_report: dict[str, Any],
+) -> dict[str, Any]:
+    """Report for a canonical export refused because it would demote tournaments.
+
+    *plan_dict* is the plan before normalization, so each refused tournament can
+    be named together with the calendar events it collides with.
+    """
+    from ..placement.calendar_conflicts import describe_unplaced, refusal_summary
+    from ..publication.baseline import is_published_sealed
+
+    conflicts = describe_unplaced(plan_dict, problem, normalization_report.get("unplaced") or [])
+    sealed = is_published_sealed(canonical_decisions_document(effective_config, plan_dict))
+    return {
+        "summary": refusal_summary(conflicts, sealed=sealed),
+        "removed_tournament_ids": list(normalization_report.get("removed_tournament_ids") or []),
+        "conflicts": conflicts,
+        "obligation_count": normalization_report.get("obligation_count"),
+    }
