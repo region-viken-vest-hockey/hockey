@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "2bb2131430ad84e44db2e95dcc4513afea173c804a2d915a5658cb1046fee092",
+  "canonical_state_revision": "07e53b2d968b04b83018d51b21f944a3258ec4928a1ce2a510c2bcbba7b265e3",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -787,11 +787,11 @@
       "status": "approved"
     },
     "rvv-0089": {
-      "approved_at": "2026-10-31T08:36:34.445214+00:00",
+      "approved_at": "2026-12-25T19:59:19.349496+00:00",
       "approved_by": "niclasl",
       "approved_fingerprint": "9d07318df9ae9ff39447679f9223c3ee5b2d0cda411bfcb73c5b329cf95a85e7",
       "approved_placement_fingerprint": "8a3322097e53de34a53fe90b35b8773de6f4581cc9463f1b006c4b4fe4905b91",
-      "note": "Calendar is the authority; the manual stated interval was copied from the calendar scrape, not stated by the club. Provenance only: the interval is unchanged",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -847,13 +847,14 @@
       "status": "stale_approval"
     },
     "rvv-0095": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-25T19:59:22.119250+00:00",
+      "approved_by": "niclasl",
+      "approved_fingerprint": "c7d5c139a90691f8e95f4473d5eecac18b3e555888046f0ab18283694b4b912f",
+      "approved_placement_fingerprint": "0b8ad247b772f08c3eabddbdf58c4a4c1c70e9b08d05a18932b84b053e83e0ac",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0096": {
       "approved_at": "2026-09-22T14:08:31.645214+00:00",
@@ -1094,13 +1095,14 @@
       "status": "pending_review"
     },
     "rvv-0121": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-25T19:59:26.514736+00:00",
+      "approved_by": "niclasl",
+      "approved_fingerprint": "439ecc42acc9bce7a1469d6bcc154f46e6623fd45f86ca7afdb1485b4003d862",
+      "approved_placement_fingerprint": "55491982e36ddd96aea712f42354c83e18fe21058d745dd5de4d6953b4628085",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0122": {
       "approved_at": "2026-09-30T18:10:38.588346+00:00",
@@ -1159,13 +1161,14 @@
       "status": "approved"
     },
     "rvv-0128": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-25T19:59:34.793364+00:00",
+      "approved_by": "niclasl",
+      "approved_fingerprint": "30c4d74de5f084edb4e488534260d039bd96df2095bcbd1b0008235ad7574d69",
+      "approved_placement_fingerprint": "eb6c742f5e51c8f0f115297efbc6213143f88805602e0734d1f48e59ad7219ac",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0129": {
       "approved_at": "2026-09-22T14:08:38.495766+00:00",
@@ -1406,13 +1409,14 @@
       "status": "approved"
     },
     "rvv-0155": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-25T19:59:29.307708+00:00",
+      "approved_by": "niclasl",
+      "approved_fingerprint": "4569c53a98e0c6d27b32ac8ec2599ad3081530007d38ffc8dbbf59de2758eda5",
+      "approved_placement_fingerprint": "5cb9d1dd2599816e8dd0e7f30a8cf666586b22e1360b49065133f402995718d8",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0156": {
       "approved_at": "2026-09-22T14:20:24.146740+00:00",
@@ -1427,13 +1431,14 @@
       "status": "stale_approval"
     },
     "rvv-0157": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-25T19:59:32.054013+00:00",
+      "approved_by": "niclasl",
+      "approved_fingerprint": "0e76000fb4df81352e738271635f0be9a1eff5e6e60ccdfc76f536b1f2d02b09",
+      "approved_placement_fingerprint": "3d3fe0f23e732b740e85a7f221809193b024d02d9c666ca0b983fa80da440ff4",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0158": {
       "approved_at": "2026-10-30T20:10:04.440819+00:00",
@@ -207588,5 +207593,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-20T22:32:16.307822+00:00"
+  "updated_at": "2026-12-25T19:59:34.793364+00:00"
 }

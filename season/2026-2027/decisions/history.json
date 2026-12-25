@@ -63095,6 +63095,314 @@
       "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:14.940305+00:00",
+      "details": {
+        "authority": "calendar_next_event_start",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 150,
+        "override_id": "ice-time-override:59895f236a3b8b0f",
+        "reference": "Sandefjord Penguins fast istid (opptatt utenom tildelt helgevindu) 18:00-24:00",
+        "request_id": "calendar-end:rvv-0024:2026-12-06:18:00",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0024"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:16.613629+00:00",
+      "details": {
+        "authority": "calendar_next_event_start",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 150,
+        "override_id": "ice-time-override:2fb7f0b1599d40ff",
+        "reference": "Sandefjord Penguins fast istid (opptatt utenom tildelt helgevindu) 18:00-24:00",
+        "request_id": "calendar-end:rvv-0037:2026-11-01:18:00",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0037"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:19.349496+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 120,
+        "override_id": "ice-time-override:859c1655bb014344",
+        "reference": "TURNERING JU8",
+        "request_id": "calendar-booking:60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6",
+        "supersedes": "ice-time-override:10af988007eb12a1"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0089"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:19.349496+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "TURNERING JU8",
+        "event_fingerprint": "60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6",
+        "ice_time_override_id": "ice-time-override:859c1655bb014344",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2026-11-07",
+            "duration_minutes": 120,
+            "end_time": "19:30",
+            "start_time": "17:30"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "JU8",
+            "date": "2026-11-07",
+            "duration_minutes": "150",
+            "end_time": "20:00",
+            "round_count": "3",
+            "start_time": "17:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": "9d07318df9ae9ff39447679f9223c3ee5b2d0cda411bfcb73c5b329cf95a85e7",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "9d07318df9ae9ff39447679f9223c3ee5b2d0cda411bfcb73c5b329cf95a85e7",
+      "tournament_id": "rvv-0089"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:22.119250+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U12 Serierunde",
+        "event_fingerprint": "c7e53c76f0f3f8bfd557a3bc4b0dd5bc1170bd40f6fcf7e5e6bca42cd085cdff",
+        "ice_time_override_id": "",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-09",
+            "duration_minutes": 80,
+            "end_time": "16:50",
+            "start_time": "15:30"
+          },
+          "changed": false,
+          "previous_interval": {
+            "age_group": "U12",
+            "date": "2027-01-09",
+            "duration_minutes": "80",
+            "end_time": "16:50",
+            "round_count": "3",
+            "start_time": "15:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "c7d5c139a90691f8e95f4473d5eecac18b3e555888046f0ab18283694b4b912f",
+      "tournament_id": "rvv-0095"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:23.942329+00:00",
+      "details": {
+        "authority": "calendar_next_event_start",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 150,
+        "override_id": "ice-time-override:d9cec0cb9734b5ab",
+        "reference": "Sandefjord Penguins fast istid (opptatt utenom tildelt helgevindu) 18:00-24:00",
+        "request_id": "calendar-end:rvv-0102:2027-01-10:18:00",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:26.514736+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "JU12 Serierunde",
+        "event_fingerprint": "b858aefdd5e404909cf251199862860db0883567a0abd1848528d8dd14fb478f",
+        "ice_time_override_id": "",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-30",
+            "duration_minutes": 80,
+            "end_time": "14:20",
+            "start_time": "13:00"
+          },
+          "changed": false,
+          "previous_interval": {
+            "age_group": "JU12",
+            "date": "2027-01-30",
+            "duration_minutes": "80",
+            "end_time": "14:20",
+            "round_count": "3",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "439ecc42acc9bce7a1469d6bcc154f46e6623fd45f86ca7afdb1485b4003d862",
+      "tournament_id": "rvv-0121"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:29.307708+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U12 Serierunde",
+        "event_fingerprint": "ba2ff2e40633cae91f6f3372b12e384cfab5a8c5304946770e8e5bec52e79a2f",
+        "ice_time_override_id": "",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-02-21",
+            "duration_minutes": 80,
+            "end_time": "16:50",
+            "start_time": "15:30"
+          },
+          "changed": false,
+          "previous_interval": {
+            "age_group": "U12",
+            "date": "2027-02-21",
+            "duration_minutes": "80",
+            "end_time": "16:50",
+            "round_count": "3",
+            "start_time": "15:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "4569c53a98e0c6d27b32ac8ec2599ad3081530007d38ffc8dbbf59de2758eda5",
+      "tournament_id": "rvv-0155"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:32.054013+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "JU12 Serierunde",
+        "event_fingerprint": "cb762a1d7b02fc10949f470268b432cc8142b56a714abd495d0b3db9c868f59d",
+        "ice_time_override_id": "",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-03-14",
+            "duration_minutes": 80,
+            "end_time": "18:50",
+            "start_time": "17:30"
+          },
+          "changed": false,
+          "previous_interval": {
+            "age_group": "JU12",
+            "date": "2027-03-14",
+            "duration_minutes": "80",
+            "end_time": "18:50",
+            "round_count": "3",
+            "start_time": "17:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "0e76000fb4df81352e738271635f0be9a1eff5e6e60ccdfc76f536b1f2d02b09",
+      "tournament_id": "rvv-0157"
+    },
+    {
+      "actor": "niclasl",
+      "at": "2026-12-25T19:59:34.793364+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U12 Serierunde",
+        "event_fingerprint": "6e8347566afd419e5f6950f9038639999c0b4a37c8123f4b9ef264db600b8453",
+        "ice_time_override_id": "",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-10",
+            "duration_minutes": 80,
+            "end_time": "16:50",
+            "start_time": "15:30"
+          },
+          "changed": false,
+          "previous_interval": {
+            "age_group": "U12",
+            "date": "2027-01-10",
+            "duration_minutes": "80",
+            "end_time": "16:50",
+            "round_count": "3",
+            "start_time": "15:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "30c4d74de5f084edb4e488534260d039bd96df2095bcbd1b0008235ad7574d69",
+      "tournament_id": "rvv-0128"
     }
   ]
 }
