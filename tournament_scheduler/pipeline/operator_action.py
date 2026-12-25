@@ -915,7 +915,7 @@ def _execute_publish_pages(
     try:
         from .publication_lifecycle import assert_publication_allowed, pending_change_record
         publication_guard = assert_publication_allowed(
-            export_dir, repo_dir=repo_dir, branch=branch, remote=remote, verified_base=verified_base
+            export_dir, repo_dir=repo_dir, branch=branch, remote=remote, verified_base=verified_base, run_id=run_id
         )
         pending_changes = pending_change_record(export_dir, repo_dir=repo_dir)
     except Exception as exc:  # noqa: BLE001 - fail closed on a sealed-season guard failure.
@@ -948,7 +948,8 @@ def _execute_publish_pages(
     )
     publish_result.artifacts = list(publish_result.artifacts) + list(bundle_result.artifacts)
 
-    if publish_result.status in ("ok", "warning"):
+    pages_updated = publish_result.status in ("ok", "warning")
+    if pages_updated:
         publication_state_error: Exception | None = None
         try:
             from tournament_scheduler.publication.export_lifecycle import promote_export_manifest, read_export_manifest
@@ -1004,7 +1005,8 @@ def _execute_publish_pages(
                 "Kontroller Pages-commit/run-id mot export_manifest.json før manuell inngripen",
             ]
 
-    if push and verify and publish_result.status in ("ok", "warning"):
+    # An incomplete publication is still public, so the deployed site is checked for it too.
+    if push and verify and pages_updated:
         urls = [a for a in publish_result.artifacts if isinstance(a, str) and a.startswith("http")]
         latest_url = urls[0] if urls else None
         run_url = urls[1] if len(urls) > 1 else None
@@ -1034,12 +1036,15 @@ def _execute_publish_pages(
                 verify_result.evidence
             )
             if verify_result.status != "ok":
-                publish_result.status = verify_result.status
+                if publish_result.status != "failed":
+                    publish_result.status = verify_result.status
                 publish_result.summary = f"{publish_result.summary} {verify_result.summary}"
                 publish_result.problems = list(publish_result.problems) + list(verify_result.problems)
                 publish_result.suggested_actions = list(publish_result.suggested_actions) + list(
                     verify_result.suggested_actions
                 )
+            elif publish_result.status == "failed":
+                publish_result.summary = f"{publish_result.summary} Den offentlige siden viser denne bunten."
 
     final_result = _with_collision_warning(publish_result)
     _emit_publication_trace(

@@ -213,6 +213,7 @@ def assert_publication_allowed(
     branch: str = "gh-pages",
     remote: str = "origin",
     verified_base: dict[str, Any] | None = None,
+    run_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Refuse to publish an export that cannot be defended against the sealed baseline.
 
@@ -224,7 +225,8 @@ def assert_publication_allowed(
        projection, so an old export cannot republish a superseded schedule.
 
     Every canonical export also needs a verifiable publication history with no
-    season publication missing an evidence entry on main (#907); the
+    season publication missing an evidence entry on main, except ``run_id`` itself
+    when this publication completes an interrupted one; the
     verified branch state is stored in ``verified_base`` as ``publish()`` kwargs
     (``expected_base_commit`` / ``expect_absent``). A replacement needs its predecessor
     retained behind an immutable reference.
@@ -242,7 +244,9 @@ def assert_publication_allowed(
     from .publication_history import assert_no_unrecorded_publications
 
     def _history_clear() -> None:
-        pages_commit = assert_no_unrecorded_publications(repo_dir=str(repo_dir), branch=branch, remote=remote)
+        pages_commit = assert_no_unrecorded_publications(
+            repo_dir=str(repo_dir), branch=branch, remote=remote, resumed_run_id=run_id
+        )
         if verified_base is not None:
             verified_base.update(expected_base_commit=pages_commit, expect_absent=pages_commit is None)
 

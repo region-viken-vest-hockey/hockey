@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 
+from .pages_history import commit_subject
 from .pages_publish import (
     PagesPublishError,
     _branch_exists_locally,
@@ -135,15 +136,29 @@ def find_unrecorded_publications(
 
 
 def assert_no_unrecorded_publications(
-    *, repo_dir: str = ".", branch: str = "gh-pages", remote: str = "origin"
+    *,
+    repo_dir: str = ".",
+    branch: str = "gh-pages",
+    remote: str = "origin",
+    resumed_run_id: str | None = None,
 ) -> str | None:
     """Refuse (RuntimeError) on an unrecorded or unverifiable season publication history.
 
     Returns the verified branch tip so the publisher can require that exact base
     (``expected_base_commit``), closing the gap between this check and the push.
+
+    *resumed_run_id* is the run being published now. When the only unrecorded
+    publication is that run and it is still the branch tip, this is a rerun that
+    completes an interrupted publication, not a second one: its evidence cannot be on
+    main before the rerun writes it. The publisher still refuses different bytes for
+    the same run id.
     """
 
     unrecorded, pages_sha = find_unrecorded_publications(repo_dir=repo_dir, branch=branch, remote=remote)
+    if resumed_run_id and unrecorded == [
+        {"commit": pages_sha, "subject": commit_subject("publish", resumed_run_id, "season")}
+    ]:
+        return pages_sha
     if unrecorded:
         listing = ", ".join(f"{i['commit'][:10]} ({i['subject']})" for i in unrecorded)
         raise RuntimeError(
