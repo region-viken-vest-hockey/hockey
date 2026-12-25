@@ -41,6 +41,7 @@ def _verification_problem(args: argparse.Namespace) -> dict | None:
 def _cmd_season_move(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season move`` — move one tournament to a new date/arena/host/time."""
     from ..application.canonical_season.store_facade import move_tournament
+    from .placement_exception_input import placement_exceptions_from_args
     from .season_move_dry_run import print_move_dry_run_summary
 
     if args.dry_run and not args.verbose:
@@ -59,8 +60,7 @@ def _cmd_season_move(args: argparse.Namespace) -> int:
         problem=_verification_problem(args),
         allow_cross_half=args.allow_cross_half,
         request_id=args.request_id,
-        allow_manual_placement=args.allow_manual_placement,
-        allow_host_confirmation=args.allow_host_confirmation,
+        placement_exceptions=placement_exceptions_from_args(args),
         expected_revision=args.expected_revision,
     )
     if args.json:

@@ -14,7 +14,7 @@ mutation implementation.
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.application.canonical_season_service import (
     APPROVED_STATUS,
@@ -221,8 +221,7 @@ def move_tournament(*,
     allow_cross_half: bool = False,
     run_id: str | None = None,
     request_id: str | None = None,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     expected_revision: str | None = None,
 ) -> dict[str, Any]:
     """Apply or preview a bounded placement mutation to canonical state."""
@@ -241,7 +240,7 @@ def move_tournament(*,
         allow_cross_half=allow_cross_half,
         run_id=run_id,
         request_id=request_id,
-        allow_manual_placement=allow_manual_placement, allow_host_confirmation=allow_host_confirmation,
+        placement_exceptions=placement_exceptions,
         expected_revision=expected_revision,
     )
 
@@ -544,8 +543,7 @@ def batch_maintenance(
     note: str = "",
     dry_run: bool = False,
     request_id: str | None = None,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     accept_regressions: list[Any] | None = None,
     accept_regression_reason: str | None = None,
     accept_reviewed_consequences: str | None = None,
@@ -561,8 +559,7 @@ def batch_maintenance(
         note=note,
         dry_run=dry_run,
         request_id=request_id,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        placement_exceptions=placement_exceptions,
         accept_regressions=accept_regressions,
         accept_regression_reason=accept_regression_reason,
         accept_reviewed_consequences=accept_reviewed_consequences,
@@ -1196,6 +1193,7 @@ def apply_candidate(
     allow_guest_slot_changes: bool = False,
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     operation: str = "global_regeneration",
     _scoped_authorization: Any | None = None,
     _history_event: dict[str, Any] | None = None,
@@ -1217,6 +1215,7 @@ def apply_candidate(
         allow_guest_slot_changes=allow_guest_slot_changes,
         allow_manual_placement=allow_manual_placement,
         allow_host_confirmation=allow_host_confirmation,
+        placement_exceptions=placement_exceptions,
         operation=operation,
         _scoped_authorization=_scoped_authorization,
         _history_event=_history_event,

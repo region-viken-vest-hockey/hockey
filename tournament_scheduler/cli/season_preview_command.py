@@ -9,6 +9,7 @@ from ..application.canonical_season.consequence_preview import preview_canonical
 from ..application.canonical_season_service import CanonicalSeasonService
 from ..application.canonical_season.scenario import parse_scenario
 from ..infrastructure.canonical_season_store import SeasonStateError
+from .placement_exception_input import placement_exceptions_from_args, print_required_exceptions
 from .season_batch_command import _declared_scope
 from .season_canonical_commands import _console, _emit_json, _verification_problem
 
@@ -42,8 +43,7 @@ def _preview_arguments(args: argparse.Namespace) -> dict:
             "host_club": args.host_club,
             "start_time": args.start_time,
             "allow_cross_half": args.allow_cross_half,
-            "allow_manual_placement": args.allow_manual_placement,
-            "allow_host_confirmation": args.allow_host_confirmation,
+            "placement_exceptions": placement_exceptions_from_args(args),
         }
     elif args.operation == "repair":
         if not args.option_id:
@@ -51,8 +51,7 @@ def _preview_arguments(args: argparse.Namespace) -> dict:
         scoped = {
             "option_id": args.option_id,
             "finding_id": args.finding,
-            "allow_manual_placement": args.allow_manual_placement,
-            "allow_host_confirmation": args.allow_host_confirmation,
+            "placement_exceptions": placement_exceptions_from_args(args),
             "accept_regressions": args.accept_team_regressions or (),
             "regression_reason": args.accept_regression_reason,
         }
@@ -64,8 +63,7 @@ def _preview_arguments(args: argparse.Namespace) -> dict:
         scoped = {
             "operations": scenario["operations"],
             "scope": _declared_scope(args.scope, scenario["scope"]),
-            "allow_manual_placement": args.allow_manual_placement,
-            "allow_host_confirmation": args.allow_host_confirmation,
+            "placement_exceptions": placement_exceptions_from_args(args),
             "accept_regressions": args.accept_team_regressions,
             "accept_regression_reason": args.accept_regression_reason,
             "accept_reviewed_consequences": args.accept_reviewed_consequences,
@@ -110,7 +108,8 @@ def _cmd_season_preview(args: argparse.Namespace) -> int:
             f"(revision {result['expected_revision']})"
         )
         for blocker in verdict["blockers"]:
-            _console.print(f"  - {blocker}")
+            _console.print(f"  - {blocker}", soft_wrap=True)
+        print_required_exceptions(result["details"].get("operational_acceptability"))
         if result.get("reviewed_token"):
             _console.print(f"reviewed token: {result['reviewed_token']}")
     if args.fail_on_blocked and not result["verdict"]["applicable"]:

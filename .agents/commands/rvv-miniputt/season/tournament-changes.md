@@ -28,7 +28,22 @@ scripts/rvv-miniputt season move \
 
 Do not alter participants or unrelated tournaments to make a targeted move fit unless the operator instead asked for replanning. A rejected move must leave canonical state unchanged.
 
-A move is refused by default when it would newly place the tournament inside the host's `fixed_busy`/external-calendar interval, at a host with no trustworthy calendar, or in a host-controlled (`movable_busy`) slot that needs host confirmation -- even though `verify_candidate` may report such a placement as hard-valid manual work. This is deliberately stricter than hard validity: an automatic maintenance move must not trade a usable placement for known manual work. Use `--dry-run` to read the compact verdict (every blocker, new/worsened/resolved violations, before/after placement), or add `--verbose` for the full payload including `move_preview.operational_acceptability` (`regressions`, `requires_operational_opt_in`). Only when the operator explicitly asks for that exact provisional placement, repeat the command with `--allow-manual-placement` and/or `--allow-host-confirmation`; the opt-in is recorded in `decisions.json` history. Never infer the opt-in from a technically-successful verification.
+A move is refused by default when it would newly place the tournament inside the host's `fixed_busy`/external-calendar interval, at a host with no trustworthy calendar, or in a host-controlled (`movable_busy`) slot that needs host confirmation -- even though `verify_candidate` may report such a placement as hard-valid manual work. This is deliberately stricter than hard validity: an automatic maintenance move must not trade a usable placement for known manual work. Use `--dry-run` to read the compact verdict (every blocker, new/worsened/resolved violations, before/after placement), or add `--verbose` for the full payload including `move_preview.operational_acceptability` (`regressions`, `requires_operational_opt_in`). Changing the date, start, host or arena of a tournament that already sits at such a host is a new placement and is judged again.
+
+Only an operator decision for that exact placement authorizes it. The refusal and the dry run print the exact value to pass back:
+
+```bash
+  --placement-exception 'tournament=<id>;date=...;start=...;minutes=...;host=...;arena=...;rules=<codes>;reviewed=<revision>' \
+  --placement-exception-reason "<why>" \
+  --placement-exception-source "<who or what confirmed it>"
+```
+
+- Copy it unchanged. A different placement, an unnamed rule or a changed canonical revision is refused; preview again and ask again.
+- Repeat `--placement-exception` for each tournament in a batch. `--allow-manual-placement` and `--allow-host-confirmation` authorize nothing on a canonical season.
+- The exception is stored with the canonical decisions and history. It is not a booking confirmation and does not follow the tournament to another date, time, duration, host or arena.
+- Never infer it from a technically successful verification, and never supply it for an automatic improvement.
+
+`season audit-placements --season <season> [--json]` is read-only and classifies every placed tournament: `PASS`, `AUTHORIZED_EXCEPTION`, `REVIEW_REQUIRED` or `BLOCKED`, plus recorded exceptions that no longer match. It never changes bookings, locks or publication eligibility. Take `REVIEW_REQUIRED` items to the operator; a confirmed booking stands until the operator says otherwise.
 
 Reapprove only when the new placement is actually confirmed/booked.
 

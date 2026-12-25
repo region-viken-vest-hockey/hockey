@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.baseline_overlay import approval_fingerprint
 from tournament_scheduler.season.state import (
     CHANGE_PROTECTIONS_KEY,
     PARTICIPATION_WITHDRAWALS_KEY,
+    canonical_state_revision,
     schedule_fingerprint,
 )
 from tournament_scheduler.season.change_protections import (
@@ -32,10 +33,6 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
     season_id_from_plan,
 )
-from tournament_scheduler.season.acceptability import (
-    check_operational_acceptability,
-    required_opt_in_flags,
-)
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 from tournament_scheduler.planning.contract import extract_candidate, verify_candidate
@@ -45,6 +42,7 @@ from tournament_scheduler.publication.baseline import (
 )
 from tournament_scheduler.serialization.season_plan import SEASON_PLAN_SCHEMA_VERSION
 from tournament_scheduler.booking.calendar_bookings import release_booking_authority_for_new_cancellations
+from .placement_authorization import record_placement_exceptions, require_acceptable_candidate
 from .scoped_mutation import (
     ScopedMutationAuthorization,
     permitted_history_event_for_authorization,
@@ -297,6 +295,7 @@ def apply_candidate(
     _release_change_protection_ids: list[str] | None = None,
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     operation: str = "global_regeneration",
     _expected_revision: str | None = None,
     _scoped_authorization: ScopedMutationAuthorization | None = None,
@@ -437,24 +436,20 @@ def apply_candidate(
         raise SeasonStateError(
             f"Refusing canonical apply: candidate fails hard verification: {messages}"
         )
-    operational_acceptability = check_operational_acceptability(
+    operational_acceptability = require_acceptable_candidate(
         before_plan,
         before_verification,
         normalized_candidate,
         result,
+        # Whole-season regeneration of an unsealed season is still planning.
+        scoped=_scoped_authorization is not None or is_published_sealed(decisions),
+        problem=verification_problem,
+        revision=canonical_state_revision(schedule, decisions),
+        placement_exceptions=placement_exceptions,
+        actor=actor,
         allow_manual_placement=allow_manual_placement,
         allow_host_confirmation=allow_host_confirmation,
     )
-    if not operational_acceptability["ok"]:
-        messages = "; ".join(
-            str(item.get("message")) for item in operational_acceptability["regressions"]
-        )
-        flags = ", ".join(required_opt_in_flags(operational_acceptability))
-        raise SeasonStateError(
-            "Refusing canonical apply: candidate newly introduces operational placement "
-            f"work: {messages}"
-            + (f"; pass {flags} only for an explicit provisional placement" if flags else "")
-        )
 
     if verification_problem:
         from tournament_scheduler.hosting.responsibility import (
@@ -514,6 +509,7 @@ def apply_candidate(
         append_change_protections(updated_decisions, _new_change_protections)
     if _new_participation_withdrawals:
         append_withdrawal_records(updated_decisions, _new_participation_withdrawals)
+    exception_details = record_placement_exceptions(updated_decisions, operational_acceptability)
     if _history_event:
         history_tournament_id = str(_history_event.get("tournament_id") or "")
         history_tournament = next(
@@ -529,6 +525,7 @@ def apply_candidate(
             if isinstance(_history_event.get("details"), Mapping)
             else {}
         )
+        history_details.update(exception_details)
         if _scoped_authorization is not None:
             # The replayable record must be the authorization the apply boundary
             # validated, so a caller cannot record a wider after-state than the

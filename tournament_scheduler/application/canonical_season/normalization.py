@@ -52,9 +52,8 @@ def normalize_placements(
     the full verifier and the derived projections are recomputed before
     the result is accepted.
     """
-    from tournament_scheduler.placement.normalization import (
-        normalize_unplaced_placements,
-    )
+    from tournament_scheduler.placement.calendar_conflicts import describe_unplaced
+    from tournament_scheduler.placement.normalization import normalize_unplaced_placements
     from tournament_scheduler.publication.baseline import (
         SeasonSealedError,
         is_published_sealed,
@@ -124,7 +123,8 @@ def normalize_placements(
     }
     if dry_run:
         updated_schedule["dry_run"] = True
-        updated_schedule["placement_normalization"] = report
+        conflicts = describe_unplaced(schedule["plan"], resolved_problem, report.get("unplaced") or [])
+        updated_schedule["placement_normalization"] = {**report, "conflicts": conflicts}
         return updated_schedule, decisions
 
     _append_decision_history(

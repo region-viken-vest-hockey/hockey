@@ -83,14 +83,32 @@ def _normalized_approvals(approvals: Any) -> dict[str, Mapping[str, Any]]:
     return {}
 
 
-def _interval_for(tournament: Mapping[str, Any], ice_time_for_age_group: Mapping[str, int]):
+def placement_interval(
+    tournament: Mapping[str, Any],
+    problem: Optional[Mapping[str, Any]] = None,
+    ice_time_for_age_group: Optional[Mapping[str, int]] = None,
+):
+    """The tournament's occupied interval, or ``None`` without a concrete slot.
+
+    An accepted per-tournament duration replaces the age-group default, as in
+    the hard verifier. The default would otherwise stretch a shorter accepted
+    booking into the next calendar event and report a conflict that is not real.
+    """
     from tournament_scheduler.booking.arena_conflicts import tournament_interval
+    from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
     from tournament_scheduler.serialization.season_plan import tournament_from_dict
 
     if not tournament.get("start_time"):
         return None
+    ice_time = ice_time_for_age_group
+    if ice_time is None:
+        ice_time = (problem or {}).get("ice_time_minutes") or (problem or {}).get("round_length_minutes") or {}
     try:
-        return tournament_interval(tournament_from_dict(tournament), ice_time_for_age_group)
+        return tournament_interval(
+            tournament_from_dict(tournament),
+            ice_time,
+            overrides_by_tournament=overrides_from_problem(problem),
+        )
     except (KeyError, ValueError, TypeError):
         return None
 
@@ -118,6 +136,28 @@ def _own_accepted_calendar_booking(
 
     evidence = accepted_booking_interval_evidence(problem, tournament) or {}
     return evidence.get("authority") == BOOKING_AUTHORITY_CALENDAR
+
+
+def placement_conflict_with(
+    busy_intervals: Mapping[str, Any],
+    interval: Any,
+    tournament: Mapping[str, Any],
+    problem: Optional[Mapping[str, Any]],
+) -> bool:
+    """True when *interval* overlaps a fixed event that is not its own booking."""
+    # Only an accepted calendar booking that matches the current interval
+    # exactly may exclude its own event. Every other fixed event still
+    # conflicts, and a stale association excludes nothing.
+    own_booking = _own_accepted_calendar_booking(problem, tournament)
+    return external_calendar_conflict(
+        busy_intervals,
+        interval.host_club,
+        interval.start.date(),
+        interval.start.strftime("%H:%M"),
+        int((interval.end - interval.start).total_seconds() // 60),
+        tournament_id=str(tournament.get("id") or "") if own_booking else None,
+        problem=problem if own_booking else None,
+    )
 
 
 def classify_tournament(
@@ -175,33 +215,17 @@ def classify_tournament(
     if tournament.get("manual_booking_reason"):
         return {**base, "state": PROVISIONAL, "reason": REASON_CALENDAR_UNAVAILABLE}
 
-    ice_time = ice_time_for_age_group
-    if ice_time is None:
-        ice_time = (problem or {}).get("ice_time_minutes") or (problem or {}).get("round_length_minutes") or {}
     busy = busy_intervals
     if busy is None:
         busy = _busy_intervals(problem, {})
 
-    interval = _interval_for(tournament, ice_time or {})
+    interval = placement_interval(tournament, problem, ice_time_for_age_group)
     if interval is not None and interval.host_club:
         status = _calendar_status(problem)
         # A known calendar whose concrete interval overlaps a trusted/fixed
         # external booking cannot be scheduled as-is.
         if not status or status.get(interval.host_club, "unknown") == "known":
-            duration = int((interval.end - interval.start).total_seconds() // 60)
-            # Only an accepted calendar booking that matches the current interval
-            # exactly may exclude its own event (#860). Every other fixed event
-            # still conflicts, and a stale association excludes nothing.
-            own_booking = _own_accepted_calendar_booking(problem, tournament)
-            if external_calendar_conflict(
-                busy,
-                interval.host_club,
-                interval.start.date(),
-                interval.start.strftime("%H:%M"),
-                duration,
-                tournament_id=tournament_id if own_booking else None,
-                problem=problem if own_booking else None,
-            ):
+            if placement_conflict_with(busy, interval, tournament, problem):
                 return {
                     **base,
                     "state": UNPLACED,
@@ -402,4 +426,6 @@ __all__ = [
     "classify_tournament",
     "demote_tournament_to_unplaced",
     "normalize_unplaced_placements",
+    "placement_conflict_with",
+    "placement_interval",
 ]

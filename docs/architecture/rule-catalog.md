@@ -169,7 +169,7 @@ candidate regresses a higher-priority operational obligation.
 | `operator_waiver` | soft (3) | An authorized operator may explicitly waive a classified hard planning rule for a precise scope. The planner/agent may suggest but never create or broaden a waiver; waived violations stay visible and downgrade publication readiness. | `tournament_scheduler.season.waivers` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_operator_waivers.py` |
 | `operator_accepted_participation_deviation` | soft (3) | An operator may deliberately live with a bounded participation deviation. The acceptance never changes the target or the schedule, is bound to the deviation scope/magnitude and becomes stale when the target changes or the deviation worsens. | `tournament_scheduler.participation.targets` | `tournament_scheduler.participation.targets.evidence_covers_deviation` | `tests/test_participation_targets.py`, `tests/test_season_maintenance.py` |
 | `canonical_move_preconditions` | soft (3) | A canonical move requires a known, active tournament and a valid placement inside the planning window. Crossing the planning half requires explicit operator permission. Read-only diagnostic collection cannot grant that permission. | `tournament_scheduler.application.canonical_season.move_construction` | — | `tests/test_slot_candidates.py`, `tests/test_canonical_batch_maintenance.py` |
-| `manual_placement_opt_in` | soft (3) | An automatic canonical mutation may not newly introduce a manual/unt trusted-calendar placement or host-confirmation dependency. A deliberate provisional placement requires the exact explicit opt-in and is audited. | `tournament_scheduler.season.acceptability` | `tournament_scheduler.season.acceptability` | `tests/test_operational_acceptability.py` |
+| `manual_placement_opt_in` | soft (3) | An automatic canonical mutation may not newly introduce a fixed-busy, manual/untrusted-calendar or host-confirmation placement. Only an operator exception for that exact placement, naming the overridden rules, reason and source, authorizes it; it is never inherited by another placement and is not a booking confirmation. | `tournament_scheduler.season.acceptability` | `tournament_scheduler.season.acceptability` | `tests/test_operational_acceptability.py`, `tests/test_placement_exceptions.py` |
 | `guest_slot_reservation` | soft (3) | The operator reserves guest places as intent; the selection among legal alternatives is recorded as a decision. | `tournament_scheduler.shape.guest_slots` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_guest_slots.py` |
 | `season_quality_baseline` | soft (3) | An operator may accept the current set and severity of non-hard findings as the season's regression reference. The baseline records stable finding ids and measurements (never aggregate counts alone), so later maintenance classifies fresh findings as known/improved/resolved/regressed/new. It never suppresses hard verification failures and never changes the schedule. | `tournament_scheduler.season.accepted_baseline` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_season_baseline.py` |
 | `operator_banned_date` | soft (3) | The operator may ban a global date as unusable for every tournament; the ban is durable policy, not a one-off. | `tournament_scheduler.season.banned_dates` | — | `tests/test_canonical_banned_dates.py` |
@@ -1081,14 +1081,14 @@ candidate regresses a higher-priority operational obligation.
 
 `Operator decision` · status `active` · operator-waivable: yes  
 **Priority tier:** soft (3)  
-**Meaning:** An automatic canonical mutation may not newly introduce a manual/unt trusted-calendar placement or host-confirmation dependency. A deliberate provisional placement requires the exact explicit opt-in and is audited.  
+**Meaning:** An automatic canonical mutation may not newly introduce a fixed-busy, manual/untrusted-calendar or host-confirmation placement. Only an operator exception for that exact placement, naming the overridden rules, reason and source, authorizes it; it is never inherited by another placement and is not a booking confirmation.  
 **Canonical owner:** `tournament_scheduler.season.acceptability`  
-**Input / fact source:** current canonical baseline + candidate placements  
+**Input / fact source:** current canonical baseline + candidate placements + recorded or supplied placement exceptions  
 **Verifier / measurement:** `tournament_scheduler.season.acceptability`  
 **Codes:** verifier — · finding `manual_placement` · score —  
 **Providers:** mutation — · search —  
-**Evidence / report:** `operational_acceptable / requires_operational_opt_in`, `decisions.json audit`  
-**Tests:** `tests/test_operational_acceptability.py`  
+**Evidence / report:** `operational_acceptable / required_placement_exceptions`, `season audit-placements`  
+**Tests:** `tests/test_operational_acceptability.py`, `tests/test_placement_exceptions.py`  
 **Precedence:** precedes — · depends on —
 
 ### `guest_slot_reservation`

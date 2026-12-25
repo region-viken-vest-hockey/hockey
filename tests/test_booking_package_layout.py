@@ -35,6 +35,7 @@ BOOKING_MODULES = {
     "evidence_freshness",
     "booking_status_row",
     "booking_vocabulary",
+    "placement_conflicts",
     "calendar_associations",
     "calendar_evidence",
     "calendar_date_support",

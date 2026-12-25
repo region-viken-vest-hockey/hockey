@@ -447,6 +447,7 @@ def test_arena_conflict_move_blocked_by_default_and_unblocked_by_override(tmp_pa
             *[{"club": club, "label": f"{club}1", "age_group": "U12"} for club in ("E", "F", "G", "H")],
         ],
     )
+    problem["club_calendar_status"] = {"A": "known", "E": "known"}
 
     # Moving rvv-0004 to the host-reported 13:00 start double-books Arena A
     # under the canonical 100-minute default.

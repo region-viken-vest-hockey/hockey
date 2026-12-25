@@ -132,15 +132,17 @@ def test_untrusted_missing_and_uncovered_are_distinguished_by_the_booking_owner(
     assert support["state"] == "not_covered" and "source_integrity_not_complete" in support["reasons"]
 
 
-def test_untrusted_evidence_blocks_the_slot_while_the_move_verdict_stays_applicable(tmp_path: Path):
+def test_untrusted_evidence_blocks_the_slot_and_a_retime_there_needs_its_own_decision(tmp_path: Path):
     root = _seed(tmp_path)
     _edit(root, problem_update=lambda p: p["club_calendar_status"].update(Alfa="untrusted"))
     result = _search(root)
     assert result["windows"] and not result["feasible_slots"]
-    safe_move = [c for c in result["rejected_slots"] if c["move_verdict"]["applicable"]]
-    assert safe_move
-    for candidate in safe_move:
-        assert candidate["verdict"]["blockers"] == ["calendar_evidence_untrusted"]
+    assert not [c for c in result["rejected_slots"] if c["move_verdict"]["applicable"]]
+    # The tournament already sits at the untrusted host; that does not clear another slot there.
+    only_evidence = [c for c in result["rejected_slots"] if c["move_verdict"]["blockers"] == ["consequences_acceptable"]]
+    assert only_evidence
+    for candidate in only_evidence:
+        assert candidate["verdict"]["blockers"] == ["calendar_evidence_untrusted", "consequences_acceptable"]
         assert candidate["verdict"]["status"] == "blocked" and candidate["applicable"] is False
 
 

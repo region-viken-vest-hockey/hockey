@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.baseline_overlay import approval_fingerprint, resolve_approval
 from tournament_scheduler.season.history_summary import (
@@ -20,11 +20,11 @@ from tournament_scheduler.season.change_protections import (
 from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
 )
-from tournament_scheduler.season.acceptability import required_opt_in_flags
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 
 from .move_gates import MoveDiagnostics, evaluate_move_gates
 from .move_lock import locked_move_details
+from .placement_authorization import record_placement_exceptions, refusal_messages
 from .single_operation_gate import refuse_on_verification
 from .shared import (
     _operator_identity,
@@ -54,8 +54,7 @@ def move_tournament(
     allow_cross_half: bool = False,
     run_id: str | None = None,
     request_id: str | None = None,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     expected_revision: str | None = None,
     diagnostics: MoveDiagnostics | None = None,
 ) -> dict[str, Any]:
@@ -64,8 +63,8 @@ def move_tournament(
     A direct operator move and an automatic repair are semantically
     different, so a move onto known ``fixed_busy`` ice, an untrusted host
     calendar, or a host-controlled (``movable_busy``) slot is refused by
-    default. The operator may opt in explicitly for a deliberate provisional
-    placement with ``allow_manual_placement`` / ``allow_host_confirmation``.
+    default. Only a ``placement_exceptions`` entry for exactly this tournament,
+    slot and rule authorizes it; there is no generic opt-in.
     """
 
     if not any(value is not None for value in (date, arena, host_club, start_time)):
@@ -139,8 +138,9 @@ def move_tournament(
         plan=plan,
         verification=result,
         problem=resolved_problem,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        placement_exceptions=placement_exceptions,
+        actor=actor,
+        request_id=request_id,
         diagnostics=diagnostics,
     )
     if refusal is not None:
@@ -200,14 +200,9 @@ def move_tournament(
         return updated_schedule
 
     if not operational_acceptability["ok"]:
-        messages = "; ".join(
-            str(item.get("message")) for item in operational_acceptability["regressions"]
-        )
-        flags = ", ".join(required_opt_in_flags(operational_acceptability))
         raise SeasonStateError(
             "Refusing canonical move: it newly introduces operational placement work: "
-            f"{messages}"
-            + (f"; pass {flags} only for an explicit provisional placement" if flags else "")
+            + refusal_messages(operational_acceptability)
         )
     if existing_protection_violations:
         messages = "; ".join(
@@ -231,6 +226,7 @@ def move_tournament(
         updated_decisions.get("decisions", {}), plan, now=now
     )
     append_change_protections(updated_decisions, new_protections)
+    exception_details = record_placement_exceptions(updated_decisions, operational_acceptability)
     _append_decision_history(
         updated_decisions,
         event="move",
@@ -255,9 +251,13 @@ def move_tournament(
             "operational_acceptability": operational_acceptability_summary(operational_acceptability),
             "run_id": run_id,
             "request_id": str(request_id or ""),
+            **exception_details,
         },
     )
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="move")
+    if exception_details and expected_revision is None:
+        # The exception was reviewed against this revision, so the write is bound to it.
+        expected_revision = before_canonical_revision
     committed = service._commit(updated_snapshot, expected_revision=expected_revision)
     return committed.schedule

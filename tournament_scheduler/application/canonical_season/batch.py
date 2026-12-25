@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import copy
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.state import (
     canonical_state_revision,
@@ -23,9 +23,6 @@ from tournament_scheduler.season.request_constraints import (
 from tournament_scheduler.infrastructure.canonical_season_store import (
     CanonicalRevisionConflictError,
     SeasonStateError,
-)
-from tournament_scheduler.season.acceptability import (
-    check_operational_acceptability,
 )
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 from tournament_scheduler.planning.verification import verify_canonical_candidate
@@ -47,6 +44,7 @@ from .shared import (
 )
 from .booked_fairness import impacted_booked_fairness
 from .move_construction import construct_move_candidate
+from .placement_authorization import evaluate_scoped_placement, record_placement_exceptions, refusal_messages
 from .reviewed_scenario import reviewed_scenario_token
 from .removal_policy import (
     evaluate_removal_consequences,
@@ -86,8 +84,7 @@ def batch_maintenance(
     note: str = "",
     dry_run: bool = False,
     request_id: str | None = None,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     accept_regressions: list[Any] | None = None,
     accept_regression_reason: str | None = None,
     accept_reviewed_consequences: str | None = None,
@@ -501,13 +498,17 @@ def batch_maintenance(
             candidate_plan, baseline_verification=before_verification
         )
     )
-    operational_acceptability = check_operational_acceptability(
+    operational_acceptability = evaluate_scoped_placement(
         before_plan,
         before_verification,
         candidate_plan,
         verification_result,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        problem=candidate_problem,
+        revision=before_canonical_revision,
+        supplied=placement_exceptions,
+        decisions=decisions,
+        actor=actor,
+        request_id=resolved_request_id,
     )
     lock_violations = verify_canonical_locks(baseline, candidate_plan)
     existing_protection_violations = protection_violations(candidate_plan, decisions)
@@ -684,7 +685,8 @@ def batch_maintenance(
         refusal_reasons.append("final candidate fails hard verification")
     if not operational_acceptability["ok"]:
         refusal_reasons.append(
-            "final candidate newly introduces operational placement work"
+            "final candidate newly introduces operational placement work: "
+            + refusal_messages(operational_acceptability)
         )
     if lock_violations:
         refusal_reasons.append("final candidate violates an approval/lock")
@@ -793,8 +795,7 @@ def batch_maintenance(
     }
 
     gate_inputs = {
-        "allow_manual_placement": bool(allow_manual_placement),
-        "allow_host_confirmation": bool(allow_host_confirmation),
+        "placement_exceptions": [dict(item) for item in placement_exceptions or []],
         "accept_regressions": list(accept_regressions or []),
         "accept_regression_reason": str(accept_regression_reason or ""),
         "accept_reviewed_consequences": str(accept_reviewed_consequences or ""),
@@ -845,6 +846,7 @@ def batch_maintenance(
             )
         raise SeasonStateError(f"Refusing canonical batch: {messages}")
 
+    exception_details = record_placement_exceptions(updated_decisions, operational_acceptability)
     _append_decision_history(
         updated_decisions,
         event="batch_maintenance",
@@ -873,6 +875,7 @@ def batch_maintenance(
             "operational_acceptable": bool(operational_acceptability.get("ok")),
             "accepted_regressions": regression_acceptance["accepted_regressions"],
             "reviewed_token": reviewed_token,
+            **exception_details,
         },
     )
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions)

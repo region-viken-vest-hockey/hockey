@@ -13,7 +13,7 @@ and it verifies after the dry-run that the canonical revision is unchanged.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.state import canonical_state_revision
@@ -29,6 +29,7 @@ from .consequence_contract import (
     stale_preview,
 )
 from .booked_fairness import attach_move_booked_fairness
+from .placement_authorization import reproduction_opt_ins
 from .repair_consequences import repair_team_consequences
 
 SUPPORTED_OPERATIONS = ("replace", "swap", "move", "remove", "batch", "repair")
@@ -157,8 +158,7 @@ def _repair(
     expected_revision: str,
     finding_id: str | None = None,
     dimensions: tuple[str, ...] | None = None,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     accept_regressions: Any = (),
     regression_reason: str | None = None,
     **_context: Any,
@@ -184,8 +184,7 @@ def _repair(
             root=str(service.store.root),
             dry_run=dry_run,
             finding_id=finding_id,
-            allow_manual_placement=allow_manual_placement,
-            allow_host_confirmation=allow_host_confirmation,
+            placement_exceptions=placement_exceptions,
             accept_regressions=accept_regressions,
             regression_reason=regression_reason,
             **options,
@@ -204,8 +203,7 @@ def _repair(
             option_id,
             finding_id=finding_id,
             dimensions=recovered or tuple(dimensions or DEFAULT_DIMENSIONS),
-            allow_manual_placement=allow_manual_placement,
-            allow_host_confirmation=allow_host_confirmation,
+            **reproduction_opt_ins(result.get("operational_acceptability") or {"added_by_category": {}}),
             decisions=decisions,
         )
     except (SeasonMaintenanceError, SeasonStateError, KeyError, ValueError):

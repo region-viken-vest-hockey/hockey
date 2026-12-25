@@ -38,7 +38,7 @@ know which internal module implements a command.
 from __future__ import annotations
 
 import os
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.application.ports.store import CanonicalStorePort
 from tournament_scheduler.infrastructure.canonical_season_store import (
@@ -398,11 +398,10 @@ class CanonicalSeasonService:
         allow_cross_half: bool = False,
         run_id: str | None = None,
         request_id: str | None = None,
-        allow_manual_placement: bool = False,
-        allow_host_confirmation: bool = False,
+        placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
         expected_revision: str | None = None,
     ) -> dict[str, Any]:
-        return _placements.move_tournament(self, season=season, tournament_id=tournament_id, date=date, arena=arena, host_club=host_club, start_time=start_time, problem=problem, actor=actor, note=note, dry_run=dry_run, allow_cross_half=allow_cross_half, run_id=run_id, request_id=request_id, allow_manual_placement=allow_manual_placement, allow_host_confirmation=allow_host_confirmation, expected_revision=expected_revision)
+        return _placements.move_tournament(self, season=season, tournament_id=tournament_id, date=date, arena=arena, host_club=host_club, start_time=start_time, problem=problem, actor=actor, note=note, dry_run=dry_run, allow_cross_half=allow_cross_half, run_id=run_id, request_id=request_id, placement_exceptions=placement_exceptions, expected_revision=expected_revision)
 
     def swap_participants(
         self,
@@ -550,13 +549,12 @@ class CanonicalSeasonService:
         note: str = "",
         dry_run: bool = False,
         request_id: str | None = None,
-        allow_manual_placement: bool = False,
-        allow_host_confirmation: bool = False,
+        placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
         accept_regressions: list[Any] | None = None,
         accept_regression_reason: str | None = None,
         accept_reviewed_consequences: str | None = None,
     ) -> dict[str, Any]:
-        return _batch.batch_maintenance(self, season=season, operations=operations, scope=scope, problem=problem, actor=actor, note=note, dry_run=dry_run, request_id=request_id, allow_manual_placement=allow_manual_placement, allow_host_confirmation=allow_host_confirmation, accept_regressions=accept_regressions, accept_regression_reason=accept_regression_reason, accept_reviewed_consequences=accept_reviewed_consequences)
+        return _batch.batch_maintenance(self, season=season, operations=operations, scope=scope, problem=problem, actor=actor, note=note, dry_run=dry_run, request_id=request_id, placement_exceptions=placement_exceptions, accept_regressions=accept_regressions, accept_regression_reason=accept_regression_reason, accept_reviewed_consequences=accept_reviewed_consequences)
 
     def rename_teams(
         self,
@@ -591,10 +589,11 @@ class CanonicalSeasonService:
         _release_change_protection_ids: list[str] | None = None,
         allow_manual_placement: bool = False,
         allow_host_confirmation: bool = False,
+        placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
         operation: str = "global_regeneration",
         _scoped_authorization: Any | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-        return _candidates.apply_candidate(self, season=season, candidate=candidate, problem=problem, actor=actor, change_weights=change_weights, allow_guest_slot_changes=allow_guest_slot_changes, _history_event=_history_event, _new_change_protections=_new_change_protections, _new_participation_withdrawals=_new_participation_withdrawals, _release_participation_withdrawal_ids=_release_participation_withdrawal_ids, _release_change_protection_ids=_release_change_protection_ids, allow_manual_placement=allow_manual_placement, allow_host_confirmation=allow_host_confirmation, operation=operation, _scoped_authorization=_scoped_authorization)
+        return _candidates.apply_candidate(self, season=season, candidate=candidate, problem=problem, actor=actor, change_weights=change_weights, allow_guest_slot_changes=allow_guest_slot_changes, _history_event=_history_event, _new_change_protections=_new_change_protections, _new_participation_withdrawals=_new_participation_withdrawals, _release_participation_withdrawal_ids=_release_participation_withdrawal_ids, _release_change_protection_ids=_release_change_protection_ids, allow_manual_placement=allow_manual_placement, allow_host_confirmation=allow_host_confirmation, placement_exceptions=placement_exceptions, operation=operation, _scoped_authorization=_scoped_authorization)
 
     def season_lifecycle_report(self, season: str) -> dict[str, Any]:
         return _lifecycle_status.season_lifecycle_report(self, season=season)

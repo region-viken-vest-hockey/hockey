@@ -9,6 +9,7 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 PLACEMENT_DIR = PACKAGE_ROOT / "placement"
 
 PLACEMENT_MODULES = {
+    "calendar_conflicts",
     "findings",
     "infeasibility",
     "normalization",

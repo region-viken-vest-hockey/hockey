@@ -11,6 +11,7 @@ from ..application.canonical_season.batch import batch_maintenance
 from ..application.canonical_season.scenario import parse_scenario
 from ..application.canonical_season_service import CanonicalSeasonService
 from ..infrastructure.canonical_season_store import SeasonStateError
+from .placement_exception_input import placement_exceptions_from_args, print_required_exceptions
 from .verification_problem import _canonical_verification_problem
 
 _console = Console()
@@ -52,8 +53,7 @@ def _cmd_season_batch(args: argparse.Namespace) -> int:
         note=args.note,
         dry_run=args.dry_run,
         request_id=args.request_id,
-        allow_manual_placement=args.allow_manual_placement,
-        allow_host_confirmation=args.allow_host_confirmation,
+        placement_exceptions=placement_exceptions_from_args(args),
         accept_regressions=args.accept_team_regressions,
         accept_regression_reason=args.accept_regression_reason,
         accept_reviewed_consequences=args.accept_reviewed_consequences,
@@ -71,6 +71,8 @@ def _cmd_season_batch(args: argparse.Namespace) -> int:
                 _console.print(f"[yellow]⚠[/yellow] Batch dry-run blocked for season {args.season} (consequence NOT acceptable)")
         else:
             _console.print(f"[green]✓[/green] Batch applied successfully for season {args.season}")
+
+        print_required_exceptions(result.get("operational_acceptability"))
 
     if args.dry_run and args.fail_on_blocked and not result.get("consequence_acceptable"):
         return 3

@@ -7,20 +7,19 @@ mutability guarantees.
 
 from __future__ import annotations
 
+from tournament_scheduler.application.canonical_season.placement_authorization import (
+    evaluate_scoped_placement,
+    reproduction_opt_ins,
+)
 from tournament_scheduler.application.canonical_season.scoped_mutation import authorization_history_details
 from tournament_scheduler.application.canonical_season.scoped_mutation import authorize_bounded_repair
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
 from tournament_scheduler.season.baseline_overlay import change_cost
-from tournament_scheduler.season.finding_resolution import annotate_resolutions
-from tournament_scheduler.season.finding_resolution import resolution_summary
-from tournament_scheduler.season.findings import _findings_for_option
-from tournament_scheduler.season.findings import _infer_finding_id
-from tournament_scheduler.season.findings import _require_finding
 from tournament_scheduler.season.findings import construct_findings
+from tournament_scheduler.season.findings_report import findings_report
 from tournament_scheduler.repair.host_team_missing import candidate_fingerprint
 from tournament_scheduler.season.impact_analysis import _changed_team_ids
 from tournament_scheduler.season.impact_analysis import _changed_tournament_ids
-from tournament_scheduler.season.impact_analysis import _plan_fingerprint
 from tournament_scheduler.season.impact_analysis import _priority_improvement_tier
 from tournament_scheduler.repair.local_options import apply_local_repair_option
 from tournament_scheduler.season.maintenance_context import load_maintenance_context
@@ -47,12 +46,9 @@ from tournament_scheduler.repair.adoption_guard import RepairPassLedger
 from tournament_scheduler.repair.adoption_guard import adoption_history_summary
 from tournament_scheduler.repair.adoption_guard import evaluate_adoption
 from tournament_scheduler.repair.dispatch import DEFAULT_DIMENSIONS
-from tournament_scheduler.repair.dispatch import SEASON_MAINTENANCE_SCHEMA_VERSION
-from tournament_scheduler.repair.dispatch import _options_for_finding
+from tournament_scheduler.repair.option_lookup import locate_option
 from tournament_scheduler.season.request_constraints import active_request_constraints
 from tournament_scheduler.season.request_constraints import compare_constraint_violations
-from tournament_scheduler.season.request_constraints import request_constraint_report
-from tournament_scheduler.rules.catalog import annotate_findings
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
 from tournament_scheduler.application.canonical_season.store_facade import apply_candidate
 from tournament_scheduler.application.canonical_season.store_facade import canonical_state_revision
@@ -68,63 +64,7 @@ from typing import Optional
 def list_findings(season: str, *, root: str = DEFAULT_SEASON_ROOT) -> Dict[str, Any]:
     """Return stable, revision-bound actionable findings over canonical state."""
     schedule, decisions, plan, problem = load_maintenance_context(season, root=root)
-    verification = verify_candidate(plan, problem)
-    revision = canonical_state_revision(schedule, decisions)
-    # ADR 0005: a source-confirmed accepted booking below the governing planning
-    # floor is a durable follow-up finding at the audit boundary, not a
-    # new-placement hard violation. Use the same revision-bound classification
-    # the export/preflight path applies so findings/audit and export agree.
-    from tournament_scheduler.planning.verification import _reclassify_accepted_booking_floor
-
-    accepted_floor_findings, remaining_violations = _reclassify_accepted_booking_floor(
-        problem, plan, list(verification.get("violations") or [])
-    )
-    verification = dict(verification)
-    verification["violations"] = remaining_violations
-    verification["ok"] = not remaining_violations
-    verification["booking_feasibility_warnings"] = accepted_floor_findings
-    findings = construct_findings(plan, problem, verification, decisions=decisions)
-    from tournament_scheduler.booking.calendar_bookings import association_findings
-
-    findings.extend(association_findings(problem=problem, plan=plan, decisions=decisions))
-    annotate_findings(findings)
-    annotate_resolutions(findings)
-    baseline = decisions.get("season_baseline") or None
-    from tournament_scheduler.season.accepted_baseline import compare_findings_to_baseline
-
-    baseline_comparison = compare_findings_to_baseline(baseline, findings)
-    # Hard verification is never baselineable: a hard failure must never let a
-    # comparison claim the season is safe to advance/accept, regardless of how
-    # the non-hard findings compare.
-    baseline_comparison["hard_verification_ok"] = bool(verification.get("ok"))
-    if not verification.get("ok"):
-        baseline_comparison["ok_to_advance"] = False
-    counts: Dict[str, int] = {}
-    counts_by_rule_id: Dict[str, int] = {}
-    for finding in findings:
-        counts[finding["code"]] = counts.get(finding["code"], 0) + 1
-        rule_id = finding.get("rule_id")
-        if rule_id:
-            counts_by_rule_id[str(rule_id)] = counts_by_rule_id.get(str(rule_id), 0) + 1
-    return {
-        "schema_version": SEASON_MAINTENANCE_SCHEMA_VERSION,
-        "season": season,
-        "revision": revision,
-        "candidate_fingerprint": _plan_fingerprint(plan),
-        "verification_ok": bool(verification.get("ok")),
-        "finding_count": len(findings),
-        "counts_by_code": counts,
-        "counts_by_rule_id": counts_by_rule_id,
-        "findings": findings,
-        "resolution_summary": resolution_summary(findings),
-        "baseline_comparison": baseline_comparison,
-        "baseline": {
-            "active": bool(baseline),
-            "created_at": baseline.get("created_at") if isinstance(baseline, Mapping) else None,
-            "note": baseline.get("note") if isinstance(baseline, Mapping) else None,
-        },
-        "request_constraints": _request_constraint_context(plan, decisions),
-    }
+    return findings_report(season, schedule, decisions, plan, problem)
 
 
 def apply_repair(
@@ -138,8 +78,7 @@ def apply_repair(
     finding_id: Optional[str] = None,
     age_group: str | None = None,
     dimensions: Iterable[str] = DEFAULT_DIMENSIONS,
-    allow_manual_placement: bool = False,
-    allow_host_confirmation: bool = False,
+    placement_exceptions: Iterable[Mapping[str, Any]] | None = None,
     accept_regressions: Any = (),
     regression_reason: Optional[str] = None,
 ) -> Dict[str, Any]:
@@ -151,7 +90,8 @@ def apply_repair(
     provider self-report is never trusted for operational acceptability: the
     apply boundary independently re-checks that the candidate does not newly
     introduce fixed-busy/manual placement work or host-confirmation
-    dependencies unless the operator explicitly opted in.
+    dependencies unless the operator named that exact placement exception.
+    Exceptions recorded earlier are never applied to a repair candidate.
     """
     resolved_dimensions = tuple(sorted({str(dimension) for dimension in dimensions}))
     # A bounded search result is reproduced from the dimensions that produced
@@ -170,21 +110,9 @@ def apply_repair(
             season, revision, "stale_canonical_revision", expected_revision=expected_revision
         )
     findings = construct_findings(plan, problem, verify_candidate(plan, problem), decisions=decisions)
-    if finding_id:
-        candidates = [_require_finding(findings, finding_id, age_group=age_group)]
-    else:
-        inferred = _infer_finding_id(option_id, findings)
-        candidates = [inferred] if inferred is not None else _findings_for_option(findings, option_id)
-    match = None
-    resolved_finding = None
-    for finding in candidates:
-        options, _rejected, _families = _options_for_finding(
-            plan, problem, finding, allow_search=True, dimensions=resolved_dimensions
-        )
-        found = next((entry for entry in options if entry["option_id"] == option_id), None)
-        if found is not None:
-            match, resolved_finding = found, finding
-            break
+    match, resolved_finding = locate_option(
+        plan, problem, findings, option_id, finding_id=finding_id, age_group=age_group, dimensions=resolved_dimensions
+    )
     if match is None or resolved_finding is None:
         return _rejected_delta(season, revision, "unknown_or_stale_option", option_id=option_id)
 
@@ -220,13 +148,15 @@ def apply_repair(
             verification=verification,
             delta=_metric_delta(plan, before_verification, decisions=decisions),
         )
-    acceptability = check_operational_acceptability(
+    acceptability = evaluate_scoped_placement(
         plan,
         before_verification,
         result_candidate,
         verification,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        problem=problem,
+        revision=revision,
+        supplied=placement_exceptions,
+        actor=actor,
     )
     if not acceptability["ok"]:
         return _rejected_delta(
@@ -236,7 +166,7 @@ def apply_repair(
             option_id=option_id,
             verification=verification,
             operational_acceptability=acceptability,
-            required_opt_in_flags=required_opt_in_flags(acceptability),
+            required_placement_exceptions=acceptability.get("required_placement_exceptions", []),
         )
     preview = _metric_delta(
         plan, before_verification, candidate=result_candidate, after_verification=verification,
@@ -306,8 +236,7 @@ def apply_repair(
         option_id=option_id,
         finding_id=finding_id,
         dimensions=resolved_dimensions,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        **reproduction_opt_ins(acceptability),
     )
     if dry_run:
         return {
@@ -331,8 +260,7 @@ def apply_repair(
         root=root,
         problem=problem,
         actor=actor,
-        allow_manual_placement=allow_manual_placement,
-        allow_host_confirmation=allow_host_confirmation,
+        placement_exceptions=list(placement_exceptions or ()),
         operation="targeted_repair",
         _scoped_authorization=scoped_authorization,
         _history_event={
@@ -418,21 +346,9 @@ def apply_repair_to_plan(
     """
     resolved_dimensions = tuple(sorted({str(d) for d in dimensions}))
     findings = construct_findings(plan, problem, verify_candidate(dict(plan), dict(problem)), decisions=decisions)
-    if finding_id:
-        candidates = [_require_finding(findings, finding_id, age_group=age_group)]
-    else:
-        inferred = _infer_finding_id(option_id, findings)
-        candidates = [inferred] if inferred is not None else _findings_for_option(findings, option_id)
-    match = None
-    resolved_finding = None
-    for finding in candidates:
-        options, _rejected, _families = _options_for_finding(
-            plan, problem, finding, allow_search=True, dimensions=resolved_dimensions
-        )
-        found = next((entry for entry in options if entry["option_id"] == option_id), None)
-        if found is not None:
-            match, resolved_finding = found, finding
-            break
+    match, resolved_finding = locate_option(
+        plan, problem, findings, option_id, finding_id=finding_id, age_group=age_group, dimensions=resolved_dimensions
+    )
     if match is None or resolved_finding is None:
         return {"ok": False, "reason": "unknown_or_stale_option", "option_id": option_id}
 
@@ -494,24 +410,6 @@ def apply_repair_to_plan(
         "verification": verification,
         "operational_acceptability": acceptability,
         "delta": delta,
-    }
-
-
-def _request_constraint_context(
-    plan: Mapping[str, Any],
-    decisions: Mapping[str, Any],
-) -> Dict[str, Any]:
-    """Return the active request constraints plus their derived current status."""
-
-    constraints = request_constraint_report(plan, decisions)
-    return {
-        "active_count": sum(1 for item in constraints if item.get("status") == "active"),
-        "unsatisfied_count": sum(
-            1
-            for item in constraints
-            if item.get("status") == "active" and not item.get("satisfied")
-        ),
-        "constraints": constraints,
     }
 
 
@@ -664,6 +562,7 @@ def _annotate_pareto(
     active_constraints: Iterable[Mapping[str, Any]] = (),
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
+    canonical_revision: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Measure every option on the same objective vector and mark the front.
 
@@ -679,6 +578,10 @@ def _annotate_pareto(
     Pareto scoring alone is not protection here: an option that fixes one defect
     while introducing a manual placement can stay non-dominated, so this is a
     hard filter rather than a weight.
+
+    With ``canonical_revision`` the options belong to a canonical season: every
+    no-go placement stays off the front and is reported with the exact scoped
+    exceptions an operator would have to decide. Recorded ones are not applied.
     """
     constraints = list(active_constraints)
     measured: List[Tuple[int, Dict[str, float]]] = []
@@ -711,14 +614,20 @@ def _annotate_pareto(
         verification = applied.get("verification") or verify_candidate(
             dict(candidate), dict(problem)
         )
-        acceptability = check_operational_acceptability(
-            plan,
-            before_verification,
-            candidate,
-            verification,
-            allow_manual_placement=allow_manual_placement,
-            allow_host_confirmation=allow_host_confirmation,
-        )
+        if canonical_revision is None:
+            acceptability = check_operational_acceptability(
+                plan,
+                before_verification,
+                candidate,
+                verification,
+                allow_manual_placement=allow_manual_placement,
+                allow_host_confirmation=allow_host_confirmation,
+            )
+        else:
+            acceptability = evaluate_scoped_placement(
+                plan, before_verification, candidate, verification, problem=problem, revision=canonical_revision
+            )
+            option["required_placement_exceptions"] = acceptability.get("required_placement_exceptions", [])
         option["operational_acceptable"] = acceptability["ok"]
         option["operational_regressions"] = acceptability["regressions"]
         option["operational_work_added"] = acceptability["added_by_category"]

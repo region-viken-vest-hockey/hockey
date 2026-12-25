@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .common import add_operational_opt_in_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
+from .common import add_placement_exception_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
 
 
 def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
@@ -20,7 +20,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_move.add_argument("--note", default="", help="Move note/reason for decisions history")
     season_move.add_argument("--request-id", default=None, help="Stable source/request id recorded on automatic change protections")
     season_move.add_argument("--dry-run", action="store_true", help="Validate and preview the move without writing canonical state")
-    add_operational_opt_in_flags(season_move)
+    add_placement_exception_flags(season_move)
     season_move.add_argument(
         "--allow-cross-half",
         action="store_true",
@@ -253,7 +253,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Validate and report every gate without writing canonical state",
     )
-    add_operational_opt_in_flags(season_batch)
+    add_placement_exception_flags(season_batch)
     add_regression_acceptance_flags(season_batch)
     add_reviewed_consequence_flag(season_batch)
     season_batch.add_argument("--work-dir", default=".pipeline", help="Pipeline work directory for verification context")

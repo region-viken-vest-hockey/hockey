@@ -63,10 +63,32 @@
           "category": "fixed_busy_placement",
           "kind": "new_operational_work",
           "message": "candidate places T1 inside a host's fixed_busy external-calendar interval",
-          "requires": "allow_manual_placement",
+          "requires": "placement_exception",
           "tournament_ids": [
             "T1"
           ]
+        }
+      ],
+      "required_placement_exceptions": [
+        {
+          "evidence": {
+            "fixed_busy_placement": [
+              "07:00-14:00"
+            ]
+          },
+          "exception": "tournament=T1;date=2026-10-17;start=10:00;minutes=120;host=Nordby;arena=Nordby Arena;rules=fixed_busy_placement;reviewed=d355a15711d22ef142f831a22991195a2da5579e58b10ad358de1ab68fe0fd38",
+          "placement": {
+            "arena": "Nordby Arena",
+            "date": "2026-10-17",
+            "end_time": "12:00",
+            "host_club": "Nordby",
+            "minutes": 120,
+            "start_time": "10:00"
+          },
+          "rules": [
+            "fixed_busy_placement"
+          ],
+          "tournament_id": "T1"
         }
       ],
       "schema_version": 1
