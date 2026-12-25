@@ -386,6 +386,9 @@ def _cmd_season_confirm_calendar_booking(args: argparse.Namespace) -> int:
         _emit_json(result)
     else:
         _console.print(f"[green]✓[/green] {_dry_run_label(args)} calendar booking confirmation for {args.tournament_id}")
+        lock = result["participants_lock"]
+        if lock["previously_locked"] and not lock["locked"]:
+            _console.print(f"[yellow]⚠[/yellow] Participants lock not carried over ({lock['reason']}). Review the roster, then lock it again with season approve --participants-lock")
     return 0
 
 

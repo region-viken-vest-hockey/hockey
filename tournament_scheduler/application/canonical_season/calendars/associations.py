@@ -20,10 +20,6 @@ from tournament_scheduler.booking.calendar_bookings import (
 )
 from tournament_scheduler.season.exception_policy import reclassify_accepted_source_interval
 from tournament_scheduler.booking.calendar_availability import CalendarAvailability, interval_availability
-from tournament_scheduler.season.baseline_overlay import (
-    approval_fingerprint,
-    approval_placement_fingerprint,
-)
 from tournament_scheduler.season.ice_time_overrides import (
     project_overrides_into_problem, override_for_tournament, relabels_to_calendar_authority,
     validate_and_normalize as validate_ice_time_override,
@@ -38,10 +34,10 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 from tournament_scheduler.planning.contract import verify_candidate
 
 from .association_retention import retain_repeat_association
+from .booking_approval import confirmed_booking_approval, resolve_participants_lock
 from .manual_supersession import record_calendar_association, supersession_attested
 from ..ice_time import _minimum_override_minutes, _record_override_decision
 from ..shared import (
-    APPROVED_STATUS,
     _operator_identity,
     _now_iso,
     _append_decision_history,
@@ -416,26 +412,16 @@ def confirm_calendar_booking(
         now=checked_at,
     )
     approved_at = checked_at
-    tournament_fingerprint = approval_fingerprint(tournament)
-    placement_fingerprint = approval_placement_fingerprint(tournament)
     previous = dict(decisions["decisions"].get(tournament_id, {}))
-    record = dict(previous)
-    record.update(
-        {
-            "status": APPROVED_STATUS,
-            "placement_locked": True,
-            "participants_locked": False,
-            "approved_fingerprint": tournament_fingerprint,
-            "approved_placement_fingerprint": placement_fingerprint,
-            "approved_at": approved_at,
-            "approved_by": resolved_actor,
-            "note": note,
-        }
+    participants_lock = resolve_participants_lock(decisions, original_tournament)
+    record = confirmed_booking_approval(
+        previous,
+        tournament,
+        participants_locked=participants_lock["locked"],
+        actor=resolved_actor,
+        approved_at=approved_at,
+        note=note,
     )
-    record.pop("stale_at", None)
-    record.pop("stale_reason", None)
-    record.pop("unapproved_at", None)
-    record.pop("unapproved_by", None)
     updated["decisions"] = dict(updated.get("decisions", {}))
     updated["decisions"][tournament_id] = record
     updated["updated_at"] = approved_at
@@ -445,7 +431,7 @@ def confirm_calendar_booking(
         tournament_id=tournament_id,
         actor=resolved_actor,
         now=approved_at,
-        tournament_fingerprint=tournament_fingerprint,
+        tournament_fingerprint=record["approved_fingerprint"],
         previous_fingerprint=previous.get("approved_fingerprint"),
         note=note,
         details={
@@ -454,6 +440,7 @@ def confirm_calendar_booking(
             "interval_alignment": interval_alignment,
             "ice_time_override_id": (override_record or {}).get("id") or "",
             "booking_feasibility_warnings": booking_feasibility_warnings,
+            "participants_lock": participants_lock,
         },
     )
     result_preview = {
@@ -463,6 +450,7 @@ def confirm_calendar_booking(
         "approved": record,
         "interval_alignment": interval_alignment,
         "ice_time_override": override_record,
+        "participants_lock": participants_lock,
         "booking_feasibility_warnings": booking_feasibility_warnings,
     }
     if dry_run:
@@ -477,6 +465,7 @@ def confirm_calendar_booking(
         "approved": committed.decisions.get("decisions", {}).get(tournament_id),
         "interval_alignment": interval_alignment,
         "ice_time_override": override_record,
+        "participants_lock": participants_lock,
         "booking_feasibility_warnings": booking_feasibility_warnings,
         "canonical_state_revision": canonical_state_revision(committed.schedule, committed.decisions),
     }
