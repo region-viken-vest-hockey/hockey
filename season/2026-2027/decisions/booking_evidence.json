@@ -3072,7 +3072,9 @@
       "note": "Jutul Baerum ishall calendar match; recording booking confirmation at the actual booked interval (supersedes hall-review start-time protection)",
       "source_revision": "e35c083f10173dbb38b7f1f539fbba03f8db421322ba63c1f517e34a08b11c84",
       "start": "17:30",
-      "status": "active",
+      "status": "superseded",
+      "superseded_at": "2026-12-25T19:59:19.349496+00:00",
+      "superseded_by": "calendar_booking:60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6:rvv-0089",
       "title": "TURNERING JU8",
       "tournament_facts": {
         "age_group": "JU8",
@@ -5028,6 +5030,192 @@
         "end_time": "13:50",
         "round_count": "3",
         "start_time": "12:00"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Jutul",
+      "created_at": "2026-12-25T19:59:19.546710+00:00",
+      "created_by": "niclasl",
+      "date": "2026-11-07",
+      "end": "19:30",
+      "event_fingerprint": "60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6",
+      "id": "calendar_booking:60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6:rvv-0089",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "9cee290f7ec2f3c1082cdc99d22d636ae84653806f82a5065115552b4a783965",
+      "start": "17:30",
+      "status": "active",
+      "title": "TURNERING JU8",
+      "tournament_facts": {
+        "age_group": "JU8",
+        "arena": "Baerum ishall",
+        "date": "2026-11-07",
+        "host_club": "Jutul",
+        "start_time": "17:30"
+      },
+      "tournament_id": "rvv-0089",
+      "tournament_interval": {
+        "age_group": "JU8",
+        "date": "2026-11-07",
+        "duration_minutes": "120",
+        "end_time": "19:30",
+        "round_count": "3",
+        "start_time": "17:30"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-25T19:59:22.301323+00:00",
+      "created_by": "niclasl",
+      "date": "2027-01-09",
+      "end": "16:50",
+      "event_fingerprint": "c7e53c76f0f3f8bfd557a3bc4b0dd5bc1170bd40f6fcf7e5e6bca42cd085cdff",
+      "id": "calendar_booking:c7e53c76f0f3f8bfd557a3bc4b0dd5bc1170bd40f6fcf7e5e6bca42cd085cdff:rvv-0095",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "54362f9d739613468a3d0ea777c5b2c5009c19743c543d9bed377581d448bb3b",
+      "start": "15:30",
+      "status": "active",
+      "title": "U12 Serierunde",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-01-09",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0095",
+      "tournament_interval": {
+        "age_group": "U12",
+        "date": "2027-01-09",
+        "duration_minutes": "80",
+        "end_time": "16:50",
+        "round_count": "3",
+        "start_time": "15:30"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-25T19:59:26.699794+00:00",
+      "created_by": "niclasl",
+      "date": "2027-01-30",
+      "end": "14:20",
+      "event_fingerprint": "b858aefdd5e404909cf251199862860db0883567a0abd1848528d8dd14fb478f",
+      "id": "calendar_booking:b858aefdd5e404909cf251199862860db0883567a0abd1848528d8dd14fb478f:rvv-0121",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "6b378b81281943ec9e5ddb4833c1011a39c52f63c368a71795cc9f9ca4ec94c3",
+      "start": "13:00",
+      "status": "active",
+      "title": "JU12 Serierunde",
+      "tournament_facts": {
+        "age_group": "JU12",
+        "arena": "Askerhallen",
+        "date": "2027-01-30",
+        "host_club": "Frisk Asker",
+        "start_time": "13:00"
+      },
+      "tournament_id": "rvv-0121",
+      "tournament_interval": {
+        "age_group": "JU12",
+        "date": "2027-01-30",
+        "duration_minutes": "80",
+        "end_time": "14:20",
+        "round_count": "3",
+        "start_time": "13:00"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-25T19:59:29.480406+00:00",
+      "created_by": "niclasl",
+      "date": "2027-02-21",
+      "end": "16:50",
+      "event_fingerprint": "ba2ff2e40633cae91f6f3372b12e384cfab5a8c5304946770e8e5bec52e79a2f",
+      "id": "calendar_booking:ba2ff2e40633cae91f6f3372b12e384cfab5a8c5304946770e8e5bec52e79a2f:rvv-0155",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "00914d14cf946a4a6fd35331f6b0470fa6c2c937e37b0760c9d4a413d5bfd115",
+      "start": "15:30",
+      "status": "active",
+      "title": "U12 Serierunde",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-02-21",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0155",
+      "tournament_interval": {
+        "age_group": "U12",
+        "date": "2027-02-21",
+        "duration_minutes": "80",
+        "end_time": "16:50",
+        "round_count": "3",
+        "start_time": "15:30"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-25T19:59:32.230278+00:00",
+      "created_by": "niclasl",
+      "date": "2027-03-14",
+      "end": "18:50",
+      "event_fingerprint": "cb762a1d7b02fc10949f470268b432cc8142b56a714abd495d0b3db9c868f59d",
+      "id": "calendar_booking:cb762a1d7b02fc10949f470268b432cc8142b56a714abd495d0b3db9c868f59d:rvv-0157",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "217806290f4a26c3ca67ed80ee1caaab80001afee16259341d4e6dd4b0bf6890",
+      "start": "17:30",
+      "status": "active",
+      "title": "JU12 Serierunde",
+      "tournament_facts": {
+        "age_group": "JU12",
+        "arena": "Askerhallen",
+        "date": "2027-03-14",
+        "host_club": "Frisk Asker",
+        "start_time": "17:30"
+      },
+      "tournament_id": "rvv-0157",
+      "tournament_interval": {
+        "age_group": "JU12",
+        "date": "2027-03-14",
+        "duration_minutes": "80",
+        "end_time": "18:50",
+        "round_count": "3",
+        "start_time": "17:30"
+      }
+    },
+    {
+      "availability": "fixed_busy",
+      "club": "Frisk Asker",
+      "created_at": "2026-12-25T19:59:34.969815+00:00",
+      "created_by": "niclasl",
+      "date": "2027-01-10",
+      "end": "16:50",
+      "event_fingerprint": "6e8347566afd419e5f6950f9038639999c0b4a37c8123f4b9ef264db600b8453",
+      "id": "calendar_booking:6e8347566afd419e5f6950f9038639999c0b4a37c8123f4b9ef264db600b8453:rvv-0128",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "source_revision": "0005a21d9ae8b036a4b07a40754664c070c6af01fd36749f7a8fb1c7fafa64ab",
+      "start": "15:30",
+      "status": "active",
+      "title": "U12 Serierunde",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-01-10",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0128",
+      "tournament_interval": {
+        "age_group": "U12",
+        "date": "2027-01-10",
+        "duration_minutes": "80",
+        "end_time": "16:50",
+        "round_count": "3",
+        "start_time": "15:30"
       }
     }
   ],
@@ -13820,30 +14008,6 @@
       "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
       "checked_at": "2026-09-28T07:30:59.502406+00:00",
       "checked_by": "niclasl",
-      "date": "2027-01-09",
-      "event_fingerprint": "",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0095:2026-09-28T07:30:59.502406+00:00",
-      "note": "Redo after concurrent-session reset",
-      "reason": "multiple_overlapping_events",
-      "source_calendar_status": "known",
-      "source_revision": "85da4b188bfbe031196683b467299042a91ccd3466fef6098e4adeb07b5e2b8e",
-      "start_time": "15:30",
-      "status": "ambiguous",
-      "tournament_facts": {
-        "age_group": "U12",
-        "arena": "Askerhallen",
-        "date": "2027-01-09",
-        "host_club": "Frisk Asker",
-        "start_time": "15:30"
-      },
-      "tournament_id": "rvv-0095"
-    },
-    {
-      "arena": "Askerhallen",
-      "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
-      "checked_at": "2026-09-28T07:30:59.502406+00:00",
-      "checked_by": "niclasl",
       "date": "2027-01-17",
       "event_fingerprint": "cda77066d2b21884577e84029eddc4bbb81b36788234ceb4dca511c46b96ed99",
       "host_club": "Frisk Asker",
@@ -13862,78 +14026,6 @@
         "start_time": "12:30"
       },
       "tournament_id": "rvv-0104"
-    },
-    {
-      "arena": "Askerhallen",
-      "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
-      "checked_at": "2026-09-28T07:30:59.502406+00:00",
-      "checked_by": "niclasl",
-      "date": "2027-01-30",
-      "event_fingerprint": "b858aefdd5e404909cf251199862860db0883567a0abd1848528d8dd14fb478f",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0121:2026-09-28T07:30:59.502406+00:00",
-      "note": "Redo after concurrent-session reset",
-      "reason": "single_overlapping_event_requires_confirmation",
-      "source_calendar_status": "known",
-      "source_revision": "85da4b188bfbe031196683b467299042a91ccd3466fef6098e4adeb07b5e2b8e",
-      "start_time": "11:50",
-      "status": "ambiguous",
-      "tournament_facts": {
-        "age_group": "JU12",
-        "arena": "Askerhallen",
-        "date": "2027-01-30",
-        "host_club": "Frisk Asker",
-        "start_time": "11:50"
-      },
-      "tournament_id": "rvv-0121"
-    },
-    {
-      "arena": "Askerhallen",
-      "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
-      "checked_at": "2026-09-28T07:30:59.502406+00:00",
-      "checked_by": "niclasl",
-      "date": "2027-02-21",
-      "event_fingerprint": "",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0155:2026-09-28T07:30:59.502406+00:00",
-      "note": "Redo after concurrent-session reset",
-      "reason": "multiple_overlapping_events",
-      "source_calendar_status": "known",
-      "source_revision": "85da4b188bfbe031196683b467299042a91ccd3466fef6098e4adeb07b5e2b8e",
-      "start_time": "15:30",
-      "status": "ambiguous",
-      "tournament_facts": {
-        "age_group": "U12",
-        "arena": "Askerhallen",
-        "date": "2027-02-21",
-        "host_club": "Frisk Asker",
-        "start_time": "15:30"
-      },
-      "tournament_id": "rvv-0155"
-    },
-    {
-      "arena": "Askerhallen",
-      "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
-      "checked_at": "2026-09-28T07:30:59.502406+00:00",
-      "checked_by": "niclasl",
-      "date": "2027-03-14",
-      "event_fingerprint": "",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0157:2026-09-28T07:30:59.502406+00:00",
-      "note": "Redo after concurrent-session reset",
-      "reason": "multiple_overlapping_events",
-      "source_calendar_status": "known",
-      "source_revision": "85da4b188bfbe031196683b467299042a91ccd3466fef6098e4adeb07b5e2b8e",
-      "start_time": "17:30",
-      "status": "ambiguous",
-      "tournament_facts": {
-        "age_group": "JU12",
-        "arena": "Askerhallen",
-        "date": "2027-03-14",
-        "host_club": "Frisk Asker",
-        "start_time": "17:30"
-      },
-      "tournament_id": "rvv-0157"
     },
     {
       "arena": "Askerhallen",
@@ -14006,30 +14098,6 @@
         "start_time": "17:30"
       },
       "tournament_id": "rvv-0048"
-    },
-    {
-      "arena": "Askerhallen",
-      "calendar_fingerprint": "1c3527cdf80f28da0ddf82d32bc1173a3f4a3a3b5575138b490502e297cc0af3",
-      "checked_at": "2026-09-28T07:30:59.502406+00:00",
-      "checked_by": "niclasl",
-      "date": "2027-01-10",
-      "event_fingerprint": "",
-      "host_club": "Frisk Asker",
-      "id": "booking_evidence:rvv-0128:2026-09-28T07:30:59.502406+00:00",
-      "note": "Redo after concurrent-session reset",
-      "reason": "multiple_overlapping_events",
-      "source_calendar_status": "known",
-      "source_revision": "85da4b188bfbe031196683b467299042a91ccd3466fef6098e4adeb07b5e2b8e",
-      "start_time": "15:30",
-      "status": "ambiguous",
-      "tournament_facts": {
-        "age_group": "U12",
-        "arena": "Askerhallen",
-        "date": "2027-01-10",
-        "host_club": "Frisk Asker",
-        "start_time": "15:30"
-      },
-      "tournament_id": "rvv-0128"
     },
     {
       "arena": "Askerhallen",
@@ -16941,30 +17009,6 @@
     {
       "arena": "Baerum ishall",
       "calendar_fingerprint": "26d1a372188f0316bbde20cd568f4feb83d299905262e61dd26ff16771de53ef",
-      "checked_at": "2026-10-31T08:36:34.445214+00:00",
-      "checked_by": "niclasl",
-      "date": "2026-11-07",
-      "event_fingerprint": "e7136ba97e4bf889cbe70df3307d4ecfdfdc6fd13ecaf823c5ef51a5c5f71e95",
-      "host_club": "Jutul",
-      "id": "booking_evidence:rvv-0089:2026-10-31T08:36:34.445214+00:00",
-      "note": "Calendar is the authority; the manual stated interval was copied from the calendar scrape, not stated by the club. Provenance only: the interval is unchanged",
-      "reason": "operator_confirmed_calendar_booking_association",
-      "source_calendar_status": "known",
-      "source_revision": "efafbec3d765bde09ccc57db0cf6a38da83744069fd2121932918888cecc4033",
-      "start_time": "17:30",
-      "status": "confirmed_booked",
-      "tournament_facts": {
-        "age_group": "JU8",
-        "arena": "Baerum ishall",
-        "date": "2026-11-07",
-        "host_club": "Jutul",
-        "start_time": "17:30"
-      },
-      "tournament_id": "rvv-0089"
-    },
-    {
-      "arena": "Baerum ishall",
-      "calendar_fingerprint": "26d1a372188f0316bbde20cd568f4feb83d299905262e61dd26ff16771de53ef",
       "checked_at": "2026-10-31T08:36:35.280810+00:00",
       "checked_by": "niclasl",
       "date": "2027-02-20",
@@ -17564,6 +17608,150 @@
         "start_time": "12:00"
       },
       "tournament_id": "rvv-0179"
+    },
+    {
+      "arena": "Baerum ishall",
+      "calendar_fingerprint": "cd930dfdec473c370491afa61f294b94be4148f0a45cdd75308d89ac87a144f3",
+      "checked_at": "2026-12-25T19:59:19.349496+00:00",
+      "checked_by": "niclasl",
+      "date": "2026-11-07",
+      "event_fingerprint": "60aa32e0131f51a47ba17a7bab6ccdde61b5be5950b27d4d9bd28b92070b68b6",
+      "host_club": "Jutul",
+      "id": "booking_evidence:rvv-0089:2026-12-25T19:59:19.349496+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "9cee290f7ec2f3c1082cdc99d22d636ae84653806f82a5065115552b4a783965",
+      "start_time": "17:30",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "JU8",
+        "arena": "Baerum ishall",
+        "date": "2026-11-07",
+        "host_club": "Jutul",
+        "start_time": "17:30"
+      },
+      "tournament_id": "rvv-0089"
+    },
+    {
+      "arena": "Askerhallen",
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-25T19:59:22.119250+00:00",
+      "checked_by": "niclasl",
+      "date": "2027-01-09",
+      "event_fingerprint": "c7e53c76f0f3f8bfd557a3bc4b0dd5bc1170bd40f6fcf7e5e6bca42cd085cdff",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0095:2026-12-25T19:59:22.119250+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "54362f9d739613468a3d0ea777c5b2c5009c19743c543d9bed377581d448bb3b",
+      "start_time": "15:30",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-01-09",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0095"
+    },
+    {
+      "arena": "Askerhallen",
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-25T19:59:26.514736+00:00",
+      "checked_by": "niclasl",
+      "date": "2027-01-30",
+      "event_fingerprint": "b858aefdd5e404909cf251199862860db0883567a0abd1848528d8dd14fb478f",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0121:2026-12-25T19:59:26.514736+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "6b378b81281943ec9e5ddb4833c1011a39c52f63c368a71795cc9f9ca4ec94c3",
+      "start_time": "13:00",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "JU12",
+        "arena": "Askerhallen",
+        "date": "2027-01-30",
+        "host_club": "Frisk Asker",
+        "start_time": "13:00"
+      },
+      "tournament_id": "rvv-0121"
+    },
+    {
+      "arena": "Askerhallen",
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-25T19:59:29.307708+00:00",
+      "checked_by": "niclasl",
+      "date": "2027-02-21",
+      "event_fingerprint": "ba2ff2e40633cae91f6f3372b12e384cfab5a8c5304946770e8e5bec52e79a2f",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0155:2026-12-25T19:59:29.307708+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "00914d14cf946a4a6fd35331f6b0470fa6c2c937e37b0760c9d4a413d5bfd115",
+      "start_time": "15:30",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-02-21",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0155"
+    },
+    {
+      "arena": "Askerhallen",
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-25T19:59:32.054013+00:00",
+      "checked_by": "niclasl",
+      "date": "2027-03-14",
+      "event_fingerprint": "cb762a1d7b02fc10949f470268b432cc8142b56a714abd495d0b3db9c868f59d",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0157:2026-12-25T19:59:32.054013+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "217806290f4a26c3ca67ed80ee1caaab80001afee16259341d4e6dd4b0bf6890",
+      "start_time": "17:30",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "JU12",
+        "arena": "Askerhallen",
+        "date": "2027-03-14",
+        "host_club": "Frisk Asker",
+        "start_time": "17:30"
+      },
+      "tournament_id": "rvv-0157"
+    },
+    {
+      "arena": "Askerhallen",
+      "calendar_fingerprint": "3bb844e55117cc7f811c136e995d8527d90c716c69d683d2a807e9050c0ec5e2",
+      "checked_at": "2026-12-25T19:59:34.793364+00:00",
+      "checked_by": "niclasl",
+      "date": "2027-01-10",
+      "event_fingerprint": "6e8347566afd419e5f6950f9038639999c0b4a37c8123f4b9ef264db600b8453",
+      "host_club": "Frisk Asker",
+      "id": "booking_evidence:rvv-0128:2026-12-25T19:59:34.793364+00:00",
+      "note": "Calendar is source of truth for booked times (operator ruling 2026-12-25)",
+      "reason": "operator_confirmed_calendar_booking_association",
+      "source_calendar_status": "known",
+      "source_revision": "0005a21d9ae8b036a4b07a40754664c070c6af01fd36749f7a8fb1c7fafa64ab",
+      "start_time": "15:30",
+      "status": "confirmed_booked",
+      "tournament_facts": {
+        "age_group": "U12",
+        "arena": "Askerhallen",
+        "date": "2027-01-10",
+        "host_club": "Frisk Asker",
+        "start_time": "15:30"
+      },
+      "tournament_id": "rvv-0128"
     }
   ]
 }

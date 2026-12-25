@@ -108,7 +108,8 @@ def refusal_summary(conflicts: list[dict[str, Any]], *, sealed: bool) -> str:
         f"Refusing canonical season export: {len(conflicts)} tournament(s) conflict with "
         "fixed external calendar intervals or lack a concrete slot, and would be demoted from the export.",
         *conflict_lines(conflicts),
-        "Resolve each tournament with an explicit canonical decision. "
+        "Run season follow-calendar first: it adopts the calendar's time wherever that is unambiguous. "
+        "Resolve what is left with an explicit canonical decision. "
         "Overlap alone does not show that an event is the tournament's booking.",
         "1. The event is the tournament's own booking: season confirm-calendar-booking",
         "2. The club confirmed the slot by other means: season booking-set, then season approve",

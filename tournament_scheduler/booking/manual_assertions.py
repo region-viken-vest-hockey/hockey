@@ -19,7 +19,7 @@ from tournament_scheduler.booking.booking_vocabulary import (
 )
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.booking.stated_intervals import _normalized_stated_interval
-from tournament_scheduler.booking.status_crosswalk import explicit_interval_fields
+from tournament_scheduler.booking.status_crosswalk import explicit_interval_fields, only_unstated_end_is_earlier
 
 
 def manual_assertion_records(decisions: Mapping[str, Any] | None) -> list[dict[str, Any]]:
@@ -89,6 +89,8 @@ def manual_assertion_stale_reasons(
     current_interval = tournament_occupancy_interval_facts(tournament, problem)
     # Only an assertion that stated no interval is superseded; an explicit stated window stays authoritative.
     superseded = explicit_interval_fields(assertion) == [] and (accepted_booking_interval_evidence(problem, tournament) or {}).get("authority") == BOOKING_AUTHORITY_CALENDAR
+    if not superseded and only_unstated_end_is_earlier(assertion, stored_interval, current_interval):
+        return sorted(set(reasons))
     for key in ("date", "start_time", "duration_minutes", "end_time"):
         if not superseded and str(stored_interval.get(key) or "") != current_interval[key]:
             reasons.append(f"tournament_{key}_changed")

@@ -36,6 +36,10 @@ def _cmd_season_refresh_calendars(args: argparse.Namespace) -> int:
         allow_missing_sources=args.allow_missing_sources,
         allow_source_policy_change=args.accept_source_policy_change,
     )
+    if not result.get("refused") and not args.dry_run:
+        # New evidence and the plan that follows it are separate commits, so the
+        # history shows what the calendar said and what it changed.
+        result["followed_calendar"] = _follow_refreshed_calendar(args)
     if args.json:
         import json as _json
 
@@ -92,7 +96,20 @@ def _cmd_season_refresh_calendars(args: argparse.Namespace) -> int:
             )
         if not result.get("verification_ok"):
             _console.print("[yellow]New calendar conflicts/findings may require repair before export.[/yellow]")
+        if "followed_calendar" in result:
+            from .season_follow_calendar_command import render_follow_calendar
+
+            _console.print(render_follow_calendar(result["followed_calendar"]), markup=False, soft_wrap=True)
     return 0
+
+
+def _follow_refreshed_calendar(args: argparse.Namespace) -> dict:
+    from ..application.canonical_season.calendars.follow_calendar import follow_calendar
+    from ..application.canonical_season_service import CanonicalSeasonService
+
+    return follow_calendar(
+        CanonicalSeasonService(root=args.root), season=args.season, club=args.club, actor=args.actor, note=args.note
+    )
 
 
 def _cmd_season_reconcile_config(args: argparse.Namespace) -> int:

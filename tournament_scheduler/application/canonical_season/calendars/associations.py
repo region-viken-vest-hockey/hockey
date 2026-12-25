@@ -273,8 +273,13 @@ def confirm_calendar_booking(
     note: str = "",
     problem: dict[str, Any] | None = None,
     dry_run: bool = False, supersede_manual_assertion_id: str | None = None,
+    same_booking_moved: bool = False,
 ) -> dict[str, Any]:
-    """Bind one scraped calendar event to one canonical tournament and approve it."""
+    """Bind one scraped calendar event to one canonical tournament and approve it.
+
+    *same_booking_moved* lets the event replace this tournament's vanished event at
+    another start; club, date and title still have to match.
+    """
 
     snapshot = service.load(season)
     schedule, decisions = snapshot.schedule, snapshot.decisions
@@ -326,7 +331,7 @@ def confirm_calendar_booking(
     )
     records = retire_replaced_associations(
         decisions, records, tournament_id=tournament_id, event=event, base_problem=base_problem,
-        superseded_by=str(assoc.get("id") or ""), now=checked_at, attested_same_booking=supersession_attested(updated, tournament_id=tournament_id, supersede_manual_assertion_id=supersede_manual_assertion_id, association=assoc, problem=updated_problem, tournament=tournament),
+        superseded_by=str(assoc.get("id") or ""), now=checked_at, attested_same_booking=same_booking_moved or supersession_attested(updated, tournament_id=tournament_id, supersede_manual_assertion_id=supersede_manual_assertion_id, association=assoc, problem=updated_problem, tournament=tournament),
     )
     updated, superseded_manual_ids = record_calendar_association(updated, records=records, association=assoc, tournament=tournament, problem=updated_problem, now=checked_at, supersede_manual_assertion_id=supersede_manual_assertion_id)
     evidence = new_booking_evidence_record(

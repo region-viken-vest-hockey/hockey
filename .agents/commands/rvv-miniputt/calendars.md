@@ -19,6 +19,10 @@ scripts/rvv-miniputt season refresh-calendars --season 2026-2027 --club Kongsber
 scripts/rvv-miniputt season refresh-calendars --season 2026-2027 --club Kongsberg
 ```
 
+A real refresh then makes the plan follow the new evidence (`season follow-calendar`)
+and prints each adjusted time and each case left for review; see
+`season/calendar-conflicts.md`. The dry run does not include that step.
+
 Review the dry-run evidence, verification and reconciliation consequences before
 committing. The scoped operation preserves other clubs' canonical evidence and
 promoted source policy. `--accept-source-policy-change` accepts drift only for

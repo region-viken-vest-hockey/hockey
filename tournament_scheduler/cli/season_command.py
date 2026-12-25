@@ -85,6 +85,7 @@ def _cmd_season(args) -> int:
         _cmd_season_holiday_date_exceptions,
     )
     from .season_checks_command import READ_ONLY_CHECKS
+    from .season_follow_calendar_command import _cmd_season_follow_calendar
     from .calendar_management_command import (
         _cmd_season_refresh_calendars,
         _cmd_season_reconcile_config,
@@ -176,6 +177,9 @@ def _cmd_season(args) -> int:
 
         if args.season_command == "refresh-calendars":
             return _cmd_season_refresh_calendars(args)
+
+        if args.season_command == "follow-calendar":
+            return _cmd_season_follow_calendar(args)
 
         if args.season_command == "reconcile-config":
             return _cmd_season_reconcile_config(args)
