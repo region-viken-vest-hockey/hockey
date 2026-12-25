@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Mapping
 
+from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.repair.dispatch import SEASON_MAINTENANCE_SCHEMA_VERSION
 from tournament_scheduler.rules.catalog import annotate_findings
@@ -77,6 +78,9 @@ def findings_report(
         "counts_by_rule_id": counts_by_rule_id,
         "findings": findings,
         "resolution_summary": resolution_summary(findings),
+        "participation_shortages_by_avoidability": count_by_avoidability(
+            club_shortages(verification.get("manual_participation_placements") or [])
+        ),
         "baseline_comparison": baseline_comparison,
         "baseline": {
             "active": bool(baseline),

@@ -42,7 +42,7 @@ from typing import Any
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.rules.catalog import catalog_id_for_rules_model_entry, rules_model_semantics
 from tournament_scheduler.rules.holiday_dates_rule import holiday_date_rule
-from tournament_scheduler.rules.shortfall_summary import participation_shortfall_summary
+from tournament_scheduler.rules.shortfall_summary import participation_shortfall_status
 from tournament_scheduler.rules.obligations import (
     external_conflict_rule as _external_conflict_rule,
     hosting_obligation_rule as _hosting_obligation_rule,
@@ -149,12 +149,8 @@ def _participation_shortfall_rule(plan: SeasonPlan) -> dict[str, Any]:
     # team labels are uneven is intra-club distribution, not a genuine missing
     # participation opportunity -- keep it visible but do not report it as an
     # unresolved shortfall.
-    genuine = [item for item in unresolved if item.get("counts_as_unresolved_shortfall", True)]
+    settled, status = participation_shortfall_status(unresolved)
     intra_club = [item for item in unresolved if not item.get("counts_as_unresolved_shortfall", True)]
-    if genuine:
-        status = participation_shortfall_summary(genuine)
-    else:
-        status = "Oppfylt"
     if intra_club:
         status += (
             f". {len(intra_club)} lag har en intern fordelingsulikhet i en aldersgruppe "
@@ -178,7 +174,7 @@ def _participation_shortfall_rule(plan: SeasonPlan) -> dict[str, Any]:
         ),
         "configured_value": "Faktisk ≥ mål",
         "status": status,
-        "ok": not genuine,
+        "ok": settled,
         "detail_rows": (
             {
                 "label": "Vis avvik per lag",

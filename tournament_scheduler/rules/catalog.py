@@ -830,6 +830,7 @@ _SOFT: tuple[RuleEntry, ...] = (
         finding_codes=(
             "participation_target_deviation",
             "participation_shortfalls",
+            "settled_participation_shortfalls",
             "participation_deviation",
         ),
         score_paths=(

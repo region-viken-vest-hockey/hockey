@@ -64,6 +64,7 @@ def build_publication_evidence(
     pages_commit: str | None = None,
     published_at: str | None = None,
     artifacts: list[str] | None = None,
+    audit_id: str | None = None,
 ) -> dict[str, Any]:
     """Build the immutable reference for one successful publication."""
 
@@ -80,6 +81,8 @@ def build_publication_evidence(
         "published_at": _text(published_at),
         "artifacts": [str(artifact) for artifact in artifacts or []],
     }
+    if _text(audit_id):
+        evidence["audit_id"] = _text(audit_id)
     return validate_publication_evidence(evidence)
 
 
@@ -321,10 +324,15 @@ def seal_evidence_lines(report: Mapping[str, Any], guard: Mapping[str, Any] | No
 
     previous = report.get("previous_publication") or {}
     summary = (report.get("republish_delta") or {}).get("summary") or {}
+    published = report.get("publication_evidence") or {}
     lines = [
         f"season_lifecycle_state={report.get('state')}",
         f"published_baseline_projection={report.get('projection_fingerprint')}",
         f"previous_publication_id={previous.get('publication_id')}",
+        f"previous_run_id={(previous.get('publication_evidence') or {}).get('run_id')}",
+        f"previous_canonical_revision={previous.get('canonical_revision')}",
+        f"published_canonical_revision={published.get('canonical_revision')}",
+        f"audit_id={published.get('audit_id')}",
         f"republish_added={summary.get('added', 0)}",
         f"republish_removed={summary.get('removed', 0)}",
         f"republish_changed={summary.get('changed', 0)}",

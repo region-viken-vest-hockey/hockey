@@ -386,7 +386,8 @@ def test_participation_shortfall_status_groups_many_teams_by_club_and_age_group(
     by_id = {rule["id"]: rule for rule in build_rules_model(plan)}
 
     rule = by_id["participation_shortfalls"]
-    assert rule["status"].startswith("10 avvik fordelt på 3 klubb/aldersgruppe-kombinasjoner: Kongsberg U10 (8 lag)")
+    assert rule["status"].startswith("3 mangler fordelt på klubb, aldersgruppe og periode")
+    assert "Kongsberg U10 (mangler 16), Jar U12 (mangler 2)" in rule["status"]
     assert "Kongsberg U10-0" not in rule["status"]
     assert len(rule["detail_rows"]["rows"]) == 10
 

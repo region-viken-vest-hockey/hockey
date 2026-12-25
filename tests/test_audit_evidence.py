@@ -191,7 +191,7 @@ def test_large_lists_are_not_duplicated_in_the_overview(tmp_path):
     assert serialized.count("distinctive-shortfall-reason-179") <= 1
     participation = context["evidence_index"]["available_selectors"]["categories"]
     assert "participation_shortfalls" in participation
-    assert context["plan_audit_summary"]["unresolved_participation_shortfall_count"] == 180
+    assert context["plan_audit_summary"]["participation_shortage_summary"]["team_row_count"] == 180
 
 
 def test_every_checklist_item_has_queryable_evidence(tmp_path):

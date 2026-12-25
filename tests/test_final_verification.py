@@ -383,8 +383,35 @@ def test_team_cannot_play_twice_in_same_round():
     assert "team_double_booked_in_round" in {item["code"] for item in result["violations"]}
 
 
-def test_participation_shortfall_is_valid_but_review_required():
+def test_unreachable_participation_target_does_not_block_publication():
+    # One tournament exists for the age group, so no team can reach two.
     result = verify_final_candidate(_candidate(), _problem(target=2))
+    readiness = result["publication_readiness"]
+    assert result["ok"] is True
+    assert result["publishable"] is True
+    assert readiness["reasons"] == []
+    # Three teams of one club are one shortage, and it stays visible.
+    assert {
+        "code": "settled_participation_shortfalls",
+        "count": 1,
+        "by_avoidability": {"proven_infeasible": 1},
+    } in readiness["informational_reasons"]
+
+
+def test_participation_shortfall_without_proof_is_valid_but_review_required():
+    # Two tournaments exist, so nothing proves that the left-out club cannot reach two.
+    playing = [{**_team(label), "club": label.split()[0]} for label in ("Jar 1", "Jar 2", "Skien 1", "Skien 2")]
+    pairs = [((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))]
+    games = [
+        {"home": playing[a]["label"], "away": playing[b]["label"], "parallel_slot": slot, "round_number": number}
+        for number, pair in enumerate(pairs, start=1)
+        for slot, (a, b) in enumerate(pair)
+    ]
+    candidate = _candidate(teams=playing, games=games)
+    candidate["tournaments"].append({**candidate["tournaments"][0], "id": "t2", "date": "2026-03-01"})
+    problem = _problem(target=2)
+    problem["teams"] = [*playing, *({**_team(label), "club": "Holmen"} for label in ("Holmen 1", "Holmen 2"))]
+    result = verify_final_candidate(candidate, problem)
     assert result["ok"] is True
     assert result["publishable"] is False
     assert result["publication_readiness"]["status"] == "REVIEW_REQUIRED"

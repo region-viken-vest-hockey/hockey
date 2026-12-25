@@ -156,8 +156,10 @@ def _run_recovery_loop(work_dir: str) -> "dict[str, Any] | None":
 
     try:
         from ...pipeline.operator_loop import run_source_recovery_loop
+        from ..stage2_progress_view import show_stage2_progress
 
-        return run_source_recovery_loop(work_dir)
+        with show_stage2_progress(work_dir):
+            return run_source_recovery_loop(work_dir)
     except ManifestPersistenceError as exc:
         _warn_manifest_failure(work_dir, "registrere gjenopprettingshandlinger i", exc)
         return None

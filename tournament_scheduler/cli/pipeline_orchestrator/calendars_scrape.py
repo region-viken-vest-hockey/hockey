@@ -41,6 +41,7 @@ def _cmd_calendars(args: argparse.Namespace) -> int:
             from ...pipeline.state import PipelineState, StageName
             from ...pipeline.stage1_config import load_effective_config
             from ...pipeline.stage2_scraping import run as stage2_run
+            from ..stage2_progress_view import show_stage2_progress
 
             state = PipelineState(work_dir)
             cfg = load_effective_config(state)
@@ -50,7 +51,8 @@ def _cmd_calendars(args: argparse.Namespace) -> int:
 
             start = datetime.strptime(cfg["start_date"], "%Y-%m-%d")
             end = datetime.strptime(cfg["end_date"], "%Y-%m-%d")
-            result = stage2_run(cfg, state, start, end, strict=False)
+            with show_stage2_progress(work_dir):
+                result = stage2_run(cfg, state, start, end, strict=False)
             n = len(result.get("sources", []))
             blocked = result.get("blocked", [])
             _console.print(f"  [green]✓[/green] Stage 2: {n} kilder, {len(blocked)} blokkert")

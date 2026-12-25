@@ -311,6 +311,7 @@ def _execute_retry_source(*, work_dir: str, source_name: str) -> "CapabilityResu
 
     from .capability_result import CapabilityResult
     from .stage1_config import load_effective_config
+    from .stage2_progress import retry_with_progress
     from .stage2_scraping import _scrape_source
     from .state import PipelineState
 
@@ -322,7 +323,7 @@ def _execute_retry_source(*, work_dir: str, source_name: str) -> "CapabilityResu
 
     start = _dt.strptime(cfg["start_date"], "%Y-%m-%d")
     end = _dt.strptime(cfg["end_date"], "%Y-%m-%d")
-    result = _scrape_source(source_cfg, start_date=start, end_date=end)
+    result = retry_with_progress(work_dir, source_name, _scrape_source, source_cfg, start_date=start, end_date=end)
     event_count = _write_cache_entry(work_dir, source_name, source_cfg, result)
 
     if result.get("blocked"):
@@ -528,6 +529,8 @@ def _execute_publish_pages(
     sleep: "Callable[[float], None] | None" = None,
     expected_export_content_sha256: str | None = None,
     expected_canonical_revision: str | None = None,
+    expected_audit_id: str | None = None,
+    require_empty_public_delta: bool = False,
     publication_scope: str = "season",
 ) -> "CapabilityResult":
     """Publish the current export to GitHub Pages (issues #17/#18/#19/#20).
@@ -590,12 +593,14 @@ def _execute_publish_pages(
 
         return _Scope.failed(f"Ukjent publiseringsscope: {publication_scope!r}.", capability="pages_publish")
 
-    from .export_binding import export_binding_refusal
+    from .republish_binding import binding_evidence, current_audit_id, publish_expectation_refusal
 
-    binding_refusal = export_binding_refusal(
-        export_dir=export_dir,
+    binding_refusal = publish_expectation_refusal(
+        work_dir=work_dir, repo_dir=repo_dir, export_dir=export_dir,
         expected_export_content_sha256=expected_export_content_sha256,
         expected_canonical_revision=expected_canonical_revision,
+        expected_audit_id=expected_audit_id,
+        require_empty_public_delta=require_empty_public_delta,
     )
     if binding_refusal is not None:
         from .capability_result import CapabilityResult
@@ -850,6 +855,7 @@ def _execute_publish_pages(
                 f"bundle_fingerprint={bundle_fp}",
                 f"target_fingerprint={target_fp}",
                 f"question_id={question.id}",
+                *binding_evidence(work_dir, export_dir),
             ],
             artifacts=list(bundle_result.artifacts),
         ))
@@ -964,6 +970,7 @@ def _execute_publish_pages(
                     pages_bundle_fingerprint=bundle_fp,
                     pages_commit=_evidence_value(publish_result.to_dict(), "commit_sha"),
                     pages_branch=_evidence_value(publish_result.to_dict(), "branch"),
+                    audit_id=None if skip_season_audit else current_audit_id(work_dir),
                 )
                 publish_result.evidence = list(publish_result.evidence) + [
                     f"source_export_dir={export_dir}",

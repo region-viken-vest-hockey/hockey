@@ -356,6 +356,7 @@ def record_publication_seal(
         pages_branch=str(manifest.get("pages_branch") or ""),
         pages_commit=str(manifest.get("pages_commit") or ""),
         published_at=str(manifest.get("published_at") or manifest.get("generated_at") or ""),
+        audit_id=str(manifest.get("audit_id") or ""),
     )
     from ..application.canonical_season.store_facade import seal_published_season
 

@@ -18,6 +18,7 @@ PARTICIPATION_MODULES = {
     "opponent_diversity",
     "participant_pool_consequences",
     "participant_pools",
+    "shortages",
     "target_evidence",
     "targets",
     "team_schedule_quality",

@@ -565,6 +565,14 @@ partial fixture never clears real plan data) and leaves planner-time facts that
 cannot be reconstructed from the tournaments (for example
 `unresolved_tournament_placements`) untouched.
 
+Participation shortfalls are verified per team but counted per club, age group and
+period. `participation.shortages` owns that grouping, and readiness, the audit
+overview, `season findings` and the rules page all count with it. A shortage that
+is `proven_infeasible` or `operator_accepted` is reported as settled information
+and does not block publication. `avoidable` and `bounded_search_exhausted`
+shortages still require review, because an exhausted search is not proof. The team
+rows remain available as detail.
+
 Once a verified schedule is promoted, normal planning becomes baseline-aware:
 
 - durable tournament IDs survive ordinary moves/rehosting/participant edits;
