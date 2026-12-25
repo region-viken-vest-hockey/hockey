@@ -19,6 +19,8 @@ SEASON_MODULES = {
     "exception_policy",
     "finding_resolution",
     "findings",
+    "findings_comparison",
+    "findings_report",
     "history_summary",
     "holiday_exceptions",
     "ice_time_overrides",
