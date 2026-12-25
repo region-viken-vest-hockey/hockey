@@ -2,6 +2,23 @@
 
 Load from `../season.md` when `season export` refuses because tournaments conflict with fixed external calendar intervals, or when the dry run below lists conflicts. Read `AGENTS.md` and `.agents/skills/rvv/SKILL.md` first. The commands work on a `published_sealed` season and change only the named tournament.
 
+## Rule: the calendar decides the time
+
+A planned duration only reserves enough ice. Once a tournament is on a trusted club calendar, the calendar's time is the truth. Adopt it in the plan and the export. Do not report a small difference as a clash and do not ask the club about it.
+
+```bash
+scripts/rvv-miniputt season follow-calendar --season <season> --dry-run
+scripts/rvv-miniputt season follow-calendar --season <season>
+```
+
+`season refresh-calendars` runs the same step after it stores new evidence. It covers every tournament:
+
+- The calendar lists the tournament: its exact date, start and end are adopted, also when the club moves the event later the same day. A stated time that the calendar replaces is kept as history.
+- The club confirmed the booking but never stated an end, and the planned end runs into the next fixed event: the tournament ends when that event starts.
+- An adopted time that is short for the planned games is still adopted. The result prints a `check:` line; tell the operator, because the games may need adjusting.
+
+The command leaves these for review and prints why: a pinned club time, a stated end that another event overlaps, several events that could be the tournament, an event for the same age group at another time that day, too little ice for the games before the next event, and a time that breaks another rule. It never follows a club whose calendar is not trusted. Use the steps below only for what is left.
+
 ## When the export refuses
 
 `season export` refuses a conflicting season that has no publication history next to its season root: before the first publication, or on a copied season without its `export/` directory. When a published export exists, the export preserves the canonical schedule and does not refuse. The conflicts are then only visible in the dry run, so check it before you republish.
@@ -35,7 +52,7 @@ scripts/rvv-miniputt season confirm-calendar-booking --season <season> --event-f
 
 If the event replaces an earlier manual booking with another interval, add `--supersede-manual-assertion <manual-booking-id>` as described in `../booking-authority.md`.
 
-The command refuses when another fixed event still overlaps the accepted interval. Some calendars list one booking as several events, for example one row for each visiting club. Only one event can be bound, so the other rows keep the conflict and no supported command clears it. Report that as a capability gap. Do not move or cancel a booked tournament to make the list empty.
+The command refuses when another fixed event still overlaps the accepted interval. Some calendars list one booking as several events, for example one row for each visiting club. Only one event can be bound. When the booked interval equals the rows' interval, a recorded booking (case 2) is enough: the rows count as that booking and the conflict clears. When the interval differs, no supported command clears it; report that as a capability gap. Do not move or cancel a booked tournament to make the list empty.
 
 ### Case 2: the club confirmed the slot by other means
 

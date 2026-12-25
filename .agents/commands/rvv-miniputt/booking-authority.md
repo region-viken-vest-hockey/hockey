@@ -9,6 +9,8 @@ Load from `booking-reconciliation.md` when reconciling an accepted booking, choo
 - Check calendar association trust, venue, event coverage and **raw active ownership**, including stale active associations. Auto-link only a single unambiguous supported event; otherwise use explicit release/rebind with evidence and authorization. A cancelled tournament must not silently donate or retain a booking for another tournament. Do not invent an event or conceal a real overlap.
 - Re-verify worksheet/live source -> accepted assertion -> effective canonical date/start/end/duration -> booking status -> export/rendered HTML. Export matching canonical is insufficient if canonical disagrees with accepted source facts. Recheck idempotency and affected neighboring tournaments.
 
+Run `season follow-calendar` first. It applies this policy to every tournament on a trusted calendar; the manual steps below are for the cases it leaves for review.
+
 ### Choose the mutation owner from the source of the changed fact
 
 Do **not** choose `booking-set` versus `confirm-calendar-booking` from the interval you want to end up with. First identify which evidence actually asserted each changed field, and preserve that source semantics in canonical provenance.

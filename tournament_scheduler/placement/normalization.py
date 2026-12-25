@@ -149,7 +149,7 @@ def placement_conflict_with(
     # exactly may exclude its own event. Every other fixed event still
     # conflicts, and a stale association excludes nothing.
     own_booking = _own_accepted_calendar_booking(problem, tournament)
-    return external_calendar_conflict(
+    conflict = external_calendar_conflict(
         busy_intervals,
         interval.host_club,
         interval.start.date(),
@@ -158,6 +158,28 @@ def placement_conflict_with(
         tournament_id=str(tournament.get("id") or "") if own_booking else None,
         problem=problem if own_booking else None,
     )
+    return conflict and not _only_rows_of_its_own_booking(busy_intervals, tournament, problem)
+
+
+def _only_rows_of_its_own_booking(
+    busy_intervals: Mapping[str, Any], tournament: Mapping[str, Any], problem: Optional[Mapping[str, Any]]
+) -> bool:
+    """A club may list one booked tournament as several rows, for example one for each visiting club."""
+
+    from tournament_scheduler.booking.calendar_bookings import accepted_booking_interval_evidence
+    from tournament_scheduler.booking.placement_conflicts import (
+        exact_placement,
+        is_own_booking_event,
+        overlapping_calendar_events,
+    )
+
+    placement = exact_placement(tournament, problem)
+    if placement is None or accepted_booking_interval_evidence(problem, tournament) is None:
+        return False
+    calendar = {**(problem or {}), "club_busy_intervals": busy_intervals}
+    events = overlapping_calendar_events(str(tournament.get("id") or ""), placement, calendar)
+    age_group = str(tournament.get("age_group") or "")
+    return bool(events) and all(is_own_booking_event(event, placement, age_group) for event in events)
 
 
 def classify_tournament(

@@ -56,7 +56,7 @@ def add_season_review_parsers(season_sub: argparse._SubParsersAction) -> None:
 
     season_refresh = season_sub.add_parser(
         "refresh-calendars",
-        help="Refresh promoted-season calendar evidence from a fresh Stage 2 scrape without moving tournaments",
+        help="Refresh promoted-season calendar evidence from a fresh Stage 2 scrape, then make the plan follow it",
     )
     season_refresh.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
     season_refresh.add_argument("--root", default="season", help="Canonical season-state root (default: season)")

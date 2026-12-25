@@ -166,6 +166,26 @@ def explicit_interval_fields(assertion: Mapping[str, Any]) -> list[str] | None:
     return [field for field in ("date", "start", "end") if str(stated.get(field) or "")]
 
 
+def only_unstated_end_is_earlier(
+    assertion: Mapping[str, Any], stored: Mapping[str, Any], current: Mapping[str, str]
+) -> bool:
+    """True when the slot still starts as confirmed but ends earlier than the planner's own end.
+
+    The end in ``asserted_interval`` is the planner's duration when the club stated
+    no end. Ending inside the confirmed window contradicts nothing the club said.
+    """
+
+    fields = explicit_interval_fields(assertion)
+    if fields is None or "end" in fields:
+        return False
+    if any(str(stored.get(key) or "") != current[key] for key in ("date", "start_time")):
+        return False
+    try:
+        return 0 < int(current["duration_minutes"]) < int(stored.get("duration_minutes") or 0)
+    except ValueError:
+        return False
+
+
 def attach_interval_comparison(row: dict[str, Any]) -> dict[str, Any]:
     """Attach ``interval_comparison`` to a row that carries a canonical interval."""
 

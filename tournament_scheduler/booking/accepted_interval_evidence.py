@@ -15,6 +15,7 @@ from tournament_scheduler.booking.booking_vocabulary import (
     MANUAL_BOOKING_ASSERTIONS_KEY,
 )
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
+from tournament_scheduler.booking.status_crosswalk import only_unstated_end_is_earlier
 
 
 def accepted_booking_interval_evidence(
@@ -27,7 +28,8 @@ def accepted_booking_interval_evidence(
     projected, currently-valid source evidence (a calendar association or a
     manual booked assertion) whose stored tournament facts and occupied
     interval match the candidate's exact id, host, arena, date, start, end and
-    duration. It never proves booking authority from occupancy alone and is
+    duration. When the club stated no end, an earlier end inside the confirmed
+    window matches too. It never proves booking authority from occupancy alone and is
     not used by the planning verifier.
     """
 
@@ -42,6 +44,8 @@ def accepted_booking_interval_evidence(
         if any(str(stored_facts.get(key) or "") != value for key, value in current_facts.items()):
             return False
         stored_interval = record.get("tournament_interval") or record.get("asserted_interval") or {}
+        if only_unstated_end_is_earlier(record, stored_interval, current_interval):
+            return True
         return all(
             str(stored_interval.get(key) or "") == current_interval[key]
             for key in ("date", "start_time", "duration_minutes", "end_time")
