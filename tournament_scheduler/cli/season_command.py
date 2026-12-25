@@ -83,6 +83,7 @@ def _cmd_season(args) -> int:
         _cmd_season_disallow_holiday_date,
         _cmd_season_holiday_date_exceptions,
     )
+    from .season_calendar_completeness_command import _cmd_season_audit_calendar_completeness
     from .calendar_management_command import (
         _cmd_season_refresh_calendars,
         _cmd_season_reconcile_config,
@@ -325,6 +326,9 @@ def _cmd_season(args) -> int:
 
         if args.season_command == "booking-assessment":
             return _cmd_season_booking_assessment(args)
+
+        if args.season_command == "audit-calendar-completeness":
+            return _cmd_season_audit_calendar_completeness(args)
 
         if args.season_command == "reconcile-calendar-bookings":
             return _cmd_season_reconcile_calendars(args)

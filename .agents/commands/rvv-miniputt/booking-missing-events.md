@@ -1,10 +1,37 @@
-# Booking missing events: planned without booking and complete host calendars (lazy-loaded)
+# Booking missing events: planned without booking, booked without a plan, and complete host calendars (lazy-loaded)
 
-Load from `booking-reconciliation.md` when a planned tournament is absent from a worksheet or calendar, or when a host/operator asserts that a complete host calendar is final. The shared evidence steps and completion boundary in `booking-reconciliation.md` still apply.
+Load from `booking-reconciliation.md` when a planned tournament is absent from a worksheet or calendar, when a calendar tournament may be missing from the plan, or when a host/operator asserts that a complete host calendar is final. The shared evidence steps and completion boundary in `booking-reconciliation.md` still apply.
 
 ## Planned tournaments without booking
 
 A planned tournament absent from a worksheet or calendar is a **follow-up**, not automatically cancelled. Check source coverage, other booking evidence, club response, approval/lock, accepted constraints, and whether the tournament is merely proposed. Do not label it booked. When reliable host/operator evidence explicitly establishes that ice is unavailable and the event will not occur, classify as cancellation rather than postponement; load `tournament-maintenance.md`, preview participant/host/distribution consequences, and use the supported canonical cancel/removal lifecycle. Preserve durable ID, reason, evidence and history; remove from active/public upcoming plan through the canonical projection, not file deletion. If no supported action exists, report the capability gap. A proposed event may otherwise remain visibly proposed under the actual publication policy.
+
+## Calendar tournaments missing from the plan
+
+`season booking-status` asks whether planned tournaments have calendar evidence. This audit asks the reverse: is every tournament event in the club calendars accounted for by the plan?
+
+```bash
+scripts/rvv-miniputt season audit-calendar-completeness --season <season> --refresh
+scripts/rvv-miniputt season audit-calendar-completeness --season <season>
+```
+
+`--refresh` force-refreshes every configured source into a temporary directory and audits that scrape. It writes no canonical state, so it can run before deciding on `season refresh-calendars`. Without it, the audit reads the stored canonical evidence and shows its age; evidence older than `RVV_CALENDAR_STALE_HOURS` (default 24) cannot give a complete verdict. A changed source configuration is refused; review it with `season refresh-calendars --dry-run`. Add `--json` for the versioned report.
+
+| Exit | Verdict | Meaning |
+|---|---|---|
+| 0 | `COMPLETE` | Every calendar tournament event is matched and every configured source is fresh and proven to cover the remaining season. |
+| 1 | `INCOMPLETE` | At least one ambiguous or unmatched event needs review. |
+| 2 | `NOT_CHECKABLE` | Nothing unexplained was found, but a source or an unlabelled booking prevents the conclusion, or the audit could not run. |
+
+Every event has one disposition and a reason:
+
+- `matched_to_plan`: an accepted association, or the only tournament in that slot. `tournament_ids` names it. This is not a booking confirmation.
+- `ambiguous`: plausible plan tournaments exist, but ownership is unproven, for example a moved date, two events for one tournament, or an accepted booking whose event was retitled. Resolve it through the booking workflow.
+- `unmatched_calendar_event`: looks like a tournament and nothing active accounts for it. `corresponds_only_to_cancelled_tournament` means the ice is still in the calendar for a cancelled tournament.
+- `not_rvv_tournament`: ruled out by a stated rule, not by a person. Glance at the competition titles that the text output lists by name.
+- `not_checkable`: the source is unusable, or a tournament-length weekend booking has no label.
+
+Events before `--as-of` (default today) are listed and counted separately and do not affect the verdict. Ask the club about an unmatched event; do not create, move or cancel a tournament from this audit alone. There is no store for "reviewed, unrelated" decisions on single events: a recurring club title can get a reviewed classification rule in the club registry, and a one-off stays reported until its date passes. An age-group session shorter than the age group's tournament time, or on a weekday, is read as training unless its title names a tournament.
 
 ## Explicit complete-host-calendar reconciliation
 

@@ -190,6 +190,7 @@ through the facade.
 | Manual work queue; club-source interpretation/overlap report | `manual_booking_queue`, `club_source_projection` |
 | Read-only tournament/event crosswalk composition | `booking_assessment` |
 | Assessment source coverage, tournament classification and reverse event view | `assessment_sources`, `assessment_tournament`, `assessment_events` |
+| Calendar-to-plan completeness dispositions over the crosswalk; accepted event ownership; event relevance | `calendar_completeness`, `calendar_event_ownership`, `tournament_event_signals` |
 
 The read models compose evidence/authority facts without persisting decisions or
 changing placements. Source coverage is not event identity; accepted evidence is

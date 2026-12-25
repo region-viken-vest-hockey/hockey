@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
-import tempfile
-from datetime import date, datetime
-from pathlib import Path
+from datetime import date
 from typing import Any, Mapping
 
 from tournament_scheduler.booking.calendar_bookings import booking_assessment
@@ -33,12 +31,12 @@ from ..shared import (
 )
 
 from .common import _AUTO_REFRESH_RECONCILE_CLUBS, _calendar_problem_payload
+from .evidence_scrape import scrape_calendar_evidence
 from .fingerprints import calendar_evidence_fingerprint, stage2_evidence_fingerprint
 from .scoped_refresh import (
     classify_refresh_reconciliation,
     merge_refresh_problem,
     merge_refresh_source_evidence,
-    prepare_refresh_config,
     refresh_impact_summary,
     resolve_target_club,
 )
@@ -76,9 +74,7 @@ def refresh_calendars(
     season promoted before ``calendar_evidence`` existed.
     """
 
-    from tournament_scheduler.pipeline import stage1_config, stage2_scraping
-    from tournament_scheduler.pipeline.state import PipelineState
-    from tournament_scheduler.planning.contract import build_planning_problem, verify_candidate
+    from tournament_scheduler.planning.contract import verify_candidate
     from tournament_scheduler.planning.booking_comparison import without_slot_search_only
     from tournament_scheduler.season.maintenance import list_findings
 
@@ -105,65 +101,17 @@ def refresh_calendars(
     promoted_policy_fingerprint = stable_payload_sha256(promoted_policy) if promoted_policy is not None else None
     before_fingerprint = calendar_evidence_fingerprint(problem, promoted_policy)
 
-    def _scrape_in(workspace: Path) -> dict[str, Any]:
-        state = PipelineState(workspace)
-        stage1_config.run(input_path, state, strict=True)
-        config = stage1_config.load_effective_config(state, input_path=input_path)
-        config["start_date"] = start.isoformat()
-        config["end_date"] = end.isoformat()
-        # Keep the promoted planning contract's non-source facts authoritative
-        # for problem reconstruction; the current workbook supplies sources.
-        for key in (
-            "teams",
-            "age_groups",
-            "parallel_games",
-            "rounds_per_tournament",
-            "round_length_minutes",
-            "ice_time_minutes",
-            "participation_targets_by_age_group",
-        ):
-            if key in problem:
-                config[key] = copy.deepcopy(problem[key])
-        current_policy, source_policy_changes = prepare_refresh_config(
-            config, promoted_policy, target_club
-        )
-        if source_policy_changes and not allow_source_policy_change:
-            return {
-                "refused": True,
-                "source_policy": current_policy,
-                "source_policy_changes": source_policy_changes,
-            }
-        scrape = stage2_scraping.run(
-            config,
-            state,
-            datetime.combine(start, datetime.min.time()),
-            datetime.combine(end, datetime.min.time()),
-            strict=not allow_missing_sources,
-            allow_missing_sources=allow_missing_sources,
-            force_refresh=True,
-        )
-        rebuilt = build_planning_problem(
-            config,
-            scrape,
-            start,
-            end,
-            waivers=problem.get("operator_waivers") or [],
-            canonical_baseline=problem.get("canonical_baseline") if isinstance(problem.get("canonical_baseline"), dict) else None,
-        )
-        return {
-            "scrape": scrape,
-            "rebuilt_problem": rebuilt,
-            "source_policy": current_policy,
-            "source_policy_changes": source_policy_changes,
-        }
-
-    if work_dir is None:
-        with tempfile.TemporaryDirectory(prefix="rvv-calendar-refresh-") as tmp:
-            scrape_result = _scrape_in(Path(tmp))
-    else:
-        workspace = Path(work_dir)
-        workspace.mkdir(parents=True, exist_ok=True)
-        scrape_result = _scrape_in(workspace)
+    scrape_result = scrape_calendar_evidence(
+        problem=problem,
+        promoted_policy=promoted_policy,
+        start=start,
+        end=end,
+        input_path=input_path,
+        work_dir=work_dir,
+        target_club=target_club,
+        allow_missing_sources=allow_missing_sources,
+        allow_source_policy_change=allow_source_policy_change,
+    )
 
     if scrape_result.get("refused"):
         result = {
