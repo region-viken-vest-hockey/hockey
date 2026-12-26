@@ -84,6 +84,10 @@
     {
       "name": "replacement_candidates",
       "description": "Find the best teams to take one team's place in a tournament. Never changes a roster."
+    },
+    {
+      "name": "change_preview",
+      "description": "Preview one or several changes together: move, swap, replace or remove a team, cancel or restore. Never writes to canonical state."
     }
   ],
   "tools_generated": false,

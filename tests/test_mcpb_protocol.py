@@ -17,7 +17,8 @@ from tournament_scheduler.application.canonical_season_service import CanonicalS
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "rvv-miniputt-mcpb"
 NAMES = {"season_summary", "tournament_inspection", "ice_time_sources", "move_preview",
-         "constraints", "booking_status", "move_candidates", "replacement_candidates"}
+         "constraints", "booking_status", "move_candidates", "replacement_candidates",
+         "change_preview"}
 
 
 def make_workspace(tmp_path):
@@ -153,7 +154,9 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
         call("move_candidates", {"season": SEASON, "tournament_ids": [TID]}),
         call("replacement_candidates", {"season": SEASON, "tournament_id": TID,
                                         "replace_team_label": "A1"}),
-        call("move_candidates", {"season": SEASON, "tournament_ids": []})])
+        call("move_candidates", {"season": SEASON, "tournament_ids": []}),
+        call("change_preview", {"season": SEASON, "expected_revision": revision, "changes": [
+            {"op": "move", "tournament_id": TID, "date": "2026-09-13"}]})])
     assert result.returncode == 0, result.stderr
     assert payload(replies[1])["result"]["revision"] == revision
     assert "result" in payload(replies[2])
@@ -165,6 +168,7 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
     for reply in replies[6:10]:
         assert payload(reply)["result"]["season"] == SEASON
     assert payload(replies[10])["error"]["code"] == "bad_request"
+    assert payload(replies[11])["result"]["changed_tournament_ids"] == [TID]
     _, denied = exchange(staged, workspace, [initialize(), call("apply_move", {
         **move, "digest": preview["after_fingerprint"], "confirmed": True})])
     assert payload(denied[1])["error"]["code"] == "unsupported"

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable, Mapping, Protocol
 
+from .change_preview import ChangePreview
 from .contracts import OperatorIntent
 from .ice_time_view import IceTimeEvidence
 from .lookups import SeasonLookups
@@ -33,12 +34,14 @@ class Capability(str, Enum):
     BOOKING_STATUS = "booking_status"
     MOVE_CANDIDATES = "move_candidates"
     REPLACEMENT_CANDIDATES = "replacement_candidates"
+    CHANGE_PREVIEW = "change_preview"
 
 
 KINDS = {Capability.SEASON_SUMMARY: "inspect", Capability.TOURNAMENT_INSPECTION: "inspect",
          Capability.ICE_TIME_SOURCES: "search", Capability.MOVE_PREVIEW: "preview",
          Capability.CONSTRAINTS: "inspect", Capability.BOOKING_STATUS: "inspect",
-         Capability.MOVE_CANDIDATES: "search", Capability.REPLACEMENT_CANDIDATES: "search"}
+         Capability.MOVE_CANDIDATES: "search", Capability.REPLACEMENT_CANDIDATES: "search",
+         Capability.CHANGE_PREVIEW: "preview"}
 
 
 class ToolRegistry:
@@ -55,6 +58,7 @@ class ToolRegistry:
             Capability.BOOKING_STATUS: lookups.booking_status,
             Capability.MOVE_CANDIDATES: lookups.move_candidates,
             Capability.REPLACEMENT_CANDIDATES: lookups.replacement_candidates,
+            Capability.CHANGE_PREVIEW: ChangePreview(uses.service).preview,
         }
 
     def names(self) -> list[str]:

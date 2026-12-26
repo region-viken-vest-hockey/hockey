@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-_TYPES: dict[str, type] = {"string": str, "boolean": bool, "array": list}
+_TYPES: dict[str, type] = {"string": str, "boolean": bool, "array": list, "object": dict}
 
 
 def argument_problems(schema: Mapping[str, Any], arguments: Mapping[str, Any]) -> list[str]:
@@ -21,7 +21,11 @@ def argument_problems(schema: Mapping[str, Any], arguments: Mapping[str, Any]) -
             problems.append(f"{name} must be one of: {', '.join(spec['enum'])}")
         elif spec["type"] == "array" and not (
             spec.get("minItems", 0) <= len(value) <= spec.get("maxItems", len(value))
-            and all(isinstance(item, str) for item in value)
+            and all(isinstance(item, _TYPES[spec["items"]["type"]]) for item in value)
         ):
-            problems.append(f"{name} must hold {spec.get('minItems', 0)} to {spec.get('maxItems')} strings")
+            problems.append(f"{name} must hold {spec.get('minItems', 0)} to {spec.get('maxItems')} items "
+                            f"of type {spec['items']['type']}")
+        elif spec["type"] == "array" and spec["items"]["type"] == "object":
+            for position, item in enumerate(value, start=1):
+                problems.extend(f"{name} {position}: {problem}" for problem in argument_problems(spec["items"], item))
     return problems

@@ -39,7 +39,7 @@ NEXT_STEPS = {
     UnsupportedReason.READINESS_NOT_VERIFIED: "Fix what the readiness report names, then ask again.",
     UnsupportedReason.PROVIDER_NOT_CONFIGURED: "Send a structured request, or connect an assistant first.",
     UnsupportedReason.SEASON_SEALED: "The season is published and sealed. Look for options with move_candidates or "
-                                     "replacement_candidates; a person makes the change in the season tools.",
+                                     "replacement_candidates and check them with change_preview; a person makes the change in the season tools.",
     UnsupportedReason.OPERATOR_NOT_AUTHORIZED: "Ask an operator with access to this season.",
     UnsupportedReason.INVALID_ARGUMENTS: "Correct the named arguments and ask again.",
     UnsupportedReason.REFUSED: "Read the detail: the season itself refused the request. Reload the season summary "

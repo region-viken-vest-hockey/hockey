@@ -13,9 +13,18 @@ from typing import Mapping, Any
 
 from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
 
+from .change_preview import CHANGE_FIELDS, MAX_CHANGES
 from .tools import Capability
 
 _TEXT = {"type": "string"}
+_CHANGE = {
+    "type": "object",
+    "properties": {
+        "op": {"type": "string", "enum": list(CHANGE_FIELDS)},
+        **{name: _TEXT for required, optional in CHANGE_FIELDS.values() for name in (*required, *optional)},
+    },
+    "required": ["op"],
+}
 
 
 class ProfileKind(str, Enum):
@@ -47,7 +56,7 @@ class CapabilityProfile:
 
     kind: ProfileKind
     capabilities: tuple[CapabilityDescriptor, ...]
-    version: int = 2
+    version: int = 3
 
     def get(self, name: str) -> CapabilityDescriptor | None:
         for cap in self.capabilities:
@@ -165,6 +174,20 @@ READ_ONLY_PROFILE = CapabilityProfile(
                     "legal_only": {"type": "boolean"},
                 },
                 "required": ["season", "tournament_id", "replace_team_label"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.CHANGE_PREVIEW.value,
+            kind="preview",
+            description="Preview one or several changes together (move, swap, replace or remove a team, cancel, "
+                        "restore), without changing the season",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT, "expected_revision": _TEXT,
+                    "changes": {"type": "array", "items": _CHANGE, "minItems": 1, "maxItems": MAX_CHANGES},
+                },
+                "required": ["season", "expected_revision", "changes"],
             },
         ),
     ),

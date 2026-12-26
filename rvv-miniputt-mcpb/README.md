@@ -10,7 +10,7 @@ fresh-machine installer or self-contained Claude Code plugin.
 `tools/list` and `tools/call`. It delegates only to the existing closed
 `local_api.tools.ToolRegistry`: `season_summary`, `tournament_inspection`,
 `ice_time_sources`, `move_preview`, `constraints`, `booking_status`,
-`move_candidates`, `replacement_candidates`. Inputs have exact, extra-forbidden schemas;
+`move_candidates`, `replacement_candidates`, `change_preview`. Inputs have exact, extra-forbidden schemas;
 move intent validation and domain previews remain canonical application behavior.
 Errors retain machine codes and bounded text, without exception details/paths.
 No shell, arbitrary filesystem, network fetch, mutation, approval, publication
