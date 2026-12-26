@@ -22,7 +22,7 @@ Input parsers turn older camelCase names (such as `parallelGames` or `maxHosting
 - Ice times are entered with `sources set-ice-time` or read from a calendar in `sources.csv`. `allocations.csv` and `bookings.csv` are refused, because planning does not use them.
 - A changed file makes the plan stale, as a changed workbook does.
 - One problem refuses the whole directory and names the file and row. An unknown CSV file, column or setting is also refused.
-- Date preferences (`Datopreferanser`) and participant pools (`Deltakerpooler`) have no CSV file. A season that needs them must use the workbook.
+- Date preferences (`Datopreferanser`), participant pools (`Deltakerpooler`) and the setting `vekt_cap` are only read from the workbook. A season that needs them must use the workbook.
 
 A new region sets `RVV_CLUBS_FILE` (see [Clubs and rinks of another region](#clubs-and-rinks-of-another-region)) and then runs:
 
