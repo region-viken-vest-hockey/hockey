@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from tournament_scheduler.planning.config_contract import KNOWN_CONFIG_FIELDS
 from tournament_scheduler.shape.occupancy import governing_minimum_ice_time_minutes, minimum_playing_requirement_minutes
 from ..intake.roster_loader import RosterLoader
 from .input_workbook import load_workbook_config
@@ -105,7 +106,13 @@ def validate_config(raw: dict[str, Any], input_path: Path) -> list[str]:
                         f"'parallel_games[\"{ag}\"]' må være et positivt heltall, fikk: {count!r}."
                     )
 
-    # --- Round length (minutes) ---
+    # --- Whole-number planning limits ---
+    for limit in ("max_hosting_deviation", "max_hosting_days_per_month"):
+        value = raw.get(limit)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
+            errors.append(f"'{limit}' må være et ikke-negativt heltall, fikk: {value!r}.")
+
+    # --- Rounds per tournament ---
     if "rounds_per_tournament" in raw:
         rpt = raw["rounds_per_tournament"]
         if not isinstance(rpt, dict):
@@ -404,7 +411,9 @@ def _parse_config(raw: dict[str, Any], input_path: str | os.PathLike[str]) -> di
     # Teams — expand from file reference if needed
     teams_val = raw["teams"]
     if isinstance(teams_val, str):
-        roster, _ = RosterLoader.load_with_defaults(teams_val)
+        roster, file_defaults = RosterLoader.load_with_defaults(teams_val)
+        if file_defaults:
+            logger.warning("Innstillinger i lagfilen brukes ikke. Oppgi dem i input.xlsx: %s", ", ".join(sorted(file_defaults)))
         teams_data = [
             {"club": t.club, "label": t.label, "age_group": t.age_group}
             for t in roster.teams
@@ -412,28 +421,7 @@ def _parse_config(raw: dict[str, Any], input_path: str | os.PathLike[str]) -> di
     else:
         teams_data = list(teams_val)
 
-    ignored_keys = sorted(
-        key
-        for key in raw
-        if key
-        not in {
-            "start_date",
-            "end_date",
-            "age_groups",
-            "parallel_games",
-            "round_length_minutes",
-            "rounds_per_tournament",
-            "ice_time_minutes",
-            "teams",
-            "sources",
-            "target_tournament_count",
-            "deltakelser_per_lag",
-            "participation_targets_by_age_group",
-            "rotatable_participant_pools",
-            "max_hosting_days_per_month",
-            "fairness_thresholds",
-        }
-    )
+    ignored_keys = sorted(set(raw) - KNOWN_CONFIG_FIELDS)
     if ignored_keys:
         logger.warning(
             "Stage 1 ignorerer ukjente konfigurasjonsfelt: %s",

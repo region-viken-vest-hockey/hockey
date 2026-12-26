@@ -143,6 +143,9 @@ class RuleEntry:
     # Diagnostic-only codes are deliberately not registered: they are never
     # material and keep the default soft tier.
     regression_codes: tuple[str, ...] = ()
+    # Codes that only describe a before/after schedule difference. They resolve to a
+    # rule for identity and never affect an adoption tier or a finding.
+    comparison_codes: tuple[str, ...] = ()
     # Explicit tier; ``None`` derives it from the classification.
     priority_tier: int | None = None
     # Convergence-direction grouping for finding codes this rule owns, as
@@ -301,7 +304,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.booking.arena_conflicts",
         input_source="candidate start_time/duration + arena identity",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("arena_conflict_decision", "date_policy_relocation"),
+        mutation_providers=("tournament_scheduler.booking.arena_conflict_decision", "tournament_scheduler.repair.date_policy_relocation"),
         search_providers=("tournament_scheduler.repair.search_neighborhood",),
         evidence_projection=("verify_candidate.violations", "plan.arena_day_collisions", "rules_model arena_day_collisions"),
         tests=("tests/test_arena_conflicts.py", "tests/test_planning_contract.py"),
@@ -374,7 +377,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.planning.contract",
         input_source="planning_problem start/end date",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("date_policy_relocation",),
+        mutation_providers=("tournament_scheduler.repair.date_policy_relocation",),
         evidence_projection=("verify_candidate.violations", "rules_model date_within_planning_window"),
         tests=("tests/test_planning_contract.py",),
         verifier_codes=("date_outside_window",),
@@ -386,7 +389,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.planning.date_policy",
         input_source="planning_problem window -> derived date exclusions",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("date_policy_relocation",),
+        mutation_providers=("tournament_scheduler.repair.date_policy_relocation",),
         evidence_projection=("verify_candidate.violations", "rules_model holiday_dates_not_used"),
         tests=("tests/test_holiday_date_policy.py",),
         verifier_codes=("holiday_date_used",),
@@ -398,7 +401,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.season.banned_dates",
         input_source="decisions.json banned dates projected into the planning problem",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("canonical season batch", "date_policy_relocation"),
+        mutation_providers=("canonical season batch", "tournament_scheduler.repair.date_policy_relocation"),
         evidence_projection=("verify_candidate.violations", "season banned-dates --json"),
         tests=("tests/test_canonical_banned_dates.py",),
         verifier_codes=("banned_date_used",),
@@ -410,7 +413,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.planning.contract",
         input_source="planning_problem manual_adjustments excluded_host_clubs",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("host_placement_repair",),
+        mutation_providers=("tournament_scheduler.repair.host_placement",),
         search_providers=("tournament_scheduler.repair.search_neighborhood",),
         evidence_projection=("verify_candidate.violations", "rules_model excluded_host_clubs_not_used"),
         tests=("tests/test_planning_contract.py",),
@@ -427,7 +430,7 @@ _HARD: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.hosting.representation",
         input_source="candidate host_club + tournament roster",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("host_team_missing_repair", "placement_preserving_roster_repair"),
+        mutation_providers=("tournament_scheduler.repair.host_team_missing", "tournament_scheduler.repair.placement_preserving_roster"),
         search_providers=("tournament_scheduler.repair.search_neighborhood",),
         evidence_projection=("verify_candidate.violations",),
         tests=("tests/test_stage3_optimizer_host_representation.py", "tests/test_host_team_missing_repair.py"),
@@ -681,11 +684,11 @@ _OBLIGATIONS: tuple[RuleEntry, ...] = (
         input_source="planning_problem eligible teams (registered roster minus durable age-group withdrawals) + candidate tournaments (hosting_coverage_matrix)",
         verifier_owner="tournament_scheduler.hosting.coverage.hosting_coverage_matrix",
         mutation_providers=(
-            "hosting_balance_repair",
-            "host_placement_repair",
-            "unplaced_placement_repair",
-            "hosting_same_age_repair",
-            "hosting_cross_age_repair",
+            "tournament_scheduler.hosting.balance_repair",
+            "tournament_scheduler.repair.host_placement",
+            "tournament_scheduler.repair.unplaced_placement",
+            "tournament_scheduler.hosting.same_age_repair",
+            "tournament_scheduler.hosting.cross_age_repair",
         ),
         search_providers=("tournament_scheduler.repair.search_neighborhood",),
         evidence_projection=(
@@ -717,7 +720,7 @@ _OBLIGATIONS: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.hosting.responsibility",
         input_source="hosting_coverage target/actual ledger + candidate physical hosting",
         verifier_owner="tournament_scheduler.hosting.responsibility.hosting_responsibility_facts",
-        mutation_providers=("responsibility_preserving_repair", "unplaced_placement_repair"),
+        mutation_providers=("tournament_scheduler.repair.responsibility_preserving", "tournament_scheduler.repair.unplaced_placement"),
         evidence_projection=(
             "hosting_responsibility finding code",
             "repair/search option rejection evidence",
@@ -738,12 +741,13 @@ _OBLIGATIONS: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.placement.normalization",
         input_source="candidate placements + host calendar availability",
         verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
-        mutation_providers=("unplaced_placement_repair", "host_placement_repair"),
+        mutation_providers=("tournament_scheduler.repair.unplaced_placement", "tournament_scheduler.repair.host_placement"),
         evidence_projection=("plan.unresolved_tournament_placements", "manual work items"),
         tests=("tests/test_placement_normalization.py", "tests/test_unplaced_placement_repair.py"),
         finding_codes=(
             "unplaced_placement",
             "unplaced_tournament_placement",
+            "tournament_placement_shortfall",
             "completed_tournament_placement_shortfall",
         ),
         convergence_directions=(("unplaced_tournament_placement", "unplaced_placement"),),
@@ -788,7 +792,7 @@ _SOFT: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.hosting.coverage.hosting_balance_matrix",
         input_source="planning_problem eligible teams + candidate tournaments",
         verifier_owner="tournament_scheduler.hosting.coverage.material_hosting_balance_imbalances",
-        mutation_providers=("hosting_balance_repair",),
+        mutation_providers=("tournament_scheduler.hosting.balance_repair",),
         evidence_projection=(
             "score_candidate.hosting.spread",
             "verify_candidate.hosting_balance_imbalances",
@@ -801,6 +805,7 @@ _SOFT: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="participation_target",
+        comparison_codes=("participation_count_changed", "participation_shortfall_worsened"),
         regression_codes=(
             "participation_target_deviation_worse",
             "club_pool_shortfall_worse",
@@ -854,7 +859,7 @@ _SOFT: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.participation.targets",
         input_source="planning_problem club pools + candidate participations",
         verifier_owner="tournament_scheduler.participation.targets",
-        mutation_providers=("intra_club_distribution_repair",),
+        mutation_providers=("tournament_scheduler.repair.intra_club_distribution",),
         evidence_projection=("verify_candidate.participation_club_pools", "rules_model club_participation_fairness"),
         tests=("tests/test_participation_targets.py", "tests/test_intra_club_distribution.py"),
         finding_codes=("intra_club_participation_distribution",),
@@ -873,7 +878,7 @@ _SOFT: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.participation.home_representation",
         input_source="candidate host club + tournament roster",
         verifier_owner="tournament_scheduler.participation.home_representation",
-        mutation_providers=("home_representation_repair",),
+        mutation_providers=("tournament_scheduler.repair.home_representation",),
         evidence_projection=("score_candidate.home_representation.*", "rules_model"),
         tests=("tests/test_home_representation.py",),
         finding_codes=("home_representation", "home_representation_skew"),
@@ -884,6 +889,7 @@ _SOFT: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="opponent_repetition",
+        comparison_codes=("fewer_unique_opponents", "more_repeated_opponent_excess"),
         regression_codes=("club_pair_repetition_worse",),
 
         classification=SOFT_OBJECTIVE,
@@ -909,6 +915,7 @@ _SOFT: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="opponent_club_diversity",
+        comparison_codes=("fewer_distinct_opponent_clubs", "opponent_measure_changed"),
         regression_codes=("more_concentrated_club_exposure", "fewer_unique_opponent_clubs"),
 
         classification=SOFT_OBJECTIVE,
@@ -959,6 +966,7 @@ _SOFT: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.participation.team_schedule_quality",
         input_source="candidate tournament dates plus explicit rotatable participant-pool declarations",
         verifier_owner="tournament_scheduler.planning.contract.score_candidate",
+        mutation_providers=("tournament_scheduler.repair.coupled_placement",),
         evidence_projection=("score_candidate.turnaround.*", "rules_model"),
         tests=("tests/test_team_schedule_quality.py", "tests/test_fairness_temporal.py"),
         score_paths=(
@@ -997,6 +1005,7 @@ _SOFT: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="temporal_coverage",
+        comparison_codes=("temporal_coverage_worse",),
         regression_codes=("temporal_coverage_materially_worse", "temporal_offenders_worse"),
 
         classification=SOFT_OBJECTIVE,
@@ -1010,6 +1019,7 @@ _SOFT: tuple[RuleEntry, ...] = (
     ),
     RuleEntry(
         id="travel_distance",
+        comparison_codes=("travel_worse",),
         regression_codes=("travel_materially_worse",),
 
         classification=SOFT_OBJECTIVE,
@@ -1238,7 +1248,7 @@ _EVIDENCE: tuple[RuleEntry, ...] = (
         canonical_owner="tournament_scheduler.booking.calendar_availability / tournament_scheduler.booking.calendar_bookings",
         input_source="configured club profiles + stage-2 calendar intervals + decisions.json calendar_booking_associations",
         verifier_owner="tournament_scheduler.planning.contract.external_calendar_conflict",
-        mutation_providers=("movable_capacity_repair", "CanonicalSeasonService.confirm_calendar_booking"),
+        mutation_providers=("tournament_scheduler.repair.movable_capacity", "tournament_scheduler.application.canonical_season.calendars.associations.confirm_calendar_booking"),
         evidence_projection=("movable_allocations_used", "club_controlled_available_allocations_used", "manual_external_conflict_placements", "calendar_booking_associations"),
         tests=("tests/test_calendar_availability.py", "tests/test_movable_capacity_repair.py", "tests/test_approval_lifecycle.py"),
         finding_codes=(
@@ -1445,6 +1455,14 @@ def rule_id_for_regression_code(code: str) -> str | None:
     return None
 
 
+def rule_id_for_comparison_code(code: str) -> str | None:
+    """Map any code a schedule preview or comparison may report to its catalog rule."""
+    for entry in RULE_CATALOG:
+        if code in entry.comparison_codes:
+            return entry.id
+    return rule_id_for_regression_code(code) or rule_id_for_verifier_code(code) or rule_id_for_finding_code(code)
+
+
 def priority_tier_for_rule(rule_id: str) -> int:
     """Return the canonical priority tier for one catalog rule.
 
@@ -1549,33 +1567,22 @@ def outranks(higher: str, lower: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _module_importable(dotted: str) -> bool:
-    """True when *dotted* resolves to an importable module or module.attr.
-
-    Tries the full string as a module first, then progressively trims trailing
-    components (so ``pkg.mod.func`` resolves via ``pkg.mod``).
-    """
-    parts = dotted.split(".")
-    for end in range(len(parts), 0, -1):
-        candidate = ".".join(parts[:end])
-        try:
-            importlib.import_module(candidate)
-            return True
-        except Exception:
-            continue
-    return False
-
-
 def _importable_attribute(dotted: str) -> bool:
-    """True when *dotted* names an existing attribute (or an importable module)."""
-    if "." not in dotted:
-        return _module_importable(dotted)
-    module_name, _, attribute = dotted.rpartition(".")
+    """True when *dotted* names an importable module or an attribute of one."""
     try:
-        module = importlib.import_module(module_name)
-    except Exception:
-        return _module_importable(dotted)
-    return hasattr(module, attribute)
+        importlib.import_module(dotted)
+        return True
+    except ImportError:
+        module_name, _, attribute = dotted.rpartition(".")
+    try:
+        return hasattr(importlib.import_module(module_name), attribute)
+    except (ImportError, ValueError):
+        return False
+
+
+def _owners_importable(owners: str) -> bool:
+    """Check an owner field; one split between two modules is written ``a / b``."""
+    return all(_importable_attribute(owner) for owner in owners.split(" / "))
 
 
 def validate_catalog(repo_root: Path | None = None) -> list[str]:
@@ -1602,10 +1609,13 @@ def validate_catalog(repo_root: Path | None = None) -> list[str]:
             problems.append(f"{entry.id}: missing meaning")
         if not entry.canonical_owner:
             problems.append(f"{entry.id}: missing canonical owner")
-        elif not _module_importable(entry.canonical_owner):
+        elif not _owners_importable(entry.canonical_owner):
             problems.append(f"{entry.id}: canonical owner not importable: {entry.canonical_owner}")
-        if entry.verifier_owner and not _importable_attribute(entry.verifier_owner):
+        if entry.verifier_owner and not _owners_importable(entry.verifier_owner):
             problems.append(f"{entry.id}: verifier owner not importable: {entry.verifier_owner}")
+        for provider in (*entry.mutation_providers, *entry.search_providers):
+            if provider.startswith("tournament_scheduler.") and not _importable_attribute(provider):
+                problems.append(f"{entry.id}: provider not importable: {provider}")
         if not entry.tests:
             problems.append(f"{entry.id}: no test references")
         for test_path in entry.tests:

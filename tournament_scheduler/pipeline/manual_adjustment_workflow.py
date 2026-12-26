@@ -14,6 +14,7 @@ from typing import Any, Optional
 from tournament_scheduler.hosting.coverage import hosting_coverage_matrix
 from tournament_scheduler.hosting.cross_age_repair import club_hosting_evidence, unresolved_with_evidence
 from ..models import SeasonPlan, Tournament
+from tournament_scheduler.planning.config_contract import max_hosting_deviation
 from tournament_scheduler.planning.planner_warnings import (
     scan_arena_day_collision_warnings,
     scan_game_count_warnings,
@@ -24,7 +25,7 @@ from .cancellation_workflow import CancellationWorkflow
 from .makeup_date_policy import canonical_date_policy_inputs, restrict_to_canonical_hosting_pool
 from .manual_adjustment_normalization import NormalizedAdjustments, normalize_adjustments, serialise_adjustments
 from .stage1_config import load_effective_config
-from .stage3_helpers import _build_club_arenas, _build_events_by_club, _build_ice_time, _build_parallel_games, _build_roster, _build_round_length, _make_planner
+from .stage3_helpers import _build_club_arenas, _build_events_by_club, _build_ice_time, _build_parallel_games, _build_roster, _build_round_length, _build_rounds_per_tournament, _make_planner
 from .state import PipelineState, StageName
 from .tournament_updater import TournamentUpdater, UpdateResult
 
@@ -222,7 +223,6 @@ class ManualAdjustmentWorkflow:
         roster = _build_roster(cfg)
         pg_config = _build_parallel_games(cfg)
         round_length_config = _build_round_length(cfg)
-        from .stage3_helpers import _build_rounds_per_tournament
         rounds_per_tournament_config = _build_rounds_per_tournament(cfg)
         ice_time_config = _build_ice_time(cfg)
         events_by_club = _build_events_by_club(self.state.read_stage(StageName.SCRAPING))
@@ -233,7 +233,7 @@ class ManualAdjustmentWorkflow:
             roster,
             pg_config,
             club_arenas,
-            cfg.get("max_hosting_deviation", 1),
+            max_hosting_deviation(cfg),
             round_length_config,
             ice_time_config,
             events_by_club,

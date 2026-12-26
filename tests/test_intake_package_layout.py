@@ -11,6 +11,7 @@ INTAKE_DIR = PACKAGE_ROOT / "intake"
 INTAKE_MODULES = {
     "registrations",
     "roster_loader",
+    "structured_file",
 }
 
 FLAT_INTAKE_MODULES = {"registrations", "roster_loader"}

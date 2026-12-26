@@ -15,6 +15,7 @@ from time import perf_counter
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from tournament_scheduler.planning import half as planning_half
+from tournament_scheduler.planning.config_contract import DEFAULT_MAX_HOSTING_DEVIATION
 from tournament_scheduler.participation.fairness_model import SeasonFairnessModel
 from tournament_scheduler.shape.game_generation import (
     arena_counts as _arena_counts,
@@ -172,7 +173,7 @@ class SeasonPlanner:
         max_club_teams_per_tournament: int = 1,
         max_game_count_spread: int = 2,
         max_early_finish_gap_days: int = 60,
-        max_hosting_deviation: int = 1,
+        max_hosting_deviation: int = DEFAULT_MAX_HOSTING_DEVIATION,
         max_hosting_days_per_month: int | None = None,
         max_month_deviation_ratio: float = 0.5,
         events_by_club: Optional[Dict[str, List[CalendarEvent]]] = None,

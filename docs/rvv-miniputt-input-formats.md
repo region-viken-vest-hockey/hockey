@@ -6,6 +6,8 @@ Root `input.xlsx` is the standard and only operator-maintained season-planning i
 
 This document describes the **canonical workbook contract**, not every legacy alias that old parser code may still recognize. Compatibility code must not be treated as permission to add obsolete fields back to `input.xlsx`.
 
+Input parsers turn older camelCase names (such as `parallelGames` or `maxHostingDeviation`) into the canonical snake_case fields and warn about each one. Later stages read only the canonical names. `tournament_scheduler/planning/config_contract.py` owns the list of older names, the defaults and the versioned configuration that Stage 1 hands on, including where each value came from. JSON and YAML roster files are deprecated compatibility input.
+
 ## Workbook sheets
 
 ### `Innstillinger`

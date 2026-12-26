@@ -66,7 +66,11 @@ def _attention(row: Mapping[str, Any], problem: Mapping[str, Any], club: str) ->
     detail = (problem.get("club_source_integrity_details") or {}).get(club) or {}
     messages.extend(str(reason) for reason in detail.get("reasons") or [])
     if row.get("calendar_covers_window") is False:
-        messages.append("Calendar does not cover this tournament window; not proof of absence")
+        comparison = row.get("interval_comparison") or {}
+        if comparison.get("observed"):
+            messages.append("Calendar event found; the calendar does not prove what else is free in this window")
+        else:
+            messages.append("Calendar does not cover this tournament window; not proof of absence")
     reasons = set(row.get("stale_reasons") or []) | set(row.get("follow_up_reasons") or [])
     if "calendar_evidence_changed" in reasons:
         record = row.get("calendar_evidence") or row.get("evidence") or {}

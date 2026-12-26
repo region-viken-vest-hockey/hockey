@@ -10,6 +10,7 @@ from tournament_scheduler.booking.calendar_availability import classify_club_eve
 from tournament_scheduler.booking.ice_resources import interval_resource_fields
 from ..clubs.registry import CLUB_REGISTRY, canonicalize_club_name
 from ..models import CalendarEvent, Roster, Team
+from tournament_scheduler.planning.config_contract import DEFAULT_MAX_HOSTING_DEVIATION
 from tournament_scheduler.planning.season_planner import SeasonPlanner
 from ..serialization.season_plan import resolve_plan_dict
 
@@ -275,7 +276,7 @@ def _make_planner(
     roster: Roster,
     pg_config: dict[str, int],
     club_arenas: dict[str, str],
-    max_hosting_deviation: int = 1,
+    max_hosting_deviation: int = DEFAULT_MAX_HOSTING_DEVIATION,
     round_length_config: dict[str, int] | None = None,
     ice_time_config: dict[str, int] | None = None,
     events_by_club: dict[str, list[CalendarEvent]] | None = None,

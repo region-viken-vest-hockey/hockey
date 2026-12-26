@@ -13,7 +13,7 @@ from typing import Any
 
 from ..models import CalendarEvent
 from ..utils.calendar_cache import CalendarCache
-from .scraper_outlook_coverage import _missing_date_ranges, _outlook_coverage_record  # noqa: F401
+from .scraper_outlook_coverage import _outlook_coverage_record
 from .source_integrity import with_coverage
 
 

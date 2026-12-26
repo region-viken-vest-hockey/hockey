@@ -53,6 +53,7 @@ from tournament_scheduler.season.baseline_overlay import (
     pinned_tournament_ids as _canonical_pinned_tournament_ids,
     verify_canonical_locks as _verify_canonical_locks,
 )
+from tournament_scheduler.planning.config_contract import max_hosting_deviation
 from tournament_scheduler.planning.date_policy import (
     HOLIDAY_POLICY_SOURCE,
     holiday_exclusions as _holiday_exclusions,
@@ -237,7 +238,7 @@ def build_planning_problem(
         "rounds_per_tournament": config.get("rounds_per_tournament") or {},
         "round_length_minutes": _build_round_length(config),
         "ice_time_minutes": _build_ice_time(config),
-        "max_hosting_deviation": config.get("max_hosting_deviation", 1),
+        "max_hosting_deviation": max_hosting_deviation(config),
         # Explicit season-wide override only; never populated by the
         # canonical workbook (see the `teams` comment above). Omitted when
         # unset instead of emitted as `null` alongside the authoritative

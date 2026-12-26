@@ -11,6 +11,7 @@ import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
 from ..models import DatePreference
+from tournament_scheduler.planning.config_contract import canonicalize_config
 from .participant_pool_input import read_participant_pools
 from .scraper_constants import SOURCE_FIXED_ALLOCATION
 
@@ -137,7 +138,7 @@ def load_workbook_config(path: str | Path) -> dict[str, Any]:
         if date_prefs:
             raw["datopreferanser"] = date_prefs
 
-    return raw
+    return canonicalize_config(raw)
 
 
 def _parse_datopreferanser(ws: Worksheet, *, vekt_cap: float = 10.0) -> list[DatePreference]:

@@ -33,6 +33,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from ..planning.config_contract import PlanningConfig
 from .fingerprints import build_stage1_fingerprints
 from .state import PipelineState, StageName, StageStatus
 from .stage1_helpers import _load_workbook_config, _parse_config, validate_config
@@ -61,8 +62,8 @@ def load_effective_config(
     ``rounds_per_tournament``, per-age-group participation targets, global planning knobs, ``sources``) and merges
     in the computed fields (``teams``, ``round_length_minutes``, ``ice_time_minutes``) from the Stage 1 checkpoint.
 
-    Returns a dict with the same shape that downstream stages expect,
-    so callers see no API change.
+    Returns the normalized :class:`~tournament_scheduler.planning.config_contract.PlanningConfig`
+    as a mapping; ``planning_config`` holds its version and where each value came from.
     """
     ckpt = state.read_stage(StageName.CONFIG)
     if not ckpt:
@@ -72,36 +73,9 @@ def load_effective_config(
     ip = input_path or ckpt.get("input_path", "input.xlsx")
     raw = _load_workbook_config(ip)
 
-    merged: dict[str, Any] = {}
-
-    # From input.xlsx (canonical source)
-    merged["start_date"] = raw.get("start_date")
-    merged["end_date"] = raw.get("end_date")
-    merged["parallel_games"] = raw.get("parallel_games", {})
-    merged["rounds_per_tournament"] = raw.get("rounds_per_tournament", {})
-    # The canonical workbook no longer supports a global
-    # `target_tournament_count` / `deltakelser_per_lag` fallback — Stage 1
-    # validation rejects it outright (see stage1_helpers.validate_config), so
-    # it is intentionally never merged into the effective config here. The
-    # per-age-group `participation_targets_by_age_group` values below are the
-    # only participation-target source for the canonical path.
-    if raw.get("max_hosting_days_per_month") is not None:
-        merged["max_hosting_days_per_month"] = raw["max_hosting_days_per_month"]
-    if raw.get("participation_targets_by_age_group"):
-        merged["participation_targets_by_age_group"] = raw["participation_targets_by_age_group"]
-    if raw.get("rotatable_participant_pools"):
-        merged["rotatable_participant_pools"] = raw["rotatable_participant_pools"]
-    merged["sources"] = raw.get("sources", [])
-
-    # Age groups: explicit input workbook value only; downstream can fall back
-    # to the plan when the input file truly omits the field.
-    merged["age_groups"] = raw.get("age_groups", [])
-    merged["age_groups_from_input"] = "age_groups" in raw
-
-    # From Stage 1 checkpoint (computed)
-    merged["teams"] = ckpt.get("teams", [])
-    merged["round_length_minutes"] = ckpt.get("round_length_minutes", {})
-    merged["ice_time_minutes"] = ckpt.get("ice_time_minutes", {})
+    # The canonical workbook has no global `target_tournament_count` /
+    # `deltakelser_per_lag`; validation rejects both, so the contract has no field for them.
+    merged = PlanningConfig.from_inputs(raw, ckpt).to_dict()
 
     # Preserve other computed/metadata fields from the checkpoint
     if "input_path" in ckpt:
