@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 
 from ..application.canonical_season.slot_search import search_slot_candidates
 from ..application.canonical_season_service import CanonicalSeasonService
@@ -26,7 +27,7 @@ def cmd_season_slot_candidates(args: argparse.Namespace) -> int:
         result = search_slot_candidates(
             CanonicalSeasonService(root=args.root), season=args.season, tournament_id=args.tournament_id,
             hosts=parse_hosts(args.host), window_start=args.window_start, window_end=args.window_end,
-            allow_cross_half=args.allow_cross_half,
+            allow_cross_half=args.allow_cross_half, as_of=args.as_of or date.today(),
         )
     except (ValueError, SeasonStateError) as exc:
         _console.print(f"[red]✗[/red] {exc}")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -301,6 +302,16 @@ def test_unknown_scoped_tournament_is_refused(tmp_path: Path) -> None:
     _write(root, _tournaments())
     with pytest.raises(SeasonStateError):
         search_tournament_moves(_service(root), season=SEASON, tournament_ids=["u10-a", "missing"])
+
+
+def test_played_days_are_never_proposed(tmp_path: Path) -> None:
+    root = tmp_path / "season"
+    _write(root, _tournaments())
+    search = {"season": SEASON, "tournament_ids": ["u10-a"]}
+    days = {row["date"] for row in search_tournament_moves(_service(root), **search)["candidates"]}
+    cutoff = date.fromisoformat(max(days))
+    remaining = search_tournament_moves(_service(root), **search, as_of=cutoff)["candidates"]
+    assert len(days) > 1 and {row["date"] for row in remaining} == {max(days)}
 
 
 def test_cli_move_candidates_reports_json_without_writing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

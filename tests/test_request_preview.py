@@ -44,6 +44,20 @@ def test_the_preview_agrees_with_the_recorded_request(service, request_, conflic
     assert preview_request(service, season=SEASON, **request_)["already_recorded"] is True
 
 
+@pytest.mark.parametrize("request_", [
+    {"type": "team_unavailable", "teams": [A1], "date_from": "2036-10-01"},
+    {"type": "team_unavailable", "teams": [A1], "date_from": "2025-10-01", "date_to": "2025-10-31"},
+    {"type": "opponent_avoidance", "teams": [A1, B1], "date_from": "2036-10-01"},
+])
+def test_a_request_the_season_can_never_act_on_is_refused_and_not_recorded(service, request_):
+    before = service.load(SEASON).decisions["canonical_state_revision"]
+    with pytest.raises(SeasonStateError, match="outside the season"):
+        preview_request(service, season=SEASON, **request_)
+    with pytest.raises(SeasonStateError, match="outside the season"):
+        service.add_request_constraint(season=SEASON, request_id="club-mail", actor="tester", **request_)
+    assert service.load(SEASON).decisions["canonical_state_revision"] == before
+
+
 def test_every_conflict_names_where_and_when(service):
     answer = preview_request(service, season=SEASON, type="minimum_gap", teams=[A1], min_days=14)
     assert [(t["id"], t["date"], t["arena"]) for t in answer["conflicts"][0]["tournaments"]] == [

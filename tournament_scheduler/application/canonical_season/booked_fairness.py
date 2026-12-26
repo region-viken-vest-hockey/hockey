@@ -35,23 +35,34 @@ def move_booked_fairness(
     tournament_id: str,
     problem: Mapping[str, Any] | None,
     now: str,
+    before_states: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Booked reality for one placement move, compared with the state it replaces.
 
     The after decisions are the reconciliation the move write applies, computed on a
-    copy so the preview stays read-only.
+    copy so the preview stays read-only. A calendar event belongs to one club, so a move
+    can only change booking states at the tournament's old and new host. The other clubs
+    keep ``before_states``, which a search over one snapshot computes once.
     """
+    before_plan = schedule.get("plan") or {}
+    resolved = dict(problem or {})
     projected = {
         **decisions,
         "decisions": _reconcile_decisions(dict(decisions.get("decisions", {})), candidate_plan, now=now),
     }
-    return impacted_booked_fairness(
-        before_plan=schedule.get("plan") or {},
-        candidate_plan=candidate_plan,
-        before_decisions=decisions,
-        after_decisions=projected,
-        problem=problem,
-        changed_ids=[tournament_id],
+    before = before_states if before_states is not None else booking_states(before_plan, decisions, resolved)
+    hosts = {
+        str(tournament.get("host_club") or "")
+        for plan in (before_plan, candidate_plan)
+        for tournament in plan.get("tournaments") or []
+        if str(tournament.get("id") or "") == tournament_id
+    }
+    after = dict(before)
+    for host in sorted(hosts):
+        after.update(booking_states(candidate_plan, projected, resolved, host_club=host))
+    return _compare(
+        before_plan, candidate_plan, _fairness(before_plan, before, resolved),
+        _fairness(candidate_plan, after, resolved), [tournament_id],
     )
 
 
@@ -65,9 +76,18 @@ def impacted_booked_fairness(
     changed_ids: Sequence[str],
 ) -> dict[str, Any]:
     resolved = dict(problem or {})
-    before = _fairness(before_plan, before_decisions, resolved)
-    after = _fairness(candidate_plan, after_decisions, resolved)
+    before = _fairness(before_plan, booking_states(before_plan, before_decisions, resolved), resolved)
+    after = _fairness(candidate_plan, booking_states(candidate_plan, after_decisions, resolved), resolved)
+    return _compare(before_plan, candidate_plan, before, after, changed_ids)
 
+
+def _compare(
+    before_plan: Mapping[str, Any],
+    candidate_plan: Mapping[str, Any],
+    before: Mapping[str, Any],
+    after: Mapping[str, Any],
+    changed_ids: Sequence[str],
+) -> dict[str, Any]:
     changed = set(changed_ids)
     impacted_keys = sorted(
         {
@@ -113,16 +133,26 @@ def impacted_booked_fairness(
     }
 
 
-def _fairness(plan: Mapping[str, Any], decisions: Mapping[str, Any] | None, problem: Mapping[str, Any]) -> dict[str, Any]:
-    status = _booking_status_report(problem=problem, plan=plan, decisions=decisions)
-    booking_states = {
+def booking_states(
+    plan: Mapping[str, Any],
+    decisions: Mapping[str, Any] | None,
+    problem: Mapping[str, Any],
+    host_club: str | None = None,
+) -> dict[str, str]:
+    """Return the operational booking state per tournament, optionally for one host club."""
+
+    status = _booking_status_report(problem=problem, plan=plan, decisions=decisions, host_club=host_club)
+    return {
         str(row.get("tournament_id") or ""): str(row.get("operational_state") or "")
         for row in status.get("tournaments") or []
     }
+
+
+def _fairness(plan: Mapping[str, Any], states: Mapping[str, str], problem: Mapping[str, Any]) -> dict[str, Any]:
     report = build_club_age_group_participation_report(
         teams=problem.get("teams") or [],
         tournaments=plan.get("tournaments") or [],
-        booking_states=booking_states,
+        booking_states=states,
         targets_by_age_group=problem.get("participation_targets_by_age_group") or {},
         split_date=problem.get("christmas_split_date"),
     )
@@ -139,7 +169,9 @@ def _halves(row: Mapping[str, Any]) -> dict[str, int]:
     return {half: int(booked.get(half, 0)) for half in HALVES}
 
 
-def attach_move_booked_fairness(snapshot, result: dict[str, Any], tournament_id: str) -> None:
+def attach_move_booked_fairness(
+    snapshot, result: dict[str, Any], tournament_id: str, before_states: dict[str, str] | None = None
+) -> None:
     """Add booked reality to a move dry-run computed against *snapshot*.
 
     Used only if the move was computed against that same revision; a refused or
@@ -158,4 +190,5 @@ def attach_move_booked_fairness(snapshot, result: dict[str, Any], tournament_id:
         tournament_id=tournament_id,
         problem=_resolve_plan_problem(snapshot.schedule, None, snapshot.decisions),
         now=result["updated_at"],
+        before_states=before_states,
     )

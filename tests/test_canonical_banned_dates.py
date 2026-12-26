@@ -152,6 +152,14 @@ def test_add_unused_banned_date_succeeds_without_touching_schedule(tmp_path: Pat
     assert active_banned_dates(load_decisions("2026-2027", root=root)) == ["2026-10-25"]
 
 
+def test_a_ban_outside_the_season_is_refused_and_not_recorded(tmp_path: Path) -> None:
+    _work_dir, root = _promote(tmp_path)
+    before = _revision(root)
+    with pytest.raises(SeasonStateError, match="outside the season 2026-09-01 to 2027-04-30"):
+        add_banned_date(season="2026-2027", date="2036-10-25", request_id="operator:policy:typo", root=root)
+    assert _revision(root) == before
+
+
 def test_add_currently_used_banned_date_is_a_policy_write(tmp_path: Path) -> None:
     _work_dir, root = _promote(tmp_path)
     before_schedule = _schedule_bytes(root)

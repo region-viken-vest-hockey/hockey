@@ -60,7 +60,8 @@ class SeasonLookups:
             self._service, season=season, team=team, tournament_id=tournament_id, open_only=open_only, limit=limit))
 
     def move_candidates(self, season: str, tournament_ids: list[str]) -> dict[str, Any]:
-        return self._read(lambda: search_tournament_moves(self._service, season=season, tournament_ids=tournament_ids))
+        return self._read(lambda: search_tournament_moves(
+            self._service, season=season, tournament_ids=tournament_ids, as_of=_date.today()))
 
     def replacement_candidates(self, season: str, tournament_id: str, replace_team_label: str,
                                legal_only: bool = True) -> dict[str, Any]:

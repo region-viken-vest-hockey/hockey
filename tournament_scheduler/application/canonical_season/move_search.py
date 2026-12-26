@@ -23,6 +23,7 @@ from tournament_scheduler.booking.candidate_weekend_availability import (
 )
 from tournament_scheduler.booking.candidate_weekends import season_weekend_dates
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.planning.completion import is_completed
 from tournament_scheduler.planning.contract import external_calendar_conflict, movable_calendar_opportunity
 from tournament_scheduler.season.state import canonical_state_revision
 
@@ -41,8 +42,12 @@ def search_tournament_moves(
     *,
     season: str,
     tournament_ids: list[str],
+    as_of: date | None = None,
 ) -> dict[str, Any]:
-    """Return every evaluated same-host free-ice move in the scope, unranked, with shared verdicts."""
+    """Return every evaluated same-host free-ice move in the scope, unranked, with shared verdicts.
+
+    Days before ``as_of`` have been played and are never proposed.
+    """
 
     scope = sorted({str(item) for item in tournament_ids if str(item)})
     if not 1 <= len(scope) <= MAX_SCOPE_TOURNAMENTS:
@@ -88,6 +93,7 @@ def search_tournament_moves(
         (tournament, day.isoformat())
         for tournament in eligible
         for day in _free_ice_dates(problem, tournament)
+        if not is_completed(day, as_of)
     ]
     def sort_key(item: tuple[Mapping[str, Any], str]) -> tuple[str, str, str, str]:
         return (

@@ -46,8 +46,8 @@ def booking_status_report(
 
     ``host_club`` narrows every output list (tournament rows, counts, manual
     queue, club source interpretations and rejected evidence) to tournaments
-    hosted by that club. The assessment still runs over the whole plan so
-    classifications that depend on neighbouring tournaments are unchanged.
+    hosted by that club. An event can only be claimed by a tournament of the
+    club whose calendar it is in, so the assessment reads that club alone.
     """
     tournaments = _tournaments_by_id(plan)
     host_key = _club_match_key(host_club)
@@ -103,6 +103,7 @@ def booking_status_report(
             plan=plan,
             decisions=decisions,
             canonical_state_revision="booking-status-projection",
+            clubs=_club_spellings(host_key, plan, problem) if host_key else None,
         )
         assessment_by_tournament = {
             str(row.get("tournament_id") or ""): dict(row)
@@ -256,6 +257,14 @@ def _cancelled_tournament_history(
     if calendar_record:
         row["calendar_evidence"] = dict(calendar_record)
     return row
+
+
+def _club_spellings(host_key: str, plan: Mapping[str, Any] | None, problem: Mapping[str, Any] | None) -> set[str]:
+    """Return how the plan and the calendars write the club that *host_key* stands for."""
+
+    names = {str(tournament.get("host_club") or "") for tournament in _tournaments_by_id(plan).values()}
+    names |= {str(club) for club in (problem or {}).get("club_busy_intervals") or {}}
+    return {name for name in names if _club_match_key(name) == host_key}
 
 
 def _club_match_key(club: Any) -> str:

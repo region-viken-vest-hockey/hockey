@@ -48,7 +48,7 @@ from .scraper_brp_exigo import _run_brp_exigo_scraper
 from .scraper_credentialed import _try_credentialed_scrape
 from .fixed_allocation_source import has_fixed_allocation, run_fixed_allocation_source
 from .manual_ice_time_source import DEFAULT_ICE_TIME_DIR, run_manual_ice_time_source
-from .scraper_event_helpers import _events_to_dicts, _group_events_by_club, _group_club_calendar_status
+from .scraper_event_helpers import _events_to_dicts, _group_events_by_club, _group_club_calendar_status, unread_reason
 from .source_integrity import (
     club_coverage_proven,
     club_integrity_status,
@@ -613,6 +613,12 @@ def _scrape_source(
     # later credentialed fallback (which returns a plain list) so a partial
     # scrape can never be laundered into a fully-known calendar.
     deterministic_coverage = getattr(events, "coverage", None)
+
+    # A scraper that reports its failure instead of raising has not seen an empty calendar.
+    if not events and not deterministic_raised and (unread := unread_reason(deterministic_coverage)):
+        scraper_error = unread
+        result["scraper_error"] = unread
+        deterministic_raised = True
 
     # --- If deterministic succeeded but returned 0 events, try credentialed fallback ---
     # Do NOT fall through to credentialed scrape when the deterministic scraper raised an

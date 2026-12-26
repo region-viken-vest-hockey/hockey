@@ -44,12 +44,8 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
 )
 
-from .shared import (
-    _operator_identity,
-    _now_iso,
-    _append_decision_history,
-    _resolve_plan_problem,
-)
+from .season_window import require_within_season
+from .shared import _append_decision_history, _now_iso, _operator_identity, _resolve_plan_problem
 
 def request_constraint_report(
     service,
@@ -122,6 +118,7 @@ def add_request_constraint(
         )
     except RequestConstraintError as exc:
         raise SeasonStateError(str(exc)) from exc
+    require_within_season(schedule, normalized["date_from"], normalized["date_to"], "request constraint")
 
     now = _now_iso()
     resolved_actor = _operator_identity(actor)
@@ -516,6 +513,7 @@ def add_banned_date(
         )
     except BannedDateError as exc:
         raise SeasonStateError(str(exc)) from exc
+    require_within_season(schedule, normalized["date"], normalized["date"], "date ban")
 
     existing = active_banned_date_records(decisions)
     stored = next(
