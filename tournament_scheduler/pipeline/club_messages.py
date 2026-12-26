@@ -8,6 +8,7 @@ section; :mod:`tournament_scheduler.publication.club_changes` owns who is told.
 from __future__ import annotations
 
 import html as _html
+import re
 from typing import Any, Mapping
 
 from tournament_scheduler.publication.club_changes import OVER_FOR_CLUB
@@ -32,12 +33,20 @@ _EVENT_ACTIONS = {
     "restored": "Sjekk at turneringen ligger i Spond.",
 }
 _OLD_FACT_LABELS = {"arena": "Gammel arena", "host_club": "Gammel vertsklubb", "age_group": "Gammel aldersgruppe"}
+_PLACEMENT_FACTS = frozenset({"date", "start_time", "end_time", "arena", "age_group"})
+
+# The part of the change page that is only true until the next publication.
+_START, _END = "<!-- club-messages -->", "<!-- /club-messages -->"
+_SECTION_RE = re.compile(f"{re.escape(_START)}.*?{re.escape(_END)}", re.DOTALL)
+_EXPIRED = (
+    '<section class="report-section"><p>Dette er en gammel publisering. '
+    '<a href="../../../latest/">Se sesongplanen som gjelder nå</a>.</p></section>'
+)
 
 
-def _what_changed(entry: Mapping[str, Any]) -> list[str]:
-    """The old facts and team changes. The lines above these already show the new facts."""
+def _old_facts(item: Mapping[str, Any]) -> list[str]:
+    """What the changed facts used to be. The lines above these show the new ones."""
 
-    item = entry["item"]
     before = item["before"]
     changed = set(item.get("changed_facts") or [])
     lines: list[str] = []
@@ -45,15 +54,40 @@ def _what_changed(entry: Mapping[str, Any]) -> list[str]:
         lines.append(f"Gammel dato: {date_label(before['date'])}")
     if changed & {"start_time", "end_time"}:
         lines.append(f"Gammel tid: kl. {interval_label(before)}")
-    lines += [f"{label}: {before[field] or UNKNOWN}" for field, label in _OLD_FACT_LABELS.items() if field in changed]
-    if entry["joined"]:
-        lines.append(f"Nye lag fra dere: {', '.join(entry['joined'])}")
+    return lines + [
+        f"{label}: {before[field] or UNKNOWN}" for field, label in _OLD_FACT_LABELS.items() if field in changed
+    ]
+
+
+def _title(entry: Mapping[str, Any]) -> str:
+    if entry["event"] == "left" and not entry["teams"]:
+        return "DERE ER IKKE VERTSKAP LENGER"
+    return _EVENT_TITLES[entry["event"]]
+
+
+def _action(entry: Mapping[str, Any]) -> str:
+    """What to do in Spond, which holds one event per team."""
+
+    event = entry["event"]
+    moved = bool(_PLACEMENT_FACTS & set(entry["item"].get("changed_facts") or []))
+    if event == "restored" and moved:
+        return "Sjekk at turneringen ligger i Spond med denne datoen, tiden og arenaen."
+    if event != "changed":
+        return _EVENT_ACTIONS[event]
+    staying = [team for team in entry["teams"] if team not in entry["joined"]]
+    steps: list[str] = []
     if entry["left"]:
-        lines.append(f"Skal ikke spille lenger: {', '.join(entry['left'])}")
-    participants = item.get("participants") or {}
-    if not (entry["joined"] or entry["left"]) and (participants.get("joined") or participants.get("left")):
-        lines.append("Et annet lag i turneringen er byttet ut, lagt til eller tatt ut.")
-    return lines
+        steps.append(f"Slett turneringen i Spond for {', '.join(entry['left'])}.")
+    if entry["joined"]:
+        steps.append(f"Legg turneringen inn i Spond for {', '.join(entry['joined'])}.")
+    if moved and staying:
+        steps.append(f"Rett turneringen i Spond for {', '.join(staying)}.")
+    elif moved and not steps:
+        steps.append(_EVENT_ACTIONS[event])
+    if steps:
+        return " ".join(steps)
+    what = "vertsklubben" if "host_club" in entry["item"]["changed_facts"] else "hvilke lag som er med"
+    return f"Ingenting i Spond. Dato, tid og arena er som før. Bare {what} er endret."
 
 
 def _block(entry: Mapping[str, Any]) -> str:
@@ -63,17 +97,17 @@ def _block(entry: Mapping[str, Any]) -> str:
     # When it is over for the club, name the slot people have in their calendars.
     facts = item["before"] if over else item["after"]
     lines = [
-        _EVENT_TITLES[event],
-        f"Gjør dette: {_EVENT_ACTIONS[event]}",
+        _title(entry),
+        f"Gjør dette: {_action(entry)}",
         f"{facts.get('age_group') or UNKNOWN} i {facts.get('arena') or UNKNOWN}",
         f"{date_label(facts.get('date')).capitalize()} kl. {interval_label(facts)}",
     ]
     if event == "changed":
-        lines += _what_changed(entry)
+        lines += _old_facts(item)
     if entry["teams"]:
         lines.append(f"Deres lag: {', '.join(entry['teams'])}")
     if over:
-        if entry["was_host"]:
+        if entry["was_host"] and (event != "left" or entry["teams"]):
             lines.append("Dere skulle vært vertskap.")
     elif entry["host"]:
         lines.append("Dere er vertskap.")
@@ -105,10 +139,10 @@ def club_messages(clubs: Mapping[str, list[dict[str, Any]]], *, published_at: st
 
 
 def render_section(messages: Mapping[str, str]) -> str:
-    """Render the messages as one collapsed block per club, or ``""`` without any."""
+    """Render the messages as one collapsed block per club, inside expiry markers."""
 
     if not messages:
-        return ""
+        return _START + _END
     blocks = "".join(
         f'<details class="club-message"><summary>{_html.escape(club)}</summary>'
         f"<pre>{_html.escape(text)}</pre>"
@@ -116,11 +150,21 @@ def render_section(messages: Mapping[str, str]) -> str:
         for club, text in messages.items()
     )
     return (
-        '<section class="report-section" id="club-messages"><div class="section-head">'
-        f"<h2>Hva betyr dette for din klubb?</h2></div>"
+        f'{_START}<section class="report-section" id="club-messages"><div class="section-head">'
+        "<h2>Hva betyr dette for din klubb?</h2></div>"
         '<p class="change-meta">Trykk på klubben din for å se hva dere må gjøre.</p>'
-        f'<div class="change-list">{blocks}</div></section>'
+        f'<div class="change-list">{blocks}</div></section>{_END}'
     )
 
 
-__all__ = ["club_messages", "render_section"]
+def expire_section(page: str) -> str:
+    """Replace the messages in an older change page with a link to the current plan.
+
+    Later publications may have changed the same tournaments again, so instructions
+    from an older one can be wrong.
+    """
+
+    return _SECTION_RE.sub(lambda _match: _EXPIRED, page)
+
+
+__all__ = ["club_messages", "expire_section", "render_section"]
