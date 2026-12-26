@@ -16,6 +16,10 @@ import os
 from pathlib import Path
 from typing import Any, Mapping
 
+from tournament_scheduler.infrastructure.canonical_season_directory import (
+    EXPORT_CONTEXT_FILE_NAME,
+    export_context_path,
+)
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     DECISIONS_PARTITIONS,
     LAYOUT_PARTITIONED,
@@ -70,7 +74,7 @@ def _canonical_files(season: str, *, root: str | os.PathLike[str]) -> list[tuple
     """The physical canonical files of one season, in whichever layout it uses."""
 
     directory = season_dir(season, root=root)
-    export_context = ("export_context.json", Path(root) / season / "export_context.json")
+    export_context = (EXPORT_CONTEXT_FILE_NAME, export_context_path(season, root=root))
     if CanonicalSeasonStore(root).layout(season) == LAYOUT_PARTITIONED:
         return [
             (MANIFEST_FILE_NAME, directory / MANIFEST_FILE_NAME),

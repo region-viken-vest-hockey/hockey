@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from tournament_scheduler.infrastructure.canonical_season_directory import EXPORT_CONTEXT_FILE_NAME
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     LAYOUT_MONOLITHIC,
     LAYOUT_PARTITIONED,
@@ -44,7 +45,7 @@ def migrate(self, season: str, *, target_layout: str) -> Mapping[str, Any]:
             return {"season": season, "layout": target_layout, "migrated": False}
 
         schedule, decisions = payloads
-        export_path = _season_root(self.config, season) / "export_context.json"
+        export_path = _season_root(self.config, season) / EXPORT_CONTEXT_FILE_NAME
         export_context = _read_json(export_path) if export_path.exists() else None
         revision = _compute_revision(schedule, decisions)
 

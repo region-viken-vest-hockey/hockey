@@ -1,4 +1,4 @@
-"""One-off re-encoding of a season's calendar evidence storage.
+"""One-off re-encoding of a season's calendar evidence and publication record storage.
 
 Two independent steps, both lossless and both leaving the canonical revision and
 every fingerprint unchanged:
@@ -6,7 +6,8 @@ every fingerprint unchanged:
 * ``schedule.json`` is rewritten through the canonical store so its embedded
   calendar problem becomes chunk references (see
   :mod:`canonical_schedule_calendar`); the logical payload is compared before
-  and after.
+  and after. The publication records in ``decisions/operations.json`` move to chunks in
+  the same commit (see :mod:`canonical_lifecycle_records`).
 * legacy snapshot archives are re-encoded as described below.
 
 Legacy (schema 1) archives are one pretty-printed file per replaced snapshot,
@@ -14,7 +15,7 @@ near-identical to each other. This rewrites each as a chunked manifest in the
 content-addressed archive and removes the legacy file. Snapshot identity
 (``previous_snapshot.sha256``) does not change, references to the legacy path
 keep resolving by digest, and nothing in ``schedule.json``/``decisions`` is
-touched, so the canonical revision is unchanged.
+touched by that step, so the canonical revision is unchanged.
 
 Every re-encoded snapshot is read back and compared to the legacy original
 before that original is removed. Run under the season lock::
@@ -112,14 +113,25 @@ def reencode_calendar_snapshots(
     return report
 
 
+def _primary_sizes(directory: Path) -> dict[str, int]:
+    """Bytes of every canonical file outside the evidence archives."""
+
+    return {
+        path.relative_to(directory).as_posix(): path.stat().st_size
+        for path in sorted(directory.rglob("*.json"))
+        if path.relative_to(directory).parts[0] != "evidence"
+    }
+
+
 def reencode_season_calendar_evidence(
     season: str, *, root: Any = DEFAULT_SEASON_ROOT, dry_run: bool = False
 ) -> dict[str, Any]:
-    """Re-encode ``schedule.json`` and the legacy snapshot archives of one season."""
+    """Re-encode the schedule, publication records and legacy snapshot archives of one season."""
 
     store = CanonicalSeasonStore(root)
     snapshot = store.load(season)
     revision = canonical_state_revision(snapshot.schedule, snapshot.decisions)
+    before_sizes = _primary_sizes(store.directory(season))
     if not dry_run:
         with _season_directory_lock(store.directory(season)):
             _write_season_state_locked(
@@ -129,7 +141,7 @@ def reencode_season_calendar_evidence(
                 require_absent=False,
                 export_context=snapshot.export_context,
                 expected_revision=revision,
-                reencode_schedule=True,
+                reencode=True,
             )
         after = store.load(season)
         if (after.schedule, after.decisions, after.export_context) != (
@@ -138,12 +150,17 @@ def reencode_season_calendar_evidence(
             snapshot.export_context,
         ) or canonical_state_revision(after.schedule, after.decisions) != revision:
             raise SeasonStateError(f"Re-encoding {season} changed its canonical facts")
+    after_sizes = _primary_sizes(store.directory(season))
     report = reencode_calendar_snapshots(season, root=root, dry_run=dry_run)
-    return {**report, "canonical_state_revision": revision}
+    return {
+        **report,
+        "canonical_state_revision": revision,
+        "canonical_file_bytes": {name: [size, after_sizes.get(name, 0)] for name, size in before_sizes.items()},
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Re-encode legacy calendar snapshot archives")
+    parser = argparse.ArgumentParser(description="Re-encode a season's calendar evidence and publication records")
     parser.add_argument("season")
     parser.add_argument("--root", default=str(DEFAULT_SEASON_ROOT))
     parser.add_argument("--dry-run", action="store_true")

@@ -24,8 +24,8 @@ from typing import Any, Callable, Mapping
 from tournament_scheduler.season.state import canonical_state_revision
 
 from .canonical_calendar_chunks import read_calendar_chunk
+from .canonical_lifecycle_records import externalize_lifecycle, inline_lifecycle
 from .canonical_schedule_calendar import externalize_schedule_calendar, inline_schedule_calendar
-
 from .canonical_season_partitions import DECISIONS_PARTITIONS
 
 LAYOUT_MONOLITHIC = "monolithic"
@@ -96,6 +96,7 @@ def encode_layout(
     decisions: Mapping[str, Any],
     layout: str,
     unchanged_schedule_bytes: bytes | None = None,
+    inline_publication_records: bool = False,
 ) -> dict[str, bytes]:
     """Return ``{relative_path: bytes}`` for every canonical file of one layout.
 
@@ -103,16 +104,15 @@ def encode_layout(
     logical schedule did not change: they are kept verbatim, so a decision-only
     commit never rewrites the schedule file or re-encodes a legacy inline one.
 
-    Calendar chunk files referenced by ``schedule.json`` are returned under
-    ``evidence/``; they are immutable and installed with the same atomic swap.
+    Chunk files referenced by ``schedule.json`` and the operations partition are returned
+    under ``evidence/``; they are immutable and installed with the same atomic swap.
+    ``inline_publication_records`` keeps the publication records inside the partition.
     """
 
     stored_schedule, chunk_files = externalize_schedule_calendar(schedule)
     if unchanged_schedule_bytes is not None:
         chunk_files = {}
-    files = _encode_primary(
-        season, schedule, stored_schedule, decisions, layout, unchanged_schedule_bytes
-    )
+    files = _encode_primary(season, schedule, stored_schedule, decisions, layout, unchanged_schedule_bytes, chunk_files, inline_publication_records)
     return {**chunk_files, **files}
 
 
@@ -123,6 +123,8 @@ def _encode_primary(
     decisions: Mapping[str, Any],
     layout: str,
     unchanged_schedule_bytes: bytes | None,
+    chunk_files: dict[str, bytes],
+    inline_publication_records: bool,
 ) -> dict[str, bytes]:
     schedule_bytes = unchanged_schedule_bytes or json_bytes(stored_schedule)
     if layout == LAYOUT_MONOLITHIC:
@@ -148,6 +150,9 @@ def _encode_primary(
     ]
     for partition in DECISIONS_PARTITIONS:
         payload = {key: decisions[key] for key in sorted(partition.keys) if key in decisions}
+        if not inline_publication_records:
+            payload, record_chunks = externalize_lifecycle(payload)
+            chunk_files.update(record_chunks)
         data = json_bytes(payload)
         files[partition.path] = data
         entries.append({"name": partition.name, "path": partition.path, "sha256": _sha256(data)})
@@ -230,7 +235,8 @@ def decode_files(
         raise SeasonStateError("Canonical manifest partitions do not match the layout")
 
     schedule = validate_schedule_payload(_verified_partition(files, by_name[SCHEDULE_PARTITION_NAME]))
-    schedule = _restore_schedule(schedule, read_evidence or (lambda name: files[name]))
+    read_evidence = read_evidence or (lambda name: files[name])
+    schedule = _restore_schedule(schedule, read_evidence)
     decisions: dict[str, Any] = {}
     for partition in DECISIONS_PARTITIONS:
         part = _verified_partition(files, by_name[partition.name])
@@ -239,7 +245,10 @@ def decode_files(
         overlap = set(part) & set(decisions)
         if overlap:
             raise SeasonStateError(f"Canonical decisions key appears in two partitions: {sorted(overlap)}")
-        decisions.update(part)
+        try:
+            decisions.update(inline_lifecycle(part, read_evidence))
+        except (OSError, ValueError, KeyError) as exc:
+            raise SeasonStateError(f"Canonical publication records are unreadable: {exc}") from exc
     validate_decisions_payload(decisions)
 
     if str(schedule.get("fingerprint") or "") != str(manifest.get("schedule_fingerprint") or ""):

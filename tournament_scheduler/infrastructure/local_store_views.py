@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from tournament_scheduler.infrastructure.canonical_season_directory import EXPORT_CONTEXT_FILE_NAME
 from tournament_scheduler.infrastructure.canonical_season_layout import (
     detect_layout,
 )
@@ -34,7 +35,7 @@ def projection(self, season: str, *, include: frozenset[str] | None = None) -> M
 
         schedule, decisions = payloads
         export_context = None
-        export_path = _season_root(self.config, season) / "export_context.json"
+        export_path = _season_root(self.config, season) / EXPORT_CONTEXT_FILE_NAME
         if export_path.exists():
             export_context = _read_json(export_path)
 

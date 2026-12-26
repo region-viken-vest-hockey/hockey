@@ -122,3 +122,52 @@ def test_commit_that_does_not_change_the_schedule_keeps_its_bytes(tmp_path: Path
     legacy = path.read_bytes()
     store.write(snapshot, expected_revision="rev-1")
     assert path.read_bytes() == legacy
+
+
+def _with_history(snapshot: CanonicalSeasonSnapshot, refreshes: int) -> CanonicalSeasonSnapshot:
+    schedule = copy.deepcopy(snapshot.schedule)
+    schedule["verification_context"]["calendar_evidence_history"] = [
+        {"refreshed_at": f"2026-10-01T{index:04d}", "sources": ["x" * 5000]} for index in range(refreshes)
+    ]
+    return snapshot.with_schedule(schedule)
+
+
+def test_refresh_history_does_not_grow_the_schedule_file(tmp_path: Path) -> None:
+    store = CanonicalSeasonStore(tmp_path)
+    store.write(_with_history(_snapshot(), 1), require_absent=True, layout=LAYOUT_PARTITIONED)
+    path = tmp_path / SEASON / "schedule.json"
+    chunks = tmp_path / SEASON / "evidence/calendar/chunks"
+    size, before = path.stat().st_size, set(chunks.iterdir())
+
+    more = _with_history(_snapshot(), 2)
+    store.write(more, expected_revision="rev-1")
+    assert path.stat().st_size == size
+    assert len(set(chunks.iterdir()) - before) == 2  # the new record and the new index
+    assert store.load(SEASON).schedule == more.schedule
+
+    many = _with_history(_snapshot(), 60)
+    store.write(many, expected_revision="rev-1")
+    assert path.stat().st_size == size
+    assert store.load(SEASON).schedule == many.schedule
+
+
+def test_empty_history_and_a_schedule_without_calendar_facts_stay_inline(tmp_path: Path) -> None:
+    store = CanonicalSeasonStore(tmp_path)
+    snapshot = _with_history(_snapshot(), 0)
+    snapshot.schedule["verification_context"].pop("problem")
+    store.write(snapshot, require_absent=True, layout=LAYOUT_PARTITIONED)
+    assert json.loads((tmp_path / SEASON / "schedule.json").read_text())["verification_context"] == (
+        snapshot.schedule["verification_context"]
+    )
+    assert store.load(SEASON).schedule == snapshot.schedule
+
+
+def test_history_stored_both_inline_and_by_reference_is_refused(tmp_path: Path) -> None:
+    store = CanonicalSeasonStore(tmp_path)
+    store.write(_with_history(_snapshot(), 2), require_absent=True, layout=LAYOUT_MONOLITHIC)
+    path = tmp_path / SEASON / "schedule.json"
+    stored = json.loads(path.read_text())
+    stored["verification_context"]["calendar_evidence_history"] = []
+    path.write_text(json.dumps(stored), encoding="utf-8")
+    with pytest.raises(SeasonStateError, match="both inline and by reference"):
+        store.load(SEASON)

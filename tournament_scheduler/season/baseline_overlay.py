@@ -395,10 +395,9 @@ def canonical_baseline_for_window(
     root: "str | os.PathLike[str]" = "season",
 ) -> Optional[Dict[str, Any]]:
     """Return the baseline for ``<start_year>-<end_year>`` or ``None`` if absent."""
-    from tournament_scheduler.application.canonical_season.store_facade import SeasonStateError
-
+    from tournament_scheduler.application.canonical_season.store_facade import SeasonStateError, season_exists
     season = f"{start_year}-{end_year}"
-    if not os.path.exists(os.path.join(str(root), season, "schedule.json")):
+    if not season_exists(season, root=root):
         return None
     try:
         return load_canonical_baseline(season, root=root)
@@ -435,7 +434,7 @@ def resolve_canonical_season(
     An explicit ``config["canonical_season"]`` always wins.  Otherwise the
     configured season root (``config["canonical_season_root"]`` or the
     default ``season/``) is probed for the candidate ids above; the first
-    one with a ``schedule.json`` is used.  Returns ``None`` when no canonical
+    one with a promoted schedule is used.  Returns ``None`` when no canonical
     season applies -- the from-scratch planning path.
     """
     config = config or {}
@@ -443,8 +442,9 @@ def resolve_canonical_season(
     if explicit:
         return str(explicit)
     resolved_root = root or config.get("canonical_season_root") or default_season_root()
+    from tournament_scheduler.application.canonical_season.store_facade import season_exists
     for season in candidate_season_ids(start, end):
-        if os.path.exists(os.path.join(str(resolved_root), season, "schedule.json")):
+        if season_exists(season, root=str(resolved_root)):
             return season
     return None
 

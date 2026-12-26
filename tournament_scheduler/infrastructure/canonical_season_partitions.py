@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+OPERATIONS_FILE_NAME = "decisions/operations.json"
+
 
 @dataclass(frozen=True)
 class DecisionsPartition:
@@ -25,7 +27,7 @@ class DecisionsPartition:
 DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
     DecisionsPartition(
         "operations",
-        "decisions/operations.json",
+        OPERATIONS_FILE_NAME,
         frozenset(
             {
                 "actor",

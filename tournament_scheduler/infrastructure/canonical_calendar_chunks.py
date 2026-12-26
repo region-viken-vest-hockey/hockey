@@ -1,5 +1,7 @@
 """Physical encoding shared by current and archived canonical calendar facts.
 
+Other large canonical records reuse the same chunk format in their own archive.
+
 Ordered sequences use content-defined boundaries, so insertion/deletion can
 reuse the following unchanged chunks without storing per-event pointers or a
 chain of deltas. Chunks are plain JSON (one row per line) for Git review.
@@ -27,18 +29,18 @@ def is_digest(value: Any) -> bool:
     return isinstance(value, str) and _DIGEST.fullmatch(value) is not None
 
 
-def _chunk_path(digest: str) -> str:
-    return f"{CALENDAR_ARCHIVE}/chunks/{digest}.json"
+def _chunk_path(digest: str, archive: str = CALENDAR_ARCHIVE) -> str:
+    return f"{archive}/chunks/{digest}.json"
 
 
-def _ordered_chunks(rows: list[Any], files: dict[str, bytes]) -> list[str]:
+def _ordered_chunks(rows: list[Any], files: dict[str, bytes], archive: str = CALENDAR_ARCHIVE) -> list[str]:
     items: list[bytes] = []
     digests: list[str] = []
 
     def flush() -> None:
         data = b"[\n" + b",\n".join(items) + b"\n]\n"
         digest = hashlib.sha256(data).hexdigest()
-        files[_chunk_path(digest)] = data
+        files[_chunk_path(digest, archive)] = data
         digests.append(digest)
         items.clear()
 
@@ -54,14 +56,32 @@ def _ordered_chunks(rows: list[Any], files: dict[str, bytes]) -> list[str]:
     return digests
 
 
-def _index_chunk(digests: list[str], files: dict[str, bytes]) -> str:
+def _index_chunk(digests: list[str], files: dict[str, bytes], archive: str = CALENDAR_ARCHIVE) -> str:
     """Store a sequence's ordered chunk list as its own chunk, so a manifest only
     carries one digest per sequence and unchanged sequences cost nothing."""
 
     data = json.dumps(digests, separators=(",", ":")).encode()
     digest = hashlib.sha256(data).hexdigest()
-    files[_chunk_path(digest)] = data
+    files[_chunk_path(digest, archive)] = data
     return digest
+
+
+def split_records(records: list[Any]) -> tuple[str, dict[str, bytes]]:
+    """Store each (large) record as its own chunk; return the digest of their ordered index.
+
+    Appending a record therefore only adds that record and a new short index.
+    """
+
+    files: dict[str, bytes] = {}
+    digests = [digest for record in records for digest in _ordered_chunks([record], files)]
+    return _index_chunk(digests, files), files
+
+
+def split_rows(rows: list[Any], archive: str) -> tuple[str, dict[str, bytes]]:
+    """Store rows in content-defined chunks; return the digest of their ordered index."""
+
+    files: dict[str, bytes] = {}
+    return _index_chunk(_ordered_chunks(rows, files, archive), files, archive), files
 
 
 def split_calendar_sequences(
@@ -87,11 +107,32 @@ def split_calendar_sequences(
     return inline, sequences, files
 
 
-def _verified_chunk(digest: str, read_chunk: Callable[[str], bytes]) -> bytes:
-    data = read_chunk(_chunk_path(digest))
+def _verified_chunk(digest: str, read_chunk: Callable[[str], bytes], archive: str) -> bytes:
+    data = read_chunk(_chunk_path(digest, archive))
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"Calendar chunk {digest} failed its integrity check")
     return data
+
+
+def restore_records(
+    index: Any, read_chunk: Callable[[str], bytes], archive: str = CALENDAR_ARCHIVE
+) -> list[Any]:
+    """Verify and concatenate every row an index chunk references, in order."""
+
+    if not is_digest(index):
+        raise ValueError("Invalid calendar chunk sequence")
+    digests = json.loads(_verified_chunk(index, read_chunk, archive))
+    if not isinstance(digests, list):
+        raise ValueError("Invalid calendar chunk index")
+    rows: list[Any] = []
+    for digest in digests:
+        if not is_digest(digest):
+            raise ValueError("Invalid calendar chunk digest")
+        records = json.loads(_verified_chunk(digest, read_chunk, archive))
+        if not isinstance(records, list):
+            raise ValueError(f"Invalid calendar chunk {digest}: expected an array")
+        rows.extend(records)
+    return rows
 
 
 def restore_calendar_sequences(
@@ -103,20 +144,10 @@ def restore_calendar_sequences(
     if not isinstance(sequences, list):
         raise ValueError("Invalid calendar chunk manifest")
     for entry in sequences:
-        if not isinstance(entry, dict) or not is_digest(entry.get("index")):
+        if not isinstance(entry, dict):
             raise ValueError("Invalid calendar chunk sequence")
         key, club = entry.get("key"), entry.get("club")
-        rows: list[Any] = []
-        digests = json.loads(_verified_chunk(entry["index"], read_chunk))
-        if not isinstance(digests, list):
-            raise ValueError("Invalid calendar chunk index")
-        for digest in digests:
-            if not is_digest(digest):
-                raise ValueError("Invalid calendar chunk digest")
-            records = json.loads(_verified_chunk(digest, read_chunk))
-            if not isinstance(records, list):
-                raise ValueError(f"Invalid calendar chunk {digest}: expected an array")
-            rows.extend(records)
+        rows = restore_records(entry.get("index"), read_chunk)
         if key == _EVENT_LIST_KEY and club is None and key not in payload:
             payload[key] = rows
         elif key in _CLUB_LIST_KEYS and isinstance(club, str):

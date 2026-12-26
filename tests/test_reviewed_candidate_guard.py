@@ -72,6 +72,8 @@ def test_predicate_is_clear_once_candidate_is_promoted(tmp_path):
     (season_dir / "schedule.json").write_text(
         json.dumps(
             {
+                "schema_version": 1,
+                "plan": {"tournaments": []},
                 "promoted_from": {
                     "stage4_export_fingerprint": "export-fp-1",
                     "stage3_fingerprint": session.finalized_fingerprint,

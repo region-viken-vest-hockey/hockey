@@ -61,12 +61,22 @@ from tournament_scheduler.infrastructure.canonical_season_layout import (
 )
 from tournament_scheduler.season.state import canonical_state_revision
 
+from .canonical_lifecycle_records import stores_lifecycle_inline
+from .canonical_season_directory import (
+    DEFAULT_SEASON_ROOT,
+    EXPORT_CONTEXT_FILE_NAME,
+    decisions_path,
+    export_context_path,
+    schedule_path,
+    season_dir,
+    season_exists,
+)
+from .canonical_season_partitions import OPERATIONS_FILE_NAME
 from .canonical_season_locking import (
     season_directory_lock as _season_directory_lock,
     writer_available as _native_writer_available,
 )
 
-DEFAULT_SEASON_ROOT = Path("season")
 # Durable auxiliary canonical-season artifacts (for example the content-addressed
 # move-evidence archive) that live alongside the canonical files and must
 # survive the atomic directory swap rather than being dropped by it.
@@ -106,22 +116,6 @@ class CanonicalRevisionConflictError(SeasonStateError):
         self.expected_revision = expected_revision
         self.current_revision = current_revision
         self.conflict = True
-
-
-def season_dir(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
-    return Path(root) / season
-
-
-def schedule_path(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
-    return season_dir(season, root=root) / "schedule.json"
-
-
-def decisions_path(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
-    return season_dir(season, root=root) / "decisions.json"
-
-
-def export_context_path(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
-    return season_dir(season, root=root) / "export_context.json"
 
 
 def _load_export_context_unlocked(
@@ -351,7 +345,7 @@ def _write_season_state_locked(
     extra_evidence: Mapping[str, bytes] | None = None,
     expected_revision: str | None = None,
     layout: str | None = None,
-    reencode_schedule: bool = False,
+    reencode: bool = False,
 ) -> None:
     """Install the canonical season-state files as one crash-durable boundary.
 
@@ -409,7 +403,8 @@ def _write_season_state_locked(
             schedule_payload,
             decisions_payload,
             target_layout,
-            None if reencode_schedule else _unchanged_schedule_bytes(season_directory, schedule_payload),
+            None if reencode else _unchanged_schedule_bytes(season_directory, schedule_payload),
+            not reencode and stores_lifecycle_inline(season_directory / OPERATIONS_FILE_NAME),
         ).items():
             if relative.startswith(f"{EVIDENCE_DIR_NAME}/"):
                 calendar_chunks[relative] = data
@@ -418,8 +413,8 @@ def _write_season_state_locked(
             (staging / relative).write_bytes(data)
             staged_files.append(staging / relative)
         if export_context is not None:
-            (staging / "export_context.json").write_bytes(json_bytes(export_context))
-            staged_files.append(staging / "export_context.json")
+            (staging / EXPORT_CONTEXT_FILE_NAME).write_bytes(json_bytes(export_context))
+            staged_files.append(staging / EXPORT_CONTEXT_FILE_NAME)
 
         # Durable auxiliary artifacts (the content-addressed evidence archive)
         # are carried forward verbatim so a mutation never drops retained
@@ -556,16 +551,14 @@ class CanonicalSeasonStore:
         return detect_layout(self.directory(season))
 
     def decisions_bytes(self, season: str) -> bytes:
-        """The exact on-disk ``decisions.json`` bytes, for a byte-exact compaction backup.
+        """The complete original decisions as one document, for a compaction backup.
 
-        A partitioned season has no single decisions file, and a byte-exact backup of
-        its physical state is not yet defined, so it is refused rather than synthesized.
+        A monolithic season returns its stored file verbatim. A partitioned season has no
+        single file, so it returns the same deterministic serialization of the complete
+        decisions, which restores every partition's facts.
         """
         if self.layout(season) == LAYOUT_PARTITIONED:
-            raise SeasonStateError(
-                f"Season {season} uses the partitioned layout, which has no byte-exact decisions "
-                "file to back up; history compaction is not yet supported for partitioned seasons"
-            )
+            return json_bytes(load_decisions(season, root=self.root))
         try:
             return self.decisions_path(season).read_bytes()
         except OSError as exc:
@@ -578,7 +571,7 @@ class CanonicalSeasonStore:
 
     def has_state(self, season: str) -> bool:
         """True when any canonical schedule or decisions file exists in either layout."""
-        return self.has_decisions(season) or (self.directory(season) / SCHEDULE_FILE_NAME).exists()
+        return self.has_decisions(season) or season_exists(season, root=self.root)
 
     def load(self, season: str) -> CanonicalSeasonSnapshot:
         # Read all three files under one lock acquisition so a concurrent writer
