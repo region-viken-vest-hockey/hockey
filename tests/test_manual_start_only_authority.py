@@ -99,6 +99,7 @@ def test_start_only_statement_refreshes_the_canonical_schedule_fingerprint(tmp_p
 @pytest.mark.parametrize("stated", [
     {"stated_date": "2026-10-25", "stated_start": "10:15"},
     {"stated_date": "2026-10-24", "stated_start": "10:15"},
+    {"stated_date": "2026-10-25", "stated_start": "9:15"},
 ])
 def test_a_start_only_booking_is_saved_on_a_published_season_like_its_preview(sealed, capsys, stated):
     service = CanonicalSeasonService(root=sealed)
@@ -108,7 +109,7 @@ def test_a_start_only_booking_is_saved_on_a_published_season_like_its_preview(se
     service.set_manual_booking_assertion(**booking)
 
     after = _tournaments(sealed)[OTHER]
-    assert (after["date"], after["start_time"]) == (stated["stated_date"], "10:15")
+    assert (after["date"], after["start_time"]) == (stated["stated_date"], stated["stated_start"])
     # The recorded history explains the change, so the published season still reconciles.
     assert _reconciled(sealed, capsys)
 
@@ -133,3 +134,17 @@ def test_a_preview_refuses_what_the_published_season_would_refuse(sealed, monkey
             service.confirm_calendar_booking(
                 season=SEASON, event_fingerprint=event["fingerprint"], tournament_id=OWN, dry_run=True
             )
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_a_start_only_booking_that_would_run_past_midnight_is_refused(sealed, dry_run):
+    service = CanonicalSeasonService(root=sealed)
+    before = _tournaments(sealed)
+
+    with pytest.raises(SeasonStateError, match="overnight intervals are not supported"):
+        service.set_manual_booking_assertion(
+            season=SEASON, tournament_id=OTHER, booking_status="booked", reference="club mail",
+            stated_date="2026-10-25", stated_start="23:30", dry_run=dry_run,
+        )
+
+    assert _tournaments(sealed) == before
