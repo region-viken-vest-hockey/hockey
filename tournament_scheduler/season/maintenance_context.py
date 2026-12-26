@@ -14,6 +14,7 @@ from tournament_scheduler.season.state import active_participation_acceptances
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
 from tournament_scheduler.application.canonical_season.store_facade import load_decisions
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule
+from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Mapping
@@ -23,7 +24,7 @@ from typing import Tuple
 def load_maintenance_context(
     season: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     """Load the full maintenance context for a promoted season.
 

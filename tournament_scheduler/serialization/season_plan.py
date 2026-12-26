@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date
-from typing import Any
+from typing import Any, Mapping
 
 from tournament_scheduler.clubs.registry import canonicalize_club_name
 from tournament_scheduler.models import Game, SeasonPlan, Team, Tournament
@@ -20,7 +20,7 @@ SEASON_PLAN_SCHEMA_VERSION = 1
 logger = logging.getLogger(__name__)
 
 
-def _decode_guest_slots(data: dict[str, Any]) -> list[dict[str, Any]]:
+def _decode_guest_slots(data: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Decode a tournament's reserved guest places from a persisted payload.
 
     ``shape.guest_slots`` is authoritative. A payload that only carries the legacy
@@ -218,7 +218,7 @@ class SeasonPlanCodec:
         }
 
     @classmethod
-    def tournament_from_dict(cls, data: dict[str, Any]) -> Tournament:
+    def tournament_from_dict(cls, data: Mapping[str, Any]) -> Tournament:
         teams = [cls.team_from_dict(t) for t in data.get("teams", [])]
         team_by_label = {team.label: team for team in teams}
         games = []
@@ -270,7 +270,7 @@ class SeasonPlanCodec:
         return Tournament(**kwargs)
 
     @staticmethod
-    def team_from_dict(data: dict[str, Any]) -> Team:
+    def team_from_dict(data: Mapping[str, Any]) -> Team:
         return Team(
             club=canonicalize_club_name(data["club"]),
             label=data["label"],
@@ -290,7 +290,7 @@ def season_plan_from_dict(data: dict[str, Any]) -> SeasonPlan:
     return SeasonPlanCodec.from_dict(data)
 
 
-def tournament_from_dict(data: dict[str, Any]) -> Tournament:
+def tournament_from_dict(data: Mapping[str, Any]) -> Tournament:
     """Public nested-object decoder for persisted tournament payloads."""
     return SeasonPlanCodec.tournament_from_dict(data)
 

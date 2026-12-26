@@ -7,8 +7,10 @@ on tournaments in the pipeline.
 
 from __future__ import annotations
 
+from typing import Any
+
 from ..models import SeasonPlan, Tournament
-from ..pipeline.state import PipelineState, StageName
+from ..pipeline.state import PipelineState, StageName, StageStatus
 from ..serialization.season_plan import season_plan_from_dict
 
 
@@ -39,7 +41,7 @@ class VerdictWorkflow:
         """Write the plan back to the pipeline state."""
         from ..serialization.season_plan import season_plan_to_dict
 
-        checkpoint = {"plan": season_plan_to_dict(plan)}
-        self.state.write_stage(StageName.PLANNING, checkpoint, status="DONE")
+        checkpoint: dict[str, Any] = {"plan": season_plan_to_dict(plan)}
         if log_entry:
-            self.state.write_stage(StageName.PLANNING, {"log": log_entry}, status="DONE")
+            checkpoint["log"] = log_entry
+        self.state.write_stage(StageName.PLANNING, checkpoint, status=StageStatus.DONE)

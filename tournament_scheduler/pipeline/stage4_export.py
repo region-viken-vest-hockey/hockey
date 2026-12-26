@@ -418,7 +418,8 @@ def run(
             resolved = resolve_canonical_state(effective_config, plan_start, plan_end)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"Kunne ikke finne kanonisk sesong for beslutningsprojeksjoner: {exc}")
-    if resolved:
+    # The projections are imported together, so they are missing together too.
+    if resolved and approval_report and booking_status_report and calendar_booking_assessment:
         try:
             approval_status = approval_report(resolved["season"], root=resolved["root"])
         except Exception as exc:  # noqa: BLE001
@@ -536,7 +537,7 @@ def run(
     for collision in stored_collisions:
         item = dict(collision)
         if not item.get("host_club"):
-            item["host_club"] = host_by_tournament_id.get(str(item.get("tournament_id", "")))
+            item["host_club"] = host_by_tournament_id.get(str(item.get("tournament_id", ""))) or ""
         item["type"] = item.get("type", "Arena-/tidskollisjon")
         item["category"] = item.get("category", "arena_collision")
         collision_entries.append(item)
@@ -836,7 +837,7 @@ def run(
             public_export_context = None
     export_context = public_export_context if isinstance(public_export_context, dict) else {}
     public_export_context_fingerprint = fingerprint_public_export_context(export_context)
-    scrape_context = export_context.get("scrape") if isinstance(export_context.get("scrape"), dict) else {}
+    scrape_context = scrape_context if isinstance(scrape_context := export_context.get("scrape"), dict) else {}
     if scrape_context:
         pipeline_meta["source_count"] = int(scrape_context.get("source_count") or 0)
         pipeline_meta["total_events"] = int(scrape_context.get("total_events") or 0)
@@ -862,7 +863,7 @@ def run(
     # The context's input snapshot is only present when Stage 1 recorded a real
     # input workbook (the whitelisted "Lag" sheet), so skipping Stage 1 never
     # accidentally picks up an unrelated input.xlsx from cwd.
-    input_context = export_context.get("input") if isinstance(export_context.get("input"), dict) else None
+    input_context = input_context if isinstance(input_context := export_context.get("input"), dict) else None
     if input_context is not None:
         if input_context.get("file_name"):
             pipeline_meta["input_file"] = str(input_context["file_name"])
@@ -892,7 +893,7 @@ def run(
     # Generate before HtmlExporter so calendars_path can be passed in and the navbar can link to it.
     # Only generate when the snapshot actually has events/sources — without it the file would be
     # empty and the navbar link would be broken.
-    calendar_context = export_context.get("calendar") if isinstance(export_context.get("calendar"), dict) else None
+    calendar_context = calendar_context if isinstance(calendar_context := export_context.get("calendar"), dict) else None
     if calendar_context and (
         int(calendar_context.get("total_events") or 0) > 0
         or int(calendar_context.get("source_count") or 0) > 0

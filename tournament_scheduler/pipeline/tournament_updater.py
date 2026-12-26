@@ -119,7 +119,7 @@ class TournamentUpdater:
             diversity_score=float(plan_data.get("diversity_score", 0.0)),
             month_balance_score=float(plan_data.get("month_balance_score", 0.0)),
             fairness_gate=dict(plan_data.get("fairness_gate") or {}),
-            game_count_spread=float(plan_data.get("game_count_spread", 0.0)),
+            game_count_spread=int(plan_data.get("game_count_spread") or 0),
             game_count_spread_by_age_group=dict(plan_data.get("game_count_spread_by_age_group") or {}),
             team_game_counts=dict(plan_data.get("team_game_counts") or {}),
         )

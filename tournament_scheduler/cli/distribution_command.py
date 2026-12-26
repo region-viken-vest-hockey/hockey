@@ -10,6 +10,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from .. import distribution, distribution_update
 from ..capabilities import build_capabilities
@@ -17,7 +18,7 @@ from ..capabilities import build_capabilities
 
 def _cmd_version(args: argparse.Namespace) -> int:
     metadata = distribution.version_metadata()
-    result: dict[str, object] = dict(metadata)
+    result: dict[str, Any] = dict(metadata)
 
     if args.manifest:
         manifest_path = Path(args.manifest)

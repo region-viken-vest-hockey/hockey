@@ -38,7 +38,7 @@ def select_primary_observation(
     *,
     shared_event_fingerprints: Collection[str],
     association_unresolved: bool,
-) -> dict[str, Any] | None:
+) -> Mapping[str, Any] | None:
     """Return the primary observation among *actionable* candidates, or ``None``."""
 
     if len(actionable) == 1:

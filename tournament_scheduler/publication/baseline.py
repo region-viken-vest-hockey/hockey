@@ -309,7 +309,7 @@ def baseline_requires_backfill(record: Mapping[str, Any]) -> bool:
 def baseline_migration_requires_backfill(record: Mapping[str, Any]) -> bool:
     """True when a baseline's attested omissions/materializations are legacy."""
 
-    migration = record.get("migration") if isinstance(record.get("migration"), Mapping) else {}
+    migration = migration if isinstance(migration := record.get("migration"), Mapping) else {}
     return entries_require_backfill(migration.get("publication_omissions")) or entries_require_backfill(
         migration.get("materializations")
     )

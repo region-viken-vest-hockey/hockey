@@ -94,7 +94,7 @@ def finding_effects(
                 "accepted_regressions": accepted.get(str((now or {}).get("team") or ""), []),
             }
         )
-    first, last = (change.evidence["findings"] for change in (changes[0], changes[-1]))
+    first, last = ((change.evidence or {})["findings"] for change in (changes[0], changes[-1]))
     return {
         "open_before": first["open"][0],
         "open_after": last["open"][1],

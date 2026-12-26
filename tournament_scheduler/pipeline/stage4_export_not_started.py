@@ -9,15 +9,13 @@ from .not_started import render_not_started_html
 
 def _write_not_started_exports(primary_export_path: Path, basename: str, message: str) -> dict[str, str]:
     """Write the normal export surface as small placeholder files."""
-    import openpyxl
+    from ..utils.worksheets import new_workbook
 
     primary_export_path.mkdir(parents=True, exist_ok=True)
     output_files: dict[str, str] = {}
 
     def _write_workbook(path: Path, title: str) -> None:
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = title[:31]
+        wb, ws = new_workbook(title[:31])
         ws.append([message])
         wb.save(path)
 

@@ -8,6 +8,8 @@ sanitizer in ``pipeline/pages_bundle.py`` needs no exemption.
 from copy import copy
 
 from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 HEADER_FILL = PatternFill(start_color="DCE6F1", end_color="DCE6F1", fill_type="solid")
@@ -17,9 +19,7 @@ ATTENTION_FILL = PatternFill(start_color="FDE68A", end_color="FDE68A", fill_type
 def bold_row(sheet: Worksheet, row: int) -> None:
     """Bold every cell of ``row`` keeping its other font attributes (``Font.copy`` is deprecated)."""
     for cell in sheet[row]:
-        font = copy(cell.font)
-        font.bold = True
-        cell.font = font
+        cell.font = copy(cell.font) + Font(bold=True)
 
 
 def style_header_row(sheet: Worksheet, row: int = 1) -> None:
@@ -36,7 +36,7 @@ def finalize_sheet(sheet: Worksheet, header_row: int, *, filterable: bool = Fals
     sheet.page_setup.orientation = "landscape"
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0
-    sheet.sheet_properties.pageSetUpPr.fitToPage = True
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
     if filterable and sheet.max_row > header_row:
-        last_column = sheet.cell(row=header_row, column=sheet.max_column).column_letter
+        last_column = get_column_letter(sheet.max_column)
         sheet.auto_filter.ref = f"A{header_row}:{last_column}{sheet.max_row}"

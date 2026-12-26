@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from typing import Any, Mapping
 
 from tournament_scheduler.application.ports.season_input import DiagnosticCode as Code, InputDiagnostic
 
 
 def read_table(
     path: Path, required: tuple[str, ...], found: list[InputDiagnostic], *, optional_file: bool
-) -> list[tuple[int, dict[str, str]]] | None:
+) -> list[tuple[int, Mapping[str, Any]]] | None:
     """Return ``(row_number, cells)`` pairs, or ``None`` when absent/unusable.
 
     Problems are appended to *found*; row numbers are 1-based data rows.
@@ -45,7 +46,7 @@ def read_table(
     if repeated:
         found.append(InputDiagnostic(Code.DUPLICATE, f"{name}#header", f"repeated column(s): {', '.join(repeated)}"))
         return None
-    rows: list[tuple[int, dict[str, str]]] = []
+    rows: list[tuple[int, Mapping[str, Any]]] = []
     ok = True
     for n, cells in enumerate(body, start=1):
         if not any(c.strip() for c in cells):

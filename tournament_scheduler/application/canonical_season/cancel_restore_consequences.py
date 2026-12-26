@@ -119,6 +119,6 @@ def restoration_team_consequences(
             if key in consequences:
                 continue
             consequences[key] = compare_team_schedule_consequence(
-                before_plan, candidate_plan, tuple(identity), problem=problem
+                before_plan, candidate_plan, identity, problem=problem
             )
     return consequences

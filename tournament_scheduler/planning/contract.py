@@ -310,8 +310,8 @@ def build_planning_problem(
         # separate from the hard approval locks above: these only influence
         # preference between hard-valid candidates, never correctness.
         "canonical_change_weights": (
-            dict(config.get("canonical_change_weights"))
-            if isinstance(config.get("canonical_change_weights"), dict)
+            dict(change_weights)
+            if isinstance(change_weights := config.get("canonical_change_weights"), dict)
             else None
         ),
         "canonical_change_cost_scale": config.get("canonical_change_cost_scale"),
@@ -403,7 +403,7 @@ def _time_to_minutes(value: str) -> int:
     return hour * 60 + minute
 
 def _busy_windows_for_availability(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     *,
@@ -430,7 +430,7 @@ def _busy_windows_for_availability(
     return windows
 
 def fixed_busy_windows(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
 ) -> List[Tuple[int, int]]:
@@ -440,7 +440,7 @@ def fixed_busy_windows(
     )
 
 def _fixed_busy_windows_for_tournament(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     *,
@@ -466,7 +466,7 @@ def _fixed_busy_windows_for_tournament(
     return windows
 
 def movable_busy_windows(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
 ) -> List[Tuple[int, int]]:
@@ -489,7 +489,7 @@ def _overlaps_any(windows: List[Tuple[int, int]], start_time: Optional[str], dur
     return False
 
 def external_busy_windows(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     *,
@@ -528,7 +528,7 @@ def external_busy_windows(
     return _busy_windows_for_availability(club_busy_intervals, club, on_date, availability=availability)
 
 def external_calendar_conflict(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     start_time: Optional[str],
@@ -561,7 +561,7 @@ def external_calendar_conflict(
     return _overlaps_any(windows, start_time, duration_minutes)
 
 def movable_calendar_opportunity(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     start_time: Optional[str],
@@ -597,7 +597,7 @@ def movable_calendar_opportunity(
     return None
 
 def club_controlled_allocation_conflict(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
     start_time: Optional[str],
@@ -612,9 +612,9 @@ def club_controlled_allocation_conflict(
     )
 
 def apply_calendar_interpretations(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     interpretations: Optional[Iterable[Mapping[str, Any]]],
-) -> Dict[str, List[Dict[str, str]]]:
+) -> Mapping[str, List[Dict[str, str]]]:
     """Overlay controller-requested *inferred* availability interpretations.
 
     A candidate may carry ``calendar_interpretations`` recording that a
@@ -674,7 +674,7 @@ def apply_calendar_interpretations(
                 )
     return merged
 
-def _team_identity(team: Dict[str, Any]) -> TeamIdentity:
+def _team_identity(team: Mapping[str, Any]) -> TeamIdentity:
     """Return a (club, label, age_group) identity for *team*.
 
     Team labels (e.g. "Ringerike 1") are only unique *within* an age group's
@@ -718,8 +718,8 @@ def _participation_search_evidence(
     return evidence if isinstance(evidence, Mapping) else None
 
 def verify_candidate(
-    candidate: Dict[str, Any],
-    problem: Optional[Dict[str, Any]] = None,
+    candidate: Mapping[str, Any],
+    problem: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Deterministically check *candidate* against hard planning requirements.
 
@@ -1584,10 +1584,10 @@ def verify_candidate(
 # ---------------------------------------------------------------------------
 
 def score_candidate(
-    candidate: Dict[str, Any],
+    candidate: Mapping[str, Any],
     gap_thresholds: Iterable[int] = (7, 14),
     *,
-    problem: Optional[Dict[str, Any]] = None,
+    problem: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compute deterministic quality metrics for *candidate*.
 
@@ -1656,7 +1656,7 @@ def score_candidate(
             away_identity = identity_by_label.get(away_label)
             if home_identity is None or away_identity is None:
                 continue
-            pair = tuple(sorted((home_identity, away_identity)))
+            pair = (away_identity, home_identity) if away_identity < home_identity else (home_identity, away_identity)
             total_games += 1
             if pair not in pair_counts:
                 novel_games += 1
@@ -1697,8 +1697,8 @@ def score_candidate(
     for (a, b), count in pair_counts.items():
         if a[0] == b[0]:
             continue
-        club_pair = tuple(sorted(((a[0], a[2]), (b[0], b[2]))))
-        club_pair_counts[club_pair] = club_pair_counts.get(club_pair, 0) + count
+        club_a, club_b = sorted(((a[0], a[2]), (b[0], b[2])))
+        club_pair_counts[(club_a, club_b)] = club_pair_counts.get((club_a, club_b), 0) + count
         games_a = opposing_club_games.setdefault(a, {})
         games_a[b[0]] = games_a.get(b[0], 0) + count
         games_b = opposing_club_games.setdefault(b, {})
@@ -1758,11 +1758,11 @@ def score_candidate(
     dates_by_identity: Dict[TeamIdentity, List[date]] = {}
     for identity in participations:
         dates = sorted(
-            _parse_date(t.get("date"))
+            parsed
             for t in tournaments
             if any(_team_identity(team) == identity for team in t.get("teams", []))
+            and (parsed := _parse_date(t.get("date"))) is not None
         )
-        dates = [d for d in dates if d is not None]
         dates_by_identity[identity] = dates
         for prev, nxt in zip(dates, dates[1:]):
             gap = (nxt - prev).days

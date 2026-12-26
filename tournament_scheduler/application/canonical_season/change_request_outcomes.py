@@ -115,11 +115,13 @@ def set_change_request_outcome(
     if history_index < 0 or history_index >= len(history):
         raise SeasonStateError(f"History index {history_index} does not exist")
     history_event = history[history_index]
-    details = history_event.get("details") if isinstance(history_event, Mapping) else None
+    event_record: Mapping[str, Any] = history_event if isinstance(history_event, Mapping) else {}
+    recorded_details = event_record.get("details")
+    details: dict[str, Any] = dict(recorded_details) if isinstance(recorded_details, Mapping) else {}
     identity = (
-        str(history_event.get("event") or "") if isinstance(history_event, Mapping) else "",
-        str(history_event.get("tournament_id") or "") if isinstance(history_event, Mapping) else "",
-        str(details.get("before_canonical_revision") or "") if isinstance(details, Mapping) else "",
+        str(event_record.get("event") or ""),
+        str(event_record.get("tournament_id") or ""),
+        str(details.get("before_canonical_revision") or ""),
     )
     expected_identity = (event, tournament_id, before_canonical_revision)
     if identity != expected_identity:

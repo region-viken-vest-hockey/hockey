@@ -21,9 +21,9 @@ def _resolve_operator_resume_stage(state: "Any") -> "int | None":
 
     for stage in (StageName.CONFIG, StageName.SCRAPING, StageName.PLANNING, StageName.EXPORT):
         if not state.checkpoint_path(stage).exists():
-            return stage.index
+            return stage.stage_number
         if not state.is_done(stage) or state.is_stale(stage):
-            return stage.index
+            return stage.stage_number
     return None
 
 

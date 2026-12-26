@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,11 +29,11 @@ def _now_iso() -> str:
     return datetime.now(tz=timezone.utc).replace(microsecond=0).isoformat()
 
 
-def manifest_path(export_dir: str | Path) -> Path:
+def manifest_path(export_dir: str | os.PathLike[str]) -> Path:
     return Path(export_dir) / EXPORT_LIFECYCLE_FILENAME
 
 
-def read_export_manifest(export_dir: str | Path) -> dict[str, Any] | None:
+def read_export_manifest(export_dir: str | os.PathLike[str]) -> dict[str, Any] | None:
     path = manifest_path(export_dir)
     if not path.exists():
         return None

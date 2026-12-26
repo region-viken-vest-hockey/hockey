@@ -91,7 +91,7 @@ def _pack_counts(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[st
 def unpack_counts(packed: list[str]) -> tuple[dict[str, int], dict[str, int]]:
     """Invert :func:`_pack_counts` into before and after counts."""
 
-    sides = [dict(zip(COUNT_KEYS, map(int, text.split("/")))) for text in packed]
+    sides: list[dict[str, int]] = [dict(zip(COUNT_KEYS, map(int, text.split("/")))) for text in packed]
     return sides[0], sides[-1]
 
 

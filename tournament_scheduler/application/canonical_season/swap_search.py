@@ -121,11 +121,11 @@ def _participants(tournament: dict[str, Any]) -> list[dict[str, Any]]:
     return [team for team in tournament.get("teams", []) or [] if not bool((team or {}).get("guest", False))]
 
 
-def _identity(team: dict[str, Any], tournament: dict[str, Any]) -> tuple[str, str]:
+def _identity(team: dict[str, Any], tournament: dict[str, Any]) -> tuple[str, str, str]:
     return team_identity(team, str(tournament.get("age_group") or ""))
 
 
-def _identities(tournament: dict[str, Any]) -> set[tuple[str, str]]:
+def _identities(tournament: dict[str, Any]) -> set[tuple[str, str, str]]:
     return {_identity(team, tournament) for team in tournament.get("teams", []) or []}
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from ...pipeline.run_log_paths import resolve_active_run_log_dir
+from ...pipeline.state import PipelineState
 from .interactive_state_io import (
     _current_run_id,
     _read_stage3_interactive_state,
@@ -185,9 +186,7 @@ def _emit_interactive_decision_context(
                 payload.setdefault("facts", {})["audit_workflow"] = workflow
 
     try:
-        from ...pipeline.run_log_paths import resolve_active_run_log_dir
-
-        log_dir = resolve_active_run_log_dir(work_dir)
+        log_dir = resolve_active_run_log_dir(PipelineState(work_dir))
         log_dir.mkdir(parents=True, exist_ok=True)
         with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
             _json.dump(payload, fh, indent=2, ensure_ascii=False)
@@ -223,7 +222,7 @@ def _host_team_missing_repair_context(
     from ...planning.contract import extract_candidate
 
     violations = _baseline_hard_violations_for_plan(plan, problem)
-    if not any(str(v).startswith("host_team_missing:") for v in violations):
+    if problem is None or not any(str(v).startswith("host_team_missing:") for v in violations):
         return None
     context = build_host_team_missing_decision_context(
         extract_candidate(plan),
@@ -257,7 +256,7 @@ def _underfilled_roster_repair_context(
     from tournament_scheduler.repair.underfilled_roster import build_underfilled_roster_decision_context
 
     violations = _baseline_hard_violations_for_plan(plan, problem)
-    if not any(str(v).startswith("bye_team_not_allowed:") for v in violations):
+    if problem is None or not any(str(v).startswith("bye_team_not_allowed:") for v in violations):
         return None
     context = build_underfilled_roster_decision_context(
         extract_candidate(plan),
@@ -297,7 +296,7 @@ def _placement_preserving_roster_repair_context(
         "duplicate_participation_same_date:",
         "duplicate_team_in_tournament:",
     )
-    if not any(str(v).startswith(conflict_codes) for v in violations):
+    if problem is None or not any(str(v).startswith(conflict_codes) for v in violations):
         return None
     context = build_placement_preserving_roster_decision_context(
         extract_candidate(plan),
@@ -930,7 +929,7 @@ def _emit_stage3_interactive_decision(
 
     payload = context.to_dict()
     try:
-        log_dir = resolve_active_run_log_dir(work_dir)
+        log_dir = resolve_active_run_log_dir(PipelineState(work_dir))
         log_dir.mkdir(parents=True, exist_ok=True)
         with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
             _json.dump(payload, fh, indent=2, ensure_ascii=False)

@@ -98,7 +98,7 @@ def _auto_associate_own_calendar_event(
         event_venue = str(entry.get("arena") or entry.get("location") or "").strip()
         if event_venue and arena and event_venue.lower() != arena.strip().lower():
             continue
-        if age_group in _calendar_event_age_tokens(entry.get("calendar_event") or entry.get("title")):
+        if age_group in _calendar_event_age_tokens(str(entry.get("calendar_event") or entry.get("title") or "")):
             candidates.append(entry)
     if len(candidates) != 1:
         return decisions

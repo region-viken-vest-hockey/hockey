@@ -9,6 +9,7 @@ from __future__ import annotations
 import html as _html
 from typing import Any
 
+from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.participation.fairness_model import SeasonFairnessModel
 
 
@@ -120,7 +121,7 @@ def render_fairness_gate_html(fairness_gate: dict[str, Any] | None) -> str:
         '</div>'
     )
 
-def render_fairness_adjustments_html(plan: object) -> str:
+def render_fairness_adjustments_html(plan: SeasonPlan) -> str:
     """Render the fairness adjustment overview table.
 
     This is a standalone version of the former

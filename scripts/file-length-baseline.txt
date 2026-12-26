@@ -141,7 +141,6 @@ tournament_scheduler/cli/pipeline_orchestrator/stage3_capabilities.py	487
 tournament_scheduler/cli/plan_adjustment_commands.py	402
 tournament_scheduler/cli/season_canonical_commands.py	489
 tournament_scheduler/cli/season_command.py	399
-tournament_scheduler/cli/season_lifecycle_command.py	334
 tournament_scheduler/cli/waiver_command.py	463
 tournament_scheduler/repair/coupled_placement.py	1396
 tournament_scheduler/repair/date_policy_relocation.py	449

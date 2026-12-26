@@ -176,10 +176,12 @@ def public_publication_changes(
     if republish_delta is None and not record.get("previous_publication"):
         return {"first_publication": True, "compared_with": "", "items": []}
     delta = _mapping(_mapping(republish_delta).get("delta"))
-    lists = [delta.get(key) for key in ("added_tournament_ids", "removed_tournament_ids", "field_changes")]
-    if delta.get("schema_errors") or not all(isinstance(value, list) for value in lists):
+    added, removed = delta.get("added_tournament_ids"), delta.get("removed_tournament_ids")
+    field_changes = delta.get("field_changes")
+    if not (isinstance(added, list) and isinstance(removed, list) and isinstance(field_changes, list)):
         return None
-    added, removed, field_changes = lists
+    if delta.get("schema_errors"):
+        return None
 
     items: list[dict[str, Any]] = [
         {"tournament_id": str(tid), "event": "added", "before": None, "after": _facts(_mapping(after.get(str(tid))))}

@@ -136,7 +136,7 @@ def _parse_forumbooking_schedule(page_content: str) -> list[CalendarEvent]:
     soup = BeautifulSoup(page_content, "html.parser")
     events: list[CalendarEvent] = []
 
-    for div in soup.find_all("div", class_=lambda value: value and "bokning" in value.split()):
+    for div in soup.find_all("div", class_=lambda value: value is not None and "bokning" in value.split()):
         element_id = str(div.get("id", ""))
         date_match = _DATE_IN_ID_RE.search(element_id)
         if not date_match:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from tournament_scheduler.booking.club_profile_availability import (
     club_controlled_available_policy,
@@ -12,7 +12,7 @@ from tournament_scheduler.booking.ice_resources import event_affects_tournament_
 
 
 def filter_intervals_by_footprint(
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]],
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]],
     club: Optional[str],
     on_date: date,
 ) -> List[Dict[str, Any]]:

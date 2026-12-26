@@ -12,7 +12,7 @@ Two different questions are kept apart:
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.baseline_overlay import resolve_approval
 
@@ -51,7 +51,7 @@ def tournament_diagnostic(
     }
 
 
-def reason_counts(diagnostics: list[Mapping[str, Any]], key: str) -> dict[str, int]:
+def reason_counts(diagnostics: Sequence[Mapping[str, Any]], key: str) -> dict[str, int]:
     counts: dict[str, int] = {}
     for item in diagnostics:
         for reason in item[key]:
@@ -60,8 +60,8 @@ def reason_counts(diagnostics: list[Mapping[str, Any]], key: str) -> dict[str, i
 
 
 def no_applicable_reason(
-    diagnostics: list[Mapping[str, Any]],
-    candidates: list[Mapping[str, Any]],
+    diagnostics: Sequence[Mapping[str, Any]],
+    candidates: Sequence[Mapping[str, Any]],
     *,
     complete: bool = True,
 ) -> str | None:

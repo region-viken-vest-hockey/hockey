@@ -166,7 +166,7 @@ def select_blocking_regressions(
 # absent from the material set: per the club-level exposure contract, squad
 # labels are administrative and exact-label repetition alone never blocks a
 # repair.
-_QUALITY_MATERIALITY: Dict[str, tuple[str, bool]] = {
+_QUALITY_MATERIALITY: Dict[str, tuple[str, bool | str]] = {
     "turnaround.gaps_under_days.7": (REGRESSION_MORE_GAPS_UNDER_7, True),
     "turnaround.gaps_under_days.14": (REGRESSION_MORE_GAPS_UNDER_14, True),
     "temporal.max_gap_days": (REGRESSION_TEMPORAL_COVERAGE, "threshold"),
@@ -380,7 +380,7 @@ class RepairPassLedger:
         for entry in events[boundary:]:
             if not isinstance(entry, Mapping):
                 continue
-            details = entry.get("details") if isinstance(entry.get("details"), Mapping) else {}
+            details = details if isinstance(details := entry.get("details"), Mapping) else {}
             adoption = details.get("adoption")
             if not isinstance(adoption, Mapping):
                 continue
@@ -509,14 +509,14 @@ def compare_finding_sets(
     regressed: List[Dict[str, Any]] = []
 
     for finding_id in sorted(set(before) | set(after)):
-        old = before.get(finding_id)
-        current = after.get(finding_id)
-        if current is None:
-            resolved.append(dict(old))
+        if finding_id not in after:
+            resolved.append(dict(before[finding_id]))
             continue
-        if old is None:
+        current = after[finding_id]
+        if finding_id not in before:
             new.append(dict(current))
             continue
+        old = before[finding_id]
         old_score = finding_severity_score(old)
         new_score = finding_severity_score(current)
         entry = {"finding_id": finding_id, "baseline": old, "current": current}

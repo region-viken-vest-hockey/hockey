@@ -167,7 +167,7 @@ def _reconcile_unresolved_placement_durations(
     reconciliation rewrites them to the current ``ice_time_minutes`` value and
     stores the previous values as explicitly non-authoritative legacy evidence.
     """
-    reconciled = copy.deepcopy(plan)
+    reconciled = copy.deepcopy(dict(plan))
     obligations = reconciled.get("unresolved_tournament_placements")
     if not isinstance(obligations, list):
         return reconciled, {"field": "unresolved_tournament_placements.duration", "changes": []}

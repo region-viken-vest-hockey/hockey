@@ -72,7 +72,7 @@ def attested_additions(
     is never rewritten.
     """
 
-    migration = baseline.get("migration") if isinstance(baseline.get("migration"), Mapping) else {}
+    migration = migration if isinstance(migration := baseline.get("migration"), Mapping) else {}
     additions: dict[str, dict[str, Any]] = {}
     for entry in migration.get("publication_omissions") or []:
         if not isinstance(entry, Mapping):
@@ -174,11 +174,11 @@ def _append_decision_history(
 
 
 def _reconcile_decisions(
-    existing: dict[str, Any],
-    plan_dict: dict[str, Any],
+    existing: Mapping[str, Any],
+    plan_dict: Mapping[str, Any],
     *,
     now: str,
-) -> dict[str, Any]:
+) -> Mapping[str, Any]:
     """Carry approval/lock state forward for surviving tournaments only.
 
     A tournament whose identity survives keeps its record. A previously

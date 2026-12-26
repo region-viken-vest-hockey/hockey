@@ -37,26 +37,26 @@ def generate_limited_round_games(teams: Sequence[Team], parallel_games: int, rou
     x: dict[tuple[int, int], cp_model.IntVar] = {}
     for r in range(rounds):
         for p_idx, _pair in enumerate(pairs):
-            x[(r, p_idx)] = model.NewBoolVar(f"x_{r}_{p_idx}")
+            x[(r, p_idx)] = model.new_bool_var(f"x_{r}_{p_idx}")
 
     for r in range(rounds):
         round_vars = [x[(r, p_idx)] for p_idx in range(len(pairs))]
         if target_games == rounds * games_per_round:
-            model.Add(sum(round_vars) == games_per_round)
+            model.add(sum(round_vars) == games_per_round)
         else:
-            model.Add(sum(round_vars) <= games_per_round)
+            model.add(sum(round_vars) <= games_per_round)
         for team_idx in range(n):
-            model.Add(sum(x[(r, p_idx)] for p_idx, pair in enumerate(pairs) if team_idx in pair) <= 1)
+            model.add(sum(x[(r, p_idx)] for p_idx, pair in enumerate(pairs) if team_idx in pair) <= 1)
 
     for p_idx in range(len(pairs)):
-        model.Add(sum(x[(r, p_idx)] for r in range(rounds)) <= 1)
+        model.add(sum(x[(r, p_idx)] for r in range(rounds)) <= 1)
 
-    total_games = model.NewIntVar(0, target_games, "total_games")
-    model.Add(total_games == sum(x.values()))
+    total_games = model.new_int_var(0, target_games, "total_games")
+    model.add(total_games == sum(x.values()))
     counts = []
     for team_idx in range(n):
-        count = model.NewIntVar(0, rounds, f"count_{team_idx}")
-        model.Add(
+        count = model.new_int_var(0, rounds, f"count_{team_idx}")
+        model.add(
             count
             == sum(
                 x[(r, p_idx)]
@@ -66,12 +66,12 @@ def generate_limited_round_games(teams: Sequence[Team], parallel_games: int, rou
             )
         )
         counts.append(count)
-    min_count = model.NewIntVar(0, rounds, "min_count")
-    max_count = model.NewIntVar(0, rounds, "max_count")
-    model.AddMinEquality(min_count, counts)
-    model.AddMaxEquality(max_count, counts)
-    spread = model.NewIntVar(0, rounds, "spread")
-    model.Add(spread == max_count - min_count)
+    min_count = model.new_int_var(0, rounds, "min_count")
+    max_count = model.new_int_var(0, rounds, "max_count")
+    model.add_min_equality(min_count, counts)
+    model.add_max_equality(max_count, counts)
+    spread = model.new_int_var(0, rounds, "spread")
+    model.add(spread == max_count - min_count)
     same = sum(
         x[(r, p_idx)]
         for r in range(rounds)
@@ -83,7 +83,7 @@ def generate_limited_round_games(teams: Sequence[Team], parallel_games: int, rou
         for r in range(rounds)
         for p_idx in range(len(pairs))
     )
-    model.Minimize(
+    model.minimize(
         (target_games - total_games) * 1_000_000
         + same * 10_000
         + spread * 1_000

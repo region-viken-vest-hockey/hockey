@@ -9,7 +9,7 @@ from ._shared import _console
 
 def _run_stage4_export(
     args: "argparse.Namespace",
-    plan: "dict[str, Any]",
+    plan: "dict[str, Any] | None",
     state: "Any",
     strict: bool,
     log_fn: "Any",
@@ -32,6 +32,8 @@ def _run_stage4_export(
 
             from ...pipeline.run_manifest import RunManifest
 
+            if plan is None:
+                raise ValueError("Ingen sesongplan å eksportere")
             _started = perf_counter()
             export = stage4_run(
                 plan,

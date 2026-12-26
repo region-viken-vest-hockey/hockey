@@ -22,11 +22,13 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 import openpyxl
+from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from tournament_scheduler.excel.sheet_style import bold_row
 from ..models import SeasonPlan, Tournament
 from tournament_scheduler.shape.occupancy import tournament_end_time
+from tournament_scheduler.utils.worksheets import active_worksheet, new_workbook
 from .spond_import import (
     SPOND_IMPORT_SHEET,
     populate_spond_import_sheet,
@@ -76,9 +78,7 @@ class SpondExporter:
         season_metadata: Optional[dict[str, str]] = None,
     ) -> str:
         """Build and save a Spond-compatible Excel workbook to *output_path*."""
-        wb = openpyxl.Workbook()
-        import_sheet = wb.active
-        import_sheet.title = SPOND_IMPORT_SHEET
+        wb, import_sheet = new_workbook(SPOND_IMPORT_SHEET)
         populate_spond_import_sheet(
             import_sheet,
             project_spond_import_rows(plan, ice_time_for_age_group, club=club),
@@ -151,7 +151,7 @@ class SpondExporter:
     ) -> str:
         """Build a printable workbook with one game-schedule sheet per tournament."""
         wb = openpyxl.Workbook()
-        wb.remove(wb.active)
+        wb.remove(active_worksheet(wb))
 
         ice_time_for_age_group = ice_time_for_age_group or {}
         used_titles: set[str] = set()
@@ -407,7 +407,7 @@ class SpondExporter:
         sheet.page_setup.orientation = "landscape"
         sheet.page_setup.fitToWidth = 1
         sheet.page_setup.fitToHeight = 0
-        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+        sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
 
     @staticmethod
     def _autosize_columns(sheet: Worksheet, max_width: int = 60) -> None:

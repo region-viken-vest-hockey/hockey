@@ -118,14 +118,14 @@ class HtmlExporter:
             ``latest/`` and ``runs/<run-id>/``, which sit at different depths.
         """
         pipeline = pipeline_meta or {}
-        approval_status = pipeline.get("approval_status") if isinstance(pipeline.get("approval_status"), dict) else {}
+        approval_status = approval_status if isinstance(approval_status := pipeline.get("approval_status"), dict) else {}
         approval_entries = approval_status.get("tournaments") if isinstance(approval_status, dict) else None
         approval_by_tournament = {
             str(entry.get("tournament_id")): entry
             for entry in (approval_entries or [])
             if isinstance(entry, dict) and entry.get("tournament_id")
         }
-        booking_status = pipeline.get("booking_status") if isinstance(pipeline.get("booking_status"), dict) else {}
+        booking_status = booking_status if isinstance(booking_status := pipeline.get("booking_status"), dict) else {}
         booking_entries = booking_status.get("tournaments") if isinstance(booking_status, dict) else None
         booking_by_tournament = {
             str(entry.get("tournament_id")): entry
@@ -552,7 +552,7 @@ class HtmlExporter:
             } if t.get_bye_rounds() else {}
             travel = furthest_traveling_team(t)
             travel_str = f"{travel[0].label} ~{travel[1]} km" if travel else ""
-            entry: dict[str, object] = {
+            entry: dict[str, Any] = {
                 "id": t.id,
                 "d": t.date.isoformat(),
                 "a": t.arena,

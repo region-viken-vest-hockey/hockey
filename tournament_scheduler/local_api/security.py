@@ -14,7 +14,7 @@ import ipaddress
 import secrets
 import threading
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Any, Mapping
 
 from .contracts import ApiError, ErrorCode
 
@@ -115,6 +115,6 @@ def _cookie(header: str, name: str) -> str | None:
 SECRET_KEYS = ("token", "cookie", "authorization", "api_key", "apikey", "secret", "password", "csrf")
 
 
-def redact(mapping: Mapping[str, object]) -> dict[str, object]:
+def redact(mapping: Mapping[str, object]) -> dict[str, Any]:
     """Copy of ``mapping`` safe to log: any secret-looking key is masked."""
     return {k: ("***" if any(s in k.lower() for s in SECRET_KEYS) else v) for k, v in mapping.items()}

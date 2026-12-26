@@ -140,10 +140,9 @@ def _credentialed_scrape_months(
 ) -> None:
     """Extract Outlook/date-parameter calendar data from an authenticated page."""
     iframe_element = page.query_selector("iframe")
-    has_iframe = iframe_element is not None and iframe_element.content_frame() is not None
+    iframe = iframe_element.content_frame() if iframe_element is not None else None
 
-    if has_iframe:
-        iframe = iframe_element.content_frame()
+    if iframe is not None:
         iframe.wait_for_timeout(3_000)
         for month_idx in range(months_to_scrape):
             iframe.wait_for_timeout(1_000)

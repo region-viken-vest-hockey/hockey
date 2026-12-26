@@ -33,6 +33,7 @@ REPAIR_MODULES = {
     "search_neighborhood",
     "search_neighborhood_cpsat",
     "sibling_search",
+    "tournament_lookup",
     "underfilled_roster",
     "unplaced_placement",
 }

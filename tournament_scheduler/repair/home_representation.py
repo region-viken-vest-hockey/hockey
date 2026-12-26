@@ -643,8 +643,11 @@ def _same_half(problem: Mapping[str, Any], left: Mapping[str, Any], right: Mappi
     from tournament_scheduler.planning import half as planning_half
 
     split = _split_date(problem)
-    left_half = planning_half.tournament_half(_parse_date(left.get("date")), split)
-    right_half = planning_half.tournament_half(_parse_date(right.get("date")), split)
+    left_date, right_date = _parse_date(left.get("date")), _parse_date(right.get("date"))
+    if left_date is None or right_date is None:
+        return False
+    left_half = planning_half.tournament_half(left_date, split)
+    right_half = planning_half.tournament_half(right_date, split)
     return left_half == right_half and left_half in ("before_christmas", "after_christmas")
 
 
@@ -820,7 +823,8 @@ def changed_team_consequences(
     swapped = {tuple(identity) for identity in (swapped_identities or [])}
     strict_material: List[Dict[str, Any]] = []
     for key, analysis in team_consequences.items():
-        identity = tuple(key.split("|"))
+        club, label, team_age_group = key.split("|")
+        identity = (club, label, team_age_group)
         if swapped and identity not in swapped:
             continue
         for regression in analysis.get("material_regressions") or []:

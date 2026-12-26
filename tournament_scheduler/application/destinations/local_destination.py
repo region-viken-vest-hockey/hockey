@@ -142,7 +142,7 @@ class LocalDestination:
                 media_type=mime_type,
                 sha256=sha256,
                 size_bytes=len(content),
-                content=content.decode("utf-8") if isinstance(content, bytes) and mime_type.startswith("text/") else content,
+                content=content,
             ))
 
         return self.write(

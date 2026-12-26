@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime, date, timedelta
-from typing import Collection, List, Dict, Set, Optional, Tuple
+from typing import Any, Collection, Iterable, List, Dict, Set, Optional, Tuple
 import uuid
 
 from .models_calendar import CalendarEvent
@@ -87,7 +87,7 @@ def team_key(team: Team, duplicate_labels: Collection[str] | None = None) -> str
     return team.label
 
 
-def find_duplicate_labels(teams: "Collection[Team]") -> Set[str]:
+def find_duplicate_labels(teams: "Iterable[Team]") -> Set[str]:
     """Return the set of labels shared by more than one distinct team.
 
     A label is "duplicate" when it is used by teams that differ in
@@ -180,7 +180,7 @@ class Tournament:
     # (open/filled/released) plus optional external-team metadata. An active
     # reservation counts toward the tournament's capacity/ice-time shape but
     # never toward RVV participation, hosting or fairness.
-    guest_slots: List[Dict[str, object]] = field(default_factory=list)
+    guest_slots: List[Dict[str, Any]] = field(default_factory=list)
     # Resolved host-confirmed per-tournament occupied-duration override for this
     # rendering/verification pass (see season.ice_time_overrides). It is a
     # derived in-memory value, never serialized into the canonical plan: the
@@ -326,14 +326,14 @@ class SeasonPlan:
     game_count_spread_by_age_group: Dict[str, int] = field(default_factory=dict)
     # Structured fairness gate summarising pass/warn/fail status for the
     # main roster-based season fairness metrics.
-    fairness_gate: Dict[str, object] = field(default_factory=dict)
+    fairness_gate: Dict[str, Any] = field(default_factory=dict)
     # Maps team label -> date of their last round-robin game in the season.
     # Used for early-finish detection (teams that finish weeks before others).
     team_last_game_dates: Dict[str, date] = field(default_factory=dict)
     # Age groups intentionally skipped because they have fewer than
     # MIN_TEAMS_PER_TOURNAMENT configured teams. Each entry is a dict:
     # {"age_group": str, "team_count": int, "reason": str}.
-    skipped_age_groups: List[Dict[str, object]] = field(default_factory=list)
+    skipped_age_groups: List[Dict[str, Any]] = field(default_factory=list)
     # Structured evidence for parallel same-date slots whose roster-size
     # demand couldn't be fully placed, distinguishing a genuine per-date
     # team-pool limit ("same_date_uniqueness_limit") from an end-of-season
@@ -343,7 +343,7 @@ class SeasonPlan:
     # group's slots still materialized normally. Each entry carries
     # `category`, `age_group`, `period`, plus category-specific fields (see
     # `planning.participant_selection.rebalance_roster_sizes_across_dates`).
-    same_date_capacity_evidence: List[Dict[str, object]] = field(default_factory=list)
+    same_date_capacity_evidence: List[Dict[str, Any]] = field(default_factory=list)
     # Manual operator adjustments preserved across checkpoint round-trips.
     # Keys are small string lists such as locked_dates, banned_dates,
     # forced_host_clubs, excluded_host_clubs, and pinned_tournament_ids.
@@ -355,7 +355,7 @@ class SeasonPlan:
     # Global date-range preferences that were active during planning.
     # Each entry mirrors a DatePreference: {"fra": ISO date, "til": ISO date, "vekt": float}.
     # Populated from the Datopreferanser sheet; empty when no preferences were configured.
-    date_preference_weights: List[Dict[str, object]] = field(default_factory=list)
+    date_preference_weights: List[Dict[str, Any]] = field(default_factory=list)
     # issue #266 P0: club x age-group hosting obligations the planner could
     # not place after exhausting every legitimate availability tier (fixed
     # allocations, confirmed free windows, club-controlled allocation
@@ -363,7 +363,7 @@ class SeasonPlan:
     # club host instead. Each entry: {"club": str, "age_group": str,
     # "reason": str}. Surfaced in manual_schedule.html as an explicit
     # "MANUAL PLACEMENT REQUIRED" item rather than silently dropped.
-    unresolved_hosting_obligations: List[Dict[str, object]] = field(default_factory=list)
+    unresolved_hosting_obligations: List[Dict[str, Any]] = field(default_factory=list)
     # issue #328: the cross-age hosting-coverage repair attempted, before
     # `unresolved_hosting_obligations` above, for every club x age-group
     # obligation the plan started out missing -- by repurposing a physical
@@ -374,11 +374,11 @@ class SeasonPlan:
     # `candidate_reallocation_slots`. Each entry: {"club", "age_group",
     # "status": "repaired"|"unresolved", ...}. See
     # `hosting_cross_age_repair_apply.attempt_cross_age_repairs`.
-    cross_age_hosting_repairs: List[Dict[str, object]] = field(default_factory=list)
+    cross_age_hosting_repairs: List[Dict[str, Any]] = field(default_factory=list)
     # Deterministic targeted repairs for tournaments whose materialized
     # participant count was below the shared effective shape.
     # Each entry records added teams and rejected direct-fill candidates.
-    targeted_roster_repairs: List[Dict[str, object]] = field(default_factory=list)
+    targeted_roster_repairs: List[Dict[str, Any]] = field(default_factory=list)
     # issue #329: the same-age hosting-coverage repair attempted, before
     # `cross_age_hosting_repairs` above, for every club x age-group
     # obligation the plan started out missing -- by reassigning host to the
@@ -387,7 +387,7 @@ class SeasonPlan:
     # cross-age repair (no participant swap needed). Each entry: {"club",
     # "age_group", "status": "repaired"|"unresolved", ...}. See
     # `hosting_same_age_repair_apply.attempt_same_age_repairs`.
-    same_age_hosting_repairs: List[Dict[str, object]] = field(default_factory=list)
+    same_age_hosting_repairs: List[Dict[str, Any]] = field(default_factory=list)
     # Tournaments whose host has a genuine external calendar conflict the
     # planner/optimizer could not route around. Each entry: {"tournament_id",
     # "host_club", "age_group", "date", "reason"}. Non-blocking -- surfaced
@@ -413,12 +413,12 @@ class SeasonPlan:
     # relies on (see `season/waivers.py`). Provenance/audit only -- a
     # waiver is created/revoked through the operator CLI, never by the
     # planner. Each entry mirrors the persisted waiver record.
-    operator_waivers: List[Dict[str, object]] = field(default_factory=list)
+    operator_waivers: List[Dict[str, Any]] = field(default_factory=list)
     # The hard verifier violations that were downgraded to non-blocking
     # because a matching active operator waiver authorized exactly that
     # scope. Kept visible so a waived exception is never indistinguishable
     # from a clean pass.
-    operator_waived_violations: List[Dict[str, object]] = field(default_factory=list)
+    operator_waived_violations: List[Dict[str, Any]] = field(default_factory=list)
     # issue #323 P0 / #381: tournaments whose selected participants had no
     # candidate host club with a free slot -- never auto-placed and no longer
     # materialized as a placeholder ``Tournament`` at all, surfaced here as
@@ -439,7 +439,7 @@ class SeasonPlan:
     # dates searched for the same responsible host) and
     # "bounded_repair_exhausted" (the bounded repair set was walked to the
     # end without a verified placement; not an unbounded-search claim).
-    unresolved_tournament_placements: List[Dict[str, object]] = field(default_factory=list)
+    unresolved_tournament_placements: List[Dict[str, Any]] = field(default_factory=list)
     # issue #327: per (age_group, period-or-None, club) proportional
     # participation-fairness evidence -- registered demand share vs realized
     # share of participation slots, plus intra-club sibling rotation spread.
@@ -452,7 +452,7 @@ class SeasonPlan:
     # entry: {"age_group", "period", "club", "teams", "target_share",
     # "actual_share", "expected_slots", "actual_slots", "delta",
     # "sibling_spread"}.
-    club_participation_fairness: List[Dict[str, object]] = field(default_factory=list)
+    club_participation_fairness: List[Dict[str, Any]] = field(default_factory=list)
     # Controller-requested inferred calendar interpretations recorded on this
     # candidate (issue #373): an ambiguous scraped event the controller judged
     # to be host-controlled movable capacity. This never mutates the Stage 2
@@ -467,7 +467,7 @@ class SeasonPlan:
     # imbalance. Exact per-team counts stay in
     # ``unresolved_participation_shortfalls``; this is the aggregation the
     # objective vector/audit consume. See ``participation_targets``.
-    participation_club_pools: List[Dict[str, object]] = field(default_factory=list)
+    participation_club_pools: List[Dict[str, Any]] = field(default_factory=list)
 
 
 # Mapping of age groups whose player pools are known to overlap (e.g. a player

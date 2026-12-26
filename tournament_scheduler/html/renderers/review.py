@@ -6,6 +6,7 @@ Extracted from ``HtmlExporter._review_summary_html``.
 from __future__ import annotations
 
 import html as _html
+from typing import Any
 
 from tournament_scheduler.models import team_key as _team_key
 
@@ -24,7 +25,7 @@ _OVERLAPPING_TOPICS = {
 }
 
 
-def analyze_review_summary(plan: object) -> dict[str, object]:
+def analyze_review_summary(plan: object) -> dict[str, Any]:
     """Return the advisory review findings as structured data."""
     tournaments = getattr(plan, "tournaments", [])
     team_game_counts = getattr(plan, "team_game_counts", None) or {}
@@ -42,7 +43,7 @@ def analyze_review_summary(plan: object) -> dict[str, object]:
             _label_to_identities.setdefault(_team.label, set()).add(_identity)
     _plan_duplicate_labels = {lbl for lbl, ids in _label_to_identities.items() if len(ids) > 1}
 
-    findings: list[dict[str, object]] = []
+    findings: list[dict[str, Any]] = []
 
     def _add_finding(topic: str, severity: str, label: str, text: str) -> None:
         findings.append(

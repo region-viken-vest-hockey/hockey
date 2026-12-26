@@ -24,7 +24,7 @@ plan-level obligation.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 from tournament_scheduler.planning.completion import split_completed
 from tournament_scheduler.planning.verification import publication_readiness
@@ -178,7 +178,7 @@ def _reconciled_participation_shortfalls(
 def _reconcile_operator_waivers(
     plan_dict: dict[str, Any],
     source: dict[str, Any],
-    problem: dict[str, Any] | None,
+    problem: Mapping[str, Any] | None,
 ) -> None:
     """Refresh the plan's operator-waiver projection from the verifier result.
 
@@ -203,10 +203,10 @@ def _reconcile_operator_waivers(
 
 def reconcile_plan_derived_state(
     plan_dict: dict[str, Any] | None,
-    authoritative: dict[str, Any] | None,
+    authoritative: Mapping[str, Any] | None,
     *,
     readiness: dict[str, Any] | None = None,
-    problem: dict[str, Any] | None = None,
+    problem: Mapping[str, Any] | None = None,
     reference_date: str | None = None,
 ) -> dict[str, Any] | None:
     """Re-derive a plan's descriptive snapshot in place from a verify result.

@@ -44,15 +44,9 @@ def _render_decision_payload(payload: dict[str, Any], work_dir: str) -> int:
     """
     import json as _json
 
-    try:
-        from ...pipeline.run_log_paths import resolve_active_run_log_dir
+    from ...pipeline.run_log_paths import write_decision_context_copy
 
-        log_dir = resolve_active_run_log_dir(work_dir)
-        log_dir.mkdir(parents=True, exist_ok=True)
-        with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
-            _json.dump(payload, fh, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
+    write_decision_context_copy(work_dir, payload)
     print(_json.dumps(payload, indent=2, ensure_ascii=False))
     return 2
 
@@ -455,7 +449,7 @@ def _cmd_run_interactive(args: argparse.Namespace) -> int:
             resume_from = prev_stage_num
 
     cfg, abort = _run_stage1(args, state, strict, _log, resume_from)
-    if abort:
+    if abort or cfg is None:
         return 1
     if resume_from == 1:
         return _emit_interactive_decision_context(1, state, args.work_dir, input_path=args.input)
@@ -469,7 +463,7 @@ def _cmd_run_interactive(args: argparse.Namespace) -> int:
         return 1
 
     scraping, abort, _stage2_failed = _run_stage2(args, cfg, state, start, end, strict, _log, resume_from)
-    if abort:
+    if abort or scraping is None:
         return 1
     if resume_from == 2:
         return _emit_interactive_decision_context(2, state, args.work_dir)
@@ -486,7 +480,7 @@ def _cmd_run_interactive(args: argparse.Namespace) -> int:
     if resume_from == 3 and use_v2_optimizer_for_stage3:
         _stage3_started = perf_counter()
         plan, abort = _run_stage3_v2_optimize(state, cfg, scraping, start, end, optimize_plan_arguments, _log)
-        if abort:
+        if abort or plan is None:
             return 1
         # issue #310: an explicit optimize_plan(engine="cp_sat") pass must
         # not be followed by an automatic shadow re-solving the candidate it
@@ -540,9 +534,9 @@ def _cmd_run_interactive(args: argparse.Namespace) -> int:
         args, cfg, scraping, state, start, end, strict, resume_from, _log, stage3_search_iterations,
         shared_host_decisions=shared_host_decisions,
     )
-    if abort:
+    if abort or (resume_from == 3 and plan is None):
         return 1
-    if resume_from == 3:
+    if resume_from == 3 and plan is not None:
         return _emit_stage3_interactive_decision(
             state, args.work_dir, cfg, scraping, start, end, plan, _log,
             stage3_elapsed_seconds=perf_counter() - _stage3_started,

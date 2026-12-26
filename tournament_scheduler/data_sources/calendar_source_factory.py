@@ -67,7 +67,7 @@ def build_calendar_source(
             registry/factory drift — should not happen in practice since
             `OUTLOOK` and `ICAL` are the only kinds that can be `is_known`).
     """
-    if not entry.is_known:
+    if not entry.is_known or entry.source is None:
         return None
 
     # Imported lazily to avoid pulling in Playwright/iCal dependencies for

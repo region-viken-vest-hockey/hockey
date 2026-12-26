@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -116,3 +117,18 @@ def append_stage_log_line(
     with open(log_path, "a", encoding="utf-8") as handle:
         handle.write(f"[{timestamp}] {message}\n")
     return log_path
+
+
+def write_decision_context_copy(work_dir: str | Path, payload: Mapping[str, Any]) -> None:
+    """Keep a copy of a pending decision beside the run logs, for debugging only.
+
+    Best effort: the caller prints the decision itself, so a copy that cannot
+    be written never stops the run.
+    """
+    try:
+        log_dir = resolve_active_run_log_dir(PipelineState(work_dir))
+        log_dir.mkdir(parents=True, exist_ok=True)
+        with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2, ensure_ascii=False)
+    except Exception:  # noqa: BLE001
+        pass

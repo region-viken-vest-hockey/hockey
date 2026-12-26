@@ -12,6 +12,7 @@ from datetime import date as _date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from ..models import SeasonPlan
     from ..pipeline.state import PipelineState
 
 from rich.console import Console
@@ -97,7 +98,7 @@ def _cmd_adjust(args: argparse.Namespace) -> int:
 def _load_critic_state(
     state: "PipelineState",
     work_dir: str,
-) -> "tuple[object | None, list[str]]":
+) -> "tuple[SeasonPlan | None, list[str]]":
     """Reload the Stage 3 checkpoint and return (season_plan, issues).
 
     Returns (None, []) when no checkpoint exists so callers can detect and abort.

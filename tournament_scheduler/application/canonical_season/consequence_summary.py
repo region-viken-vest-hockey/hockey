@@ -72,15 +72,14 @@ def build_consequences(operation: str, details: Mapping[str, Any]) -> dict[str, 
     if operation == "move":
         # A move's booked reality comes from the owner's projection, computed in the
         # dry-run against the moved placement. Without it, nothing is promoted.
-        fairness = details.get("booked_fairness")
-        booked = isinstance(fairness, Mapping)
+        booked_fairness = details.get("booked_fairness")
+        booked = isinstance(booked_fairness, Mapping)
+        fairness = booked_fairness if isinstance(booked_fairness, Mapping) else {}
         return {
             "basis": "booked_reality" if booked else "planned_schedule",
             "booked_evaluated": booked,
-            "provisional": bool(fairness.get("provisional", True)) if booked else True,
-            "affected_teams": (
-                [_booked_team_row(row) for row in fairness.get("impacted_teams") or []] if booked else []
-            ),
+            "provisional": bool(fairness.get("provisional", True)),
+            "affected_teams": [_booked_team_row(row) for row in fairness.get("impacted_teams") or []],
             "material_regressions": [],
         }
 
@@ -93,7 +92,7 @@ def build_consequences(operation: str, details: Mapping[str, Any]) -> dict[str, 
             _planned_team_row(entry)
             for entry in (details.get("participation_counts") or {}).values()
         ]
-        fairness = details.get("booked_fairness")
+        booked_fairness = details.get("booked_fairness")
         team_regressions = [
             {"role": key, **dict(item)}
             for key, analysis in (details.get("team_consequences") or {}).items()
@@ -102,14 +101,13 @@ def build_consequences(operation: str, details: Mapping[str, Any]) -> dict[str, 
         # Booked reality is the basis only when the owner evaluated it. If it was not
         # evaluated, no planned row is promoted to affected teams and the result is
         # provisional, so a planned gain cannot pass for booked participation.
-        booked = isinstance(fairness, Mapping)
+        booked = isinstance(booked_fairness, Mapping)
+        fairness = booked_fairness if isinstance(booked_fairness, Mapping) else {}
         return {
             "basis": "booked_reality" if booked else "planned_schedule",
             "booked_evaluated": booked,
-            "provisional": bool(fairness.get("provisional", True)) if booked else True,
-            "affected_teams": (
-                [_booked_team_row(row) for row in fairness.get("impacted_teams") or []] if booked else []
-            ),
+            "provisional": bool(fairness.get("provisional", True)),
+            "affected_teams": [_booked_team_row(row) for row in fairness.get("impacted_teams") or []],
             "planned_affected_teams": planned_rows,
             "material_regressions": [
                 {"role": "season", **dict(item)}

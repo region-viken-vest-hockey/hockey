@@ -13,6 +13,7 @@ import signal
 import threading
 import webbrowser
 from pathlib import Path
+from typing import Optional
 
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 
@@ -30,7 +31,7 @@ from .usecases import SeasonUseCases
 LOG = logging.getLogger("operate.local_api")
 
 
-def build_app(workspace: Path, season: str, *, service: CanonicalSeasonService | None = None,
+def build_app(workspace: Path, season: str, *, service: Optional[CanonicalSeasonService] = None,
               router: IntentRouterPort | None = None, operator: str | None = None, wait_s: float = 5.0,
               require_ice_time: bool = False):
     workspace = Path(workspace)

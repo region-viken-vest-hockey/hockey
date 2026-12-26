@@ -33,13 +33,13 @@ class OutlookCalendarScraper(BaseCalendarScraper):
             'september': 9, 'oktober': 10, 'november': 11, 'desember': 12
         }
 
-    def scrape_calendar(self, url: str, calendar_type: str,
+    def scrape_calendar(self, url: str, calendar_name: str,
                        start_date: datetime, end_date: datetime) -> List[CalendarEvent]:
         """Scrape Outlook calendar using Playwright.
 
         Args:
             url: Calendar URL
-            calendar_type: Type of calendar (for logging)
+            calendar_name: Type of calendar (for logging)
             start_date: Start of date range
             end_date: End of date range
 
@@ -47,9 +47,9 @@ class OutlookCalendarScraper(BaseCalendarScraper):
             List of CalendarEvent objects
         """
         # Check cache first
-        cached_events = self.cache.get(url, calendar_type, start_date, end_date)
+        cached_events = self.cache.get(url, calendar_name, start_date, end_date)
         if cached_events is not None:
-            console.print(f"  [green]✓[/green] Bruker cachet {calendar_type} kalenderdata ([cyan]{len(cached_events)}[/cyan] hendelser)")
+            console.print(f"  [green]✓[/green] Bruker cachet {calendar_name} kalenderdata ([cyan]{len(cached_events)}[/cyan] hendelser)")
             return cached_events
 
         events = []
@@ -65,23 +65,23 @@ class OutlookCalendarScraper(BaseCalendarScraper):
 
         try:
             with sync_playwright() as p:
-                console.print(f"  [dim]Starter nettleser for {calendar_type}...[/dim]")
+                console.print(f"  [dim]Starter nettleser for {calendar_name}...[/dim]")
                 browser = p.chromium.launch(headless=True)
                 page = browser.new_page()
 
-                console.print(f"  [dim]Laster {calendar_type} kalenderside...[/dim]")
+                console.print(f"  [dim]Laster {calendar_name} kalenderside...[/dim]")
                 page.goto(url, timeout=30000)
                 page.wait_for_timeout(2000)
 
                 iframe_element = page.query_selector('iframe')
                 if not iframe_element:
-                    console.print(f"  [yellow]⚠[/yellow] Kunne ikke finne {calendar_type} iframe", style="yellow")
+                    console.print(f"  [yellow]⚠[/yellow] Kunne ikke finne {calendar_name} iframe", style="yellow")
                     browser.close()
                     return events
 
                 iframe = iframe_element.content_frame()
                 if not iframe:
-                    console.print(f"  [yellow]⚠[/yellow] Kunne ikke laste {calendar_type} iframe innhold", style="yellow")
+                    console.print(f"  [yellow]⚠[/yellow] Kunne ikke laste {calendar_name} iframe innhold", style="yellow")
                     browser.close()
                     return events
 
@@ -130,7 +130,7 @@ class OutlookCalendarScraper(BaseCalendarScraper):
                                 next_button.click()
                                 iframe.wait_for_timeout(1500)
                             else:
-                                console.print(f"  [yellow]⚠[/yellow] Kunne ikke finne neste måned-knapp i {calendar_type}", style="yellow")
+                                console.print(f"  [yellow]⚠[/yellow] Kunne ikke finne neste måned-knapp i {calendar_name}", style="yellow")
                                 break
                         except Exception as e:
                             console.print(f"  [yellow]⚠[/yellow] Kunne ikke navigere mellom måneder: {e}", style="yellow")
@@ -147,15 +147,15 @@ class OutlookCalendarScraper(BaseCalendarScraper):
                     seen.add(key)
                     unique_events.append(event)
 
-            console.print(f"  [green]✓[/green] Skrapte [cyan]{len(unique_events)}[/cyan] hendelser fra {calendar_type} kalender")
+            console.print(f"  [green]✓[/green] Skrapte [cyan]{len(unique_events)}[/cyan] hendelser fra {calendar_name} kalender")
 
             # Cache the results
-            self.cache.set(url, calendar_type, start_date, end_date, unique_events)
+            self.cache.set(url, calendar_name, start_date, end_date, unique_events)
 
             return unique_events
 
         except Exception as e:
-            console.print(f"  [red]✗[/red] Kunne ikke skrape {calendar_type} kalender: {e}", style="red")
+            console.print(f"  [red]✗[/red] Kunne ikke skrape {calendar_name} kalender: {e}", style="red")
             return []
 
     def _parse_outlook_calendar(self, text: str) -> List[CalendarEvent]:

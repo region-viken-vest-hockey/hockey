@@ -155,7 +155,7 @@ def explain_replacement_ineligibility(
                 )
             )
         else:
-            verdict = preview["verdict"]
+            verdict = dict(preview["verdict"])
             if not verdict.get("applicable"):
                 details = preview.get("replacement") or {}
                 evidence = {

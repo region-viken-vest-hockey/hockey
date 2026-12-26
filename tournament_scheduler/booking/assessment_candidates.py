@@ -59,11 +59,11 @@ def _assessment_overlaps(
     interval = tournament_occupancy_interval_facts(tournament, problem)
     if str(event.get("date") or "") != interval["date"]:
         return False
-    tournament_span = _parse_hhmm(interval["start_time"]), _parse_hhmm(interval["end_time"])
-    event_span = _parse_hhmm(event.get("start")), _parse_hhmm(event.get("end"))
-    if None in tournament_span or None in event_span:
+    tournament_start, tournament_end = _parse_hhmm(interval["start_time"]), _parse_hhmm(interval["end_time"])
+    event_start, event_end = _parse_hhmm(event.get("start")), _parse_hhmm(event.get("end"))
+    if tournament_start is None or tournament_end is None or event_start is None or event_end is None:
         return False
-    return tournament_span[0] < event_span[1] and event_span[0] < tournament_span[1]
+    return tournament_start < event_end and event_start < tournament_end
 
 
 def _near_exact_interval(
@@ -79,7 +79,7 @@ def _near_exact_interval(
     event_start, event_end = _parse_hhmm(event.get("start")), _parse_hhmm(event.get("end"))
     tournament_start = _parse_hhmm(interval["start_time"])
     tournament_end = _parse_hhmm(interval["end_time"])
-    if None in (event_start, event_end, tournament_start, tournament_end):
+    if event_start is None or event_end is None or tournament_start is None or tournament_end is None:
         return False
     tolerance = INTERVAL_IDENTITY_TOLERANCE_MINUTES
     return (

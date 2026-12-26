@@ -8,7 +8,7 @@ rest of `score_candidate` beyond the already-normalized `tournaments` list.
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.participation.home_representation import (
@@ -16,7 +16,7 @@ from tournament_scheduler.participation.home_representation import (
 )
 
 
-def home_representation(tournaments: List[Dict[str, Any]], problem: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def home_representation(tournaments: List[Dict[str, Any]], problem: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     """Per-sibling home-tournament representation for multi-team club pools.
 
     Pure delegation to :mod:`tournament_scheduler.participation.home_representation` so the
@@ -28,7 +28,7 @@ def home_representation(tournaments: List[Dict[str, Any]], problem: Optional[Dic
     return _home_representation_facts(teams, tournaments)
 
 
-def hosting_fairness(tournaments: List[Dict[str, Any]], problem: Optional[Dict[str, Any]]) -> Tuple[Dict[str, int], int, Dict[str, Any]]:
+def hosting_fairness(tournaments: List[Dict[str, Any]], problem: Optional[Mapping[str, Any]]) -> Tuple[Dict[str, int], int, Dict[str, Any]]:
     """Return `(counts_by_host, spread, hosting_coverage)`.
 
     issue #266 P0: a single global spread scalar hides a club that hosts

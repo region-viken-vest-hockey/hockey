@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
@@ -48,7 +48,7 @@ def apply_batch_replacement(
 def replacement_batch_consequences(
     before_plan: Mapping[str, Any],
     candidate_plan: Mapping[str, Any],
-    replacements: list[Mapping[str, Any]],
+    replacements: Sequence[Mapping[str, Any]],
     *,
     problem: Mapping[str, Any] | None,
 ) -> dict[str, Any]:

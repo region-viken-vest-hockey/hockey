@@ -42,7 +42,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import date
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional
 
 from rich.console import Console
 
@@ -581,7 +581,7 @@ def _resolve_run_id(explicit: "str | None", work_dir: str) -> str:
 
 
 def _execute_optimize_plan(
-    args: argparse.Namespace, action_arguments: "Dict[str, Any] | None" = None
+    args: argparse.Namespace, action_arguments: "Mapping[str, Any] | None" = None
 ) -> "str | None":
     """Execute an accepted ``optimize_plan`` decision (issue #260 Phase 4).
 

@@ -357,7 +357,7 @@ def evaluate_publication_scope(
             CODE_PROJECTION_SCHEMA_ERROR,
             "the published baseline or reviewed plan projection has an "
             "incomplete/legacy schema and cannot be compared",
-            schema_errors=list(delta.get("schema_errors"))[:5],
+            schema_errors=list(delta["schema_errors"])[:5],
         )
         return result
 

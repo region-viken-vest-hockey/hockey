@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import date
 from itertools import groupby
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from tournament_scheduler.placement.participant_relocation import (
     minimum_materializable_team_count,
@@ -56,8 +56,8 @@ def compute_rebalanced_roster_sizes(
     planner,
     scheduled: List[Tuple[date, str]],
     period_for_date: Callable[[date], Optional[str]],
-    same_date_relocation_evidence: List[Dict[str, object]],
-) -> Tuple[Dict[Tuple[str, Optional[str]], Dict[date, List[int]]], List[Dict[str, object]]]:
+    same_date_relocation_evidence: List[Dict[str, Any]],
+) -> Tuple[Dict[Tuple[str, Optional[str]], Dict[date, List[int]]], List[Dict[str, Any]]]:
     """Rebalance planned roster sizes per (age_group, period, date).
 
     issue #316: carries unplaceable demand forward to a later date with
@@ -78,7 +78,7 @@ def compute_rebalanced_roster_sizes(
     }
 
     rebalanced_sizes_by_key: Dict[Tuple[str, Optional[str]], Dict[date, List[int]]] = {}
-    same_date_capacity_evidence: List[Dict[str, object]] = list(same_date_relocation_evidence)
+    same_date_capacity_evidence: List[Dict[str, Any]] = list(same_date_relocation_evidence)
     for age_group in sorted({ag for _, ag in scheduled}):
         ag_dates_with_period = [(d, period_for_date(d)) for d, ag in scheduled if ag == age_group]
         for period in (None, "before_christmas", "after_christmas"):

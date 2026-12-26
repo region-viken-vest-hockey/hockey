@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Dict, Hashable, List, Optional, Sequence, Tuple
+from typing import Generic, Hashable, List, Mapping, Optional, Sequence, Tuple, TypeVar
 
 from tournament_scheduler.planning import half as planning_half
 
@@ -36,12 +36,14 @@ from tournament_scheduler.planning import half as planning_half
 # unless a caller overrides it.
 DEFAULT_TEMPORAL_COVERAGE_THRESHOLD_DAYS = 60
 
+TeamKeyT = TypeVar("TeamKeyT", bound=Hashable)
+
 
 @dataclass(frozen=True)
-class TeamTemporalCoverage:
+class TeamTemporalCoverage(Generic[TeamKeyT]):
     """Gap breakdown for one team's participation across a season window."""
 
-    team_key: Hashable
+    team_key: TeamKeyT
     club: str
     age_group: str
     lead_gap_days: int
@@ -52,13 +54,13 @@ class TeamTemporalCoverage:
 
 
 def team_temporal_coverage(
-    team_key: Hashable,
+    team_key: TeamKeyT,
     club: str,
     age_group: str,
     season_start: date,
     season_end: date,
     tournament_dates: Sequence[date],
-) -> TeamTemporalCoverage:
+) -> TeamTemporalCoverage[TeamKeyT]:
     """Compute one team's gap breakdown over ``season_start..season_end``.
 
     ``max_gap_days`` is the largest single gap anywhere along the chain
@@ -93,11 +95,11 @@ def team_temporal_coverage(
 def season_temporal_coverage(
     season_start: date,
     season_end: date,
-    dates_by_team: Dict[Hashable, Sequence[date]],
-    team_meta: Dict[Hashable, Tuple[str, str]],
+    dates_by_team: Mapping[TeamKeyT, Sequence[date]],
+    team_meta: Mapping[TeamKeyT, Tuple[str, str]],
     participation_targets_by_age_group: Optional[dict] = None,
     split_date: Optional[date] = None,
-) -> List[TeamTemporalCoverage]:
+) -> List[TeamTemporalCoverage[TeamKeyT]]:
     """Compute gap breakdowns for every team with recorded tournament dates.
 
     ``participation_targets_by_age_group``/``split_date`` are optional: when
@@ -122,8 +124,8 @@ def season_temporal_coverage(
 
 
 def temporal_offenders(
-    coverages: Sequence[TeamTemporalCoverage], threshold_days: int
-) -> List[TeamTemporalCoverage]:
+    coverages: Sequence[TeamTemporalCoverage[TeamKeyT]], threshold_days: int
+) -> List[TeamTemporalCoverage[TeamKeyT]]:
     """Return every team whose max gap exceeds *threshold_days*, worst first.
 
     Deliberately returns all offenders, not just the single worst team, so

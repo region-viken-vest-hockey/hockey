@@ -104,8 +104,8 @@ def _has_no_usable_calendar_evidence(row: Mapping[str, Any]) -> bool:
 def _differing_interval_fields(comparison: Mapping[str, Any]) -> set[str]:
     # Compare the clock fields directly. A whole-day move also shifts the minute
     # deltas, so the deltas alone would wrongly mark the times as differing.
-    effective = comparison.get("effective_canonical") if isinstance(comparison.get("effective_canonical"), Mapping) else {}
-    observed = comparison.get("observed") if isinstance(comparison.get("observed"), Mapping) else {}
+    effective = effective if isinstance(effective := comparison.get("effective_canonical"), Mapping) else {}
+    observed = observed if isinstance(observed := comparison.get("observed"), Mapping) else {}
     if not observed:
         return set()
     fields: set[str] = set()
@@ -135,8 +135,8 @@ def _is_unreconciled_proposal(row: Mapping[str, Any], comparison: Mapping[str, A
 
 
 def _classify(row: Mapping[str, Any]) -> str:
-    comparison = row.get("interval_comparison")
-    comparison_status = str(comparison.get("status") or "") if isinstance(comparison, Mapping) else ""
+    comparison = comparison if isinstance(comparison := row.get("interval_comparison"), Mapping) else {}
+    comparison_status = str(comparison.get("status") or "")
     if row.get("operational_state") == OPERATIONAL_BOOKED:
         if row.get("conflict") or comparison_status == "differs":
             if comparison_status == "differs" and _is_unreconciled_proposal(row, comparison):
@@ -172,7 +172,7 @@ def _classify(row: Mapping[str, Any]) -> str:
 
 
 def _mismatch_detail(row: Mapping[str, Any]) -> dict[str, Any]:
-    comparison = row.get("interval_comparison") if isinstance(row.get("interval_comparison"), Mapping) else {}
+    comparison = comparison if isinstance(comparison := row.get("interval_comparison"), Mapping) else {}
     # An interval change is shown only when a comparison exists; an explicit
     # manual/calendar conflict is reported as a conflict, never as a moved slot.
     interval_change = str(comparison.get("status") or "") == "differs"

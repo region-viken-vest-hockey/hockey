@@ -50,8 +50,8 @@ def accepted_manual_provenance(manual: Mapping[str, Any]) -> dict[str, Any]:
     accepted.
     """
 
-    stated = manual.get("stated_interval") if isinstance(manual.get("stated_interval"), Mapping) else None
-    asserted = manual.get("asserted_interval") if isinstance(manual.get("asserted_interval"), Mapping) else {}
+    stated = stated if isinstance(stated := manual.get("stated_interval"), Mapping) else None
+    asserted = asserted if isinstance(asserted := manual.get("asserted_interval"), Mapping) else {}
     if stated:
         interval = {
             "date": str(stated.get("date") or ""),

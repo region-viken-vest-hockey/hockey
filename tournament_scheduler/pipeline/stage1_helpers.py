@@ -208,8 +208,8 @@ def validate_config(raw: dict[str, Any], input_path: Path) -> list[str]:
     # --- Every active age group must carry configured ice time and both half-targets ---
     if defined_age_groups:
         ice_time_dict = ice_time_by_age if isinstance(ice_time_by_age, dict) else {}
-        rounds_dict = raw.get("rounds_per_tournament") if isinstance(raw.get("rounds_per_tournament"), dict) else {}
-        round_length_dict = raw.get("round_length_minutes") if isinstance(raw.get("round_length_minutes"), dict) else {}
+        rounds_dict = rounds_dict if isinstance(rounds_dict := raw.get("rounds_per_tournament"), dict) else {}
+        round_length_dict = round_length_dict if isinstance(round_length_dict := raw.get("round_length_minutes"), dict) else {}
         for ag in defined_age_groups:
             if ag not in ice_time_dict:
                 errors.append(

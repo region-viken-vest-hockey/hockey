@@ -118,6 +118,6 @@ def event_covers_tournament_interval(
     event_end = _parse_hhmm(event.get("end"))
     tournament_start = _parse_hhmm(interval["start_time"])
     tournament_end = _parse_hhmm(interval["end_time"])
-    if None in (event_start, event_end, tournament_start, tournament_end):
+    if event_start is None or event_end is None or tournament_start is None or tournament_end is None:
         return False
     return event_start <= tournament_start and tournament_end <= event_end

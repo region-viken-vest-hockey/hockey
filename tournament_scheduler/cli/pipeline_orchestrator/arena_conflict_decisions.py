@@ -251,7 +251,7 @@ def _resolve_arena_conflict_decisions(
         parse_arena_conflict_verdict,
     )
     from ...llm_judge import get_judge_if_headless
-    from ...pipeline.run_log_paths import resolve_active_run_log_dir
+    from ...pipeline.run_log_paths import write_decision_context_copy
 
     candidate = _candidate_dict(plan) if plan is not None else None
     if candidate is None:
@@ -339,12 +339,6 @@ def _resolve_arena_conflict_decisions(
         },
     )
     payload = context.to_dict()
-    try:
-        log_dir = resolve_active_run_log_dir(work_dir)
-        log_dir.mkdir(parents=True, exist_ok=True)
-        with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
-            _json.dump(payload, fh, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
+    write_decision_context_copy(work_dir, payload)
     print(_json.dumps(payload, indent=2, ensure_ascii=False))
     return 2

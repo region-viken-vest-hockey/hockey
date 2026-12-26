@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -93,7 +94,7 @@ class ScrapedDataCache:
     Reads from the Stage 2 checkpoint and writes a merged cache file.
     """
 
-    def __init__(self, work_dir: str = ".pipeline", ttl_hours: int = DEFAULT_TTL_HOURS) -> None:
+    def __init__(self, work_dir: str | os.PathLike[str] = ".pipeline", ttl_hours: int = DEFAULT_TTL_HOURS) -> None:
         self.cache_path = Path(work_dir) / CACHE_DIR / CACHE_FILE
         self.ttl = timedelta(hours=ttl_hours)
 

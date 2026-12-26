@@ -177,7 +177,8 @@ def validate_profile_data(data: Any, *, source: str = "club profile") -> ClubPro
             raise ValueError(f"{venue_source}: duplicate resource id")
 
         requirements: list[ResourceRequirement] = []
-        for activity, raw_requirement in (raw_venue.get("tournament_requirements") or {}).items():
+        raw_requirements: dict[str, Any] = dict(raw_venue.get("tournament_requirements") or {})
+        for activity, raw_requirement in raw_requirements.items():
             requirement_source = f"{venue_source}.tournament_requirements.{activity}"
             if not isinstance(raw_requirement, Mapping):
                 raise ValueError(f"{requirement_source} must be an object")
@@ -222,7 +223,8 @@ def validate_profile_data(data: Any, *, source: str = "club profile") -> ClubPro
             end = _required_string(raw_window, "end", window_source)
             if not weekdays or not all(isinstance(day, int) and 0 <= day <= 6 for day in weekdays):
                 raise ValueError(f"{window_source}.weekdays must contain integers 0..6")
-            if _hhmm_minutes(start) is None or _hhmm_minutes(end) is None or _hhmm_minutes(start) >= _hhmm_minutes(end):
+            start_minutes, end_minutes = _hhmm_minutes(start), _hhmm_minutes(end)
+            if start_minutes is None or end_minutes is None or start_minutes >= end_minutes:
                 raise ValueError(f"{window_source}: invalid start/end")
             windows.append(WeeklyAvailabilityWindow(weekdays, start, end))
         if not windows:

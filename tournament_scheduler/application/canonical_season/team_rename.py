@@ -242,7 +242,7 @@ def _input_workbook_report(
             {"row": row_index, "from": _team_ref(identity), "to": _team_ref(target)}
         )
         if apply:
-            sheet.cell(row_index, label_col).value = target[1]
+            sheet.cell(row_index, label_col, value=target[1])
             report["updated"] = True
     missing = [source for source, _target in mappings if source not in seen_sources]
     if missing:

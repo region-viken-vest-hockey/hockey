@@ -71,7 +71,7 @@ def _reconcile(
 
 
 def _migration_ids(baseline: Mapping[str, Any], key: str) -> list[str]:
-    migration = baseline.get("migration") if isinstance(baseline.get("migration"), Mapping) else {}
+    migration = migration if isinstance(migration := baseline.get("migration"), Mapping) else {}
     return sorted(
         str(entry.get("tournament_id") or "")
         for entry in migration.get(key) or []

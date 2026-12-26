@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -21,7 +22,7 @@ class CalendarCache:
         self,
         cache_dir: Optional[str] = None,
         ttl_minutes: int = 60 * 24 * 7,
-        work_dir: Optional[str] = None,
+        work_dir: "str | os.PathLike[str] | None" = None,
     ):
         """Initialize calendar cache.
 
@@ -116,8 +117,7 @@ class CalendarCache:
             events = []
             for event_data in data['events']:
                 event = CalendarEvent.from_source_dict(event_data)
-                if event_data.get('all_day'):
-                    event.all_day = True
+                event.all_day = bool(event_data.get('all_day'))
                 events.append(event)
 
             return events
@@ -164,7 +164,7 @@ class CalendarCache:
             if event.location:
                 event_data['location'] = event.location
             event_data.update(source_identity_to_dict(event))
-            if bool(getattr(event, 'all_day', False)):
+            if event.all_day:
                 event_data['all_day'] = True
             events_data.append(event_data)
 

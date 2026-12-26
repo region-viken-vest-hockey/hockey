@@ -25,7 +25,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Tuple
 from tournament_scheduler.hosting.representation import constituent_clubs as _constituent_clubs
 
 
-def required_club_age_group_pairs(teams: Iterable[Dict[str, Any]]) -> List[Tuple[str, str]]:
+def required_club_age_group_pairs(teams: Iterable[Mapping[str, Any]]) -> List[Tuple[str, str]]:
     """Every distinct (club, age_group) with at least one registered team."""
     seen: set[Tuple[str, str]] = set()
     ordered: List[Tuple[str, str]] = []
@@ -42,7 +42,7 @@ def required_club_age_group_pairs(teams: Iterable[Dict[str, Any]]) -> List[Tuple
 
 
 def hosting_coverage_matrix(
-    teams: Iterable[Dict[str, Any]],
+    teams: Iterable[Mapping[str, Any]],
     tournaments: Iterable[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
     """Return one row per (club, age_group) with a registered team.
@@ -135,7 +135,7 @@ def planned_tournament_counts_by_age(
 
 
 def hosting_balance_matrix(
-    teams: Iterable[Dict[str, Any]],
+    teams: Iterable[Mapping[str, Any]],
     tournaments: Iterable[Dict[str, Any]],
     *,
     planned_counts_by_age: Mapping[str, int] | None = None,

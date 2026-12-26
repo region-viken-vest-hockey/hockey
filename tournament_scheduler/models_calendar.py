@@ -1,6 +1,6 @@
 """Calendar event model: one source booking as scraped, checkpointed and planned against."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import math
 from typing import Any, Mapping, Tuple
@@ -11,6 +11,10 @@ from typing import Any, Mapping, Tuple
 # larger fractional remainder is genuine sub-minute data and is truncated so
 # normalized occupancy never expands beyond source evidence.
 _FLOAT_MINUTE_NOISE = 1e-9
+
+# ``CalendarEvent`` has a field named ``datetime``, which hides the type of the
+# same name inside the class body.
+_Moment = datetime
 
 
 def minute_duration_from_hours(duration_hours: float) -> int:
@@ -58,6 +62,9 @@ class CalendarEvent:
     # compatibility input/output for existing adapters, but consumers should
     # use this integer or ``end_datetime`` instead of reinterpreting the float.
     duration_minutes: int | None = None
+    # The source gave a date without a time, so ``datetime`` is not a real 00:00
+    # start. Display metadata only: it never makes two events differ.
+    all_day: bool = field(default=False, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         if self.duration_minutes is None:
@@ -70,9 +77,9 @@ class CalendarEvent:
         self.duration_hours = normalized_minutes / 60
 
     @property
-    def end_datetime(self) -> datetime:
+    def end_datetime(self) -> _Moment:
         """Return the exact normalized minute-precision event end."""
-        return self.datetime + timedelta(minutes=self.duration_minutes)
+        return self.datetime + timedelta(minutes=self.duration_minutes or 0)
 
     @classmethod
     def from_source_dict(cls, data: Mapping[str, Any]) -> "CalendarEvent":

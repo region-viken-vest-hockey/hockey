@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 from datetime import date
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 CANONICAL_BASELINE_SCHEMA_VERSION = 1
 
@@ -64,7 +64,7 @@ DEFAULT_CHANGE_WEIGHTS: Dict[str, float] = {
 _CHANGE_CATEGORIES: Tuple[str, ...] = ("none", "participants", "placement", "replacement")
 
 
-def _team_identity(team: Dict[str, Any]) -> Optional[Tuple[str, str, str]]:
+def _team_identity(team: Mapping[str, Any]) -> Optional[Tuple[str, str, str]]:
     label = team.get("label")
     if not label:
         return None
@@ -92,7 +92,7 @@ def _tournament_snapshot(tournament: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _placement_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]:
+def _placement_approval_payload(tournament: Mapping[str, Any]) -> Dict[str, Any]:
     """Return the placement-scoped state a placement approval covers.
 
     Covers identity and placement facts -- id, age group, date, arena,
@@ -125,7 +125,7 @@ def _placement_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]:
     return payload
 
 
-def _participants_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]:
+def _participants_approval_payload(tournament: Mapping[str, Any]) -> Dict[str, Any]:
     """Return the roster/game structure an approval covers when participants are locked.
 
     Normalized so semantically irrelevant ordering (the sequence teams happen
@@ -157,7 +157,7 @@ def _participants_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def _normalized_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]:
+def _normalized_approval_payload(tournament: Mapping[str, Any]) -> Dict[str, Any]:
     """Return the exact protected scheduling state an approval covers.
 
     Normalized so semantically irrelevant ordering (the sequence teams happen
@@ -172,7 +172,7 @@ def _normalized_approval_payload(tournament: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def approval_fingerprint(tournament: Dict[str, Any]) -> str:
+def approval_fingerprint(tournament: Mapping[str, Any]) -> str:
     """Return the protected-fields fingerprint an approval records.
 
     The fingerprint covers the normalized protected scheduling state (see
@@ -262,8 +262,8 @@ def resolve_approval(
 
 
 def build_canonical_baseline(
-    schedule: Dict[str, Any],
-    decisions: Optional[Dict[str, Any]] = None,
+    schedule: Mapping[str, Any],
+    decisions: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build the JSON-safe ``canonical_baseline`` section from canonical state.
 
@@ -502,7 +502,7 @@ def resolve_canonical_baseline(
 
 def verify_canonical_locks(
     baseline: Optional[Dict[str, Any]],
-    candidate: Dict[str, Any],
+    candidate: Mapping[str, Any],
 ) -> List[Dict[str, Any]]:
     """Return hard violations for a candidate that breaks canonical locks."""
     if not baseline:
@@ -586,8 +586,8 @@ def _resolve_weights(weights: Optional[Dict[str, float]]) -> Dict[str, float]:
 
 
 def change_cost(
-    baseline: Optional[Dict[str, Any]],
-    candidate: Dict[str, Any],
+    baseline: Optional[Mapping[str, Any]],
+    candidate: Mapping[str, Any],
     *,
     weights: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:

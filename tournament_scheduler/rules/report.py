@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from tournament_scheduler.rules.capacity_rules import capacity_and_config_rule_entries
 from tournament_scheduler.rules.operational_rules import operational_rule_entries
@@ -139,7 +139,7 @@ def _render_rules_table(entries: list[Dict[str, str]]) -> list[str]:
     return rows
 
 
-def _render_catalog_reference(entries: list[Dict[str, object]]) -> list[str]:
+def _render_catalog_reference(entries: list[Dict[str, Any]]) -> list[str]:
     """Render the canonical catalog itself as the report's semantic reference.
 
     The planner-derived tables elsewhere in this document are this run's

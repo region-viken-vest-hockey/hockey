@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +38,7 @@ def without_fingerprint_metadata(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_stage1_fingerprints(
-    input_path: str | Path,
+    input_path: str | os.PathLike[str],
     raw_config: dict[str, Any],
     computed_config: dict[str, Any],
 ) -> dict[str, dict[str, str]]:

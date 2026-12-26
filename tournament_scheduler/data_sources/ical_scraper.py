@@ -110,10 +110,7 @@ class ICalScraper(CalendarScraper):
                 # iCal distinguishes a date-only DTSTART (all-day event) from
                 # a real timed event. Keep that semantic distinction explicit
                 # instead of making a date-only row look like a literal 00:00
-                # booking in the human audit calendar. CalendarEvent is not a
-                # slots dataclass, so ``all_day`` is attached as backward-
-                # compatible event metadata until the model contract is next
-                # versioned.
+                # booking in the human audit calendar.
                 all_day = not hasattr(start, 'hour')
 
                 if not all_day:
@@ -130,15 +127,14 @@ class ICalScraper(CalendarScraper):
                     event_date_str = start.strftime('%d.%m.%Y')
                     duration_hours = 0
 
-                calendar_event = CalendarEvent(
+                events.append(CalendarEvent(
                     date=event_date_str,
                     name=summary,
                     datetime=event_datetime,
                     duration_hours=duration_hours,
                     location=location,
-                )
-                calendar_event.all_day = all_day
-                events.append(calendar_event)
+                    all_day=all_day,
+                ))
 
             # Deduplicate. all-day vs genuinely timed-midnight events are
             # intentionally distinct even when date/name/hour happen to match.

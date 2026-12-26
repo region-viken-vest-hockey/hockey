@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from tournament_scheduler.application.ports.store_config import LocalStoreConfig
 
@@ -18,4 +19,4 @@ def make_git_store_adapter(root: str | os.PathLike[str] = "season"):
 
 def make_legacy_store_adapter(root: str | os.PathLike[str] = "season"):
     from .legacy_canonical_season_store import LegacyCanonicalSeasonStore
-    return LegacyCanonicalSeasonStore(root)
+    return LegacyCanonicalSeasonStore(Path(root))

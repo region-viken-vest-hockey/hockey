@@ -65,7 +65,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     _manifest_set_active(args.work_dir, "config")
     cfg, abort = _run_stage1(args, state, strict, _log, resume_from)
-    if abort:
+    if abort or cfg is None:
         _manifest_record(args.work_dir, "config", "failed", "Stage 1 (config) failed or aborted the run.")
         _manifest_finalize(args.work_dir, "failed")
         _write_run_log(args, state, log_start, log_lines, success=False)
@@ -93,7 +93,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     _manifest_set_active(args.work_dir, "scraping")
     scraping, abort, stage2_failed = _run_stage2(args, cfg, state, start, end, strict, _log, resume_from)
-    if abort:
+    if abort or scraping is None:
         _manifest_record(args.work_dir, "scraping", "failed", "Stage 2 (scraping) failed or aborted the run.")
         _manifest_finalize(args.work_dir, "failed")
         _write_run_log(args, state, log_start, log_lines, success=False)

@@ -53,11 +53,11 @@ from tournament_scheduler.repair.host_team_missing import (
     _candidate_start_times,
     _codes,
     _duration_minutes,
-    _find_tournament,
     _primary_violation_reason as _primary_reason,
     _slug,
     candidate_fingerprint,
 )
+from tournament_scheduler.repair.tournament_lookup import find_tournament as _find_tournament, require_tournament as _require_tournament
 from tournament_scheduler.planning.contract import (
     _parse_date,
     _team_identity,
@@ -279,9 +279,7 @@ def enumerate_host_placement_repairs(
                     {
                         **_base(finding),
                         "reason": "no_same_host_date_found",
-                        "dates_checked": sorted(
-                            {entry.get("date") for entry in date_rejected if entry.get("date")}
-                        ),
+                        "dates_checked": sorted({str(entry["date"]) for entry in date_rejected if entry.get("date")}),
                     }
                 )
             continue
@@ -325,9 +323,7 @@ def enumerate_host_placement_repairs(
                 {
                     **_base(finding),
                     "reason": "no_same_host_slot_found",
-                    "dates_checked": sorted(
-                        {entry.get("date") for entry in date_rejected if entry.get("date")}
-                    ),
+                    "dates_checked": sorted({str(entry["date"]) for entry in date_rejected if entry.get("date")}),
                 }
             )
     return {
@@ -431,7 +427,7 @@ def apply_host_placement_repair_option(
     if option is None:
         return {"ok": False, "reason": "unknown_or_stale_option", "before_fingerprint": before}
 
-    mutated = copy.deepcopy(candidate)
+    mutated = copy.deepcopy(dict(candidate))
     tournament = _find_tournament(mutated, option["tournament_id"])
     if tournament is None:
         return {"ok": False, "reason": "tournament_not_found", "before_fingerprint": before}
@@ -686,6 +682,8 @@ def _start_time_options(
     out: List[RepairOption] = []
     rejected: List[Dict[str, Any]] = []
     on_date = _parse_date(finding.original_date)
+    if on_date is None:
+        return out, [{**_base(finding), "reason": "tournament_missing_date"}]
     current_start = tournament.get("start_time")
     duration = _duration_minutes(tournament, problem)
     busy = _effective_busy_intervals(problem, candidate)
@@ -698,8 +696,8 @@ def _start_time_options(
             rejected.append({**base, "reason": "external_calendar_conflict"})
             continue
         checked.append(start)
-        trial = copy.deepcopy(candidate)
-        trial_tournament = _find_tournament(trial, finding.tournament_id)
+        trial = copy.deepcopy(dict(candidate))
+        trial_tournament = _require_tournament(trial, finding.tournament_id)
         trial_tournament["start_time"] = start
         trial_tournament["manual_booking_reason"] = None
         _clear_unresolved_placement(trial, trial_tournament, finding.original_date)
@@ -779,7 +777,8 @@ def _interpretation_options(
         and entry.get("calendar_event")
         and entry.get("date") == finding.original_date
     ]
-    if not entries:
+    on_date = _parse_date(finding.original_date)
+    if not entries or on_date is None:
         return out, rejected
     duration = _duration_minutes(tournament, problem)
     current_start = tournament.get("start_time")
@@ -801,18 +800,15 @@ def _interpretation_options(
                 continue
             base = {**_base(finding), "start_time": start}
             if external_calendar_conflict(
-                interpreted_busy, finding.host_club, _parse_date(finding.original_date), start, duration
+                interpreted_busy, finding.host_club, on_date, start, duration
             ):
                 # Another genuine fixed booking still blocks this start -- an
                 # inferred movable interpretation must not paper over it.
                 rejected.append({**base, "reason": "external_calendar_conflict"})
                 continue
-            trial = copy.deepcopy(candidate)
-            trial["calendar_interpretations"] = [
-                *(trial.get("calendar_interpretations") or []),
-                interpretation,
-            ]
-            trial_tournament = _find_tournament(trial, finding.tournament_id)
+            trial = copy.deepcopy(dict(candidate))
+            trial["calendar_interpretations"] = [*(trial.get("calendar_interpretations") or []), interpretation]
+            trial_tournament = _require_tournament(trial, finding.tournament_id)
             trial_tournament["start_time"] = start
             trial_tournament["manual_booking_reason"] = None
             _clear_unresolved_placement(trial, trial_tournament, finding.original_date)
@@ -883,8 +879,8 @@ def _date_options(
         if external_calendar_conflict(busy, finding.host_club, candidate_date, start, duration):
             rejected.append({**base, "start_time": start, "reason": "external_calendar_conflict"})
             continue
-        trial = copy.deepcopy(candidate)
-        trial_tournament = _find_tournament(trial, finding.tournament_id)
+        trial = copy.deepcopy(dict(candidate))
+        trial_tournament = _require_tournament(trial, finding.tournament_id)
         trial_tournament["date"] = candidate_date.isoformat()
         trial_tournament["start_time"] = start
         trial_tournament["manual_booking_reason"] = None
@@ -953,6 +949,7 @@ def _swap_options(
     rejected: List[Dict[str, Any]] = []
     if not finding.age_group:
         return out, rejected
+    finding_day = _parse_date(finding.original_date)
     current_start = str(tournament.get("start_time") or "10:00")
     current_duration = _duration_minutes(tournament, problem)
     busy = _effective_busy_intervals(problem, candidate)
@@ -984,24 +981,25 @@ def _swap_options(
             rejected.append({**base, "reason": "donor_calendar_evidence_not_trusted"})
             continue
         donor_date = str(donor.get("date") or "")
+        donor_day = _parse_date(donor_date)
         donor_start = str(donor.get("start_time") or "")
         donor_duration = _duration_minutes(donor, problem)
-        if not donor_date or not donor_start:
+        if donor_day is None or finding_day is None or not donor_start:
             # A placement swap trades concrete placements; a donor with no
             # parseable slot cannot give the finding host one.
             rejected.append({**base, "reason": "donor_missing_start_time"})
             continue
         if external_calendar_conflict(
-            busy, finding.host_club, _parse_date(donor_date), donor_start, current_duration
+            busy, finding.host_club, donor_day, donor_start, current_duration
         ):
             rejected.append({**base, "reason": "external_calendar_conflict_for_finding_host"})
             continue
         if external_calendar_conflict(
-            busy, donor_host, _parse_date(finding.original_date), current_start, donor_duration
+            busy, donor_host, finding_day, current_start, donor_duration
         ):
             rejected.append({**base, "reason": "external_calendar_conflict_for_donor_host"})
             continue
-        trial = copy.deepcopy(candidate)
+        trial = copy.deepcopy(dict(candidate))
         finding_tournament = _find_tournament(trial, finding.tournament_id)
         donor_tournament = _find_tournament(trial, donor_id)
         if finding_tournament is None or donor_tournament is None:
@@ -1096,7 +1094,7 @@ def _candidate_dates(
 
 
 def _clear_unresolved_placement(
-    candidate: Mapping[str, Any],
+    candidate: Dict[str, Any],
     tournament: Mapping[str, Any],
     original_date: str,
 ) -> None:

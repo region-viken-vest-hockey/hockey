@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .judgment import _compute_verdict_tone, _extract_plan_obj, _fairness_gate, _plan_attempt_quality, _score_attr
+from .judgment import _compute_verdict_tone, _decoded_plan, _extract_plan_obj, _fairness_gate, _plan_attempt_quality, _score_attr
 
 def _fairness_penalty_hints_from_checkpoint(plan_checkpoint: "dict[str, Any]") -> dict[str, float]:
     """Extract planner penalty hints from a Stage 3 checkpoint's fairness data."""
@@ -44,7 +44,7 @@ def _build_mid_planning_critic_hints(
     issues: list[str] = []
     if plan_obj:
         try:
-            issues = list(generate_critic_summary(plan_obj) or [])
+            issues = list(generate_critic_summary(_decoded_plan(plan_obj)) or [])
         except Exception as exc:
             log_fn(f"Mid-planning critic {iteration}: generate_critic_summary failed: {exc}")
 

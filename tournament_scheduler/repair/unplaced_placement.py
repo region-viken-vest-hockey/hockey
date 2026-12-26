@@ -275,7 +275,8 @@ def apply_unplaced_placement_repair_option(
         )
         if option is None:
             return {"ok": False, "reason": "unknown_or_stale_option", "before_fingerprint": before}
-        arguments = option.get("arguments") or {}
+        arguments = option.get("arguments")
+    arguments = arguments or {}
 
     obligation_id = str(arguments.get("obligation_id") or "")
     obligation = _find_obligation(plan, obligation_id)
@@ -661,7 +662,7 @@ def _materialize(
     requires_host_confirmation: bool,
     host_confirmation_reason: str,
 ) -> Dict[str, Any]:
-    candidate = copy.deepcopy(plan)
+    candidate = copy.deepcopy(dict(plan))
     _apply_moves(candidate, moves)
     tournament = _build_tournament(
         candidate,
@@ -726,7 +727,7 @@ def _materialized_id(candidate: Mapping[str, Any], obligation: Mapping[str, Any]
     source = str(obligation.get("source_tournament_id") or "").strip()
     if source and source not in existing:
         return source
-    base = f"mp_{_slug(obligation.get('id'))}"
+    base = f"mp_{_slug(str(obligation.get('id')))}"
     candidate_id = base
     suffix = 1
     while candidate_id in existing:

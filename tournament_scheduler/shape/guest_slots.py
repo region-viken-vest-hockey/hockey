@@ -345,7 +345,7 @@ def _guest_reservation_identity(
     """
 
     external = record.get("external_team")
-    if _is_mapping(external):
+    if isinstance(external, Mapping):
         return (
             str(external.get("club") or ""),
             str(external.get("label") or ""),

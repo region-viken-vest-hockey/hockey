@@ -46,9 +46,9 @@ class TournamentScheduler:
         self,
         start_date: datetime,
         end_date: datetime,
-        team_names: List[str] = None,
-        excel_dates: Set[date] = None,
-        calendar_events: List = None
+        team_names: Optional[List[str]] = None,
+        excel_dates: Optional[Set[date]] = None,
+        calendar_events: Optional[List] = None
     ) -> SchedulingResult:
         """Find available weekend dates for tournaments.
 

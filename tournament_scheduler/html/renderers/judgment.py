@@ -13,6 +13,7 @@ operator, not to this renderer.
 from __future__ import annotations
 
 import html as _html
+from typing import Any
 
 from tournament_scheduler.models import team_key as _team_key
 
@@ -31,12 +32,12 @@ def analyze_opinionated_judgment(
     plan: object,
     *,
     team_game_counts: dict[str, int],
-    club_stats: dict[str, dict[str, object]],
+    club_stats: dict[str, dict[str, Any]],
     team_travel: dict[str, int],
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """Return a structured opinionated synthesis of the plan."""
     tournaments = [t for t in getattr(plan, "tournaments", []) if not getattr(t, "cancelled", False)]
-    fairness_gate = getattr(plan, "fairness_gate", {}) if isinstance(getattr(plan, "fairness_gate", {}), dict) else {}
+    fairness_gate = fairness_gate if isinstance(fairness_gate := getattr(plan, "fairness_gate", {}), dict) else {}
 
     # Build the same duplicate-label set used by compute_team_game_counts so
     # team_key() lookups against team_game_counts resolve to the correct keys.

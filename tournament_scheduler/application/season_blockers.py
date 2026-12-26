@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections import Counter
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.state import canonical_state_revision
 from tournament_scheduler.season.finding_resolution import is_blocking_finding
@@ -86,7 +86,7 @@ def _reason_entry(
     }
 
 
-def _summary(entries: list[Mapping[str, Any]]) -> dict[str, Any]:
+def _summary(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     counts = Counter(str(entry.get("code") or "unknown") for entry in entries)
     tournament_ids = sorted(
         {

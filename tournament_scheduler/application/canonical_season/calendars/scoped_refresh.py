@@ -130,7 +130,7 @@ def prepare_refresh_config(
     )
     changes = _source_policy_changes(
         policy_for_club(promoted_policy, target_club),
-        policy_for_club(full_current_policy, target_club),
+        policy_for_club(full_current_policy, target_club) or {},
     )
     return current_policy, changes
 

@@ -447,7 +447,7 @@ class Stage3Session:
 
     def advance_candidate(
         self,
-        candidate: dict[str, Any],
+        candidate: dict[str, Any] | None,
         *,
         fingerprint: str,
         source: str,

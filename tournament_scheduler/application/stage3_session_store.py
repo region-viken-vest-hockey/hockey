@@ -562,7 +562,7 @@ class Stage3SessionStore:
                 and pending_capability in {"stage3_interactive", "stage3_optimize", "stage3_pareto"},
                 marker=marker,
             )
-            if session.pending_scope() == SCOPE_CANDIDATE:
+            if session.pending_decision is not None and session.pending_scope() == SCOPE_CANDIDATE:
                 session.pending_decision["candidate_fingerprint"] = fingerprint_plan(pending_reference)
                 session.pending_decision["candidate_revision"] = session.candidate_revision
         else:

@@ -106,7 +106,7 @@ class ParallelGamesConfig:
             raw_text = handle.read()
 
         if ext in (".yaml", ".yml"):
-            if not _YAML_AVAILABLE:
+            if not _YAML_AVAILABLE or yaml is None:
                 raise SeasonConfigError(
                     f"Kan ikke lese YAML-fil '{path}': pakken 'pyyaml' er ikke installert. "
                     "Installer 'pyyaml', eller bruk en JSON-konfigurasjonsfil i stedet."

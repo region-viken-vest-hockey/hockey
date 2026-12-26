@@ -32,7 +32,11 @@ SANDEFJORD_CLUB_NAME = "Sandefjord Penguins"
 _SANDEFJORD_PROFILE = get_club_profile(SANDEFJORD_CLUB_NAME)
 if _SANDEFJORD_PROFILE is None or not _SANDEFJORD_PROFILE.availability_policies:
     raise RuntimeError("Sandefjord's validated club-controlled availability profile is required")
-SANDEFJORD_ARENA = _SANDEFJORD_PROFILE.venue_for_arena().arena
+_SANDEFJORD_VENUE = _SANDEFJORD_PROFILE.venue_for_arena()
+if _SANDEFJORD_VENUE is None:
+    raise RuntimeError("Sandefjord's validated profile must name exactly one venue")
+SANDEFJORD_ARENA = _SANDEFJORD_VENUE.arena
+_WEEKEND_POLICY = _SANDEFJORD_PROFILE.availability_policies[0]
 
 _BUSY_EVENT_NAME = "Sandefjord Penguins fast istid (opptatt utenom tildelt helgevindu)"
 
@@ -100,5 +104,5 @@ def sandefjord_fixed_busy_events(
     return _fixed_busy_events_for_policy(
         start,
         end,
-        _SANDEFJORD_PROFILE.availability_policies[0],
+        _WEEKEND_POLICY,
     )

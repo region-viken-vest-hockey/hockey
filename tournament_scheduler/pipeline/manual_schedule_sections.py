@@ -7,6 +7,7 @@ renderers for existing callers.
 from __future__ import annotations
 
 import html as _html
+from typing import Any
 
 
 def _participation_section_html(entries: list[dict[str, str]]) -> str:
@@ -147,7 +148,7 @@ def _participation_section_html(entries: list[dict[str, str]]) -> str:
     return section
 
 
-def _waiver_section_html(entries: list[dict[str, object]]) -> str:
+def _waiver_section_html(entries: list[dict[str, Any]]) -> str:
     """Render the "Operator-godkjente unntak" section.
 
     A plan that only passes verification because an authorized operator

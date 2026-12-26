@@ -21,15 +21,15 @@ import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
-from typing import Iterable, Mapping, Optional
+from typing import Iterable, Mapping, Optional, Sequence
 
-import openpyxl
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from tournament_scheduler.excel.sheet_style import bold_row
 from ..models import SeasonPlan, Tournament
 from tournament_scheduler.shape.occupancy import tournament_end_time
+from tournament_scheduler.utils.worksheets import new_workbook
 
 SPOND_IMPORT_SHEET = "Spond import"
 SPOND_IMPORT_TABLE = "SpondImport"
@@ -212,7 +212,7 @@ def populate_spond_import_sheet(sheet, rows: list[SpondImportRow]) -> None:
     _set_widths(sheet, headers)
 
 
-def _set_widths(sheet, headers: list[str]) -> None:
+def _set_widths(sheet, headers: Sequence[str]) -> None:
     for index, header in enumerate(headers, start=1):
         longest = max(
             [len(header)]
@@ -227,9 +227,7 @@ def _set_widths(sheet, headers: list[str]) -> None:
 
 def write_spond_import_workbook(rows: list[SpondImportRow], output_path: str | Path) -> str:
     """Write a standalone workbook holding only the Spond import sheet."""
-    workbook = openpyxl.Workbook()
-    sheet = workbook.active
-    sheet.title = SPOND_IMPORT_SHEET
+    workbook, sheet = new_workbook(SPOND_IMPORT_SHEET)
     populate_spond_import_sheet(sheet, rows)
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)

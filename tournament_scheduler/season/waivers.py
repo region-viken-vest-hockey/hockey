@@ -326,9 +326,9 @@ def waiver_matches_participation(
     if (scope.get("half") or None) != (half or None):
         return False
     try:
-        if int(waiver.get("allowed_value")) != int(actual):
+        if int(waiver.get("allowed_value", "")) != int(actual):
             return False
-        if int(waiver.get("configured_value")) != int(configured):
+        if int(waiver.get("configured_value", "")) != int(configured):
             return False
     except (TypeError, ValueError):
         return False

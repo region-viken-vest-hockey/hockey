@@ -21,6 +21,7 @@ import openpyxl
 
 from tournament_scheduler.clubs.registry import canonicalize_club_name
 from tournament_scheduler.pipeline.input_workbook import WorkbookInputError, load_workbook_config
+from tournament_scheduler.utils.worksheets import active_worksheet
 
 
 class RegistrationImportError(ValueError):
@@ -331,8 +332,7 @@ def _read_raw_rows(path: Path) -> list[dict[str, Any]]:
             return [dict(row) for row in csv.DictReader(handle)]
     if suffix in {".xlsx", ".xlsm"}:
         wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
-        ws = wb.active
-        rows = list(ws.iter_rows(values_only=True))
+        rows = list(active_worksheet(wb).iter_rows(values_only=True))
         if not rows:
             return []
         headers = [str(cell).strip() if cell is not None else "" for cell in rows[0]]

@@ -202,7 +202,7 @@ class TournamentRecord:
         return {name: self.field(name) for name in SCHEDULE_FIELDS}
 
     def public_dict(self) -> dict[str, Any]:
-        data = {"id": self.tournament_id}
+        data: dict[str, Any] = {"id": self.tournament_id}
         data.update(self.schedule_fields())
         data.update({name: self.field(name) for name in STATUS_FIELDS})
         data["participants"] = list(self.participants)

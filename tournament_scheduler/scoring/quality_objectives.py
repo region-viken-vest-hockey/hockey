@@ -133,8 +133,7 @@ def with_unresolved_obligations_count(report: Dict[str, Any]) -> Dict[str, Any]:
     teaching the generic path-walker about list-valued metrics.
     """
     hosting = report.get("hosting")
-    unresolved = hosting.get("unresolved_obligations") if isinstance(hosting, dict) else None
-    if not isinstance(unresolved, list):
+    if not isinstance(hosting, dict) or not isinstance(unresolved := hosting.get("unresolved_obligations"), list):
         return report
     report = dict(report)
     report["hosting"] = {**hosting, "unresolved_obligations_count": len(unresolved)}

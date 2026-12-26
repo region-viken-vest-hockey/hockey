@@ -162,7 +162,7 @@ def _build_status_text(work_dir: Path) -> str:
                         lines.append("    Critic: no issues")
                 except Exception:
                     pass
-                gate = plan_dict.get("fairness_gate") if isinstance(plan_dict.get("fairness_gate"), dict) else {}
+                gate = gate if isinstance(gate := plan_dict.get("fairness_gate"), dict) else {}
                 for note in gate.get("notes", []) if isinstance(gate, dict) else []:
                     if isinstance(note, dict) and note.get("key") == "missing_calendar_clubs":
                         excluded = note.get("excluded_clubs") or []
@@ -289,7 +289,7 @@ def _build_logs_show_text(work_dir: Path, run_id: str) -> str:
     ])
     for entry in stage_entries:
         index = f"{entry.get('stage_index', '?')}."
-        name = _STAGE_LABELS.get(entry.get("stage_name"), entry.get("stage_name", "?"))
+        name = _STAGE_LABELS.get(str(entry.get("stage_name")), str(entry.get("stage_name", "?")))
         status = entry.get("status")
         icon = "✓" if status == "ok" else "─" if status == "skipped" else "✗"
         duration = _format_duration(entry["duration_ms"]) if entry.get("duration_ms") else "─"

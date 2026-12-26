@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,7 @@ __all__ = [
 
 
 def _mid_planning_decision_problem(
-    cfg: "dict[str, Any]", scraping: "dict[str, Any]", start: "Any", end: "Any", work_dir: "str | None" = None
+    cfg: "dict[str, Any]", scraping: "dict[str, Any]", start: "Any", end: "Any", work_dir: "str | os.PathLike[str] | None" = None
 ) -> "dict[str, Any] | None":
     """Best-effort ``planning_problem`` for mid-planning critic decisions.
 
