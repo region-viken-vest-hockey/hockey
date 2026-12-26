@@ -19,6 +19,7 @@ from tournament_scheduler.planning.completion import is_completed, reference_day
 
 COMPLETED_LOCK_REASON = "already_played"
 COMPLETED_BEFORE_KEY = "completed_before"
+PLAYED_FACTS = ("date", "start_time", "arena", "host_club", "participants", "guest_slots", "cancelled")
 
 
 def protect_completed_tournaments(
@@ -71,3 +72,33 @@ def verify_no_new_completed_dates(
         and str(tournament.get("date") or "") != recorded.get(str(tournament.get("id") or ""))
         and is_completed(tournament.get("date"), day)
     ]
+
+
+def played_tournament_changes(
+    before_plan: Mapping[str, Any], after_plan: Mapping[str, Any], as_of: Any
+) -> List[Dict[str, Any]]:
+    """Return a hard violation for each played tournament that *after_plan* rewrites.
+
+    Placement, roster, guest places and cancellation are what was played. A tournament
+    that is added or moved to a day already past is a rewrite too.
+    """
+    from tournament_scheduler.publication.projection_guard import tournament_projection
+
+    before = tournament_projection(before_plan, strict=False)
+    after = tournament_projection(after_plan, strict=False)
+    violations = []
+    for tournament_id in sorted(before.keys() | after.keys()):
+        old, new = before.get(tournament_id), after.get(tournament_id)
+        if not any(entry and is_completed(entry.get("date"), as_of) for entry in (old, new)):
+            continue
+        fields = [key for key in PLAYED_FACTS if (old or {}).get(key) != (new or {}).get(key)]
+        if not fields:
+            continue
+        if old and is_completed(old.get("date"), as_of):
+            message = f"Tournament {tournament_id} was played on {old['date']}; this changes its {', '.join(fields)}"
+        else:
+            message = f"Tournament {tournament_id} would be placed on {(new or {}).get('date')}, a day already past"
+        violations.append(
+            {"code": "played_tournament_changed", "message": message, "tournament_id": tournament_id, "fields": fields}
+        )
+    return violations

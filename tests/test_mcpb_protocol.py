@@ -52,7 +52,7 @@ def call(name, arguments=None):
     return request("tools/call", {"name": name, "arguments": arguments or {}})
 
 
-def exchange(staged, workspace, messages, *, config=True, season=SEASON, redirect_after=None):
+def exchange(staged, workspace, messages, *, config=True, season=SEASON, redirect_after=None, before_season=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "RVV_", "GH_", "GITHUB_"))}
     if config:
         env.update(RVV_MINIPUTT_WORKSPACE=str(workspace), RVV_MINIPUTT_SEASON=season)
@@ -65,6 +65,11 @@ def exchange(staged, workspace, messages, *, config=True, season=SEASON, redirec
         f"assert {str(ROOT)!r} not in sys.path; "
         "socket.socket.connect=lambda *a,**k: (_ for _ in ()).throw(AssertionError('network denied')); "
     )
+    if before_season:
+        bootstrap += (
+            "import datetime; from tournament_scheduler.application.canonical_season import played_lock; "
+            "played_lock.current_day=lambda: datetime.date(2026,8,1); "
+        )
     server = str(staged / "src" / "server.py")
     if redirect_after:
         # Swap a directory after an earlier check has succeeded, inside the real
@@ -160,7 +165,7 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
         call("request_preview", {"season": SEASON, "type": "team_unavailable", "date_from": "2026-09-12",
                                  "teams": [{"club": "A", "label": "A1"}]}),
         call("change_history", {"season": SEASON, "tournament_id": TID}),
-        call("shortage_candidates", {"season": SEASON, "age_group": "U10"})])
+        call("shortage_candidates", {"season": SEASON, "age_group": "U10"})], before_season=True)
     assert result.returncode == 0, result.stderr
     assert payload(replies[1])["result"]["revision"] == revision
     assert "result" in payload(replies[2])

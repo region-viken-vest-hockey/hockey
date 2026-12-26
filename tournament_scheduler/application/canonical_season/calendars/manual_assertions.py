@@ -337,7 +337,7 @@ def set_manual_booking_assertion(
     updated_snapshot = snapshot.with_schedule(schedule).with_decisions(updated)
     if schedule != snapshot.schedule:
         service._assert_published_sealed_reconciliation(updated_snapshot, action="set_manual_booking_assertion")
-    committed = service._commit(updated_snapshot)
+    committed = service._commit(updated_snapshot, corrects_played="the club confirmed the booked time")
     committed_problem = _resolve_plan_problem(committed.schedule, problem, committed.decisions)
     result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
     result["booking_status"] = _booking_status_report(

@@ -296,7 +296,7 @@ def rename_teams(
     renamed_problem = _resolve_plan_problem(updated_schedule, None, updated_decisions)
     if renamed_problem is None:
         raise SeasonStateError("Team rename lost the promoted verification-context problem")
-    result = verify_single_operation_candidate(before_plan, plan, resolved_problem, candidate_problem=renamed_problem)
+    result = verify_single_operation_candidate(before_plan, plan, resolved_problem, candidate_problem=renamed_problem, renames_only=True)
     if not result.get("ok", True):
         messages = "; ".join(str(v.get("message") or v.get("code")) for v in result.get("violations", []))
         raise SeasonStateError(f"Refusing canonical team rename: candidate fails hard verification: {messages}")
@@ -422,7 +422,7 @@ def rename_teams(
             schedule=updated_schedule,
             decisions=updated_decisions,
             export_context=snapshot.export_context,
-        )
+        ), corrects_played="a new team name does not change who played",
     )
     report["revision"] = committed.schedule.get("revision")
     report["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)

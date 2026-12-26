@@ -508,6 +508,22 @@ _HARD: tuple[RuleEntry, ...] = (
         waivable=False,
     ),
     RuleEntry(
+        id="played_tournament_preserved",
+        classification=HARD_CONSTRAINT,
+        meaning=(
+            "A tournament dated before today keeps its placement, roster, guest places and "
+            "cancellation, and no tournament is added or moved to a day already past, unless an "
+            "operator records a correction with a reason."
+        ),
+        canonical_owner="tournament_scheduler.season.completed_tournaments",
+        input_source="the stored canonical plan and the day of the write",
+        verifier_owner="tournament_scheduler.application.canonical_season.played_lock",
+        evidence_projection=("season move --dry-run", "season batch --dry-run"),
+        tests=("tests/test_played_lock.py",),
+        verifier_codes=("played_tournament_changed",),
+        waivable=False,
+    ),
+    RuleEntry(
         id="accepted_change_protection",
         classification=HARD_CONSTRAINT,
         meaning=(

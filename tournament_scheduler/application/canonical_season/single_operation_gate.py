@@ -19,6 +19,8 @@ from typing import Any, Mapping
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 
+from .played_lock import with_played_lock
+
 
 def verify_single_operation_candidate(
     baseline_plan: Mapping[str, Any],
@@ -26,11 +28,14 @@ def verify_single_operation_candidate(
     baseline_problem: Mapping[str, Any] | None,
     *,
     candidate_problem: Mapping[str, Any] | None = None,
+    renames_only: bool = False,
 ) -> dict[str, Any]:
     """Classify the candidate against the pre-operation baseline.
 
     ``candidate_problem`` defaults to ``baseline_problem``; remove passes its
     projected problem because withdrawal records change the candidate's facts.
+    A tournament that has been played is locked, except for ``renames_only``: a new
+    team name does not change who played.
     """
 
     if candidate_problem is None:
@@ -40,8 +45,10 @@ def verify_single_operation_candidate(
     else:
         baseline = verify_canonical_candidate(dict(baseline_plan))
     if candidate_problem:
-        return verify_canonical_candidate(candidate, candidate_problem, baseline_verification=baseline)
-    return verify_canonical_candidate(candidate, baseline_verification=baseline)
+        result = verify_canonical_candidate(candidate, candidate_problem, baseline_verification=baseline)
+    else:
+        result = verify_canonical_candidate(candidate, baseline_verification=baseline)
+    return result if renames_only else with_played_lock(result, baseline_plan, candidate)
 
 
 def refuse_on_verification(

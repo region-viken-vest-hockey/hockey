@@ -462,7 +462,7 @@ def confirm_calendar_booking(
         return result_preview
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="confirm_calendar_booking")
-    committed = service._commit(updated_snapshot)
+    committed = service._commit(updated_snapshot, corrects_played="the club confirmed the booked time")
     return {
         "season": season,
         "dry_run": False,

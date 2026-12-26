@@ -47,7 +47,6 @@ from tournament_scheduler.participation.withdrawals import (
     project_into_problem,
 )
 
-from tournament_scheduler.planning.verification import verify_canonical_candidate
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
 
 from .shared import (
@@ -56,6 +55,7 @@ from .shared import (
     _regenerate_tournament_games,
     _resolve_plan_problem,
 )
+from .single_operation_gate import verify_single_operation_candidate
 from .withdrawal import _apply_remove_participant_to_plan
 
 
@@ -685,10 +685,7 @@ def preview_retire_team(
     # baseline `season batch` uses, so already-accepted debt elsewhere in the
     # season is not misreported as a new hard failure of this retirement.
     verification_problem = project_into_problem(problem, records=withdrawal_records, plan=plan)
-    before_verification = verify_canonical_candidate(dict(before_plan), verification_problem)
-    result = verify_canonical_candidate(
-        plan, verification_problem, baseline_verification=before_verification
-    )
+    result = verify_single_operation_candidate(before_plan, plan, verification_problem)
 
     # Check hosting responsibility
     transfers = unexplained_responsibility_transfers(before_plan, plan, verification_problem)
@@ -874,10 +871,7 @@ def apply_retire_team(
     # baseline `season batch` uses, so already-accepted debt elsewhere in the
     # season is not misreported as a new hard failure of this retirement.
     verification_problem = project_into_problem(problem, records=withdrawal_records, plan=plan)
-    before_verification = verify_canonical_candidate(dict(before_plan), verification_problem)
-    result = verify_canonical_candidate(
-        plan, verification_problem, baseline_verification=before_verification
-    )
+    result = verify_single_operation_candidate(before_plan, plan, verification_problem)
 
     if not result.get("ok", True):
         messages = "; ".join(

@@ -29,6 +29,7 @@ from tournament_scheduler.publication.baseline import (
 from tournament_scheduler.publication.mutation_history import reconcile_published_baseline
 
 from .change_evidence import record_change_evidence
+from .played_lock import refuse_played_changes
 from .shared import published_baseline_reconciliation
 
 
@@ -39,6 +40,7 @@ def _commit(
     require_absent: bool = False,
     extra_evidence: Mapping[str, bytes] | None = None,
     expected_revision: str | None = None,
+    corrects_played: str = "",
 ) -> CanonicalSeasonSnapshot:
     """Persist a snapshot under one fresh canonical-state revision.
 
@@ -54,7 +56,14 @@ def _commit(
     refuses it, without touching disk, when the on-disk revision no longer
     matches, so a concurrent semantic mutation between the caller's read and
     this write is never silently overwritten.
+
+    A tournament that has been played keeps its placement and roster.
+    ``corrects_played`` states why this write may still change them: the operator's
+    correction, or a caller that only records a new name or a confirmed booking.
     """
+
+    if not corrects_played:
+        refuse_played_changes(service, snapshot.season, snapshot.schedule)
 
     decisions = dict(snapshot.decisions)
     migrate_participation_acceptance_ids(decisions)

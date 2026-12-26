@@ -380,6 +380,7 @@ def normalize_arena_identities(
         },
     )
     committed = service._commit(
-        snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions)
+        snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions),
+        corrects_played="a new arena spelling does not change where it was played",
     )
     return committed.schedule, committed.decisions
