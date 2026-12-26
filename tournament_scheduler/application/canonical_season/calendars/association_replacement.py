@@ -25,7 +25,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import SeasonSta
 def replaced_association_ids(
     decisions: Mapping[str, Any],
     *,
-    tournament_id: str,
+    tournament: Mapping[str, Any],
     event: Mapping[str, Any],
     base_problem: Mapping[str, Any] | None,
     attested_same_booking: bool = False,
@@ -47,6 +47,7 @@ def replaced_association_ids(
     retime its own booking. Club, date and title still have to match.
     """
 
+    tournament_id = str(tournament.get("id") or "")
     new_fingerprint = str(event.get("fingerprint") or "")
     prior = [
         record
@@ -76,7 +77,7 @@ def replaced_association_ids(
         ("date", str(event.get("date") or "")),
         ("title", str(event.get("calendar_event") or event.get("title") or "")),
     ]
-    same_event = judged_same(decisions, tournament_id, new_fingerprint) or any(
+    same_event = judged_same(decisions, tournament, event, base_problem) or any(
         str(found["fingerprint"]) == new_fingerprint for _, found in edited_events(prior, events)
     )
     if same_event:
@@ -95,19 +96,22 @@ def retire_replaced_associations(
     decisions: Mapping[str, Any],
     records: Iterable[Mapping[str, Any]],
     *,
-    tournament_id: str,
+    tournament: Mapping[str, Any],
     event: Mapping[str, Any],
     base_problem: Mapping[str, Any] | None,
     superseded_by: str,
     now: str,
     attested_same_booking: bool = False,
 ) -> list[dict[str, Any]]:
-    """Refuse or retire the replaced associations, keeping their facts unchanged."""
+    """Refuse or retire the replaced associations, keeping their facts unchanged.
+
+    *tournament* is the planned one, before it takes the event's time.
+    """
 
     replaced = set(
         replaced_association_ids(
             decisions,
-            tournament_id=tournament_id,
+            tournament=tournament,
             event=event,
             base_problem=base_problem,
             attested_same_booking=attested_same_booking,

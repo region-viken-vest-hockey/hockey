@@ -333,7 +333,7 @@ def confirm_calendar_booking(
         updated, event_fingerprint=event_fingerprint, tournament_id=tournament_id, association=assoc
     )
     records = retire_replaced_associations(
-        decisions, records, tournament_id=tournament_id, event=event, base_problem=base_problem,
+        decisions, records, tournament=original_tournament, event=event, base_problem=base_problem,
         superseded_by=str(assoc.get("id") or ""), now=checked_at, attested_same_booking=same_booking_moved or supersession_attested(updated, tournament_id=tournament_id, supersede_manual_assertion_id=supersede_manual_assertion_id, association=assoc, problem=updated_problem, tournament=tournament),
     )
     updated, superseded_manual_ids = record_calendar_association(updated, records=records, association=assoc, tournament=tournament, problem=updated_problem, now=checked_at, supersede_manual_assertion_id=supersede_manual_assertion_id)

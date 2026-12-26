@@ -14,7 +14,10 @@ from tournament_scheduler.application.canonical_season.calendars.event_verdicts 
     calendar_questions,
     record_calendar_verdicts,
 )
+from tournament_scheduler.application.canonical_season.shared import _resolve_plan_problem
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.booking.calendar_bookings import iter_events
+from tournament_scheduler.booking.calendar_event_verdicts import judged_same
 from tournament_scheduler.cli.rvv_cli import main
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
@@ -204,3 +207,75 @@ def test_command_lists_the_cases_and_records_a_file_of_verdicts(tmp_path, capsys
     assert "10:00-12:00 becomes 09:30-11:20" in capsys.readouterr().out
     assert main(command) == 0
     assert "0 open case(s)" in capsys.readouterr().out
+
+
+def _identified(event, source_id):
+    return {**event, "source_event_id": source_id}
+
+
+def test_when_the_calendar_id_shows_the_event_only_that_event_may_be_judged(tmp_path):
+    root = _write(tmp_path / "season", [_identified(_event("10:00", "11:45", "U10 turnering"), "ours")])
+    _follow(root)
+    unrelated = _event("07:00", "09:00", "Booking")
+    _publish(root, [_identified(unrelated, "other"), _identified(_event("10:20", "12:05", "Hall"), "ours")])
+
+    (case,) = _questions(root)["cases"]
+
+    assert [event["title"] for event in case["candidates"]] == ["Hall"]
+
+
+def test_a_stored_verdict_never_outranks_the_calendar_id(tmp_path):
+    root = _write(tmp_path / "season", [_event("10:00", "11:45", "U10 turnering")])
+    _follow(root)
+    _publish(root, [_event("07:00", "08:30", "Booking"), _event("16:00", "17:45", "Hall")])
+    answer = _answer(root, "Booking")
+    service = _service(root)
+    snapshot = service.load(SEASON)
+    (case,) = _questions(root)["cases"]
+    service.store.write(snapshot.with_decisions({
+        **snapshot.decisions, "calendar_event_verdicts": [{**answer, "judged_by": "x", "judged_at": "t"}],
+        "calendar_booking_associations": [
+            {**record, "source_event_id": "ours"} for record in snapshot.decisions["calendar_booking_associations"]
+        ],
+    }))
+    assert case["tournament"]["tournament_id"] == TID
+    _publish(root, [_event("07:00", "08:30", "Booking"), _identified(_event("16:00", "17:45", "Hall"), "ours")])
+
+    result = _follow(root)
+
+    assert (result["adjusted"], [row["reason"] for row in result["review"]]) == ([], ["club_renamed_this_calendar_event"])
+
+
+def test_an_event_that_the_calendar_id_ties_to_another_tournament_is_not_offered(tmp_path):
+    second = _tournament("rvv-2", "2026-10-18", "14:00", "Alpha Arena", "Alpha")
+    accepted = {**_event("14:00", "16:00", "U10 turnering"), "date": "2026-10-18"}
+    root = _write(tmp_path / "season", [_identified(accepted, "theirs")], extra=(second,))
+    assert _follow(root)["review"] == []
+    moved = _event("12:10", "13:50", "Booking")
+
+    _publish(root, [_identified(moved, "other")])
+    assert TID in {case["tournament"]["tournament_id"] for case in _questions(root)["cases"]}
+    _publish(root, [_identified(moved, "theirs")])
+    (case,) = _questions(root)["cases"]
+
+    assert (case["tournament"]["tournament_id"], [event["title"] for event in case["candidates"]]) == ("rvv-2", ["Booking"])
+
+
+def test_an_age_group_with_a_team_letter_is_read(tmp_path):
+    root = _write(tmp_path / "season", [_event("10:20", "12:00", "U15A kamp"), _event("12:00", "13:30", "U10B lag")])
+    (case,) = _questions(root)["cases"]
+    assert [event["title"] for event in case["candidates"]] == ["U10B lag"]
+
+
+def test_a_verdict_is_not_the_same_booking_after_the_tournament_changed(tmp_path):
+    root = _write(tmp_path / "season", [VAGUE])
+    _record(root, _answer(root, "Knøttecup små", "unsure"))
+    snapshot = _service(root).load(SEASON)
+    problem = _resolve_plan_problem(snapshot.schedule, None, snapshot.decisions)
+    (event,) = iter_events(problem)
+    tournament = snapshot.schedule["plan"]["tournaments"][0]
+    (record,) = snapshot.decisions["calendar_event_verdicts"]
+    decisions = {**snapshot.decisions, "calendar_event_verdicts": [{**record, "verdict": "same_tournament"}]}
+    assert judged_same(decisions, tournament, event, problem)
+    assert not judged_same(decisions, {**tournament, "start_time": "11:00"}, event, problem)
+    assert not judged_same(decisions, {**tournament, "age_group": "U9"}, event, problem)

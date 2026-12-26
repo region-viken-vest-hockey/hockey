@@ -50,7 +50,7 @@ The first command lists every tournament that was not found in its calendar, wit
 - `different_event`: it is clearly something else. The mismatch stays.
 - `unsure`: the facts do not settle it. The mismatch stays; ask the club.
 
-A verdict is reused until the event or the tournament changes, and then the case is open again. It overrides no rule: another host, another age group in the title, a pinned club time and a real clash are still refused or left for review. An event on another date is never followed automatically. Tell the operator, and move the tournament with `season move` when they agree.
+A verdict is reused until the event or the tournament changes, and then the case is open again. It overrides no rule: another host, another age group in the title, an event that the calendar's own id ties to another tournament, a pinned club time and a real clash are still refused or left for review. An event on another date is never followed automatically. Tell the operator, and move the tournament with `season move` when they agree.
 
 ## Planned tournaments without booking
 

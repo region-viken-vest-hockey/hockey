@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
-from tournament_scheduler.booking.assessment_candidates import _assessment_age_tokens
 from tournament_scheduler.booking.calendar_agreement import (
     AWAITING_HOST,
     CALENDAR_INCOMPLETE,
@@ -22,9 +21,13 @@ from tournament_scheduler.booking.calendar_agreement import (
     OTHER_SLOT,
     UNCLEAR_EVENT,
 )
+from tournament_scheduler.booking.calendar_associations import active_associations
 from tournament_scheduler.booking.calendar_completeness import AMBIGUOUS, MATCHED, UNMATCHED
+from tournament_scheduler.booking.calendar_evidence import iter_events
+from tournament_scheduler.booking.calendar_source_ids import edited_events
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.booking.source_coverage import parse_assessment_date
+from tournament_scheduler.booking.tournament_event_signals import named_age_groups
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
 CALENDAR_EVENT_VERDICTS_KEY = "calendar_event_verdicts"
@@ -82,14 +85,51 @@ def current_verdict(
     return None
 
 
-def judged_same(decisions: Mapping[str, Any], tournament_id: str, event_fingerprint: str) -> bool:
-    """True when this exact event was judged to be this tournament."""
+def judged_same(
+    decisions: Mapping[str, Any],
+    tournament: Mapping[str, Any],
+    event: Mapping[str, Any],
+    problem: Mapping[str, Any] | None,
+) -> bool:
+    """True when this event was judged to be this tournament and neither has changed since."""
 
-    return any(
-        (record["tournament_id"], record["event_fingerprint"], record["verdict"])
-        == (tournament_id, event_fingerprint, SAME)
-        for record in decisions.get(CALENDAR_EVENT_VERDICTS_KEY) or []
-    )
+    verdict = current_verdict(decisions, tournament_question_facts(tournament, problem), event_question_facts(event))
+    return verdict is not None and verdict["verdict"] == SAME
+
+
+class KnownEvents:
+    """Which calendar event each accepted booking is today, by its content or by the calendar's own id.
+
+    A verdict fills a gap in this knowledge and never contradicts it.
+    """
+
+    def __init__(
+        self,
+        decisions: Mapping[str, Any],
+        tournaments: Mapping[str, Mapping[str, Any]],
+        events: Iterable[Mapping[str, Any]],
+    ) -> None:
+        rows = list(events)
+        live = {str(event["fingerprint"]) for event in rows}
+        bookings = [
+            record
+            for record in active_associations(decisions)
+            if (tournament := tournaments.get(str(record.get("tournament_id") or ""))) and not tournament.get("cancelled")
+        ]
+        self._pairs = {
+            (str(record["tournament_id"]), str(record["event_fingerprint"]))
+            for record in bookings
+            if str(record["event_fingerprint"]) in live
+        } | {(str(record["tournament_id"]), str(event["fingerprint"])) for record, event in edited_events(bookings, rows)}
+        self._tournaments = {tournament_id for tournament_id, _ in self._pairs}
+        self._events = {fingerprint for _, fingerprint in self._pairs}
+
+    def allows(self, tournament_id: str, event_fingerprint: str) -> bool:
+        """False when the tournament is known to be another event, or the event another tournament."""
+
+        if (tournament_id, event_fingerprint) in self._pairs:
+            return True
+        return tournament_id not in self._tournaments and event_fingerprint not in self._events
 
 
 def judged_events(
@@ -106,13 +146,17 @@ def judged_events(
         for record in decisions.get(CALENDAR_EVENT_VERDICTS_KEY) or []
         if record["verdict"] == SAME and record["tournament_id"] in tournaments
     }
+    if not same:
+        return {}
+    rows = list(events)
+    known = KnownEvents(decisions, tournaments, rows)
     found: dict[str, dict[str, Any]] = {}
-    for event in events if same else ():
-        tournament_id = same.get(str(event.get("fingerprint") or ""))
-        if tournament_id is None:
+    for event in rows:
+        fingerprint = str(event.get("fingerprint") or "")
+        tournament_id = same.get(fingerprint)
+        if tournament_id is None or not known.allows(tournament_id, fingerprint):
             continue
-        facts = tournament_question_facts(tournaments[tournament_id], problem)
-        if current_verdict(decisions, facts, event_question_facts(event)) is not None:
+        if judged_same(decisions, tournaments[tournament_id], event, problem):
             found[tournament_id] = dict(event)
     return found
 
@@ -133,6 +177,7 @@ def calendar_event_questions(
     """
 
     rows = list(events)
+    known = KnownEvents(decisions, tournaments, iter_events(problem))
     cases = []
     for outcome in outcomes:
         tournament = tournaments.get(str(outcome["tournament_id"]))
@@ -141,7 +186,7 @@ def calendar_event_questions(
         facts = tournament_question_facts(tournament, problem)
         candidates = []
         for row in rows:
-            if not _may_be_asked(row, facts):
+            if not _may_be_asked(row, facts) or not known.allows(facts["tournament_id"], str(row["event_fingerprint"])):
                 continue
             event = event_question_facts(row)
             verdict = current_verdict(decisions, facts, event)
@@ -166,7 +211,7 @@ def _may_be_asked(event: Mapping[str, Any], facts: Mapping[str, Any]) -> bool:
         return False
     if event["disposition"] == MATCHED and event["tournament_ids"] != [tournament_id]:
         return False
-    ages = _assessment_age_tokens(event["title"])
+    ages = named_age_groups(event["title"])
     if ages and str(facts["age_group"]).upper() not in ages:
         return False
     if tournament_id in event["tournament_ids"] or event["date"] == facts["date"]:
@@ -179,7 +224,7 @@ def _may_be_asked(event: Mapping[str, Any], facts: Mapping[str, Any]) -> bool:
 
 
 __all__ = [
-    "CALENDAR_EVENT_VERDICTS_KEY", "DIFFERENT", "SAME", "UNSURE", "VERDICTS", "calendar_event_questions",
+    "CALENDAR_EVENT_VERDICTS_KEY", "DIFFERENT", "KnownEvents", "SAME", "UNSURE", "VERDICTS", "calendar_event_questions",
     "current_verdict", "event_question_facts", "judged_events", "judged_same", "question_basis",
     "tournament_question_facts",
 ]
