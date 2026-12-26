@@ -896,10 +896,10 @@ def _emit_stage3_interactive_decision(
     # keep_baseline clearing the pending-decision side-state, so a later
     # Stage 4 evidence bundle can show every attempt that was tried, not
     # just the one ultimately selected.
-    try:
-        from ...planning.contract import extract_candidate
-        from ...pipeline.evidence_bundle import append_stage3_attempt_log_entry, build_stage3_attempt_entry
+    from ...planning.contract import extract_candidate
+    from ...pipeline.evidence_bundle import append_stage3_attempt_log_entry, build_stage3_attempt_entry
 
+    try:
         append_stage3_attempt_log_entry(
             state.work_dir,
             build_stage3_attempt_entry(attempt=attempts_used, candidate=extract_candidate(plan), problem=problem),

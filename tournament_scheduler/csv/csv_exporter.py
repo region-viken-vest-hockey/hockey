@@ -106,7 +106,7 @@ class CsvExporter:
                     tournament.cancellation_reason or "",
                 ])
 
-    def _write_team_game_counts(self, plan: SeasonPlan, path: Path) -> None:
+    def _write_team_game_counts(self, plan: SeasonPlan, path: Path) -> Path:
         """Write per-team game count data to a separate CSV file.
 
         Columns: team, games_played, last_game_date.
@@ -114,7 +114,7 @@ class CsvExporter:
         """
         if not plan.team_game_counts:
             path.write_text("team,games_played,last_game_date\n", encoding="utf-8")
-            return
+            return path
 
         sorted_teams = sorted(
             plan.team_game_counts.items(),

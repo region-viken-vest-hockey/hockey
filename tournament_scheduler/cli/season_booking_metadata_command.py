@@ -43,13 +43,19 @@ def _cmd_season_clear_ice_time_minutes(args: argparse.Namespace) -> int:
         season=args.season,
         tournament_id=args.tournament_id,
         root=args.root,
+        actor=args.actor,
+        note=args.note,
+        dry_run=args.dry_run,
     )
     if args.json:
         import json as _json
         print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+    elif not result["changed"]:
+        _console.print(f"[yellow]○[/yellow] No ice time override is active for tournament {args.tournament_id}")
     else:
+        action = "Would clear" if args.dry_run else "Cleared"
         _console.print(
-            f"[green]✓[/green] Cleared ice time minutes for tournament {args.tournament_id} in season {args.season}"
+            f"[green]✓[/green] {action} ice time minutes for tournament {args.tournament_id} in season {args.season}"
         )
     return 0
 
@@ -61,108 +67,34 @@ def _cmd_season_ice_time_overrides(args: argparse.Namespace) -> int:
     result = ice_time_override_report(
         season=args.season,
         root=args.root,
+        include_released=args.all,
     )
     if args.json:
         import json as _json
         print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:
-        overrides = result.get("overrides", {})
+        overrides = result.get("overrides", [])
         if overrides:
             _console.print(f"[green]✓[/green] Ice time overrides for {args.season}:")
-            for age_group, minutes in overrides.items():
-                _console.print(f"  {age_group}: {minutes} minutes")
+            for row in overrides:
+                default = f"default {row['default_minutes']}" if row.get("default_minutes") else "no default"
+                _console.print(
+                    f"  {row.get('tournament_id')} {row.get('age_group')}: {row.get('minutes')} minutes "
+                    f"({default}, {row.get('status')})"
+                )
         else:
             _console.print(f"[green]✓[/green] No ice time overrides set for season {args.season}")
     return 0
 
 
-def _cmd_season_set_manual_booking_assertion(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season set-manual-booking-assertion`` — set manual booking assertion."""
-    from ..application.canonical_season.store_facade import set_manual_booking_assertion
-
-    set_manual_booking_assertion(
-        season=args.season,
-        club=args.club,
-        label=args.label,
-        date=args.date,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps({"status": "ok"}, ensure_ascii=False, indent=2))
-    else:
-        _console.print(
-            f"[green]✓[/green] Set manual booking assertion for {args.club} {args.label} on {args.date} in season {args.season}"
-        )
-    return 0
-
-
-def _cmd_season_clear_manual_booking_assertion(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season clear-manual-booking-assertion`` — clear manual booking assertion."""
-    from ..application.canonical_season.store_facade import clear_manual_booking_assertion
-
-    clear_manual_booking_assertion(
-        season=args.season,
-        club=args.club,
-        label=args.label,
-        date=args.date,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps({"status": "ok"}, ensure_ascii=False, indent=2))
-    else:
-        _console.print(
-            f"[green]✓[/green] Cleared manual booking assertion for {args.club} {args.label} on {args.date} in season {args.season}"
-        )
-    return 0
-
-
-def _cmd_season_club_booking_sources(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season club-booking-sources`` — set or show club booking sources."""
-    from ..application.canonical_season.store_facade import club_booking_sources, set_club_booking_source
-
-    if args.club is not None and args.source is not None:
-        # Set club booking source
-        set_club_booking_source(
-            season=args.season,
-            club=args.club,
-            source=args.source,
-            root=args.root,
-        )
-        if args.json:
-            import json as _json
-            print(_json.dumps({"status": "ok"}, ensure_ascii=False, indent=2))
-        else:
-            _console.print(
-                f"[green]✓[/green] Set booking source for club {args.club} to {args.source} in season {args.season}"
-            )
-    else:
-        # Show club booking sources
-        sources = club_booking_sources(
-            season=args.season,
-            root=args.root,
-        )
-        if args.json:
-            import json as _json
-            print(_json.dumps(sources, ensure_ascii=False, indent=2, sort_keys=True))
-        else:
-            if sources:
-                _console.print(f"[green]✓[/green] Club booking sources for season {args.season}:")
-                for club, source in sources.items():
-                    _console.print(f"  {club}: {source}")
-            else:
-                _console.print(f"[green]✓[/green] No club booking sources set for season {args.season}")
-    return 0
-
-
 def _cmd_season_change_protections(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season change-protections`` — change protection status for clubs."""
+    """Handle ``rvv-miniputt season protections`` — list accepted changes that are guarded."""
     from ..application.canonical_season.store_facade import change_protection_report
 
     result = change_protection_report(
         season=args.season,
         root=args.root,
+        include_released=args.all,
     )
     if args.json:
         import json as _json
@@ -172,7 +104,13 @@ def _cmd_season_change_protections(args: argparse.Namespace) -> int:
         if protections:
             _console.print(f"[green]✓[/green] Protections for season {args.season}:")
             for prot in protections:
-                _console.print(f"  {prot.get('club')} ({prot.get('protected_until', 'indefinitely')})")
+                team = prot.get("team") or {}
+                subject = prot.get("tournament_id") or team.get("label")
+                detail = f" = {prot['value']}" if prot.get("value") else ""
+                _console.print(
+                    f"  {subject} {prot.get('field') or prot.get('kind')}{detail} "
+                    f"(request {prot.get('request_id')}, {prot.get('status')})"
+                )
         else:
             _console.print(f"[green]✓[/green] No protections set for season {args.season}")
     return 0

@@ -66,10 +66,5 @@ def _cmd_registrations(args: argparse.Namespace) -> int:
         _console.print(f"[red]✗[/red] Unknown registrations subcommand: {args.registrations_command}")
         return 1
 
-    if getattr(args, "json", False):
-        import json as _json
-
-        print(_json.dumps(result.to_dict(), ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        print(format_registration_summary(result))
+    print(format_registration_summary(result))
     return 0

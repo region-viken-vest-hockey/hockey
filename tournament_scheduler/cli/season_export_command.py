@@ -79,26 +79,6 @@ def _cmd_season_export(args: argparse.Namespace) -> int:
     return 1 if stale_export else 0
 
 
-def _cmd_season_export_parity(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season export-parity`` — verify export parity between canonical and pipeline exports."""
-    from ..application.canonical_season.store_facade import load_schedule, SeasonStateError
-
-    try:
-        schedule = load_schedule(args.season, root=args.root)
-    except SeasonStateError as exc:
-        _console.print(f"[red]✗[/red] {exc}")
-        return 1
-
-    plan_dict = schedule.get("plan", {})
-    if not plan_dict:
-        _console.print(f"[red]✗[/red] No plan found in canonical schedule for {args.season}")
-        return 1
-
-    # TODO: Implement export parity comparison
-    _console.print("[yellow]⚠[/yellow] Export parity check not fully implemented yet")
-    return 0
-
-
 def _cmd_season_status(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season status`` — show canonical season state metadata."""
     from ..application.canonical_season.store_facade import load_schedule, load_decisions, SeasonStateError

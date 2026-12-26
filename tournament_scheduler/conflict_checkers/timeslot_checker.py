@@ -1,13 +1,15 @@
 """Time slot availability checker."""
 
+import logging
 from datetime import date, time, timedelta
 from typing import List, Tuple
 from tournament_scheduler.interfaces import ConflictChecker
 from tournament_scheduler.models import ConflictContext, ConflictResult
 from tournament_scheduler.models_calendar import minute_duration_from_hours
 from tournament_scheduler.utils.date_parser import DateParser
-from tournament_scheduler.utils.rich_output import TournamentOutput
 from tournament_scheduler.utils.slot_finder import find_available_slots
+
+logger = logging.getLogger(__name__)
 
 
 class TimeSlotChecker(ConflictChecker):
@@ -47,7 +49,7 @@ class TimeSlotChecker(ConflictChecker):
         reasons = {}
         self.available_slots = {}  # Store available time slots for dates (make it instance variable)
 
-        TournamentOutput.print_info(
+        logger.info(
             f"Sjekker ledige tidslukker (trenger {self.min_duration_hours}t, "
             f"start mellom {self._format_time(self.earliest_start)}-{self._format_time(self.latest_start)})..."
         )
@@ -66,12 +68,9 @@ class TimeSlotChecker(ConflictChecker):
                 self.available_slots[check_date] = slots
 
         if conflicts_list:
-            TournamentOutput.print_conflict_table(
-                "TIDSLUKE-KONFLIKTER",
-                conflicts_list
-            )
+            logger.info("TIDSLUKE-KONFLIKTER: %d datoer blokkert", len(conflicts_list))
         else:
-            TournamentOutput.print_success(f"Alle {len(dates)} datoer har ledige tidslukker")
+            logger.info(f"Alle {len(dates)} datoer har ledige tidslukker")
 
         return ConflictResult(
             excluded_dates=excluded_dates,

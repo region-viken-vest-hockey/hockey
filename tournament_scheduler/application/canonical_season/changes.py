@@ -123,7 +123,7 @@ def _history_request_id(
     event: Mapping[str, Any],
     protection_index: Mapping[tuple[str, str, str], set[str]],
 ) -> tuple[str, bool]:
-    details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+    details = raw if isinstance(raw := event.get("details"), Mapping) else {}
     direct = _text(event.get("request_id") or details.get("request_id"))
     if direct:
         return direct, False
@@ -147,7 +147,7 @@ def _mutation_from_history(
     request_id: str,
     inferred_request_id: bool,
 ) -> dict[str, Any]:
-    details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+    details = raw if isinstance(raw := event.get("details"), Mapping) else {}
     mutation = {
         "event": _text(event.get("event")),
         "timestamp": event.get("timestamp") or event.get("created_at"),
@@ -256,7 +256,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
         _add_unique(bucket, "actors", withdrawal.get("created_by"))
         _add_unique(bucket, "notes", withdrawal.get("note"))
         _add_unique(bucket, "types", "participation_withdrawal")
-        team = withdrawal.get("team") if isinstance(withdrawal.get("team"), Mapping) else {}
+        team = raw if isinstance(raw := withdrawal.get("team"), Mapping) else {}
         _add_unique(bucket, "affected_teams", _team_key(team))
         for tournament_id in withdrawal.get("tournament_ids", []) or []:
             _add_unique(bucket, "affected_tournaments", tournament_id)
@@ -283,7 +283,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
         _add_unique(bucket, "notes", protection.get("note"))
         _add_unique(bucket, "types", protection.get("source_event") or protection.get("kind"))
         _add_unique(bucket, "affected_tournaments", protection.get("tournament_id"))
-        team = protection.get("team") if isinstance(protection.get("team"), Mapping) else {}
+        team = raw if isinstance(raw := protection.get("team"), Mapping) else {}
         _add_unique(bucket, "affected_teams", _team_key(team))
         bucket["protections"].append(dict(protection))
         bucket["statuses"].append("released" if _text(protection.get("status")) == "released" else "resolved")
@@ -312,7 +312,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
         tournament_id = _text(event.get("tournament_id")) or "season"
         bucket_key = None
         if request_id == UNKNOWN_REQUEST_ID:
-            details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+            details = raw if isinstance(raw := event.get("details"), Mapping) else {}
             revision = _text(details.get("before_canonical_revision") or details.get("source_revision"))
             bucket_key = ":".join(
                 part
@@ -332,7 +332,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
         _add_unique(bucket, "notes", event.get("note"))
         _add_unique(bucket, "types", event_name)
         _add_unique(bucket, "affected_tournaments", event.get("tournament_id"))
-        details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+        details = raw if isinstance(raw := event.get("details"), Mapping) else {}
         for tournament_id in details.get("tournament_ids", []) or details.get("scope", []) or []:
             _add_unique(bucket, "affected_tournaments", tournament_id)
         for operation in details.get("operations", []) or []:
@@ -472,7 +472,7 @@ def render_change_log_markdown(ledger: Mapping[str, Any]) -> str:
                 lines.append(
                     f"  - {mutation.get('timestamp') or 'unknown'}: {mutation.get('event')}{tournament}{inferred}"
                 )
-                details = mutation.get("details") if isinstance(mutation.get("details"), Mapping) else {}
+                details = raw if isinstance(raw := mutation.get("details"), Mapping) else {}
                 before = details.get("before")
                 after = details.get("after")
                 if before or after:

@@ -207,18 +207,17 @@ def _cmd_season_changes(args: argparse.Namespace) -> int:
     from ..application.canonical_season.store_facade import change_request_ledger
 
     ledger = change_request_ledger(args.season, root=args.root)
-    if args.write:
-        path = write_change_log_markdown(ledger, root=args.root)
+    path = write_change_log_markdown(ledger, root=args.root) if args.write else None
     if args.json:
         payload = dict(ledger)
-        if args.write:
+        if path:
             payload["markdown_path"] = str(path)
         _emit_json(payload)
     elif args.markdown:
         print(render_change_log_markdown(ledger))
     else:
         _console.print(f"[green]✓[/green] Change ledger for {args.season}")
-        if args.write:
+        if path:
             _console.print(f"  Wrote {path}")
     return 0
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,8 @@ from tournament_scheduler.application.ports.destinations import (
 )
 from tournament_scheduler.application.ports.common import PortCapabilities, PortError, PortErrorCode
 from tournament_scheduler.infrastructure.git import GitTransport, GitTransportError
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -150,7 +153,7 @@ class GitHubPagesDestination:
                         written.append(artifact.name)
                     except Exception as e:
                         failed.append(artifact.name)
-                        print(f"Failed to write {artifact.name}: {e}")
+                        logger.warning("Failed to write %s: %s", artifact.name, e)
 
                 if failed:
                     raise PortError(

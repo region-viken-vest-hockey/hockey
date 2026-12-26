@@ -118,29 +118,18 @@ def _cmd_verdict(args: argparse.Namespace) -> int:
 
 
 def _cmd_critic(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt critic`` — run critic analysis."""
-    from ..pipeline.state import PipelineState
-    from ..plan_critic import main as run_plan_critic
+    """Handle ``rvv-miniputt critic`` — print the plan critic's findings for the pipeline plan."""
+    from .pipeline_work import load_plan_and_updater
+    from .plan_critic import generate_critic_findings
 
-    state = PipelineState(args.work_dir)
-    result = run_plan_critic(
-        season=args.season,
-        root=args.root,
-        out_dir=args.out_dir,
-    )
-    if args.json:
-        import json as _json
-
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        if result.get("success"):
-            _get_console().print("[green]✓[/green] Critic analysis completed")
-            if result.get("issues_found"):
-                _get_console().print(f"  issues found: {result['issues_found']}")
-                if result.get("critical_issues"):
-                    _get_console().print(f"  critical issues: {result['critical_issues']}")
-        else:
-            _get_console().print(f"[red]✗[/red] Critic analysis failed: {result.get('error')}")
+    plan, _, _ = load_plan_and_updater(args.work_dir)
+    findings = generate_critic_findings(plan)
+    if not findings:
+        _get_console().print("[green]✓[/green] Ingen funn i planen")
+        return 0
+    _get_console().print(f"[bold]{len(findings)} funn i planen:[/bold]")
+    for finding in findings:
+        _get_console().print(f"  [dim]{finding['category']}[/dim] {finding['message']}")
     return 0
 
 

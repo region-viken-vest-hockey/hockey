@@ -94,6 +94,7 @@ Quick/PR tier phases:
   dependency-lock    verify requirements.lock is fresh from pyproject.toml
   lint               ruff check . (pyflakes + pycodestyle-error rules only)
   file-length        ratcheted file-size guard (scripts/check_file_length.py)
+  types              pyright with a per-file error ratchet (scripts/check_types.py; needs npx)
   tracked-paths      reject case/Unicode-normalization collisions in Git paths
   quick              fast pytest suite (excludes slow/integration/harness/live)
   operator           operator manifest/escalation control-path tests
@@ -178,6 +179,14 @@ run_named_phase() {
       ;;
     file-length)
       run_phase "File-length growth ratchet" "$PYTHON_CMD" scripts/check_file_length.py
+      ;;
+    types)
+      if [[ -z "${CI:-}" ]] && ! command -v npx >/dev/null 2>&1; then
+        echo "Type check unavailable: npx (Node.js) is not installed. CI still runs it."
+        UNAVAILABLE_LANES+=("types")
+      else
+        run_phase "Type-error ratchet" "$PYTHON_CMD" scripts/check_types.py
+      fi
       ;;
     tracked-paths)
       run_phase "Tracked-path collisions" "$PYTHON_CMD" scripts/check_tracked_paths.py
@@ -272,7 +281,7 @@ run_named_phase() {
 }
 
 run_all() {
-  local phases=(dependency-lock lint file-length tracked-paths quick operator reproducibility cli-smoke cli-contracts portability rules-report rule-catalog architecture-docs)
+  local phases=(dependency-lock lint file-length types tracked-paths quick operator reproducibility cli-smoke cli-contracts portability rules-report rule-catalog architecture-docs)
   for named_phase in "${phases[@]}"; do
     run_named_phase "$named_phase"
   done

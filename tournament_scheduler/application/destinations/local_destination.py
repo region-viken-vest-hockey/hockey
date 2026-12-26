@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,8 @@ from tournament_scheduler.application.ports.destinations import (
     local_capabilities,
 )
 from tournament_scheduler.application.ports.common import PortCapabilities
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -90,7 +93,7 @@ class LocalDestination:
             except Exception as e:
                 failed.append(artifact.name)
                 # Log but continue with other artifacts
-                print(f"Failed to write {artifact.name}: {e}")
+                logger.warning("Failed to write %s: %s", artifact.name, e)
 
         return WriteResult(
             destination=destination,

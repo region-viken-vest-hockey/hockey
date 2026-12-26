@@ -17,6 +17,7 @@ def _cmd_season(args) -> int:
     from ..application.canonical_season.store_facade import (
         SeasonStateError,
     )
+    from ..season.maintenance_context import SeasonMaintenanceError
     from .season_approval_command import (
         _cmd_season_approve,
         _cmd_season_unapprove,
@@ -27,32 +28,22 @@ def _cmd_season(args) -> int:
     )
     from .season_export_command import (
         _cmd_season_export,
-        _cmd_season_export_parity,
         _cmd_season_status,
     )
     from .season_booking_metadata_command import (
         _cmd_season_set_ice_time_minutes,
         _cmd_season_clear_ice_time_minutes,
         _cmd_season_ice_time_overrides,
-        _cmd_season_set_manual_booking_assertion,
-        _cmd_season_clear_manual_booking_assertion,
-        _cmd_season_club_booking_sources,
         _cmd_season_change_protections,
         _cmd_season_release_protection,
     )
     from .season_reporting_command import (
-        _cmd_season_history,
         _cmd_season_compact_history,
-        _cmd_season_tourney_inspection,
-        _cmd_season_placement_infeasibility,
-        _cmd_season_decision_ledger,
-        _cmd_season_guest_slot_report,
         _cmd_season_inspect,
     )
     from .season_export_diff_command import _cmd_season_export_diff
     from .season_normalization_command import (
         _cmd_season_normalize_placements,
-        _cmd_season_normalize_arena_identities,
     )
     from .guest_slot_commands import (
         _cmd_season_guest_report,
@@ -100,7 +91,6 @@ def _cmd_season(args) -> int:
     )
     from .planning_command import (
         _cmd_season_promote,
-        _cmd_season_plan,
         _cmd_season_replan,
         _cmd_season_diff_apply,
     )
@@ -132,9 +122,6 @@ def _cmd_season(args) -> int:
     try:
         if args.season_command == "promote":
             return _cmd_season_promote(args)
-
-        if args.season_command == "plan":
-            return _cmd_season_plan(args)
 
         if args.season_command == "replan":
             return _cmd_season_replan(args)
@@ -296,32 +283,14 @@ def _cmd_season(args) -> int:
         if args.season_command == "ice-time-overrides":
             return _cmd_season_ice_time_overrides(args)
 
-        if args.season_command == "set-manual-booking-assertion":
-            return _cmd_season_set_manual_booking_assertion(args)
-
-        if args.season_command == "clear-manual-booking-assertion":
-            return _cmd_season_clear_manual_booking_assertion(args)
-
-        if args.season_command == "club-booking-sources":
-            return _cmd_season_club_booking_sources(args)
-
         if args.season_command == "protections":
             return _cmd_season_change_protections(args)
 
         if args.season_command == "release-protection":
             return _cmd_season_release_protection(args)
 
-        if args.season_command == "history":
-            return _cmd_season_history(args)
-
         if args.season_command == "compact-history":
             return _cmd_season_compact_history(args)
-
-        if args.season_command == "tourney-inspection":
-            return _cmd_season_tourney_inspection(args)
-
-        if args.season_command == "placement-infeasibility":
-            return _cmd_season_placement_infeasibility(args)
 
         if args.season_command == "banned-dates":
             return _cmd_season_banned_dates(args)
@@ -341,20 +310,8 @@ def _cmd_season(args) -> int:
         if args.season_command == "normalize-placements":
             return _cmd_season_normalize_placements(args)
 
-        if args.season_command == "normalize-arena-identities":
-            return _cmd_season_normalize_arena_identities(args)
-
-        if args.season_command == "decision-ledger":
-            return _cmd_season_decision_ledger(args)
-
-        if args.season_command == "guest-slot-report":
-            return _cmd_season_guest_slot_report(args)
-
         if args.season_command == "export":
             return _cmd_season_export(args)
-
-        if args.season_command == "export-parity":
-            return _cmd_season_export_parity(args)
 
         if args.season_command == "status":
             return _cmd_season_status(args)
@@ -392,7 +349,7 @@ def _cmd_season(args) -> int:
         _console.print("[red]✗[/red] Missing season subcommand")
         return 1
 
-    except SeasonStateError as exc:
+    except (SeasonStateError, SeasonMaintenanceError, FileNotFoundError) as exc:
         # Refusals can quote calendar titles, which must not be read as markup, and
         # name exact values to copy back, which must not be wrapped.
         _console.print(f"[red]✗[/red] {escape(str(exc))}", soft_wrap=True)

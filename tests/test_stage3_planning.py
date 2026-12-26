@@ -465,10 +465,11 @@ class TestRunStage3:
             datetime(2025, 9, 1), datetime(2025, 12, 15),
         )
 
-        out = capsys.readouterr().out
-        assert "[plan] Optimalisering: ferdig" in out
-        assert "kjører finjustering og forbedringsanalyse" in out
-        assert "[plan] Forsøk 1/1: fairness score=" in out
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert "[plan] Optimalisering: ferdig" in captured.err
+        assert "kjører finjustering og forbedringsanalyse" in captured.err
+        assert "[plan] Forsøk 1/1: fairness score=" in captured.err
 
     def test_marks_checkpoint_done(self, tmp_path):
         state = PipelineState(tmp_path / "pipeline")
