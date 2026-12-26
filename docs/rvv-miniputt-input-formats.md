@@ -2,11 +2,35 @@
 
 ## Canonical input
 
-Root `input.xlsx` is the standard and only operator-maintained season-planning input for RVV Miniputt. JSON is used internally for checkpoints, caches, manifests, decisions, and exports; organizers should not maintain a parallel root JSON configuration.
+Root `input.xlsx` is the standard season-planning input, and the only one that RVV Miniputt maintains. A region without that workbook can use a directory of CSV files instead (see [Season input as CSV files](#season-input-as-csv-files)). JSON is used internally for checkpoints, caches, manifests, decisions, and exports; organizers should not maintain a parallel root JSON configuration.
 
 This document describes the **canonical workbook contract**, not every legacy alias that old parser code may still recognize. Compatibility code must not be treated as permission to add obsolete fields back to `input.xlsx`.
 
 Input parsers turn older camelCase names (such as `parallelGames` or `maxHostingDeviation`) into the canonical snake_case fields and warn about each one. Later stages read only the canonical names. `tournament_scheduler/planning/config_contract.py` owns the list of older names, the defaults and the versioned configuration that Stage 1 hands on, including where each value came from. JSON and YAML roster files are deprecated compatibility input.
+
+## Season input as CSV files
+
+`run --input <directory>` plans from CSV files with the same facts as the workbook:
+
+| File | Columns |
+|---|---|
+| `settings.csv` | `felt`, `verdi`, as in `Innstillinger` |
+| `age_groups.csv` | as in `Aldersgrupper` |
+| `sources.csv` | `name`, `type`, `url`, as in `Kilder` |
+| `teams.csv` | `club`, `label`, `age_group` |
+
+- Ice times are entered with `sources set-ice-time` or read from a calendar in `sources.csv`. `allocations.csv` and `bookings.csv` are refused, because planning does not use them.
+- A changed file makes the plan stale, as a changed workbook does.
+- One problem refuses the whole directory and names the file and row.
+
+A new region sets `RVV_CLUBS_FILE` (see [Clubs and rinks of another region](#clubs-and-rinks-of-another-region)) and then runs:
+
+```bash
+scripts/rvv-miniputt registrations import teams.csv --supplied-by "<role>" --list season-input/teams.csv --dry-run
+scripts/rvv-miniputt registrations import teams.csv --supplied-by "<role>" --list season-input/teams.csv --apply --reviewed-token <token>
+scripts/rvv-miniputt sources set-ice-time ...   # for each club, see "Ice times entered by hand"
+scripts/rvv-miniputt run --input season-input
+```
 
 ## Workbook sheets
 
@@ -145,6 +169,31 @@ scripts/rvv-miniputt registrations export registrations.csv --input input.xlsx -
 
 The export copies the controlled workbook and replaces only `Lag`. `Innstillinger`, `Aldersgrupper`, `Kilder`, `Datopreferanser`, and other administrative sheets remain controlled data. A non-dry-run import writes `input.updated.registrations.audit.json` with source fingerprint, included SharePoint IDs, and the diff summary.
 
+### Where the registered-team list comes from
+
+`inputs/registrations/registered-teams.csv` is always a complete list, and one source owns it. `source-state.json` beside it records the owner and the fingerprint of the list.
+
+- **SharePoint** owns the RVV list. The sync replaces it.
+- **A file** owns the list after `registrations import`. The state also records the file name, who supplied it, when, and the previous source.
+
+```bash
+scripts/rvv-miniputt registrations import teams.csv --supplied-by "<role>" --dry-run
+scripts/rvv-miniputt registrations import teams.csv --supplied-by "<role>" --apply --reviewed-token <token>
+scripts/rvv-miniputt registrations set-source sharepoint --dry-run
+```
+
+The file needs `club`, `label` and `age_group` for every team. Teams that are not in it leave the list. A bad row refuses the whole file and is named. The dry run shows added and removed teams and gives the token that `--apply` needs.
+
+Nothing is written when a change is refused:
+
+| Code | Meaning |
+|---|---|
+| `wrong_source` | Another source owns the list. Use `--take-over` to let a file replace SharePoint, or `set-source sharepoint` to give the list back. |
+| `unrecorded_edit` | The list was edited by hand and no longer matches its record. |
+| `older_snapshot` | The list is older than the one it would replace. |
+
+An import never changes a promoted season. Use `season add-registered-team` or the withdrawal commands for that.
+
 ### `Kilder`
 
 Columns:
@@ -200,7 +249,7 @@ Positive values penalize dates; negative values reward them. Date cells and comm
 
 ## Source-of-truth rules
 
-- Root `input.xlsx` is the planner input; there is no parallel operator-maintained JSON config.
+- Root `input.xlsx`, or one directory of CSV files, is the planner input, never both; there is no parallel operator-maintained JSON config.
 - `Lag` contains identities, not hidden scheduling-policy overrides.
 - Rotatable sibling semantics must be explicit in `Deltakerpooler`; multiple `Lag` rows alone are not evidence.
 - Participation configuration belongs in `Aldersgrupper`, split before/after New Year.

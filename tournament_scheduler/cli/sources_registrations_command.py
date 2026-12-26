@@ -40,6 +40,9 @@ def _cmd_registrations(args: argparse.Namespace) -> int:
     # If no subcommand provided, return error
     if not getattr(args, 'registrations_command', None):
         return 1
+    if args.registrations_command in ("import", "set-source"):
+        from .registrations_source_command import _cmd_registrations_source
+        return _cmd_registrations_source(args)
 
     from ..intake.registrations import (
         RegistrationImportError,

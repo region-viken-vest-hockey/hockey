@@ -16,7 +16,7 @@ def add_run_parser(sub: argparse._SubParsersAction) -> None:
     run.add_argument(
         "--input",
         default="input.xlsx",
-        help="Path to pipeline input workbook (default: input.xlsx)",
+        help="Season input: a workbook, or a directory of CSV files (default: input.xlsx)",
     )
     run.add_argument(
         "--export-dir",
