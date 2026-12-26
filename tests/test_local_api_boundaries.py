@@ -161,7 +161,7 @@ def test_default_app_registry_has_no_mutating_capability(tmp_path):
     app, _ = make_app(make_workspace(tmp_path))
     assert app.operate.tools.names() == [
         "booking_status", "change_preview", "constraints", "ice_time_sources", "move_candidates", "move_preview",
-        "replacement_candidates", "season_summary", "tournament_inspection"]
+        "replacement_candidates", "request_preview", "season_summary", "tournament_inspection"]
 
 
 MANUAL = {"source_id": "skien-manual", "timezone": "Europe/Oslo", "venue_id": "skien",

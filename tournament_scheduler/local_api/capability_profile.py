@@ -12,11 +12,15 @@ from enum import Enum
 from typing import Mapping, Any
 
 from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
+from tournament_scheduler.application.canonical_season.request_preview import PREVIEWABLE_TYPES
 
 from .change_preview import CHANGE_FIELDS, MAX_CHANGES
 from .tools import Capability
 
 _TEXT = {"type": "string"}
+_TEAM = {
+    "type": "object", "properties": {"club": _TEXT, "label": _TEXT, "age_group": _TEXT}, "required": ["club", "label"],
+}
 _CHANGE = {
     "type": "object",
     "properties": {
@@ -56,7 +60,7 @@ class CapabilityProfile:
 
     kind: ProfileKind
     capabilities: tuple[CapabilityDescriptor, ...]
-    version: int = 3
+    version: int = 4
 
     def get(self, name: str) -> CapabilityDescriptor | None:
         for cap in self.capabilities:
@@ -188,6 +192,21 @@ READ_ONLY_PROFILE = CapabilityProfile(
                     "changes": {"type": "array", "items": _CHANGE, "minItems": 1, "maxItems": MAX_CHANGES},
                 },
                 "required": ["season", "expected_revision", "changes"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.REQUEST_PREVIEW.value,
+            kind="preview",
+            description="Show which tournaments a new request would affect (a team cannot play, days between "
+                        "tournaments, two teams that must not meet), without recording it",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT, "type": {"type": "string", "enum": list(PREVIEWABLE_TYPES)},
+                    "teams": {"type": "array", "items": _TEAM, "minItems": 1, "maxItems": 2},
+                    "date_from": _TEXT, "date_to": _TEXT, "min_days": {"type": "integer"},
+                },
+                "required": ["season", "type", "teams"],
             },
         ),
     ),

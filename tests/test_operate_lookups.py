@@ -15,6 +15,8 @@ LOOKUPS = {
     "booking_status": {"season": SEASON},
     "move_candidates": {"season": SEASON, "tournament_ids": [TID]},
     "replacement_candidates": {"season": SEASON, "tournament_id": TID, "replace_team_label": TEAM},
+    "request_preview": {"season": SEASON, "type": "team_unavailable", "date_from": "2026-09-12",
+                        "teams": [{"club": "A", "label": TEAM}]},
 }
 
 
@@ -60,6 +62,9 @@ def test_lookup_gives_the_same_answer_as_the_season_service(operate):
     ("move_candidates", {"season": SEASON, "tournament_ids": TID}, "of type array"),
     ("move_candidates", {"season": SEASON, "tournament_ids": []}, "1 to 10"),
     ("replacement_candidates", {"season": SEASON, "tournament_id": TID, "replace_team_label": TEAM, "legal_only": "yes"}, "of type boolean"),
+    ("request_preview", {"season": SEASON, "type": "minimum_gap", "teams": [{"label": TEAM}]}, "club is required"),
+    ("request_preview", {"season": SEASON, "type": "minimum_gap", "teams": [{"club": "A", "label": TEAM}],
+                         "min_days": True}, "of type integer"),
     ("booking_status", {"season": SEASON, "apply": "true"}, "apply is not an argument"),
     ("move_preview", {"season": SEASON, "tournament_id": TID, "dimension": "roster", "value": "x",
                       "expected_revision": "r", "timezone": "Europe/Oslo"}, "must be one of"),

@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from tournament_scheduler.application.canonical_season.move_search import search_tournament_moves
+from tournament_scheduler.application.canonical_season.request_preview import preview_request
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 
 from .contracts import ApiError, ErrorCode
@@ -56,3 +57,9 @@ class SeasonLookups:
         return self._read(lambda: self._service.replacement_candidates(
             season=season, tournament_id=tournament_id, replace_team_label=replace_team_label, legal_only=legal_only,
             limit=MAX_REPLACEMENTS))
+
+    def request_preview(self, season: str, type: str, teams: list[dict[str, Any]], date_from: str | None = None,
+                        date_to: str | None = None, min_days: int | None = None) -> dict[str, Any]:
+        return self._read(lambda: preview_request(
+            self._service, season=season, type=type, teams=teams, date_from=date_from, date_to=date_to,
+            min_days=min_days))
