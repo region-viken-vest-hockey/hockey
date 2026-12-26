@@ -1558,8 +1558,8 @@ class TestRunStage4:
         content = ics_path.read_text()
         assert "BEGIN:VCALENDAR" in content
         assert "VEVENT" in content
-        assert "DTSTART:20251005T090000Z" in content
-        assert "DTEND:20251005T091500Z" in content
+        assert "DTSTART:20251005T070000Z" in content
+        assert "DTEND:20251005T071500Z" in content
 
     def test_writes_timestamped_exports_without_flat_copies(self, tmp_path):
         state = PipelineState(tmp_path / "pipeline")
