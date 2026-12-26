@@ -40,15 +40,19 @@ class TestCapabilityProfileStructure:
     def test_profile_is_read_only_kind(self):
         assert READ_ONLY_PROFILE.kind is ProfileKind.READ_ONLY
 
-    def test_profile_has_four_capabilities(self):
-        assert len(READ_ONLY_PROFILE.capabilities) == 4
+    def test_profile_lists_every_capability(self):
         names = READ_ONLY_PROFILE.names()
         assert names == (
             Capability.SEASON_SUMMARY.value,
             Capability.TOURNAMENT_INSPECTION.value,
             Capability.ICE_TIME_SOURCES.value,
             Capability.MOVE_PREVIEW.value,
+            Capability.CONSTRAINTS.value,
+            Capability.BOOKING_STATUS.value,
+            Capability.MOVE_CANDIDATES.value,
+            Capability.REPLACEMENT_CANDIDATES.value,
         )
+        assert set(names) == {c.value for c in Capability}
 
     def test_all_capabilities_are_read_only_kinds(self):
         for cap in READ_ONLY_PROFILE.capabilities:
@@ -480,14 +484,14 @@ class TestMappingParity:
 
     def test_claude_code_mapping_produces_same_capabilities(self):
         schema = CLAUDE_CODE_MAPPING.to_tool_schema(READ_ONLY_PROFILE)
-        assert len(schema) == 4
+        assert len(schema) == len(READ_ONLY_PROFILE.capabilities)
         names = {tool["name"] for tool in schema}
         expected = {f"rvv_operate_{cap.name}" for cap in READ_ONLY_PROFILE.capabilities}
         assert names == expected
 
     def test_pi_mapping_produces_same_capabilities(self):
         schema = PI_MAPPING.to_tool_schema(READ_ONLY_PROFILE)
-        assert len(schema) == 4
+        assert len(schema) == len(READ_ONLY_PROFILE.capabilities)
         names = {tool["name"] for tool in schema}
         expected = {f"rvv.operate.{cap.name}" for cap in READ_ONLY_PROFILE.capabilities}
         assert names == expected
@@ -663,8 +667,8 @@ class TestDiscovery:
 
         discovery = runner.discover()
         assert discovery["profile_kind"] == "read_only"
-        assert discovery["profile_version"] == 1
-        assert len(discovery["capabilities"]) == 4
+        assert discovery["profile_version"] == 2
+        assert len(discovery["capabilities"]) == len(READ_ONLY_PROFILE.capabilities)
 
         for cap in discovery["capabilities"]:
             assert "name" in cap

@@ -17,7 +17,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import Canonical
 from .contracts import ApiError, ErrorCode, MOVE_DIMENSIONS, OperatorIntent
 
 
-def _season_error(exc: Exception) -> ApiError:
+def season_error(exc: Exception) -> ApiError:
     if isinstance(exc, CanonicalRevisionConflictError):
         return ApiError(409, ErrorCode.STALE_REVISION, "canonical state changed since the preview")
     name = type(exc).__name__
@@ -52,14 +52,14 @@ class SeasonUseCases:
         try:
             return str(self.service.load(season).decisions.get("canonical_state_revision") or "")
         except Exception as exc:
-            raise _season_error(exc) from exc
+            raise season_error(exc) from exc
 
     def summary(self, season: str) -> dict[str, Any]:
         try:
             snap = self.service.load(season)
             lifecycle = self.service.season_lifecycle_report(season)
         except Exception as exc:
-            raise _season_error(exc) from exc
+            raise season_error(exc) from exc
         tournaments = (snap.schedule.get("plan") or {}).get("tournaments", [])
         return {
             "season": season,
@@ -94,7 +94,7 @@ class SeasonUseCases:
         try:
             return self.service.tournament_inspection(season=season, tournament_id=tournament_id)
         except Exception as exc:
-            raise _season_error(exc) from exc
+            raise season_error(exc) from exc
 
     @staticmethod
     def _move_kwargs(intent: OperatorIntent) -> dict[str, Any]:
@@ -114,7 +114,7 @@ class SeasonUseCases:
                 season=intent.season, dry_run=True, request_id=intent.request_id,
                 actor="operate-preview", expected_revision=requested, **self._move_kwargs(intent))
         except Exception as exc:
-            raise _season_error(exc) from exc
+            raise season_error(exc) from exc
         return _shape_preview(result, requested)
 
     def apply_move(self, intent: OperatorIntent, *, expected_revision: str, actor: str) -> dict[str, Any]:
@@ -124,7 +124,7 @@ class SeasonUseCases:
                 season=intent.season, dry_run=False, request_id=intent.request_id, actor=actor,
                 expected_revision=expected_revision, **self._move_kwargs(intent))
         except NO_WRITE_TYPES as exc:
-            mapped = _season_error(exc)
+            mapped = season_error(exc)
             raise NoWriteRejection(mapped.status, mapped.code, mapped.message) from exc
         except BaseException as exc:  # every other failure after the boundary is ambiguous
             raise AmbiguousCommit(type(exc).__name__) from exc

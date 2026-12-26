@@ -68,6 +68,22 @@
     {
       "name": "move_preview",
       "description": "Preview a tournament move (date, start_time, arena, or host_club) as a structured dry-run. Returns change table, verdict, and blockers. Never writes to canonical state."
+    },
+    {
+      "name": "constraints",
+      "description": "Show the accepted requests and rules that apply to a team, a tournament or a date."
+    },
+    {
+      "name": "booking_status",
+      "description": "Show which tournaments have booked ice, for one host club or the whole season."
+    },
+    {
+      "name": "move_candidates",
+      "description": "Find dates with verified free ice at the same host, each with its consequences. Never moves a tournament."
+    },
+    {
+      "name": "replacement_candidates",
+      "description": "Find the best teams to take one team's place in a tournament. Never changes a roster."
     }
   ],
   "tools_generated": false,
