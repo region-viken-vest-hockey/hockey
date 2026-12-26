@@ -7,6 +7,7 @@ shared in-memory projection cannot mask a rendering/parsing mismatch.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -452,8 +453,9 @@ def test_three_cancelled_rows_compare_despite_different_presentation(tmp_path):
 def test_cancelled_tournament_moves_to_companion_page_but_stays_in_parity(tmp_path):
     export_dir, _, html = _export_pair(tmp_path)
 
-    active_text = html.read_text(encoding="utf-8")
-    assert '"id": "rvv-0004"' not in active_text
+    # The active page carries only a display notice, outside its tournament payload.
+    [active_payload] = re.findall(r"^const TOURNAMENTS = .*$", html.read_text(encoding="utf-8"), re.MULTILINE)
+    assert '"id": "rvv-0004"' not in active_payload
     companion = export_dir / CANCELLED_TOURNAMENTS_FILENAME
     assert companion.exists()
     assert '"id": "rvv-0004"' in companion.read_text(encoding="utf-8")
@@ -493,8 +495,6 @@ def test_edited_cancelled_reason_fails_parity(tmp_path):
 # ---------------------------------------------------------------------------
 # Review regressions: fail-closed publication invariant
 # ---------------------------------------------------------------------------
-
-import re  # noqa: E402
 
 from tournament_scheduler.season.state import compute_canonical_state_revision  # noqa: E402
 from tournament_scheduler.infrastructure.canonical_season_store import (  # noqa: E402
