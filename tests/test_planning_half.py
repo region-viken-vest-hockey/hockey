@@ -16,12 +16,8 @@ from datetime import date
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.planning.contract import score_candidate
-from tournament_scheduler.stage3.optimizer import (
-    _Slot,
-    _date_swap_is_valid,
-    _within_half_date_move_candidates,
-    _within_half_date_move_is_valid,
-)
+from tournament_scheduler.stage3.date_moves import date_move_is_valid, date_swap_is_valid, propose_date_move
+from tournament_scheduler.stage3.search_slots import SearchSlot
 
 
 # ---------------------------------------------------------------------------
@@ -143,7 +139,7 @@ class TestBuildPlanningProblemSplitDate:
 
 
 def _slot(t_id, iso_date, age_group="U10", host="Jar", arena="Jar Isforum"):
-    return _Slot(
+    return SearchSlot(
         tournament={"id": t_id},
         date=date.fromisoformat(iso_date),
         age_group=age_group,
@@ -159,22 +155,22 @@ class TestDateSwapCrossHalfGuardrail:
 
     def test_swap_within_same_half_is_allowed(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2026-11-15")]
-        assert _date_swap_is_valid(slots, 0, 1, split_date=self.split) is True
+        assert date_swap_is_valid(slots, 0, 1, split_date=self.split) is True
 
     def test_swap_across_half_boundary_is_rejected_by_default(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2027-02-01")]
-        assert _date_swap_is_valid(slots, 0, 1, split_date=self.split) is False
+        assert date_swap_is_valid(slots, 0, 1, split_date=self.split) is False
 
     def test_swap_across_half_boundary_allowed_with_explicit_override(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2027-02-01")]
         assert (
-            _date_swap_is_valid(slots, 0, 1, split_date=self.split, allow_cross_half_moves=True)
+            date_swap_is_valid(slots, 0, 1, split_date=self.split, allow_cross_half_moves=True)
             is True
         )
 
     def test_no_split_date_never_blocks_a_swap(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2027-02-01")]
-        assert _date_swap_is_valid(slots, 0, 1, split_date=None) is True
+        assert date_swap_is_valid(slots, 0, 1, split_date=None) is True
 
 
 class TestWithinHalfDateMove:
@@ -187,7 +183,7 @@ class TestWithinHalfDateMove:
         rng = random.Random(0)
         seen_halves = set()
         for _ in range(50):
-            move = _within_half_date_move_candidates(slots, rng, problem, split)
+            move = propose_date_move(slots, rng, problem, split)
             if move is None:
                 continue
             _, new_date = move
@@ -198,15 +194,15 @@ class TestWithinHalfDateMove:
         slots = [_slot("t1", "2026-11-01")]
         import random
 
-        assert _within_half_date_move_candidates(slots, random.Random(0), None, date(2027, 1, 1)) is None
+        assert propose_date_move(slots, random.Random(0), None, date(2027, 1, 1)) is None
 
     def test_move_rejected_on_arena_double_booking(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2026-11-10")]
-        assert _within_half_date_move_is_valid(slots, 0, date(2026, 11, 10)) is False
+        assert date_move_is_valid(slots, 0, date(2026, 11, 10)) is False
 
     def test_move_allowed_to_a_genuinely_free_date(self):
         slots = [_slot("t1", "2026-11-01"), _slot("t2", "2026-11-10")]
-        assert _within_half_date_move_is_valid(slots, 0, date(2026, 11, 20)) is True
+        assert date_move_is_valid(slots, 0, date(2026, 11, 20)) is True
 
 
 # ---------------------------------------------------------------------------

@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from tournament_scheduler.stage3.optimizer import _Slot, _host_move_is_valid, _swap_is_valid
+from tournament_scheduler.stage3.placement_moves import host_move_is_valid
+from tournament_scheduler.stage3.search_slots import SearchSlot
+from tournament_scheduler.stage3.team_swap_moves import team_swap_is_valid
 
 
 def _problem() -> dict:
@@ -27,8 +29,8 @@ def _problem() -> dict:
     }
 
 
-def _slot(host_club: str, team_ids: list, *, arena: str = "Arena", d: date = date(2026, 1, 5)) -> _Slot:
-    return _Slot(
+def _slot(host_club: str, team_ids: list, *, arena: str = "Arena", d: date = date(2026, 1, 5)) -> SearchSlot:
+    return SearchSlot(
         tournament={},
         date=d,
         age_group="U10",
@@ -48,7 +50,7 @@ class TestSwapGuard:
         slots = [a, b]
         problem = _problem()
         # Swap a's Jar (pos 0) with b's Holmen (pos 1): would strand t1 without Jar.
-        assert not _swap_is_valid(slots, 0, 0, 1, 1, None, problem, {})
+        assert not team_swap_is_valid(slots, 0, 0, 1, 1, None, problem, {})
 
     def test_swap_not_touching_the_host_representative_is_allowed(self):
         a = _slot("Jar", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
@@ -57,7 +59,7 @@ class TestSwapGuard:
         problem = _problem()
         # Swap a's Kongsberg (pos 1, not the host) with b's Holmen (pos 1):
         # Jar stays put in t1, so representation is untouched.
-        assert _swap_is_valid(slots, 0, 1, 1, 1, None, problem, {})
+        assert team_swap_is_valid(slots, 0, 1, 1, 1, None, problem, {})
 
     def test_swap_allowed_when_incoming_team_also_represents_host(self):
         # Shared/joint registration "Jar/Kongsberg" also represents Jar, so
@@ -70,34 +72,34 @@ class TestSwapGuard:
         )
         slots = [a, b]
         problem = _problem()
-        assert _swap_is_valid(slots, 0, 0, 1, 0, None, problem, {})
+        assert team_swap_is_valid(slots, 0, 0, 1, 0, None, problem, {})
 
     def test_swap_allowed_when_host_has_no_eligible_registered_team(self):
         a = _slot("Skien", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
         b = _slot("Ringerike", [("Ringerike", "Ringerike 1", "U10"), ("Holmen", "Holmen 1", "U10")], d=date(2026, 1, 12))
         slots = [a, b]
         problem = _problem()  # "Skien" is not a registered club at all here.
-        assert _swap_is_valid(slots, 0, 0, 1, 1, None, problem, {})
+        assert team_swap_is_valid(slots, 0, 0, 1, 1, None, problem, {})
 
     def test_guard_is_a_no_op_without_a_problem_contract(self):
         a = _slot("Jar", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
         b = _slot("Ringerike", [("Ringerike", "Ringerike 1", "U10"), ("Holmen", "Holmen 1", "U10")], d=date(2026, 1, 12))
         slots = [a, b]
-        assert _swap_is_valid(slots, 0, 0, 1, 1)
+        assert team_swap_is_valid(slots, 0, 0, 1, 1)
 
 
 class TestHostMoveGuard:
     def test_move_to_a_host_with_no_representative_in_slot_is_rejected(self):
         slot = _slot("Jar", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
         problem = _problem()
-        assert not _host_move_is_valid(
+        assert not host_move_is_valid(
             [slot], 0, "Ringerike", problem["clubs"], {}, None, {}, problem, {}
         )
 
     def test_move_to_a_host_already_represented_in_slot_is_allowed(self):
         slot = _slot("Jar", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
         problem = _problem()
-        assert _host_move_is_valid(
+        assert host_move_is_valid(
             [slot], 0, "Kongsberg", problem["clubs"], {}, None, {}, problem, {}
         )
 
@@ -114,7 +116,7 @@ class TestHostMoveGuard:
             ],
             "clubs": {"Jar": "Jar Isforum", "Kongsberg": "Kongsberghallen", "Skien": "Skienhallen"},
         }
-        assert not _host_move_is_valid([slot], 0, "Skien", problem["clubs"], {}, None, {}, problem, {})
+        assert not host_move_is_valid([slot], 0, "Skien", problem["clubs"], {}, None, {}, problem, {})
 
     def test_guard_applies_even_without_a_problem_contract(self):
         # issue #323 P0: representation is derived purely from slot.team_ids,
@@ -122,4 +124,4 @@ class TestHostMoveGuard:
         # supplied -- an unrepresented host move is always rejected.
         slot = _slot("Jar", [("Jar", "Jar 1", "U10"), ("Kongsberg", "Kongsberg 1", "U10")])
         clubs = {"Jar": "Jar Isforum", "Ringerike": "Schjongshallen"}
-        assert not _host_move_is_valid([slot], 0, "Ringerike", clubs, {})
+        assert not host_move_is_valid([slot], 0, "Ringerike", clubs, {})

@@ -119,20 +119,24 @@ class TestOptimizeCandidate:
 
 class TestPerAgeGroupWeights:
     def test_resolve_weights_falls_back_to_base(self):
-        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS, _resolve_weights
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
 
-        resolved = _resolve_weights(DEFAULT_WEIGHTS, {"JU12": {"gap_under_7": 99.0}}, "JU14")
+        resolved = resolve_weights(DEFAULT_WEIGHTS, {"JU12": {"gap_under_7": 99.0}}, "JU14")
         assert resolved == DEFAULT_WEIGHTS
 
     def test_resolve_weights_applies_age_group_override_on_top_of_base(self):
-        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS, _resolve_weights
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
 
-        resolved = _resolve_weights(DEFAULT_WEIGHTS, {"JU12": {"gap_under_7": 99.0}}, "JU12")
+        resolved = resolve_weights(DEFAULT_WEIGHTS, {"JU12": {"gap_under_7": 99.0}}, "JU12")
         assert resolved["gap_under_7"] == 99.0
         assert resolved["pair_repeat"] == DEFAULT_WEIGHTS["pair_repeat"]
 
     def test_objective_weights_each_age_group_independently(self):
-        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS, _build_slots, _objective
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import season_objective
+        from tournament_scheduler.stage3.search_slots import build_slots
 
         two_group_candidate = {
             "tournaments": [
@@ -153,18 +157,18 @@ class TestPerAgeGroupWeights:
                 ),
             ]
         }
-        slots, _ = _build_slots(two_group_candidate, None)
+        slots, _ = build_slots(two_group_candidate, None)
 
-        baseline = _objective(slots, DEFAULT_WEIGHTS)
+        baseline = season_objective(slots, DEFAULT_WEIGHTS)
         # Zeroing every U12 weight must remove exactly the U12 contribution
         # (the repeated Jar-vs-Kongsberg pair and its zero-gap turnaround)
         # while leaving the U10 contribution untouched.
-        zeroed_u12 = _objective(
+        zeroed_u12 = season_objective(
             slots, DEFAULT_WEIGHTS, {"U12": {name: 0.0 for name in DEFAULT_WEIGHTS}}
         )
         assert zeroed_u12 < baseline
 
-        u10_only = _objective(
+        u10_only = season_objective(
             [s for s in slots if s.age_group == "U10"], DEFAULT_WEIGHTS
         )
         assert zeroed_u12 == u10_only
@@ -459,7 +463,7 @@ class TestSearchStateIncrementalMatchesFullRecompute:
         tournaments/teams that a team plays in several tournaments across
         the season -- this is what exercises the "a team is a member of
         both slots in this move" telescoping edge cases in
-        :class:`tournament_scheduler.stage3.optimizer._SearchState`."""
+        :class:`tournament_scheduler.stage3.search_state.SearchState`."""
         tournaments = []
         base_index = 0
         for age_group, n_teams, n_tournaments, roster_size in [
@@ -484,30 +488,27 @@ class TestSearchStateIncrementalMatchesFullRecompute:
         return {"schema_version": 1, "tournaments": tournaments}
 
     def test_incremental_team_swaps_match_full_objective(self):
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _SearchState,
-            _build_slots,
-            _candidate_swaps,
-            _resolve_weights,
-            _swap_is_valid,
-        )
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.search_state import SearchState
+        from tournament_scheduler.stage3.team_swap_moves import propose_team_swap, team_swap_is_valid
 
         rng = random.Random(7)
         candidate = self._season_candidate(rng)
-        slots, _ = _build_slots(candidate, None)
+        slots, _ = build_slots(candidate, None)
         weights_by_age_group = {
-            slot.age_group: _resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
+            slot.age_group: resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
         }
-        state = _SearchState(slots, weights_by_age_group)
+        state = SearchState(slots, weights_by_age_group)
         assert state.total == state.full_objective(DEFAULT_WEIGHTS)
 
         for _ in range(300):
-            move = _candidate_swaps(slots, rng)
+            move = propose_team_swap(slots, rng)
             if move is None:
                 continue
             slot_a, pos_a, slot_b, pos_b = move
-            if not _swap_is_valid(slots, slot_a, pos_a, slot_b, pos_b, state):
+            if not team_swap_is_valid(slots, slot_a, pos_a, slot_b, pos_b, state):
                 continue
             state.apply_team_swap(slot_a, pos_a, slot_b, pos_b)
             assert state.total == pytest.approx(state.full_objective(DEFAULT_WEIGHTS), abs=1e-6)
@@ -517,7 +518,8 @@ class TestSearchStateIncrementalMatchesFullRecompute:
             assert state.total == pytest.approx(state.full_objective(DEFAULT_WEIGHTS), abs=1e-6)
 
     def test_candidate_swaps_never_move_teams_between_u_and_ju(self):
-        from tournament_scheduler.stage3.optimizer import _build_slots, _candidate_swaps
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.team_swap_moves import propose_team_swap
 
         u10_teams = [_team("Jar", "Jar 1", "U10"), _team("Kongsberg", "Kongsberg 1", "U10")]
         ju10_teams = [_team("Jar", "Jar 2", "JU10"), _team("Kongsberg", "Kongsberg 2", "JU10")]
@@ -530,11 +532,11 @@ class TestSearchStateIncrementalMatchesFullRecompute:
                 _tournament("t4", "2026-01-17", "Kongsberghallen", "JU10", list(reversed(ju10_teams))),
             ],
         }
-        slots, _ = _build_slots(candidate, None)
+        slots, _ = build_slots(candidate, None)
         rng = random.Random(3)
 
         for _ in range(200):
-            move = _candidate_swaps(slots, rng)
+            move = propose_team_swap(slots, rng)
             if move is None:
                 continue
             slot_a, _pos_a, slot_b, _pos_b = move
@@ -543,7 +545,8 @@ class TestSearchStateIncrementalMatchesFullRecompute:
     def test_swap_rejected_when_it_would_create_a_4th_same_club_team(self):
         """issue #326: a swap that would push a tournament to 4+ teams from
         one club is illegal outright, regardless of objective weight."""
-        from tournament_scheduler.stage3.optimizer import _build_slots, _swap_is_valid
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.team_swap_moves import team_swap_is_valid
 
         jar_heavy = [
             _team("Jar", "Jar 1", "U11"),
@@ -562,36 +565,33 @@ class TestSearchStateIncrementalMatchesFullRecompute:
                 _tournament("t2", "2026-01-17", "Skienhallen", "U11", other),
             ],
         }
-        slots, _ = _build_slots(candidate, None)
+        slots, _ = build_slots(candidate, None)
 
         # Swap in "Jar 4" (slot 1, pos 0) for "Kongsberg 1" (slot 0, pos 3):
         # slot 0 would end up with 4 Jar teams.
-        assert not _swap_is_valid(slots, 0, 3, 1, 0)
+        assert not team_swap_is_valid(slots, 0, 3, 1, 0)
 
     def test_incremental_date_swaps_match_full_objective(self):
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _SearchState,
-            _build_slots,
-            _date_swap_candidates,
-            _date_swap_is_valid,
-            _resolve_weights,
-        )
+        from tournament_scheduler.stage3.date_moves import date_swap_is_valid, propose_date_swap
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.search_state import SearchState
 
         rng = random.Random(11)
         candidate = self._season_candidate(rng)
-        slots, _ = _build_slots(candidate, None)
+        slots, _ = build_slots(candidate, None)
         weights_by_age_group = {
-            slot.age_group: _resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
+            slot.age_group: resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
         }
-        state = _SearchState(slots, weights_by_age_group)
+        state = SearchState(slots, weights_by_age_group)
 
         for _ in range(300):
-            move = _date_swap_candidates(slots, rng)
+            move = propose_date_swap(slots, rng)
             if move is None:
                 continue
             slot_a, slot_b = move
-            if not _date_swap_is_valid(slots, slot_a, slot_b, state):
+            if not date_swap_is_valid(slots, slot_a, slot_b, state):
                 continue
             state.apply_date_swap(slot_a, slot_b)
             assert state.total == pytest.approx(state.full_objective(DEFAULT_WEIGHTS), abs=1e-6)
@@ -602,14 +602,12 @@ class TestSearchStateIncrementalMatchesFullRecompute:
         """A team that plays in *both* tournaments being swapped/date-swapped
         (issue #265 P0's telescoping-sum correctness argument) must not
         throw off the incremental total."""
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _SearchState,
-            _build_slots,
-            _date_swap_is_valid,
-            _resolve_weights,
-            _swap_is_valid,
-        )
+        from tournament_scheduler.stage3.date_moves import date_swap_is_valid
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.search_state import SearchState
+        from tournament_scheduler.stage3.team_swap_moves import team_swap_is_valid
 
         shared = _team("SharedClub", "Shared-U10", "U10")
         other_a = [_team("A1", "A1-U10", "U10"), _team("A2", "A2-U10", "U10")]
@@ -621,13 +619,13 @@ class TestSearchStateIncrementalMatchesFullRecompute:
                 _tournament("tb", "2026-02-04", "ArenaB", "U10", [shared, *other_b]),
             ],
         }
-        slots, _ = _build_slots(candidate, None)
-        weights_by_age_group = {"U10": _resolve_weights(DEFAULT_WEIGHTS, None, "U10")}
-        state = _SearchState(slots, weights_by_age_group)
+        slots, _ = build_slots(candidate, None)
+        weights_by_age_group = {"U10": resolve_weights(DEFAULT_WEIGHTS, None, "U10")}
+        state = SearchState(slots, weights_by_age_group)
         assert state.total == state.full_objective(DEFAULT_WEIGHTS)
 
         # Date swap: both slots share `shared` as a common team.
-        assert _date_swap_is_valid(slots, 0, 1, state)
+        assert date_swap_is_valid(slots, 0, 1, state)
         state.apply_date_swap(0, 1)
         assert state.total == pytest.approx(state.full_objective(DEFAULT_WEIGHTS), abs=1e-6)
         state.apply_date_swap(0, 1)
@@ -637,7 +635,7 @@ class TestSearchStateIncrementalMatchesFullRecompute:
         # in both slots' rosters throughout.
         pos_a = slots[0].team_ids.index(("A1", "A1-U10", "U10"))
         pos_b = slots[1].team_ids.index(("B1", "B1-U10", "U10"))
-        assert _swap_is_valid(slots, 0, pos_a, 1, pos_b, state)
+        assert team_swap_is_valid(slots, 0, pos_a, 1, pos_b, state)
         state.apply_team_swap(0, pos_a, 1, pos_b)
         assert state.total == pytest.approx(state.full_objective(DEFAULT_WEIGHTS), abs=1e-6)
 
@@ -711,10 +709,10 @@ class TestOptimizeCandidatePareto:
         import copy
 
         import tournament_scheduler.planning.contract as contract
-        import tournament_scheduler.stage3.optimizer as optimizer
+        import tournament_scheduler.stage3.pareto_search as pareto_search
 
         real_verify = contract.verify_candidate
-        real_optimize = optimizer.optimize_candidate
+        real_optimize = pareto_search.optimize_candidate
 
         def fake_optimize(candidate, problem=None, *, seed=0, **kwargs):
             result = real_optimize(candidate, problem, seed=seed, **kwargs)
@@ -728,7 +726,7 @@ class TestOptimizeCandidatePareto:
                 return {"ok": False, "violations": [{"rule": "test_illegal_proposal"}]}
             return real_verify(candidate, problem)
 
-        monkeypatch.setattr(optimizer, "optimize_candidate", fake_optimize)
+        monkeypatch.setattr(pareto_search, "optimize_candidate", fake_optimize)
         monkeypatch.setattr(contract, "verify_candidate", gated_verify)
 
         candidate = _clustered_candidate()
@@ -754,10 +752,10 @@ class TestOptimizeCandidatePareto:
         import copy
 
         import tournament_scheduler.planning.contract as contract
-        import tournament_scheduler.stage3.optimizer as optimizer
+        import tournament_scheduler.stage3.pareto_search as pareto_search
 
         real_verify = contract.verify_candidate
-        real_optimize = optimizer.optimize_candidate
+        real_optimize = pareto_search.optimize_candidate
 
         def fake_optimize(candidate, problem=None, *, seed=0, **kwargs):
             result = real_optimize(candidate, problem, seed=seed, **kwargs)
@@ -771,7 +769,7 @@ class TestOptimizeCandidatePareto:
                 return {"ok": False, "violations": [{"rule": "test_illegal_later_epoch"}]}
             return real_verify(candidate, problem)
 
-        monkeypatch.setattr(optimizer, "optimize_candidate", fake_optimize)
+        monkeypatch.setattr(pareto_search, "optimize_candidate", fake_optimize)
         monkeypatch.setattr(contract, "verify_candidate", gated_verify)
 
         result = optimize_candidate_pareto(
@@ -888,11 +886,9 @@ class TestClubLevelOpponentIdentity:
         }
 
     def test_objective_is_invariant_to_squad_label_swap(self):
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _build_slots,
-            _objective,
-        )
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import season_objective
+        from tournament_scheduler.stage3.search_slots import build_slots
 
         def candidate(second_label: str) -> dict:
             teams = [
@@ -903,35 +899,32 @@ class TestClubLevelOpponentIdentity:
             ]
             return {"tournaments": [_tournament("t1", "2026-01-05", "Arena1", "U10", teams)]}
 
-        before_slots, _ = _build_slots(candidate("Frisk Asker 2"), None)
-        after_slots, _ = _build_slots(candidate("Frisk Asker 3"), None)
-        assert _objective(before_slots, DEFAULT_WEIGHTS) == _objective(
+        before_slots, _ = build_slots(candidate("Frisk Asker 2"), None)
+        after_slots, _ = build_slots(candidate("Frisk Asker 3"), None)
+        assert season_objective(before_slots, DEFAULT_WEIGHTS) == season_objective(
             after_slots, DEFAULT_WEIGHTS
         )
 
     def test_incremental_state_matches_full_objective_with_multi_squad_clubs(self):
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _SearchState,
-            _build_slots,
-            _candidate_swaps,
-            _resolve_weights,
-            _swap_is_valid,
-        )
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.search_state import SearchState
+        from tournament_scheduler.stage3.team_swap_moves import propose_team_swap, team_swap_is_valid
 
         candidate = self._multi_squad_candidate()
-        slots, _ = _build_slots(candidate, None)
-        weights_by_age_group = {"U10": _resolve_weights(DEFAULT_WEIGHTS, None, "U10")}
-        state = _SearchState(slots, weights_by_age_group)
+        slots, _ = build_slots(candidate, None)
+        weights_by_age_group = {"U10": resolve_weights(DEFAULT_WEIGHTS, None, "U10")}
+        state = SearchState(slots, weights_by_age_group)
         assert state.total == state.full_objective(DEFAULT_WEIGHTS)
 
         rng = random.Random(5)
         applied = 0
         for _ in range(200):
-            move = _candidate_swaps(slots, rng)
+            move = propose_team_swap(slots, rng)
             if move is None:
                 continue
-            if not _swap_is_valid(slots, *move, state):
+            if not team_swap_is_valid(slots, *move, state):
                 continue
             state.apply_team_swap(*move)
             applied += 1
@@ -942,12 +935,10 @@ class TestClubLevelOpponentIdentity:
         """Finding #1: many sibling squads each meeting B once must not score
         the same as one squad meeting B repeatedly."""
 
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _build_slots,
-            _group_metrics,
-            _objective,
-        )
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.participant_metrics import group_metrics
+        from tournament_scheduler.stage3.search_objective import season_objective
+        from tournament_scheduler.stage3.search_slots import build_slots
 
         a_squads = [_team("A", f"A{index}", "U10") for index in range(1, 7)]
         b = _team("B", "B1", "U10")
@@ -986,15 +977,15 @@ class TestClubLevelOpponentIdentity:
             ]
         }
 
-        dispersed_slots, _ = _build_slots(dispersed, None)
-        concentrated_slots, _ = _build_slots(concentrated, None)
+        dispersed_slots, _ = build_slots(dispersed, None)
+        concentrated_slots, _ = build_slots(concentrated, None)
 
-        assert _objective(concentrated_slots, DEFAULT_WEIGHTS) > _objective(
+        assert season_objective(concentrated_slots, DEFAULT_WEIGHTS) > season_objective(
             dispersed_slots, DEFAULT_WEIGHTS
         )
         assert (
-            _group_metrics(concentrated_slots).max_subject_club_excess
-            > _group_metrics(dispersed_slots).max_subject_club_excess
+            group_metrics(concentrated_slots).max_subject_club_excess
+            > group_metrics(dispersed_slots).max_subject_club_excess
         )
 
     def test_club_pair_incremental_matches_full_for_multi_squad_slots(self):
@@ -1002,12 +993,10 @@ class TestClubLevelOpponentIdentity:
         per cross-club squad pair, so removing one of several sibling squads
         must not zero the pair."""
 
-        from tournament_scheduler.stage3.optimizer import (
-            DEFAULT_WEIGHTS,
-            _SearchState,
-            _build_slots,
-            _resolve_weights,
-        )
+        from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+        from tournament_scheduler.stage3.search_objective import resolve_weights
+        from tournament_scheduler.stage3.search_slots import build_slots
+        from tournament_scheduler.stage3.search_state import SearchState
 
         t1 = _tournament(
             "t1",
@@ -1023,8 +1012,8 @@ class TestClubLevelOpponentIdentity:
             "U10",
             [_team("A", "A3", "U10"), _team("C", "C1", "U10"), _team("D", "D1", "U10")],
         )
-        slots, _ = _build_slots({"tournaments": [t1, t2]}, None)
-        state = _SearchState(slots, {"U10": _resolve_weights(DEFAULT_WEIGHTS, None, "U10")})
+        slots, _ = build_slots({"tournaments": [t1, t2]}, None)
+        state = SearchState(slots, {"U10": resolve_weights(DEFAULT_WEIGHTS, None, "U10")})
         assert state.total == state.full_objective(DEFAULT_WEIGHTS)
         assert state.club_pair_counts[(("A", "U10"), ("B", "U10"))] == 1
 

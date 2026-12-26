@@ -19,8 +19,30 @@ from pathlib import Path
 
 FORBIDDEN_MODULES = {"participant_selection", "host_assignment"}
 
-CANONICAL_PATH_MODULES = [
+# The optimizer is a re-export surface, so its parts are listed one by one to
+# keep inspecting the real import graph.
+OPTIMIZER_MODULES = [
     "tournament_scheduler.stage3.optimizer",
+    "tournament_scheduler.stage3.annealing",
+    "tournament_scheduler.stage3.conflict_repair",
+    "tournament_scheduler.stage3.conflict_repair_search",
+    "tournament_scheduler.stage3.date_moves",
+    "tournament_scheduler.stage3.local_search",
+    "tournament_scheduler.stage3.pareto_search",
+    "tournament_scheduler.stage3.participant_metrics",
+    "tournament_scheduler.stage3.participant_search",
+    "tournament_scheduler.stage3.placement_moves",
+    "tournament_scheduler.stage3.search_counters",
+    "tournament_scheduler.stage3.search_counts",
+    "tournament_scheduler.stage3.search_moves",
+    "tournament_scheduler.stage3.search_objective",
+    "tournament_scheduler.stage3.search_slots",
+    "tournament_scheduler.stage3.search_state",
+    "tournament_scheduler.stage3.team_swap_moves",
+]
+
+CANONICAL_PATH_MODULES = [
+    *OPTIMIZER_MODULES,
     "tournament_scheduler.stage3.decision",
     "tournament_scheduler.pipeline.stage3_planning",
     # tournament_scheduler.cli.pipeline_orchestrator is a package (split for
@@ -73,10 +95,12 @@ def _module_path(dotted_name: str) -> Path:
 
 
 def test_stage3_optimizer_does_not_import_legacy_policy_modules() -> None:
-    imported = _imported_module_names(_module_path("tournament_scheduler.stage3.optimizer"))
+    imported = {
+        name for module in OPTIMIZER_MODULES for name in _imported_module_names(_module_path(module))
+    }
     forbidden_hits = imported & FORBIDDEN_MODULES
     assert not forbidden_hits, (
-        f"stage3/optimizer.py must not import legacy SeasonPlanner policy "
+        f"the stage3 optimizer must not import legacy SeasonPlanner policy "
         f"modules {sorted(forbidden_hits)} (issue #262 P1) -- the canonical "
         "LLM-directed path must use deterministic facts, not legacy "
         "heuristic weights/rankings."

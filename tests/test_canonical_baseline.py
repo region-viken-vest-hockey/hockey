@@ -996,20 +996,18 @@ def _slot_candidate():
 
 def test_search_state_folds_in_canonical_change_cost():
     from tournament_scheduler.season.baseline_overlay import DEFAULT_CHANGE_WEIGHTS
-    from tournament_scheduler.stage3.optimizer import (
-        DEFAULT_WEIGHTS,
-        _SearchState,
-        _build_slots,
-        _resolve_weights,
-    )
+    from tournament_scheduler.stage3.optimizer import DEFAULT_WEIGHTS
+    from tournament_scheduler.stage3.search_objective import resolve_weights
+    from tournament_scheduler.stage3.search_slots import build_slots
+    from tournament_scheduler.stage3.search_state import SearchState
 
     candidate = _slot_candidate()
     baseline = build_canonical_baseline(_schedule(candidate["tournaments"]), {"decisions": {}})
-    slots, _ = _build_slots(candidate, None)
+    slots, _ = build_slots(candidate, None)
     weights_by_age_group = {
-        slot.age_group: _resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
+        slot.age_group: resolve_weights(DEFAULT_WEIGHTS, None, slot.age_group) for slot in slots
     }
-    state = _SearchState(slots, weights_by_age_group, baseline=baseline)
+    state = SearchState(slots, weights_by_age_group, baseline=baseline)
 
     # The candidate equals the canonical baseline, so there is no change cost.
     assert state.change_total == 0.0
