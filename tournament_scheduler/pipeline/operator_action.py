@@ -37,6 +37,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Callable
 
+from .publish_calendar_gate import apply_publish_calendar_gate, changes_only_routine_assets
 from .operator_action_audit import apply_publish_audit_gate as _apply_publish_audit_gate, register_audit_actions as _register_audit_actions
 from .operator_verify_pages import _execute_verify_pages
 from .run_manifest import is_durable as _manifest_is_durable
@@ -532,6 +533,7 @@ def _execute_publish_pages(
     expected_audit_id: str | None = None,
     require_empty_public_delta: bool = False,
     publication_scope: str = "season",
+    accept_calendar_mismatches: "list[str] | tuple[str, ...]" = (),
 ) -> "CapabilityResult":
     """Publish the current export to GitHub Pages (issues #17/#18/#19/#20).
 
@@ -657,7 +659,7 @@ def _execute_publish_pages(
             "planen, men må bookes manuelt av vertsklubben før de er endelige."
         )
 
-    def _with_collision_warning(result: "CapabilityResult") -> "CapabilityResult":
+    def _collision_context(result: "CapabilityResult") -> "CapabilityResult":
         """Attach collision/manual-booking context without hard-blocking."""
         if collision_warning:
             result.problems = [collision_warning] + list(result.problems)
@@ -669,6 +671,8 @@ def _execute_publish_pages(
                 result.summary = f"{result.summary} Merk: {collision_warning}"
                 result.status = "warning"
         return result
+
+    _with_collision_warning: "Callable[[CapabilityResult], CapabilityResult]" = _collision_context
 
     # Artifact-parity/freshness preflight (read-only). It applies only to a real
     # season-plan artifact pair; a legacy or non-season bundle is left to the
@@ -770,36 +774,29 @@ def _execute_publish_pages(
         )
         return _with_collision_warning(published_parity_block)
 
-    def _is_routine_public_asset(path: str) -> bool:
-        return (
-            path == "latest/activities.json"
-            or path.startswith("latest/activities/")
-            or path == "latest/registered-teams.json"
-            or path.startswith("latest/registered-teams/")
-        )
-
     # Routine public assets are non-season pages: they never move the season identity.
     bundle_publication_scope = "activities" if routine_public_assets else "season"
     routine_asset_diff = pages_publish.diff_latest(
         public_bundle_dir, repo_dir=repo_dir, branch=branch, publication_scope=bundle_publication_scope
     )
-    routine_asset_changes = [
-        path
-        for kind in ("add", "update", "remove")
-        for path in routine_asset_diff.get(kind, [])
-    ]
-    skip_season_audit = bool(routine_public_assets) and all(
-        _is_routine_public_asset(path) for path in routine_asset_changes
-    )
+    skip_season_audit = bool(routine_public_assets) and changes_only_routine_assets(routine_asset_diff)
     if not skip_season_audit:
-        if (blocked := _apply_publish_audit_gate(work_dir=work_dir, repo_dir=repo_dir, bundle_result=bundle_result, with_collision_warning=_with_collision_warning)) is not None:
+        blocked = _apply_publish_audit_gate(work_dir=work_dir, repo_dir=repo_dir, bundle_result=bundle_result, with_collision_warning=_with_collision_warning)
+        blocked_by = "publication audit gate"
+        if blocked is None:
+            blocked, _with_collision_warning = apply_publish_calendar_gate(
+                work_dir=work_dir, repo_dir=repo_dir, manifest=source_manifest, bundle_result=bundle_result,
+                accepted=accept_calendar_mismatches, decorate=_with_collision_warning,
+            )
+            blocked_by = "calendar agreement gate"
+        if blocked is not None:
             _emit_publication_trace(
                 work_dir,
                 run_id,
                 status="blocked",
                 export_dir=export_dir,
                 export_fingerprint=export_checkpoint.get("export_fingerprint"),
-                detail="publication audit gate",
+                detail=blocked_by,
             )
             return blocked
     bundle_fp = pages_publish.bundle_fingerprint(public_bundle_dir)

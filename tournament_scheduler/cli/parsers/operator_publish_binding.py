@@ -1,4 +1,4 @@
-"""Flags that bind ``operator publish`` to one reviewed export."""
+"""Flags that bind ``operator publish`` to one reviewed export and its reviewed exceptions."""
 
 from __future__ import annotations
 
@@ -31,6 +31,15 @@ def add_publish_binding_arguments(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="Presentation-only republish: refuse if any tournament or booking fact differs from "
         "the last publication, or the scope is not ELIGIBLE; requires --expected-audit-id",
+    )
+    parser.add_argument(
+        "--accept-calendar-mismatch",
+        dest="accept_calendar_mismatches",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Publish although this one tournament or calendar event contradicts the club calendars; use the id "
+        "that the refusal or 'season calendar-agreement' prints; repeatable",
     )
 
 

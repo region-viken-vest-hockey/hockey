@@ -35,6 +35,12 @@ def _date_window_covered(*, tournament_date: Any, source: Mapping[str, Any], dat
     return observed_start <= window_start and observed_end >= window_end
 
 
+def date_in_observed_window(day: Any, source: Mapping[str, Any]) -> bool:
+    """Whether the source was read for that day. This alone does not prove complete coverage."""
+
+    return _date_window_covered(tournament_date=day, source=source, date_window_days=0)
+
+
 def source_supports_date_coverage(
     *, tournament: Mapping[str, Any], source: Mapping[str, Any] | None, date_window_days: int,
 ) -> tuple[bool, list[str]]:

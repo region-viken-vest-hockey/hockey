@@ -153,6 +153,7 @@ scripts/rvv-miniputt season findings --season 2026-2027
 scripts/rvv-miniputt season findings --season 2026-2027 --all
 scripts/rvv-miniputt season booking-assessment --season 2026-2027 --json
 scripts/rvv-miniputt season booking-assessment --season 2026-2027 --club <host-club> --date-window-days 10
+scripts/rvv-miniputt season calendar-agreement --season 2026-2027 --refresh
 scripts/rvv-miniputt season audit-calendar-completeness --season 2026-2027 --refresh
 scripts/rvv-miniputt season follow-calendar --season 2026-2027 --dry-run
 scripts/rvv-miniputt season audit-placements --season 2026-2027
