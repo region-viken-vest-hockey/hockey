@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -25,6 +25,7 @@ from icalendar import Calendar, Event, vText
 
 from ..models import SeasonPlan, Tournament, Game
 from tournament_scheduler.shape.occupancy import tournament_required_ice_minutes
+from tournament_scheduler.utils.local_time import oslo_to_utc
 
 
 def _stable_uid(*parts: object) -> str:
@@ -72,10 +73,10 @@ class ICalExporter:
     # ------------------------------------------------------------------
 
     def _tournament_start_datetime(self, tournament: Tournament) -> datetime:
-        """Return the tournament's start datetime (UTC).
+        """Return the tournament's start as a UTC instant.
 
-        Uses ``tournament.start_time`` (HH:MM) if set, falling back to
-        ``self.start_hour`` for backward compatibility.
+        Reads ``tournament.start_time`` (HH:MM), or ``self.start_hour`` when
+        unset, as Norwegian local time and converts it to UTC.
         """
         if tournament.start_time:
             try:
@@ -85,15 +86,7 @@ class ICalExporter:
         else:
             hour, minute = self.start_hour, 0
 
-        return datetime(
-            tournament.date.year,
-            tournament.date.month,
-            tournament.date.day,
-            hour,
-            minute,
-            0,
-            tzinfo=timezone.utc,
-        )
+        return oslo_to_utc(tournament.date, hour, minute)
 
     def _tournament_end_datetime(self, tournament: Tournament, dt_start: datetime) -> datetime:
         """Return the tournament's end datetime (UTC).
@@ -319,7 +312,7 @@ class ICalExporter:
     ) -> Event:
         """Create a single VEVENT summarising one tournament.
 
-        The event spans the full tournament day (09:00-17:00 UTC as a
+        The event spans the full tournament day (09:00-17:00 local time as a
         reasonable all-day placeholder). SUMMARY and DESCRIPTION are
         built from the tournament's age group, arena, and team list.
         """

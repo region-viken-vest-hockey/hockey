@@ -93,6 +93,12 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             "remove_team": remove_team,
             "add_team": add_team,
         }
+    if op == "add_participant":
+        tournament_id = str(raw.get("tournament_id") or "").strip()
+        add_team = str(raw.get("add_team") or "").strip()
+        if not (tournament_id and add_team):
+            raise SeasonStateError("A batch add_participant operation requires tournament_id and add_team")
+        return {"op": "add_participant", "tournament_id": tournament_id, "add_team": add_team}
     raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
 
@@ -109,6 +115,6 @@ def _batch_operation_tournament_ids(operation: Mapping[str, Any]) -> tuple[str, 
         )
     if op in ("cancel", "restore"):
         return (str(operation.get("tournament_id") or ""),)
-    if op in ("remove_participant", "replace_participant"):
+    if op in ("remove_participant", "replace_participant", "add_participant"):
         return (str(operation.get("tournament_id") or ""),)
     return ()

@@ -100,6 +100,19 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     add_as_of(season_move_candidates, "days before it are played and never proposed")
     season_move_candidates.add_argument("--json", action="store_true", help="Print the discovery result as JSON")
 
+    shortages = season_sub.add_parser(
+        "shortage-candidates",
+        help="Read-only search for rule-checked roster changes that give teams the tournaments they are missing (never writes)",
+    )
+    shortages.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    shortages.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    shortages.add_argument("--club", default=None, help="Only shortages of this club")
+    shortages.add_argument("--age-group", default=None, help="Only shortages in this age group")
+    shortages.add_argument("--after", default=None, metavar="YYYY-MM-DD", help="Only change tournaments after this date (default: today)")
+    shortages.add_argument("--skip-tournament-ids", nargs="+", default=[], help="Tournaments that must stay as they are")
+    shortages.add_argument("--max-changes", type=int, default=10, help="Most changes in one proposal (default: 10)")
+    shortages.add_argument("--json", action="store_true", help="Print the full result as JSON")
+
     slots = season_sub.add_parser("slot-candidates", help="Read-only ranked slots and all rejected calendar windows with rule failures")
     slots.add_argument("--season", required=True)
     slots.add_argument("--root", default="season")
