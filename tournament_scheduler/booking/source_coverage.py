@@ -1,14 +1,20 @@
 """Coverage claims shared by identity-loss assessment and free-ice discovery."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from functools import lru_cache
 from typing import Any, Mapping
 
 
-def parse_assessment_date(value: Any):
+@lru_cache(maxsize=4096)
+def _parse_date_text(text: str) -> date | None:
     try:
-        return datetime.strptime(str(value or ""), "%Y-%m-%d").date()
-    except (TypeError, ValueError):
+        return datetime.strptime(text, "%Y-%m-%d").date()
+    except ValueError:
         return None
+
+
+def parse_assessment_date(value: Any) -> date | None:
+    return _parse_date_text(str(value or ""))
 
 
 def _date_window_covered(*, tournament_date: Any, source: Mapping[str, Any], date_window_days: int) -> bool:

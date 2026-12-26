@@ -111,9 +111,9 @@ def event_covers_tournament_interval(
 ) -> bool:
     """Return whether the scraped event covers the canonical occupied interval."""
 
+    if str(event.get("date") or "") != str(tournament.get("date") or ""):
+        return False  # most events: decided without deriving the occupied interval
     interval = tournament_occupancy_interval_facts(tournament, problem)
-    if str(event.get("date") or "") != interval["date"]:
-        return False
     event_start = _parse_hhmm(event.get("start"))
     event_end = _parse_hhmm(event.get("end"))
     tournament_start = _parse_hhmm(interval["start_time"])
