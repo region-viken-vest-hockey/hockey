@@ -41,11 +41,15 @@ def two_stores(isolated):  # noqa: F811
     return season, original, copy, tournaments
 
 
+# The report states it as a label, the page header as a plain time with minutes.
+_GENERATED = re.compile(rb"Generert: [0-9T:.+-]+|&middot; [0-9-]+ [0-9:]+ CES?T(?=</span>)")
+
+
 def _content(path: Path):
     """What a reader sees: cell values for a workbook, the bytes for anything else, without the generation time."""
 
     if path.suffix != ".xlsx":
-        return re.sub(rb"Generert: [0-9T:.+-]+", b"Generert", path.read_bytes())
+        return _GENERATED.sub(b"Generert", path.read_bytes())
     workbook = openpyxl.load_workbook(path, data_only=True)
     try:
         # The workbook also states when it was generated.
