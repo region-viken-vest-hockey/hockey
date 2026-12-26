@@ -45,6 +45,11 @@ def _resolve_club_name(name: str) -> str:
         return name
 
 
+def has_fixed_allocation(name: str) -> bool:
+    """Whether the code knows fixed ice times for the source *name*. Without them its ice is unknown, not free."""
+    return _resolve_club_name(name) in _FIXED_ALLOCATION_GENERATORS
+
+
 def run_fixed_allocation_source(
     name: str, start_date: datetime, end_date: datetime
 ) -> List[CalendarEvent]:

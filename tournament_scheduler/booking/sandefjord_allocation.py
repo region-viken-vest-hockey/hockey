@@ -23,13 +23,13 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from typing import List
 
-from tournament_scheduler.clubs.profiles import AvailabilityPolicy, get_club_profile
+from tournament_scheduler.clubs.profiles import AvailabilityPolicy, club_profiles
 from tournament_scheduler.models import CalendarEvent
 
 # Compatibility names for existing source and tests. The arena and allocation
 # policy themselves are owned by the validated structured profile.
 SANDEFJORD_CLUB_NAME = "Sandefjord Penguins"
-_SANDEFJORD_PROFILE = get_club_profile(SANDEFJORD_CLUB_NAME)
+_SANDEFJORD_PROFILE = club_profiles().get(SANDEFJORD_CLUB_NAME)
 if _SANDEFJORD_PROFILE is None or not _SANDEFJORD_PROFILE.availability_policies:
     raise RuntimeError("Sandefjord's validated club-controlled availability profile is required")
 _SANDEFJORD_VENUE = _SANDEFJORD_PROFILE.venue_for_arena()

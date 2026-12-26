@@ -3,14 +3,30 @@
 Each template is a standalone file loaded at import time.
 """
 
+import json
 from pathlib import Path
 
+from tournament_scheduler.clubs.region import configured_region_clubs
+
 _TEMPLATE_DIR = Path(__file__).parent
+_BUILT_IN_CLUB_NAMES = [
+    "Jar", "Frisk Asker", "Sandefjord", "Jutul", "Holmen", "Skien", "Ringerike", "Kongsberg", "Tonsberg", "Tønsberg",
+]
 
 
 def _load(name: str) -> str:
     """Load a template fragment from the templates directory."""
     return (_TEMPLATE_DIR / name).read_text(encoding="utf-8")
+
+
+def _load_script(name: str) -> str:
+    """Load a script with the club names that a team name can start with, the longest first."""
+    region = configured_region_clubs()
+    names = _BUILT_IN_CLUB_NAMES
+    if region is not None:
+        names = sorted({name for club in region for name in (club.club, *club.aliases)}, key=lambda n: (-len(n), n))
+    names_json = json.dumps(names, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return _load(name).replace("$CLUB_NAMES_JSON$", names_json)
 
 
 # Shared CSS for dark theme
@@ -48,6 +64,6 @@ SEASON_CHANGES = _load("season_changes.html")
 PUBLICATION_CHANGES = _load("publication_changes.html")
 
 # JavaScript for interactivity
-JAVASCRIPT = _load("script.js")
-SHARED_JAVASCRIPT = _load("script_shared.js")
+JAVASCRIPT = _load_script("script.js")
+SHARED_JAVASCRIPT = _load_script("script_shared.js")
 SCHEDULE_JAVASCRIPT = _load("script_schedule.js")

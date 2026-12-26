@@ -11,6 +11,7 @@ CLUBS_DIR = PACKAGE_ROOT / "clubs"
 CLUBS_MODULES = {
     "distances",
     "profiles",
+    "region",
     "registry",
 }
 

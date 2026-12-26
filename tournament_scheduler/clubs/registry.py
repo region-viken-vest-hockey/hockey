@@ -1,7 +1,8 @@
 """Central registry of Region Viken Vest (RVV) clubs and their calendar sources.
 
 Each entry records code-owned facts: the home arena, club identity aliases, trust and
-event-classification rules. It holds no calendar URL. The operator owns those in
+event-classification rules. ``clubs.region`` can replace the clubs with those of
+another region. It holds no calendar URL. The operator owns those in
 ``input.xlsx`` (sheet ``Kilder``), and ``pipeline.scraper_strategies`` owns how each
 booking system is read. Start from a source name with
 ``pipeline.source_capability.resolve_source_capability``.
@@ -19,6 +20,7 @@ from tournament_scheduler.booking.calendar_availability import (
     CalendarAvailability,
     CalendarEventClassificationRule,
 )
+from tournament_scheduler.clubs.region import configured_region_clubs
 
 logger = logging.getLogger(__name__)
 
@@ -214,6 +216,18 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
     ),
 }
 
+_REGION_CLUBS = configured_region_clubs()
+if _REGION_CLUBS is not None:
+    CLUB_REGISTRY = {
+        entry.club: ClubCalendarSource(
+            club=entry.club,
+            arena=entry.arena,
+            legacy_arena_aliases=entry.former_arenas,
+            non_schedulable_arena_aliases=entry.other_arenas,
+        )
+        for entry in _REGION_CLUBS
+    }
+
 
 def club_for_source_name(source_name: str) -> Optional[str]:
     """Map a Stage 1 calendar-source ``name`` to its RVV club name.
@@ -234,10 +248,9 @@ def club_for_source_name(source_name: str) -> Optional[str]:
         return canonical
 
     lowered = source_name.strip().lower()
-    for club_name in CLUB_REGISTRY:
-        if lowered.startswith(club_name.lower()):
-            return club_name
-    return None
+    matches = [club_name for club_name in CLUB_REGISTRY if lowered.startswith(club_name.lower())]
+    # "Nord Vest ishall" is Nord Vest, also when a club is called Nord.
+    return max(matches, key=len, default=None)
 
 
 def arena_for_source_name(source_name: str) -> Optional[str]:
@@ -335,6 +348,8 @@ CLUB_ALIASES: Dict[str, List[str]] = {
     "Jutul": [],
     "Kongsberg": [],
 }
+if _REGION_CLUBS is not None:
+    CLUB_ALIASES = {entry.club: list(entry.aliases) for entry in _REGION_CLUBS}
 
 
 def _normalize(text: str) -> str:

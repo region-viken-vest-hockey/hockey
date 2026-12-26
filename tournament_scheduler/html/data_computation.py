@@ -15,7 +15,7 @@ from typing import Any
 from tournament_scheduler.clubs.distances import (
     compute_team_travel_distances as _compute_team_travel_distances,
 )
-from tournament_scheduler.clubs.registry import canonicalize_club_name as _canonicalize_club_name
+from tournament_scheduler.clubs.registry import CLUB_REGISTRY, canonicalize_club_name as _canonicalize_club_name
 from tournament_scheduler.models import find_duplicate_labels as _find_duplicate_labels, team_key as _team_key
 
 # ---------------------------------------------------------------------------
@@ -39,17 +39,7 @@ _OSLO_TZ = ZoneInfo("Europe/Oslo")
 # RVV club helpers
 # ---------------------------------------------------------------------------
 
-_RVV_CLUBS = (
-    "Ringerike",
-    "Tønsberg",
-    "Frisk Asker",
-    "Sandefjord Penguins",
-    "Jar",
-    "Holmen",
-    "Skien",
-    "Jutul",
-    "Kongsberg",
-)
+_RVV_CLUBS = tuple(CLUB_REGISTRY)
 
 
 def canonical_rvv_club_name(club_name: str) -> str:

@@ -19,6 +19,7 @@ from functools import lru_cache
 from importlib.resources import files
 from typing import Any, Mapping
 
+from tournament_scheduler.clubs.region import configured_region_clubs
 
 PROFILE_SCHEMA_VERSION = 1
 PROFILE_PACKAGE = "tournament_scheduler.club_profiles"
@@ -287,9 +288,8 @@ def club_profiles() -> Mapping[str, ClubProfile]:
 
 
 def get_club_profile(club: str) -> ClubProfile | None:
-    """Return *club*'s profile, or ``None`` for generic clubs."""
-
-    return club_profiles().get(club)
+    """Return *club*'s profile, or ``None`` for generic clubs and for every club of another region."""
+    return None if configured_region_clubs() else club_profiles().get(club)
 
 
 def profile_source_path(club: str) -> str | None:

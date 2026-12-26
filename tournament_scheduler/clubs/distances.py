@@ -23,6 +23,7 @@ Usage::
 import math
 from typing import Dict, Optional, Tuple
 
+from tournament_scheduler.clubs.region import configured_region_clubs
 from tournament_scheduler.clubs.registry import canonicalize_club_name
 from tournament_scheduler.models import SeasonPlan, Tournament, Team, find_duplicate_labels, team_key
 
@@ -109,6 +110,15 @@ _ARENA_TO_CLUB: Dict[str, str] = {
     "Tønsberghallen": "Tønsberg",
     "Bugården ishall": "Sandefjord Penguins",
 }
+
+_REGION_CLUBS = configured_region_clubs()
+if _REGION_CLUBS is not None:
+    _CLUB_COORDINATES = {entry.club: entry.coordinates for entry in _REGION_CLUBS if entry.coordinates}
+    _ARENA_TO_CLUB = {
+        arena: entry.club
+        for entry in _REGION_CLUBS
+        for arena in (entry.arena, *entry.former_arenas, *entry.other_arenas)
+    }
 
 def _normalize_club_name(club: Optional[str]) -> Optional[str]:
     """Resolve shortened/legacy club names before distance/coordinate lookups.
