@@ -8,6 +8,9 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
+
+from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 from tournament_scheduler.pipeline.state import PipelineState, StageName, StageStatus
 from tournament_scheduler.pipeline.stage4_export import run
 from tournament_scheduler.planning.completion import is_completed, reference_day, split_completed
@@ -132,30 +135,53 @@ def test_manual_page_is_deterministic_for_a_given_as_of(tmp_path):
     assert first == second
 
 
-def test_completed_manual_booking_work_leaves_the_queue_but_not_the_facts():
-    from tournament_scheduler.booking.manual_booking_queue import without_completed_manual_work
-
+def _follow_up_report():
     def item(tid, day):
         return {"tournament_id": tid, "canonical_interval": {"date": day}}
 
-    past, future = item("past", "2026-11-01"), item("future", "2027-01-10")
-    report = {
-        "counts": {"needs_attention": 2},
-        "manual_booking_queue": [past, future],
-        "tournaments": [
-            {"tournament_id": "past", "status": "x", "manual_work": past},
-            {"tournament_id": "future", "status": "x", "manual_work": future},
-        ],
+    def row(tid, day):
+        return {
+            "tournament_id": tid, "date": day, "status": "stale", "stale_reasons": ["calendar_evidence_changed"],
+            "needs_attention": True, "follow_up_reasons": ["calendar_evidence_changed"],
+            "calendar_attention": ["Calendar evidence changed since the recorded check"], "manual_work": item(tid, day),
+        }
+
+    days = {"past": "2026-12-13", "today": "2026-12-14", "future": "2027-01-10"}
+    return {
+        "counts": {"needs_attention": 3, "stale": 3},
+        "manual_booking_queue": [item(*pair) for pair in days.items()],
+        "tournaments": [row(*pair) for pair in days.items()],
+        "calendar_audit": {"actions": dict.fromkeys(days, "resolve_candidate"), "counts": {"unconfirmed_ambiguous": 3}},
+        "unresolved_calendar_events": [{"date": day} for day in days.values()],
     }
-    result = without_completed_manual_work(report, AS_OF)
-    assert [i["tournament_id"] for i in result["manual_booking_queue"]] == ["future"]
-    assert "manual_work" not in result["tournaments"][0]
-    assert result["tournaments"][0]["status"] == "x"
-    assert result["tournaments"][1]["manual_work"] == future
-    assert result["counts"] == {"needs_attention": 2}
-    # Input is not mutated; no as-of keeps everything.
-    assert len(report["manual_booking_queue"]) == 2
-    assert len(without_completed_manual_work(report, None)["manual_booking_queue"]) == 2
+
+
+def test_nobody_is_asked_about_a_tournament_that_has_been_played():
+    result = without_completed_follow_up(_follow_up_report(), AS_OF)
+
+    past, today, future = result["tournaments"]
+    assert past["completed"] is True and past["needs_attention"] is False
+    assert past["follow_up_reasons"] == past["calendar_attention"] == []
+    assert "manual_work" not in past
+    assert [i["tournament_id"] for i in result["manual_booking_queue"]] == ["today", "future"]
+    assert result["counts"]["needs_attention"] == 2
+    assert result["calendar_audit"]["actions"] == {
+        "past": "none", "today": "resolve_candidate", "future": "resolve_candidate"}
+    assert [event["date"] for event in result["unresolved_calendar_events"]] == ["2026-12-14", "2027-01-10"]
+    # Work that can still be done is unchanged, on the day itself too.
+    assert [today, future] == _follow_up_report()["tournaments"][1:]
+
+
+def test_a_played_tournament_keeps_its_booking_facts():
+    report = _follow_up_report()
+    result = without_completed_follow_up(report, AS_OF)
+
+    assert result["tournaments"][0]["status"] == "stale"
+    assert result["tournaments"][0]["stale_reasons"] == ["calendar_evidence_changed"]
+    assert result["counts"]["stale"] == 3
+    assert result["calendar_audit"]["counts"] == {"unconfirmed_ambiguous": 3}
+    # The input is not mutated, and without a reference day nothing is played.
+    assert report == _follow_up_report() == without_completed_follow_up(report, None)
 
 
 def test_completed_filter_does_not_change_verification_totals():
@@ -167,3 +193,12 @@ def test_completed_filter_does_not_change_verification_totals():
     snapshot = {k: list(v) if isinstance(v, list) else v for k, v in result.items()}
     publication_readiness(result, AS_OF)
     assert result == snapshot
+
+
+def test_booking_commands_take_a_reference_day_and_refuse_a_typo(capsys):
+    from tournament_scheduler.cli.rvv_cli import main
+
+    for command in ("booking-status", "calendar-booking-findings", "booking-assessment"):
+        with pytest.raises(SystemExit):
+            main(["season", command, "--season", "2026-2027", "--as-of", "14.12.2026"])
+        assert "expected YYYY-MM-DD" in capsys.readouterr().err

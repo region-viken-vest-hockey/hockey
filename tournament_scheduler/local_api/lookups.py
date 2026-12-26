@@ -6,12 +6,14 @@ ranks by a rule of its own or needs a writable season, so they also work on a se
 
 from __future__ import annotations
 
+from datetime import date as _date
 from typing import Any, Callable
 
 from tournament_scheduler.application.canonical_season.change_history import change_history
 from tournament_scheduler.application.canonical_season.move_search import search_tournament_moves
 from tournament_scheduler.application.canonical_season.request_preview import preview_request
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 
 from .contracts import ApiError, ErrorCode
 from .usecases import season_error
@@ -43,7 +45,8 @@ class SeasonLookups:
             season=season, team=team, tournament_id=tournament_id, date=date))
 
     def booking_status(self, season: str, host_club: str | None = None) -> dict[str, Any]:
-        report = self._read(lambda: self._service.booking_status_report(season=season, host_club=host_club))
+        report = self._read(lambda: without_completed_follow_up(
+            self._service.booking_status_report(season=season, host_club=host_club), _date.today()) or {})
         return {
             "season": season, "canonical_state_revision": report["canonical_state_revision"], "host_club": host_club,
             "counts": report["counts"],

@@ -4,14 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-
-def _iso_date(value: str) -> str:
-    from datetime import date
-
-    try:
-        return date.fromisoformat(value).isoformat()
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(f"expected YYYY-MM-DD, got {value!r}") from exc
+from .as_of import add_as_of
 
 
 def add_season_calendar_completeness_parser(season_sub: argparse._SubParsersAction) -> None:
@@ -30,12 +23,7 @@ def add_season_calendar_completeness_parser(season_sub: argparse._SubParsersActi
         help="Force-refresh every configured calendar and audit that scrape without writing canonical state",
     )
     parser.add_argument("--input", default="input.xlsx", help="Workbook with the configured sources (with --refresh)")
-    parser.add_argument(
-        "--as-of",
-        type=_iso_date,
-        default=None,
-        help="YYYY-MM-DD reference day; earlier events are reported but do not affect the verdict (default: today)",
-    )
+    add_as_of(parser, "earlier events are reported but do not affect the verdict")
     parser.add_argument("--json", action="store_true", help="Print the stable audit report as JSON")
 
     review = season_sub.add_parser(

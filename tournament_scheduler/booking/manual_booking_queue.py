@@ -201,34 +201,3 @@ def manual_booking_work_item(
             "clears_when": MANUAL_QUEUE_CLEARS_WHEN,
         },
     }
-
-
-def without_completed_manual_work(report: Mapping[str, Any] | None, as_of: Any) -> dict[str, Any] | None:
-    """Return a copy of a booking-status report whose manual queue is actionable only.
-
-    A tournament whose canonical date is before the ``as_of`` day cannot be
-    re-booked or reconfirmed, so its ``manual_work`` item leaves the queue and
-    the per-row copy. Status, counts and audit buckets are untouched: completed
-    tournaments remain facts, only the action-oriented projection changes.
-    """
-
-    if not isinstance(report, Mapping):
-        return None if report is None else dict(report)
-    from tournament_scheduler.planning.completion import is_completed
-
-    def _completed(item: Mapping[str, Any]) -> bool:
-        interval = item.get("canonical_interval")
-        return is_completed(interval.get("date") if isinstance(interval, Mapping) else None, as_of)
-
-    result = dict(report)
-    result["manual_booking_queue"] = [
-        item for item in report.get("manual_booking_queue") or [] if not _completed(item)
-    ]
-    rows: list[Any] = []
-    for row in report.get("tournaments") or []:
-        work = row.get("manual_work") if isinstance(row, Mapping) else None
-        if isinstance(work, Mapping) and _completed(work):
-            row = {key: value for key, value in row.items() if key != "manual_work"}
-        rows.append(row)
-    result["tournaments"] = rows
-    return result
