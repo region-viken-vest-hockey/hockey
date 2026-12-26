@@ -70,7 +70,6 @@ tournament_scheduler/pipeline/tournament_updater.py	931
 # builds cross-age hosting-repair evidence and attaches it to each unresolved
 # obligation row instead of the bare club/age_group pair) -- a few lines woven
 # into an already-large verification function, not a splittable chunk.
-tournament_scheduler/planning/contract.py	1897
 tournament_scheduler/intake/registrations.py	505
 tournament_scheduler/review/review_packet_exporter.py	446
 tournament_scheduler/rules/model.py	845

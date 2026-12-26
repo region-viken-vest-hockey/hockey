@@ -27,7 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # AST scan, not a text grep, so a renamed code or a hidden/deferred emission is
 # still detected.
 _VIOLATION_EMITTERS = (
-    "tournament_scheduler/planning/contract.py",
+    *(path.relative_to(REPO_ROOT).as_posix() for path in sorted((REPO_ROOT / "tournament_scheduler/planning").glob("candidate_*.py"))),
     "tournament_scheduler/planning/verification.py",
     "tournament_scheduler/planning/readiness.py",
 )
@@ -48,7 +48,7 @@ def _scanned_verifier_codes() -> set[str]:
                 continue
             func = node.func
             name = getattr(func, "id", None) or getattr(func, "attr", None)
-            if name == "_violate" and node.args:
+            if name in ("_violate", "violate") and node.args:
                 candidate = node.args[0]
             elif name == "_add" and len(node.args) >= 2:
                 candidate = node.args[1]
@@ -162,7 +162,7 @@ def _all_emitted_codes_by_module() -> dict[str, set[str]]:
                         candidates.append(value)
             elif isinstance(node, ast.Call):
                 name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-                if name == "_violate" and node.args:
+                if name in ("_violate", "violate") and node.args:
                     candidates.append(node.args[0])
                 elif name == "_add" and len(node.args) >= 2:
                     candidates.append(node.args[1])
