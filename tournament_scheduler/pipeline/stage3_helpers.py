@@ -263,6 +263,8 @@ def _build_club_busy_intervals(
                 }
                 if event.order_id:
                     entry["order_id"] = event.order_id
+                if event.source_event_id:
+                    entry["source_event_id"] = event.source_event_id
                 if reason:
                     entry["reason"] = reason
                 intervals.append(entry)

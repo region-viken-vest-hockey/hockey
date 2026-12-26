@@ -82,6 +82,7 @@ class TestStyledCalendarScraper:
         assert event.name == "Jutul ESH"
         assert event.datetime == datetime(2026, 9, 21, 15, 0)
         assert abs(event.duration_hours - (50 / 60)) < 1e-9
+        assert event.source_event_id == "evt-1"
 
     def test_recurring_event_expands_to_one_occurrence_per_week(self):
         raw_events = [{

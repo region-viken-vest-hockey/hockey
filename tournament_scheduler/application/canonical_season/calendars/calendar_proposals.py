@@ -18,6 +18,8 @@ from tournament_scheduler.booking.calendar_bookings import (
     manual_assertion_projection_status,
     valid_active_associations,
 )
+from tournament_scheduler.booking.calendar_event_verdicts import judged_events
+from tournament_scheduler.booking.calendar_source_ids import edited_events
 from tournament_scheduler.booking.placement_conflicts import (
     exact_placement,
     is_own_booking_event,
@@ -42,6 +44,8 @@ REVIEW_PINNED = "club_time_is_pinned"
 REVIEW_NOT_BOOKED = "club_says_not_booked_or_statements_conflict"
 REVIEW_SEVERAL = "several_calendar_events_could_be_this_tournament"
 REVIEW_ELSEWHERE = "calendar_lists_this_age_group_at_another_time_the_same_day"
+REVIEW_OTHER_DATE = "club_moved_this_calendar_event_to_another_date"
+REVIEW_RENAMED = "club_renamed_this_calendar_event"
 REVIEW_CLASH = "another_calendar_event_overlaps"
 REVIEW_TOO_SHORT = "too_little_time_before_the_next_calendar_event"
 
@@ -62,6 +66,20 @@ class CalendarFacts:
         self.events: dict[tuple[str, str], list[dict[str, Any]]] = {}
         for event in iter_events(self.problem):
             self.events.setdefault((str(event.get("club") or ""), str(event.get("date") or "")), []).append(event)
+        # tournament id -> the event judged to be it, while the facts of that verdict still hold
+        self.judged = judged_events(
+            self.decisions,
+            tournaments=self.tournaments,
+            events=[event for events in self.events.values() for event in events],
+            problem=self.problem,
+        )
+        # tournament id -> its accepted record and the event that has that event's calendar id now
+        self.edited = {
+            str(record.get("tournament_id") or ""): (record, dict(event))
+            for record, event in edited_events(
+                active_associations(self.decisions), [event for events in self.events.values() for event in events]
+            )
+        }
         live = {str(event["fingerprint"]) for events in self.events.values() for event in events}
         # tournament id -> whether its adopted event is still on the calendar as adopted
         self.associated = {
@@ -127,6 +145,14 @@ def propose(facts: CalendarFacts, tournament: Mapping[str, Any]) -> dict[str, An
     named = facts.own_events(tournament)
     own = [event for event in named if _overlaps(window, event)]
     assertions = facts.assertions(tournament_id)
+    if tournament_id in facts.judged or tournament_id in facts.edited:
+        judged = facts.judged.get(tournament_id)
+        accepted, event = ({}, judged) if judged else facts.edited[tournament_id]
+        if str(event["date"]) != placement["date"]:
+            return _review(REVIEW_OTHER_DATE, [event])
+        if not judged and str(event.get("calendar_event") or "") != str(accepted.get("title") or "") and event not in named:
+            return _review(REVIEW_RENAMED, [event])
+        named = own = [event]
     if own or named:
         if len(own) > 1:
             return _review(REVIEW_SEVERAL, own)
@@ -134,7 +160,7 @@ def propose(facts: CalendarFacts, tournament: Mapping[str, Any]) -> dict[str, An
             return _review(REVIEW_ELSEWHERE, named)
         event = own[0]
         agrees = (event["start"], event["end"]) == (placement["start_time"], placement["end_time"])
-        if agrees and tournament_id in facts.associated:
+        if agrees and tournament_id in facts.associated and not {tournament_id} & {*facts.edited, *facts.judged}:
             return None  # the adopted event was only retitled
         if agrees and assertions and len(facts.conflicts(tournament, placement, booked=False)) > 1:
             if not facts.conflicts(tournament, placement, booked=True):

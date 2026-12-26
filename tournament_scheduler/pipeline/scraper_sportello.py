@@ -271,6 +271,7 @@ def _run_sportello_scraper(
                     datetime=event_start,
                     duration_hours=duration_hours,
                     location=location,
+                    source_event_id=booking_id,
                 )
             )
 

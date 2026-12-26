@@ -41,7 +41,7 @@ _OTHER_ACTIVITY_RE = re.compile(
     r"kunstløp|bandy|kortbane|skøyteklubb|old\s?boys|old\s?timers|veteran|senior|kvinner|a-lag", re.IGNORECASE
 )
 # Broader than the matcher's age token: calendars write "U15A", "U18B" and "U14/15".
-_ANY_AGE_RE = re.compile(r"\bJ?U\s?(\d{1,2})", re.IGNORECASE)
+_ANY_AGE_RE = re.compile(r"\b(J?U)\s?(\d{1,2})", re.IGNORECASE)
 _UNLABELLED_RE = re.compile(r"\W*(?:booking|booket|opptatt|reservert|busy)?\W*", re.IGNORECASE)
 _CLOCK_RANGE_RE = re.compile(r"\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}")
 _MINIMUM_LISTED_TEAMS = 3
@@ -53,6 +53,12 @@ class EventRelevance:
 
     verdict: str
     reason: str
+
+
+def named_age_groups(title: str) -> set[str]:
+    """Every age group in a title, also with a team letter such as ``U15A``."""
+
+    return {f"{prefix.upper()}{int(number)}" for prefix, number in _ANY_AGE_RE.findall(title)}
 
 
 def _duration_minutes(event: Mapping[str, Any]) -> int | None:
@@ -81,7 +87,7 @@ def event_relevance(event: Mapping[str, Any], *, ice_time_minutes: Mapping[str, 
     title = str(event.get("calendar_event") or event.get("title") or "")
     minutes = {str(age).upper(): int(value or 0) for age, value in ice_time_minutes.items()}
     number_by_age = {age: int(age.lstrip("JU")) for age in minutes if age.lstrip("JU").isdigit()}
-    named_numbers = {int(number) for number in _ANY_AGE_RE.findall(title)}
+    named_numbers = {int(number) for _, number in _ANY_AGE_RE.findall(title)}
     season_ages = {age for age, number in number_by_age.items() if number in named_numbers}
     other_ages_only = bool(named_numbers) and bool(number_by_age) and not season_ages
     lengths = [value for value in minutes.values() if value > 0]

@@ -13,11 +13,12 @@ scripts/rvv-miniputt season follow-calendar --season <season>
 
 `season refresh-calendars` runs the same step after it stores new evidence. It covers every tournament:
 
-- The calendar lists the tournament: its exact date, start and end are adopted, also when the club moves the event later the same day. A stated time that the calendar replaces is kept as history.
+- The calendar lists the tournament: its exact date, start and end are adopted, also when the club moves the event later the same day. A stated time that the calendar replaces is kept as history, and an accepted change that fixed the start time follows the calendar. Accepted changes to the date, hall or teams still hold.
+- The club changed the time or the title of an event that is already bound to the tournament: the calendar's own event id shows that it is the same event, and the plan follows it, also to a time that no longer overlaps. This works for calendars that give events an id, from the first refresh that stores the ids.
 - The club confirmed the booking but never stated an end, and the planned end runs into the next fixed event: the tournament ends when that event starts.
 - An adopted time that is short for the planned games is still adopted. The result prints a `check:` line; tell the operator, because the games may need adjusting.
 
-The command leaves these for review and prints why: a pinned club time, a stated end that another event overlaps, several events that could be the tournament, an event for the same age group at another time that day, too little ice for the games before the next event, and a time that breaks another rule. It never follows a club whose calendar is not trusted. Use the steps below only for what is left.
+The command leaves these for review and prints why: a pinned club time, a stated end that another event overlaps, several events that could be the tournament, an event for the same age group at another time that day, a bound event that the club moved to another date or renamed to something else, too little ice for the games before the next event, and a time that breaks another rule. It never follows a club whose calendar is not trusted. Use the steps below only for what is left.
 
 ## When the export refuses
 

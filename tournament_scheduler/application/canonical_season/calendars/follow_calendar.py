@@ -17,7 +17,7 @@ that would leave less ice than the games need.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Collection, Mapping
 
 from tournament_scheduler.booking.calendar_bookings import club_calendar_evidence_trusted
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
@@ -47,8 +47,12 @@ def follow_calendar(
     actor: str | None = None,
     note: str = "",
     dry_run: bool = False,
+    only: Collection[str] | None = None,
 ) -> dict[str, Any]:
-    """Adopt trusted calendar times for every tournament; return what changed and what needs review."""
+    """Adopt trusted calendar times for every tournament, or for the ids in *only*.
+
+    Return what changed and what needs review.
+    """
 
     note = note.strip() or DEFAULT_NOTE
     adjusted: list[dict[str, Any]] = []
@@ -61,11 +65,13 @@ def follow_calendar(
         if item.get("id")
         and not item.get("cancelled")
         and club in (None, str(item.get("host_club") or ""))
+        and (only is None or str(item["id"]) in only)
     ]
     for tournament_id in tournament_ids:
         tournament = context.tournaments[tournament_id]
         host = str(tournament.get("host_club") or "")
-        if not club_calendar_evidence_trusted(context.problem, host):
+        # A judged event was really seen, which is enough even when the calendar cannot prove free ice.
+        if tournament_id not in context.judged and not club_calendar_evidence_trusted(context.problem, host):
             untrusted.add(host)
             continue
         proposal = propose(context, tournament)
@@ -200,6 +206,7 @@ def _row(context: CalendarFacts, tournament: Mapping[str, Any], proposal: Mappin
         "calendar_events": [
             {
                 "title": str(event.get("calendar_event") or event.get("title") or ""),
+                "date": str(event.get("date") or ""),
                 "start": str(event.get("start") or ""),
                 "end": str(event.get("end") or ""),
             }

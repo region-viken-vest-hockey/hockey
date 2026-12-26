@@ -84,11 +84,13 @@ def _multiple_tournaments_supported(title: str, claims: list[Claim], ages: Mappi
 
 
 def _slot_decision(
-    title: str, claims: list[Claim], ownership: AcceptedOwnership, ages: Mapping[str, str]
+    title: str, claims: list[Claim], ownership: AcceptedOwnership, ages: Mapping[str, str], edited: set[str]
 ) -> Decision | None:
-    if not claims:
-        return None
     ids = [tournament_id for tournament_id, _ in claims]
+    if not claims or (edited and set(ids) != edited):
+        return None
+    if edited:
+        return _decision(MATCHED, "accepted_event_edited_in_calendar", ids)
     if len(claims) > 1:
         if _multiple_tournaments_supported(title, claims, ages) and not set(ids) & ownership.owned:
             return _decision(MATCHED, "group_booking_names_each_tournament", ids)
@@ -180,7 +182,7 @@ def completeness_decisions(
         own_slot = any(_names_age_group_in_slot(candidate) for _, candidate in claims[fingerprint])
         if relevance[fingerprint].verdict == PLAUSIBLE or own_slot:
             title = str(event.get("calendar_event") or event.get("title") or "")
-            decision = _slot_decision(title, claims[fingerprint], ownership, ages)
+            decision = _slot_decision(title, claims[fingerprint], ownership, ages, ownership.edited[fingerprint] - cancelled_ids)
             if decision is not None:
                 slot_matches[fingerprint] = decision
     _contest_duplicate_claims(slot_matches)
@@ -210,9 +212,10 @@ def completeness_decisions(
                         date_window_days=date_window_days,
                         plausible=relevance[fingerprint].verdict == PLAUSIBLE,
                     )
-                    or str(row.get("id") or "") in ownership.active.get(fingerprint, set())
+                    or str(row.get("id") or "") in ownership.active.get(fingerprint, set()) | ownership.edited[fingerprint]
                 ],
                 stale_owners=ownership.active.get(fingerprint, set()) - cancelled_ids,
+                edited=ownership.edited[fingerprint] - cancelled_ids,
                 plan_ids=set(by_id),
                 date_window_days=date_window_days,
             )
@@ -254,12 +257,15 @@ def _unowned_decision(
     owned: set[str],
     cancelled_matches: list[str],
     stale_owners: set[str],
+    edited: set[str],
     plan_ids: set[str],
     date_window_days: int,
 ) -> Decision:
+    if edited & plan_ids - owned:
+        return _decision(AMBIGUOUS, "accepted_event_changed_in_calendar", edited & plan_ids)
     if stale_owners & plan_ids:
         return _decision(AMBIGUOUS, "accepted_association_no_longer_valid", stale_owners & plan_ids)
-    if stale_owners:
+    if stale_owners or edited - plan_ids:
         return _decision(UNMATCHED, "accepted_tournament_missing_from_plan")
     if cancelled_matches:
         return _decision(

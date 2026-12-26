@@ -43,7 +43,13 @@ DAY_NOT_READ = "calendar_not_read_for_that_day"
 CANCELLATION_UNCHECKED = "cancellation_cannot_be_checked"
 CANCELLED_SLOT_IN_USE = "cancelled_slot_has_another_event"
 
-_OTHER_SLOT_REASONS = frozenset({"possible_changed_slot_of_plan_tournament", "accepted_association_no_longer_valid"})
+_OTHER_SLOT_REASONS = frozenset(
+    {
+        "possible_changed_slot_of_plan_tournament",
+        "accepted_association_no_longer_valid",
+        "accepted_event_changed_in_calendar",
+    }
+)
 _ACCEPTED_EVENT_CHANGED = "accepted_event_identity_missing_from_calendar"
 _CO_BOOKED = "co_booked_with_matched_tournament"
 _SLOT_FIELDS = ("date", "start_time", "arena", "host_club")
