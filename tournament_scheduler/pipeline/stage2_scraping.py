@@ -41,12 +41,13 @@ from .state import PipelineState, StageName, StageStatus
 from .stage2_event_expectations import _apply_event_count_expectations
 from .stage2_progress import Stage2ProgressTracker
 from .scraper_constants import (
-    SOURCE_ICAL, SOURCE_OUTLOOK, SOURCE_FIXED_ALLOCATION,
+    SOURCE_ICAL, SOURCE_MANUAL_ICE_TIME, SOURCE_OUTLOOK, SOURCE_FIXED_ALLOCATION, URL_FREE_SOURCE_TYPES,
 )
 from .scraper_bookup import _run_bookup_scraper
 from .scraper_brp_exigo import _run_brp_exigo_scraper
 from .scraper_credentialed import _try_credentialed_scrape
 from .fixed_allocation_source import run_fixed_allocation_source
+from .manual_ice_time_source import DEFAULT_ICE_TIME_DIR, run_manual_ice_time_source
 from .scraper_event_helpers import _events_to_dicts, _group_events_by_club, _group_club_calendar_status
 from .source_integrity import (
     club_coverage_proven,
@@ -239,10 +240,12 @@ def run(
         name = source_cfg.get("name", "ukjent kilde")
         url = source_cfg.get("url", "").strip()
         source_type_lower = source_cfg.get("type", SOURCE_OUTLOOK).lower()
-        if source_type_lower == SOURCE_FIXED_ALLOCATION:
-            # Deterministic and free to recompute (issue #261) -- always
-            # scrape directly, no URL and no cache lookup needed.
-            sources_to_scrape.append(source_cfg)
+        if source_type_lower in URL_FREE_SOURCE_TYPES:
+            # Known locally and free to recompute -- always read directly, so
+            # an edited ice-time list can never be hidden by a cached copy.
+            sources_to_scrape.append(
+                {"ice_time_dir": config.get("ice_time_dir") or DEFAULT_ICE_TIME_DIR, **source_cfg}
+            )
             continue
         if not url:
             source_results.append(_make_source_result(
@@ -394,6 +397,10 @@ def run(
             for entry_name, entry in (cache_data.get("previous_sources") or {}).items()
             if isinstance(entry, dict) and entry.get("event_count") is not None
         }
+    for source_result in source_results:
+        # Editing a hand-entered list changes its count on purpose.
+        if source_result.get("type") == SOURCE_MANUAL_ICE_TIME:
+            previous_counts.pop(str(source_result.get("name") or ""), None)
     source_integrity = integrity_by_source(
         source_results,
         requested_start=requested_start,
@@ -530,6 +537,10 @@ def _scrape_source(
             source_arena=source_cfg.get("arena"),
         )
         result["event_count"] = len(events)
+        return result
+
+    if scraper_type == SOURCE_MANUAL_ICE_TIME:
+        result.update(run_manual_ice_time_source(source_cfg, capability, start_date, end_date))
         return result
 
     # --- Run the deterministic scraper ---

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+from collections.abc import Mapping
 from datetime import date, datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -56,12 +57,14 @@ def _rows_xlsx(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
 def import_snapshot(
     path: Path, *, source_id: str, timezone: str, scope: SourceScope,
     captured_at: datetime, authority: Authority | None = None,
+    defaults: Mapping[str, str] | None = None,
 ) -> IceTimeSnapshot:
     """Parse and validate the whole file; any bad row rejects the import (no partial result).
 
     A ``COMPLETE`` declaration requires a typed ``Authority`` naming this file
     as its document; without one the import is PARTIAL/UNKNOWN. Imports only
-    ever yield AVAILABLE/BLOCKED windows, never booking assertions.
+    ever yield AVAILABLE/BLOCKED windows, never booking assertions. ``defaults``
+    supplies the value of a column the file does not have, never of an empty cell.
     """
     path = Path(path)
     suffix = path.suffix.lower()
@@ -70,8 +73,10 @@ def import_snapshot(
     data = path.read_bytes()
     fingerprint = hashlib.sha256(data).hexdigest()
     header, rows = _rows_csv(data) if suffix == ".csv" else _rows_xlsx(data)
-    if not set(COLUMNS) <= set(header):
-        raise IceTimeValidationError([f"missing columns: {sorted(set(COLUMNS) - set(header))}"])
+    missing = set(COLUMNS) - set(header)
+    if not missing <= set(defaults or {}):
+        raise IceTimeValidationError([f"missing columns: {sorted(missing - set(defaults or {}))}"])
+    rows = [{**row, **{column: (defaults or {})[column] for column in missing}} for row in rows]
     tz = ZoneInfo(timezone)
     ref = SourceRef(source_id, SourceKind.FILE, captured_at, timezone,
                     document=path.name, fingerprint=fingerprint)

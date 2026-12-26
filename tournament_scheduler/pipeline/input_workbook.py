@@ -13,7 +13,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from ..models import DatePreference
 from tournament_scheduler.planning.config_contract import canonicalize_config
 from .participant_pool_input import read_participant_pools
-from .scraper_constants import SOURCE_FIXED_ALLOCATION
+from .scraper_constants import URL_FREE_SOURCE_TYPES
 
 
 class WorkbookInputError(ValueError):
@@ -122,13 +122,11 @@ def load_workbook_config(path: str | Path) -> dict[str, Any]:
             wb["Kilder"],
             required_columns=("name", "type", "url"),
         )
-        # A row needs a URL to be scraped, *unless* its type is
-        # "fixed_allocation" (issue #261): those sources' availability is a
-        # known, deterministic fact computed in Python, not fetched from a
-        # calendar URL -- see `pipeline.fixed_allocation_source`.
+        # A row needs a URL to be scraped, *unless* its availability is known
+        # locally: a fixed allocation or ice times entered by hand.
         sources = [
             s for s in sources
-            if s.get("url") or s.get("type") == SOURCE_FIXED_ALLOCATION
+            if s.get("url") or s.get("type") in URL_FREE_SOURCE_TYPES
         ]
         if sources:
             raw["sources"] = sources

@@ -66,9 +66,9 @@ _DUPLICATE_RATIO_WARNING_THRESHOLD = 0.3
 _MONOCULTURE_MIN_EVENTS = 20
 _MONOCULTURE_RATIO_THRESHOLD = 0.9
 
-# Fixed/deterministic allocation sources are uniform by design -- that is real
+# Declared allocation sources are uniform by design -- that is real
 # domain knowledge, not a scraper defect.
-_MONOCULTURE_EXEMPT_SOURCE_TYPES = {"fixed_allocation"}
+_MONOCULTURE_EXEMPT_SOURCE_TYPES = {"fixed_allocation", "manual_ice_time"}
 
 # Source types whose single request already covers the requested window: a
 # successful fetch is a structural coverage proof (an HTTP/feed error raises and
@@ -626,7 +626,7 @@ def downgrade_calendar_status_for_integrity(
         club = club_for_source_name(name)
         if club is None or club in confirmed:
             continue
-        if str(source.get("type") or "").lower() in _MONOCULTURE_EXEMPT_SOURCE_TYPES:
+        if str(source.get("type") or "").lower() == "fixed_allocation":
             continue
         entry = integrity.get(name) or {}
         integrity_status = str(entry.get("status") or "")
