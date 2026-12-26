@@ -57,29 +57,48 @@ class SourceChange:
 def _read_teams(path: Path) -> list[Team]:
     """Return every row of *path*, or refuse the whole file and name each bad row."""
     try:
+        reader = csv.reader(path.read_bytes().decode("utf-8-sig").splitlines(), strict=True)
+        headers = [canonical_header(header) for header in next(reader, [])]
+        rows = [(reader.line_num, cells) for cells in reader if any(cell.strip() for cell in cells)]
+        _check_shape(headers, rows)
         build_registered_teams_payload(path)
-        rows = list(csv.DictReader(path.read_bytes().decode("utf-8-sig").splitlines()))
     except RegisteredTeamsValidationError as exc:
         raise RegistrationSourceError("invalid_file", "\n".join(exc.errors)) from exc
-    except (OSError, UnicodeDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
         raise RegistrationSourceError("invalid_file", f"cannot read {path}: {exc}") from exc
     if not rows:
         raise RegistrationSourceError("invalid_file", f"{path} has no teams")
     teams: list[Team] = []
     errors: list[str] = []
-    for number, raw in enumerate(rows, start=2):
-        row = {canonical_header(header): normalize_value(value) for header, value in raw.items() if header}
+    seen: dict[Team, int] = {}
+    for number, cells in rows:
+        row = dict(zip(headers, map(normalize_value, cells)))
         club, label, age_group = (row[column] for column in COLUMNS)
         # A cooperative team is registered as "Club A/Club B".
-        unknown = [part for part in club.split("/") if canonicalize_club_name(part.strip()) not in CLUB_REGISTRY]
+        clubs = sorted(canonicalize_club_name(part.strip()) for part in club.split("/"))
+        unknown = [name for name in clubs if name not in CLUB_REGISTRY]
         if unknown:
             errors.append(f"Rad {number}: ukjent klubb '{club}'.")
         if not is_supported_age_group(age_group):
             errors.append(f"Rad {number}: ukjent aldersgruppe '{age_group}'.")
+        first = seen.setdefault(("/".join(clubs), label.casefold(), age_group.casefold()), number)
+        if first != number:
+            errors.append(f"Rad {number}: samme lag som rad {first} ({club} / {label} / {age_group}).")
         teams.append((club, label, age_group))
     if errors:
         raise RegistrationSourceError("invalid_file", "\n".join(errors))
     return teams
+
+
+def _check_shape(headers: list[str], rows: list[tuple[int, list[str]]]) -> None:
+    """Refuse a file where a value cannot be tied to one column."""
+    errors = [f"Kolonnen '{column}' finnes flere ganger." for column in COLUMNS if headers.count(column) > 1]
+    errors += [
+        f"Rad {number}: {len(cells)} felt, men filen har {len(headers)} kolonner."
+        for number, cells in rows if len(cells) != len(headers)
+    ]
+    if errors:
+        raise RegistrationSourceError("invalid_file", "\n".join(errors))
 
 
 def _to_csv(teams: list[Team]) -> bytes:

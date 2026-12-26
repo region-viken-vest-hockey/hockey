@@ -86,8 +86,8 @@ def build_registered_teams_payload(
     rows: list[dict[str, str]] = []
     seen: dict[tuple[str, ...], int] = {}
     if not missing_columns:
-        for index, raw_row in enumerate(reader, start=2):
-            row = {column: normalize_value(raw_row.get(header_by_canonical[column], "")) for column in PUBLIC_COLUMNS}
+        for raw_row in reader:
+            index, row = reader.line_num, {column: normalize_value(raw_row.get(header_by_canonical[column], "")) for column in PUBLIC_COLUMNS}
             for column, value in row.items():
                 if not value:
                     errors.append(f"Rad {index}: '{column}' mangler verdi.")

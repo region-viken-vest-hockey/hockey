@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from tournament_scheduler.application.ports.season_input import SeasonInputError
+from tournament_scheduler.planning.config_contract import KNOWN_CONFIG_FIELDS
 
 
 class SeasonDirectoryError(ValueError):
@@ -30,4 +31,7 @@ def load_directory_config(path: str | Path) -> dict[str, Any]:
             f"allocations.csv and bookings.csv in '{path}' are not used when planning. "
             "Enter ice times with 'sources set-ice-time' and remove the files."
         )
+    unknown = sorted(set(season.rules) - KNOWN_CONFIG_FIELDS)
+    if unknown:
+        raise SeasonDirectoryError(f"settings.csv in '{path}' has unknown settings: {', '.join(unknown)}")
     return to_legacy_config(season)

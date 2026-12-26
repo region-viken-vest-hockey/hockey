@@ -171,6 +171,15 @@ def test_importing_the_same_list_again_changes_nothing(capsys, tmp_path, team_li
     (HEADER + "Jar,Jar 1,U10\nNowhere,X,U10\n", "Rad 3: ukjent klubb 'Nowhere'"),
     (HEADER + "Jar,Jar 1,U99\n", "Rad 2: ukjent aldersgruppe 'U99'"),
     ("club,label\nJar,Jar 1\n", "age_group"),
+    (HEADER + "Jar,Jar 1,U10\nJar,Jar 2,U10,oops\n", "Rad 3: 4 felt"),
+    (HEADER + "Jar,Jar 1\n", "Rad 2: 2 felt"),
+    ("club,label,age_group,Club\nJar,Jar 1,U10,Skien\n", "Kolonnen 'club' finnes flere ganger"),
+    (HEADER + "Jar,Jar 1,U10\n\n\nNowhere,X,U10\n", "Rad 5: ukjent klubb"),
+    (HEADER + "Jar,Jar 1,U10\n\n\nJar,,U10\n", "Rad 5: 'label'"),
+    (HEADER + "Jar,Jar 1,U10\nJar IL,Jar 1,U10\n", "Rad 3: samme lag som rad 2"),
+    (HEADER + "Jar,Jar 1,U10\nJar Ishockeyklubb,JAR 1,U10\n", "Rad 3: samme lag som rad 2"),
+    (HEADER + "Kongsberg/Tønsberg,X,U10\nTønsberg/Kongsberg,X,U10\n", "Rad 3: samme lag som rad 2"),
+    (HEADER + 'Jar,"Jar 1,U10\n', "cannot read"),
     (HEADER, "no teams"),
 ])
 def test_one_bad_row_refuses_the_whole_file(capsys, tmp_path, team_list, text, reason):

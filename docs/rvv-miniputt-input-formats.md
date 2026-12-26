@@ -10,7 +10,7 @@ Input parsers turn older camelCase names (such as `parallelGames` or `maxHosting
 
 ## Season input as CSV files
 
-`run --input <directory>` plans from CSV files with the same facts as the workbook:
+`run --input <directory>` plans from CSV files instead of the workbook:
 
 | File | Columns |
 |---|---|
@@ -21,7 +21,8 @@ Input parsers turn older camelCase names (such as `parallelGames` or `maxHosting
 
 - Ice times are entered with `sources set-ice-time` or read from a calendar in `sources.csv`. `allocations.csv` and `bookings.csv` are refused, because planning does not use them.
 - A changed file makes the plan stale, as a changed workbook does.
-- One problem refuses the whole directory and names the file and row.
+- One problem refuses the whole directory and names the file and row. An unknown CSV file, column or setting is also refused.
+- Date preferences (`Datopreferanser`) and participant pools (`Deltakerpooler`) have no CSV file. A season that needs them must use the workbook.
 
 A new region sets `RVV_CLUBS_FILE` (see [Clubs and rinks of another region](#clubs-and-rinks-of-another-region)) and then runs:
 
@@ -182,7 +183,7 @@ scripts/rvv-miniputt registrations import teams.csv --supplied-by "<role>" --app
 scripts/rvv-miniputt registrations set-source sharepoint --dry-run
 ```
 
-The file needs `club`, `label` and `age_group` for every team. Teams that are not in it leave the list. A bad row refuses the whole file and is named. The dry run shows added and removed teams and gives the token that `--apply` needs.
+The file needs `club`, `label` and `age_group` for every team. Teams that are not in it leave the list. Other columns are ignored. A bad row refuses the whole file and is named by its line in the file. The same team under two names of one club is a bad row. The dry run shows added and removed teams and gives the token that `--apply` needs.
 
 Nothing is written when a change is refused:
 

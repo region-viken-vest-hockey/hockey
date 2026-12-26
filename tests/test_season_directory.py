@@ -72,6 +72,14 @@ def test_a_changed_team_file_makes_the_plan_stale(tmp_path, directory):
 @pytest.mark.parametrize(("name", "text", "reason"), [
     ("teams.csv", "club,label,age_group\nJar,,U10\n", "teams#1: missing label"),
     ("allocations.csv", "venue_id,starts_at,ends_at\njar,2027-10-02T10:00,2027-10-02T12:00\n", "sources set-ice-time"),
+    ("datopreferanser.csv", "fra,til,vekt\n", "datopreferanser.csv: unknown file"),
+    ("deltakerpooler.csv", "club\n", "deltakerpooler.csv: unknown file"),
+    ("Bookings.csv", "tournament_id\n", "Bookings.csv: unknown file"),
+    ("age_groups.csv", "age_group,paralell_games\nU10,3\n", "unknown column.*paralell_games"),
+    ("age_groups.csv", "age_group,parallel_games\nU10,3\nU10,2\n", "'U10' is repeated"),
+    ("age_groups.csv", "age_group,parallel_games\n,3\n", "age group is blank"),
+    ("sources.csv", "name,type,url,\nJar,manual_ice_time,,x\n", "column without a name"),
+    ("settings.csv", f"felt,verdi\nstart_date,{FIRST}\nend_date,{LAST}\nvekt_kap,3\n", "unknown settings: vekt_kap"),
 ])
 def test_files_that_cannot_be_used_are_named(tmp_path, directory, name, text, reason):
     (directory / name).write_text(text, encoding="utf-8")
