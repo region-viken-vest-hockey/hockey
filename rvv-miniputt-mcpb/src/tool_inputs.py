@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
-from tournament_scheduler.local_api.change_preview import MAX_CHANGES
+from tournament_scheduler.local_api.change_set import MAX_CHANGES
 from tournament_scheduler.local_api.contracts import DURABLE_ID, REQUEST_ID, SEASON_ID
 
 SeasonId = Annotated[str, StringConstraints(pattern=SEASON_ID.pattern, max_length=40)]

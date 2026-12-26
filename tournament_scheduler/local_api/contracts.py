@@ -6,10 +6,13 @@ and either ``result`` or a structured ``error``; clients never parse prose.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Mapping
+
+from .change_set import MOVE_DIMENSIONS, affected_tournaments, parse_change_set, placement_problem
 
 API_VERSION = 1
 SEASON_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
@@ -83,16 +86,9 @@ class Gesture(str, Enum):
     CALENDAR_DRAG = "calendar_drag"
     CALENDAR_EDIT = "calendar_edit"
     ROSTER_CONTROL = "roster_control"
+    CHANGE_SET = "change_set"
 
 
-MOVE_DIMENSIONS = ("date", "start_time", "arena", "host_club")
-
-
-def check_placement_value(dimension: str, value: str) -> None:
-    if dimension == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-        raise ApiError(400, ErrorCode.BAD_REQUEST, "date must be YYYY-MM-DD")
-    if dimension == "start_time" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
-        raise ApiError(400, ErrorCode.BAD_REQUEST, "start_time must be HH:MM")
 
 
 @dataclass(frozen=True)
@@ -109,6 +105,7 @@ class OperatorIntent:
     dimension: str | None = None
     value: str | None = None
     timezone: str | None = None
+    changes: tuple[Mapping[str, str], ...] = ()
 
     @classmethod
     def parse(cls, raw: Mapping[str, Any]) -> "OperatorIntent":
@@ -137,13 +134,21 @@ class OperatorIntent:
         request_id = pattern("request_id", REQUEST_ID)
         season = pattern("season", SEASON_ID)
         assert request_id and season
+        changes: tuple[dict[str, str], ...] = ()
+        if gesture is Gesture.CHANGE_SET:
+            try:
+                changes = parse_change_set(raw.get("changes"))
+            except ValueError as exc:
+                raise ApiError(400, ErrorCode.BAD_REQUEST, str(exc)) from exc
+        elif raw.get("changes") is not None:
+            raise ApiError(400, ErrorCode.BAD_REQUEST, "changes belong to the change_set gesture")
         intent = cls(
             request_id=request_id, gesture=gesture, season=season,
             expected_revision=text_field("expected_revision", 128), text=text_field("text"),
             tournament_id=pattern("tournament_id", DURABLE_ID, required=False),
             team_id=pattern("team_id", DURABLE_ID, required=False),
             dimension=text_field("dimension", 32), value=text_field("value", 64),
-            timezone=text_field("timezone", 64),
+            timezone=text_field("timezone", 64), changes=changes,
         )
         intent._validate_shape()
         return intent
@@ -153,12 +158,20 @@ class OperatorIntent:
             if not (self.text or "").strip():
                 raise ApiError(400, ErrorCode.BAD_REQUEST, "a text intent needs non-empty text")
             return
+        if self.gesture is Gesture.CHANGE_SET:
+            if not self.expected_revision:
+                raise ApiError(400, ErrorCode.BAD_REQUEST, "a change set needs expected_revision")
+            if self.tournament_id or self.team_id or self.dimension or self.value:
+                raise ApiError(400, ErrorCode.BAD_REQUEST, "a change set names its tournaments in changes")
+            return
         if self.dimension not in MOVE_DIMENSIONS or not self.value or not self.tournament_id:
             raise ApiError(400, ErrorCode.BAD_REQUEST,
                            "a structured gesture needs tournament_id, dimension and value")
         if not self.expected_revision:
             raise ApiError(400, ErrorCode.BAD_REQUEST, "a structured gesture needs expected_revision")
-        check_placement_value(self.dimension, self.value)
+        problem = placement_problem(self.dimension, self.value)
+        if problem:
+            raise ApiError(400, ErrorCode.BAD_REQUEST, problem)
         if self.dimension in ("date", "start_time"):
             from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
             try:
@@ -166,6 +179,11 @@ class OperatorIntent:
             except (ZoneInfoNotFoundError, ValueError):
                 raise ApiError(400, ErrorCode.BAD_REQUEST, "an IANA timezone is required") from None
 
+    def targets(self) -> frozenset[str]:
+        """The tournaments this intent is about."""
+        return frozenset({self.tournament_id} if self.tournament_id else ()) | affected_tournaments(self.changes)
+
     def body_digest_fields(self) -> tuple:
         return (self.gesture.value, self.season, self.expected_revision, self.text, self.tournament_id,
-                self.team_id, self.dimension, self.value, self.timezone)
+                self.team_id, self.dimension, self.value, self.timezone,
+                json.dumps(self.changes, sort_keys=True) if self.changes else None)

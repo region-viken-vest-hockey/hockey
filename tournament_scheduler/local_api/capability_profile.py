@@ -14,7 +14,7 @@ from typing import Mapping, Any
 from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
 from tournament_scheduler.application.canonical_season.request_preview import PREVIEWABLE_TYPES
 
-from .change_preview import CHANGE_FIELDS, MAX_CHANGES
+from .change_set import CHANGE_FIELDS, MAX_CHANGES
 from .tools import Capability
 
 _TEXT = {"type": "string"}

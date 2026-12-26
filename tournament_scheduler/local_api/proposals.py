@@ -84,7 +84,7 @@ class ProposalBook:
             if not still_active():
                 return None
             for old in self._items.values():
-                if old.status == "pending" and old.intent.tournament_id == intent.tournament_id:
+                if old.status == "pending" and old.intent.targets() & intent.targets():
                     old.status = "superseded"
             self._seq += 1
             digest = proposal_digest(intent, revision, evidence, preview.get("after_fingerprint"))
@@ -135,7 +135,7 @@ class ProposalBook:
         with self._lock:
             if item.status != "applying":
                 return item.status
-            replaced = any(q.seq > item.seq and q.intent.tournament_id == item.intent.tournament_id
+            replaced = any(q.seq > item.seq and q.intent.targets() & item.intent.targets()
                            and q.status != "cancelled" for q in self._items.values())
             item.status = "superseded" if replaced else "pending"
             return item.status

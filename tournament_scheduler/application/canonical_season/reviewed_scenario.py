@@ -15,7 +15,13 @@ import hashlib
 import json
 from typing import Any, Mapping, Sequence
 
+from tournament_scheduler.infrastructure.canonical_season_layout import SeasonStateError
+
 REVIEWED_SCENARIO_TOKEN_PREFIX = "rs-"
+
+
+class ReviewedScenarioChangedError(SeasonStateError):
+    """The scenario is no longer the reviewed one. Raised before any write."""
 
 
 def reviewed_scenario_token(
