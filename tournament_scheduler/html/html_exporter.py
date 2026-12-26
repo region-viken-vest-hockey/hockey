@@ -25,6 +25,7 @@ from tournament_scheduler.shape.occupancy import tournament_end_time
 
 from . import CANCELLED_TOURNAMENTS_FILENAME, SEASON_CHANGES_FILENAME
 
+from .cancelled_notices import cancelled_notices_json
 from .data_computation import (
     ICON_CALENDAR,
     ICON_CLIPBOARD,
@@ -62,6 +63,7 @@ from .templates import (
     REPORT_OVERVIEW,
     PAGE_TEMPLATE,
     SHARED_JAVASCRIPT,
+    CANCELLED_JAVASCRIPT,
     SCHEDULE_JAVASCRIPT,
     COUNT_BAR,
 )
@@ -155,7 +157,8 @@ class HtmlExporter:
         # operational metric on the season page (counts, filters, heatmap,
         # travel, club stats, timeline range) is derived from active
         # tournaments only, while the dedicated cancelled page keeps the
-        # cancellation evidence. Canonical season state is untouched.
+        # cancellation evidence. The timeline still shows a separate notice for
+        # each, so nobody reads a missing tournament as an oversight. Canonical season state is untouched.
         cancelled_tournaments = [t for t in plan.tournaments if t.cancelled]
         active_plan = (
             replace(plan, tournaments=[t for t in plan.tournaments if not t.cancelled])
@@ -344,7 +347,7 @@ class HtmlExporter:
                 "$COUNT_BAR$": COUNT_BAR if include_timeline else "",
                 "$TIMELINE$": '<div class="timeline" id="timeline"></div>' if include_timeline else "",
                 "$SCRIPT$": (
-                    SHARED_JAVASCRIPT + ("\n" + SCHEDULE_JAVASCRIPT if include_timeline else "")
+                    SHARED_JAVASCRIPT + ("\n" + CANCELLED_JAVASCRIPT + "\n" + SCHEDULE_JAVASCRIPT if include_timeline else "")
                 ),
             }
 
@@ -428,6 +431,9 @@ class HtmlExporter:
                 "$FAIRNESS_GATE_STATUS_LABEL$": str({"pass": "PASS", "warn": "VARSEL", "fail": "FEIL"}.get(plan.fairness_gate.get("status", "pass") if isinstance(plan.fairness_gate, dict) else "pass", "PASS")),
                 "$AGE_GROUP_OPTIONS$": page_age_group_options,
                 "$TOURNAMENTS_JSON$": page_tournaments_json,
+                "$CANCELLED_NOTICES_JSON$": (
+                    cancelled_notices_json(cancelled_tournaments_json) if active_page == "season" else "[]"
+                ),
                 "$APPROVAL_COUNT$": page_approval_count,
                 "$APPROVAL_FILTER$": page_approval_filter,
             }

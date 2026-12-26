@@ -66,4 +66,5 @@ PUBLICATION_CHANGES = _load("publication_changes.html")
 # JavaScript for interactivity
 JAVASCRIPT = _load_script("script.js")
 SHARED_JAVASCRIPT = _load_script("script_shared.js")
+CANCELLED_JAVASCRIPT = _load("script_cancelled.js")
 SCHEDULE_JAVASCRIPT = _load("script_schedule.js")

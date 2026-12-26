@@ -13,7 +13,7 @@ import pytest
 
 
 from tournament_scheduler.html import CANCELLED_TOURNAMENTS_FILENAME
-from tournament_scheduler.html.templates import SCHEDULE_JAVASCRIPT
+from tournament_scheduler.html.templates import CANCELLED_JAVASCRIPT, SCHEDULE_JAVASCRIPT
 from tournament_scheduler.html.html_exporter import HtmlExporter
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.serialization.season_plan import season_plan_from_dict
@@ -141,6 +141,12 @@ def _embedded_tournaments(html: str) -> list[dict]:
     return json.loads(match.group(1))
 
 
+def _embedded_notices(html: str) -> list[dict]:
+    match = re.search(r"const CANCELLED_NOTICES = (.*?)\.map\(function", html, re.S)
+    assert match, "cancelled notices should be embedded in schedule HTML"
+    return json.loads(match.group(1))
+
+
 def _embedded_heatmap(html: str) -> dict:
     match = re.search(r"const HEATMAP = (.*?);\nconst HEATMAP_WEEKS", html, re.S)
     assert match, "HEATMAP JSON should be embedded in schedule HTML"
@@ -259,7 +265,7 @@ def _render_heatmap(
     return "\n".join(parts)
 
 
-def _render_schedule_cards(tournaments: list[dict]) -> str:
+def _render_schedule_cards(tournaments: list[dict], cancelled_notices: list[dict] | None = None) -> str:
     """Run the shipped season-plan card renderer against a minimal DOM stub.
 
     ``script_schedule.js`` renders every card into ``#timeline``; the returned
@@ -283,6 +289,8 @@ def _render_schedule_cards(tournaments: list[dict]) -> str:
         + "  if (id === 'totalTournaments' || id === 'visibleCount' || id === 'totalCount' || id === 'monthRange') return {textContent: ''};\n"
         + "  return null;\n"
         + "} };\n"
+        + CANCELLED_JAVASCRIPT.replace("$CANCELLED_NOTICES_JSON$", json.dumps(cancelled_notices or []))
+        + "\n"
         + schedule
         + "\nconsole.log(JSON.stringify({cards: __timelineHtml}));\n"
     )
@@ -934,6 +942,22 @@ class TestBookingStatusRendering:
         assert "Autoritet:" not in manual
         assert "manuell klubbekreftelse" not in manual
 
+    def test_cancelled_notice_is_struck_through_on_its_date_and_escaped(self):
+        def entry(tournament_id: str, day: str, host: str) -> dict:
+            return {
+                "id": tournament_id, "d": day, "a": "Hall", "g": "U10", "h": host, "ts": "12:00",
+                "p": [{"c": "Jar", "l": "Jar <b>", "g": "U10"}],
+            }
+
+        cards = _render_schedule_cards(
+            [{**entry("a", "2026-10-05", "First"), "m": []}, {**entry("c", "2026-10-07", "Last"), "m": []}],
+            [entry("b", "2026-10-06", "Called off")],
+        )
+        assert cards.index("First") < cards.index("Called off") < cards.index("Last")
+        assert cards.count("AVLYST") == 1
+        assert "<s>Called off &middot; Hall</s>" in cards
+        assert "Lag som skulle ha spilt: Jar &lt;b&gt;" in cards
+
     def test_cancelled_card_keeps_cancellation_only_without_booking_badge(self):
         """A cancelled card must not also carry a public booking status."""
 
@@ -1359,10 +1383,21 @@ class TestCancelledTournamentSplit:
         out_path, _ = self._export(tmp_path)
         html = out_path.read_text(encoding="utf-8")
         assert [t["id"] for t in _embedded_tournaments(html)] == ["active-1"]
-        # The cancelled id must not leak into the active page payload/options.
-        assert "cancelled-1" not in html
+        # Outside its timeline notice, the cancelled id must not leak into the
+        # active page payload/options.
+        assert html.count("cancelled-1") == 1
         assert '<strong id="totalTournaments">1</strong> turneringer' in html
         assert "av <strong>1</strong> turneringer" in html
+
+    def test_active_page_carries_a_notice_without_reason_or_booking(self, tmp_path):
+        out_path, cancelled_path = self._export(tmp_path)
+        html = out_path.read_text(encoding="utf-8")
+        [notice] = _embedded_notices(html)
+        assert (notice["id"], notice["d"], notice["g"], notice["h"]) == ("cancelled-1", "2026-11-08", "U11", "Skien")
+        assert set(notice) <= {"id", "d", "a", "g", "h", "p", "ts", "te"}
+        assert "Regionalt sperret helg" not in html
+        # The cancelled page lists them itself and must not repeat them.
+        assert _embedded_notices(cancelled_path.read_text(encoding="utf-8")) == []
 
     def test_cancelled_page_renders_reason_and_navigation(self, tmp_path):
         out_path, cancelled_path = self._export(tmp_path)
