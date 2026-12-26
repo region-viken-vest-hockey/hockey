@@ -59,7 +59,7 @@ from .batch_replace import (
     apply_batch_replacement,
     replacement_batch_consequences,
 )
-from .played_lock import CORRECTION_HINT, played_changes
+from .played_lock import CORRECTION_HINT, OPERATOR_CORRECTION, played_changes
 from .roster import _apply_swap_to_plan
 from .withdrawal import _apply_remove_participant_to_plan
 
@@ -907,7 +907,7 @@ def batch_maintenance(
     service._assert_published_sealed_reconciliation(updated_snapshot, action="batch")
     try:
         committed = service._commit(
-            updated_snapshot, expected_revision=before_canonical_revision, corrects_played=correction
+            updated_snapshot, expected_revision=before_canonical_revision, played_may_change=OPERATOR_CORRECTION if correction else (),
         )
     except CanonicalRevisionConflictError as exc:
         raise SeasonStateError(

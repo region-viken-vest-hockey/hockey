@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Mapping
+from typing import Any, Collection, Mapping
 
 from tournament_scheduler.season.state import (
     CANONICAL_STATE_REVISION_KEY,
@@ -40,7 +40,7 @@ def _commit(
     require_absent: bool = False,
     extra_evidence: Mapping[str, bytes] | None = None,
     expected_revision: str | None = None,
-    corrects_played: str = "",
+    played_may_change: Collection[str] = (),
 ) -> CanonicalSeasonSnapshot:
     """Persist a snapshot under one fresh canonical-state revision.
 
@@ -58,12 +58,10 @@ def _commit(
     this write is never silently overwritten.
 
     A tournament that has been played keeps its placement and roster.
-    ``corrects_played`` states why this write may still change them: the operator's
-    correction, or a caller that only records a new name or a confirmed booking.
+    ``played_may_change`` names the facts this write may still change, from ``played_lock``.
     """
 
-    if not corrects_played:
-        refuse_played_changes(service, snapshot.season, snapshot.schedule)
+    refuse_played_changes(service, snapshot.season, snapshot.schedule, played_may_change)
 
     decisions = dict(snapshot.decisions)
     migrate_participation_acceptance_ids(decisions)

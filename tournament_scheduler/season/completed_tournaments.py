@@ -13,7 +13,7 @@ not affected.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping
+from typing import Any, Collection, Dict, List, Mapping
 
 from tournament_scheduler.planning.completion import is_completed, reference_day
 
@@ -75,12 +75,13 @@ def verify_no_new_completed_dates(
 
 
 def played_tournament_changes(
-    before_plan: Mapping[str, Any], after_plan: Mapping[str, Any], as_of: Any
+    before_plan: Mapping[str, Any], after_plan: Mapping[str, Any], as_of: Any, *, may_change: Collection[str] = ()
 ) -> List[Dict[str, Any]]:
     """Return a hard violation for each played tournament that *after_plan* rewrites.
 
     Placement, roster, guest places and cancellation are what was played. A tournament
-    that is added or moved to a day already past is a rewrite too.
+    that is added or moved to a day already past is a rewrite too. ``may_change`` names
+    the facts this write is allowed to change.
     """
     from tournament_scheduler.publication.projection_guard import tournament_projection
 
@@ -91,7 +92,7 @@ def played_tournament_changes(
         old, new = before.get(tournament_id), after.get(tournament_id)
         if not any(entry and is_completed(entry.get("date"), as_of) for entry in (old, new)):
             continue
-        fields = [key for key in PLAYED_FACTS if (old or {}).get(key) != (new or {}).get(key)]
+        fields = [key for key in PLAYED_FACTS if key not in may_change and (old or {}).get(key) != (new or {}).get(key)]
         if not fields:
             continue
         if old and is_completed(old.get("date"), as_of):

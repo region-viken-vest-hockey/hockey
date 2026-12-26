@@ -24,6 +24,7 @@ from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.planning.verification import verify_final_candidate
 from tournament_scheduler.serialization.season_plan import SEASON_PLAN_SCHEMA_VERSION
 
+from .played_lock import NEW_ARENA_SPELLING
 from .shared import (
     APPROVED_STATUS,
     _operator_identity,
@@ -381,6 +382,6 @@ def normalize_arena_identities(
     )
     committed = service._commit(
         snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions),
-        corrects_played="a new arena spelling does not change where it was played",
+        played_may_change=NEW_ARENA_SPELLING,
     )
     return committed.schedule, committed.decisions

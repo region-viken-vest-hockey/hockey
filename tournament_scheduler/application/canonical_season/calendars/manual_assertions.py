@@ -30,6 +30,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 )
 from tournament_scheduler.planning.contract import verify_candidate
 
+from ..played_lock import CONFIRMED_START, require_played_unchanged
 from ..shared import (
     _operator_identity,
     _now_iso,
@@ -164,6 +165,7 @@ def set_manual_booking_assertion(
             request_id=f"manual-booking:{tournament_id}:{stable_payload_sha256(request_payload)}",
             reference=reference or note or "manual booking assertion",
         )
+        require_played_unchanged(plan, updated_schedule["plan"], CONFIRMED_START)
         verification_problem = _resolve_plan_problem(updated_schedule, resolved_problem, updated_decisions_for_interval)
         verification = verify_candidate(updated_schedule["plan"], verification_problem) if verification_problem else verify_candidate(updated_schedule["plan"])
         # A source-authoritative interval below the governing *planning* floor is recorded exactly and surfaced as a
@@ -337,7 +339,7 @@ def set_manual_booking_assertion(
     updated_snapshot = snapshot.with_schedule(schedule).with_decisions(updated)
     if schedule != snapshot.schedule:
         service._assert_published_sealed_reconciliation(updated_snapshot, action="set_manual_booking_assertion")
-    committed = service._commit(updated_snapshot, corrects_played="the club confirmed the booked time")
+    committed = service._commit(updated_snapshot, played_may_change=CONFIRMED_START)
     committed_problem = _resolve_plan_problem(committed.schedule, problem, committed.decisions)
     result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
     result["booking_status"] = _booking_status_report(

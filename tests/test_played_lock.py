@@ -12,9 +12,14 @@ from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season.batch import batch_maintenance
 from tournament_scheduler.application.canonical_season.move_summary import summarize_move_dry_run
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.booking.calendar_bookings import iter_events
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.completed_tournaments import played_tournament_changes
 
+BUSY = {
+    "Alfa": [("2026-10-17", "10:00", "13:20"), ("2026-10-03", "10:30", "13:50")],
+    "Bravo": [("2026-10-02", "10:00", "13:20")],
+}
 PLAYED, COMING = "u10-a", "u10-b"  # 2026-10-03 and 2026-10-10
 CANCEL = [{"op": "cancel", "tournament_id": PLAYED, "reason": "too few teams came"}]
 
@@ -76,7 +81,7 @@ def test_the_commit_refuses_a_writer_that_checked_nothing(service) -> None:
     snapshot = service.load(SEASON)
     plan = snapshot.schedule["plan"]
     plan = {**plan, "tournaments": [t for t in plan["tournaments"] if t["id"] != PLAYED]}
-    with pytest.raises(SeasonStateError, match="Refusing canonical commit"):
+    with pytest.raises(SeasonStateError, match="Refusing canonical change"):
         service._commit(snapshot.with_schedule({**snapshot.schedule, "plan": plan}))
     assert _tournament(service, PLAYED)
 
@@ -113,3 +118,72 @@ def test_an_applied_correction_is_written_with_its_reason(service) -> None:
     assert _batch(service, **accepted, expected_token=preview["reviewed_token"])["committed"] is True
     assert _tournament(service, PLAYED)["cancelled"] is True
     assert service.load(SEASON).decisions["history"][-1]["details"]["played_correction"] == reason
+
+
+# --- a club that confirms a booking ------------------------------------------------------------
+
+
+@pytest.fixture
+def booked_service(service) -> CanonicalSeasonService:
+    snapshot = service.load(SEASON)
+    snapshot.schedule["verification_context"]["problem"]["club_busy_intervals"] = {
+        club: [
+            {"date": day, "start": start, "end": end, "availability": "fixed_busy", "calendar_event": "U10 turnering"}
+            for day, start, end in events
+        ]
+        for club, events in BUSY.items()
+    }
+    service.store.write(snapshot)
+    return service
+
+
+def _booking_set(service, tournament_id: str, day: str, start: str, **kwargs) -> None:
+    service.set_manual_booking_assertion(
+        season=SEASON, tournament_id=tournament_id, booking_status="booked", reference="club mail",
+        stated_date=day, stated_start=start, **kwargs,
+    )
+
+
+def _booking_set_with_end(service, tournament_id: str, day: str, start: str, **kwargs) -> None:
+    _booking_set(service, tournament_id, day, start, stated_end="13:50", **kwargs)
+
+
+def _confirm_event(service, tournament_id: str, day: str, start: str, **kwargs) -> None:
+    problem = service.load(SEASON).schedule["verification_context"]["problem"]
+    fingerprint = next(e["fingerprint"] for e in iter_events(problem) if (e["date"], e["start"]) == (day, start))
+    service.confirm_calendar_booking(
+        season=SEASON, event_fingerprint=fingerprint, tournament_id=tournament_id, **kwargs
+    )
+
+
+CONFIRMATIONS = pytest.mark.parametrize("confirm", [_booking_set, _booking_set_with_end, _confirm_event])
+
+
+@CONFIRMATIONS
+@pytest.mark.parametrize(("tournament_id", "day", "reason"), [
+    (PLAYED, "2026-10-17", "was played on 2026-10-03"),
+    (COMING, "2026-10-02", "a day already past"),
+])
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_a_confirmed_booking_cannot_move_a_tournament_into_or_out_of_the_past(
+    booked_service, confirm, tournament_id, day, reason, dry_run
+) -> None:
+    before = booked_service.load(SEASON).decisions["schedule_fingerprint"], _tournament(booked_service, tournament_id)
+    with pytest.raises(SeasonStateError, match=reason):
+        confirm(booked_service, tournament_id, day, "10:00", dry_run=dry_run)
+    after = booked_service.load(SEASON).decisions["schedule_fingerprint"], _tournament(booked_service, tournament_id)
+    assert after == before
+
+
+@CONFIRMATIONS
+def test_a_confirmed_booking_can_correct_the_start_of_a_played_tournament(booked_service, confirm) -> None:
+    confirm(booked_service, PLAYED, "2026-10-03", "10:30")
+    after = _tournament(booked_service, PLAYED)
+    assert (after["date"], after["start_time"]) == ("2026-10-03", "10:30")
+
+
+def test_each_write_may_change_only_the_facts_it_names() -> None:
+    before = {"tournaments": [{"id": "t", "date": "2026-10-03", "start_time": "10:00", "arena": "A", "teams": []}]}
+    after = {"tournaments": [{**before["tournaments"][0], "start_time": "11:00", "arena": "B"}]}
+    [change] = played_tournament_changes(before, after, date(2026, 10, 4), may_change=played_lock.CONFIRMED_START)
+    assert change["fields"] == ["arena"]
