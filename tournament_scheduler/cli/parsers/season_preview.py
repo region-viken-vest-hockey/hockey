@@ -98,6 +98,7 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
         required=True,
         help="Scoped tournament ids, 1 to 10; each is moved only to verified free ice on its own host",
     )
+    add_as_of(season_move_candidates, "days before it are played and never proposed")
     season_move_candidates.add_argument("--json", action="store_true", help="Print the discovery result as JSON")
 
     shortages = season_sub.add_parser(
@@ -121,4 +122,5 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     slots.add_argument("--window-start", default="08:00", help="Daily search horizon start, not arena opening hours")
     slots.add_argument("--window-end", default="20:00", help="Daily search horizon end (same day)")
     slots.add_argument("--allow-cross-half", action="store_true", help="Evaluate with the explicit planning-half exception (apply needs the same flag)")
+    add_as_of(slots, "days before it are played and never evaluated")
     slots.add_argument("--json", action="store_true")

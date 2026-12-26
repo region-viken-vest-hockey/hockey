@@ -119,6 +119,29 @@ class TestRunStage2:
         assert result["sources"][0]["empty_calendar"] is True
         assert result["sources"][0]["blocked"] is False
 
+    def test_zero_events_from_a_calendar_that_was_never_read_is_blocked_not_empty(self, tmp_path):
+        """A scraper may report its failure in the coverage instead of raising."""
+        state = PipelineState(tmp_path / "pipeline")
+        cfg = _make_config_with_sources([
+            {"name": "HallX", "type": SOURCE_OUTLOOK, "url": "https://example.com"},
+        ])
+        from tournament_scheduler.pipeline.source_integrity import with_coverage
+
+        unread = with_coverage([], coverage_known=False, exceptions=["page did not load"])
+
+        with patch(
+            "tournament_scheduler.pipeline.stage2_scraping._run_outlook_scraper",
+            return_value=(unread, ""),
+        ):
+            result = run(
+                cfg, state, datetime(2025, 9, 1), datetime(2025, 12, 1), strict=False,
+            )
+
+        source = result["sources"][0]
+        assert source["blocked"] is True
+        assert not source.get("empty_calendar")
+        assert "page did not load" in str(source)
+
     def test_fixed_allocation_source_needs_no_url_and_is_never_blocked(self, tmp_path):
         """Issue #261: a fixed_allocation source (e.g. Sandefjord) never scrapes or blocks."""
         state = PipelineState(tmp_path / "pipeline")

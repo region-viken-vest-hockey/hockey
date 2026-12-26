@@ -15,7 +15,7 @@ sentences.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from .booked_fairness import attach_move_booked_fairness
 from .consequence_contract import build_preview
@@ -34,19 +34,22 @@ def summarize_move_dry_run(
     season: str,
     tournament_id: str,
     collect_preconditions: bool = False,
-    include_consequences: bool = False,
+    consequences_when: Callable[[Mapping[str, Any]], bool] | None = None,
+    before_states: Callable[[], dict[str, str]] | None = None,
     **move_arguments: Any,
 ) -> dict[str, Any]:
     """Run the move as a read-only dry-run and return its compact summary.
 
     ``collect_preconditions`` (read-only discovery only) reports the recoverable
     planning-half refusal as a blocker next to the other gate failures instead of
-    raising; it never grants the permission. ``include_consequences`` adds the
-    consequence preview computed from this same evaluated candidate.
+    raising; it never grants the permission. ``consequences_when`` receives the
+    finished summary and decides if the consequence preview is added, computed
+    from this same evaluated candidate. It is the slow part, so a search asks for
+    it only where the answer is shown, and passes the shared ``before_states``.
     """
 
     diagnostics = MoveDiagnostics(collect_preconditions=collect_preconditions)
-    snapshot = service.load(season) if include_consequences else None
+    snapshot = service.load(season) if consequences_when else None
     result = move_tournament(
         service,
         season=season,
@@ -55,10 +58,12 @@ def summarize_move_dry_run(
         diagnostics=diagnostics,
         **move_arguments,
     )
-    if snapshot is not None:
-        attach_move_booked_fairness(snapshot, result, tournament_id)
+    summary = project_move_summary(result, diagnostics, season=season, tournament_id=tournament_id)
+    if snapshot is None or consequences_when is None or not consequences_when(summary):
+        return summary
+    attach_move_booked_fairness(snapshot, result, tournament_id, before_states() if before_states else None)
     return project_move_summary(
-        result, diagnostics, season=season, tournament_id=tournament_id, include_consequences=include_consequences
+        result, diagnostics, season=season, tournament_id=tournament_id, include_consequences=True
     )
 
 

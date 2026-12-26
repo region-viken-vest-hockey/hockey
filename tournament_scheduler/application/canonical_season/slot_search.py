@@ -10,14 +10,17 @@ Nothing here refreshes sources, plans, or persists.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
-from typing import Any, Sequence
+from functools import cache
+from typing import Any, Callable, Sequence
 
 from tournament_scheduler.booking.calendar_date_support import (
     COVERED, MISSING, NOT_COVERED, UNTRUSTED, date_support, host_calendar_source,
 )
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.planning.completion import is_completed
 
+from .booked_fairness import booking_states
 from .move_construction import MoveConstructionRefused
 from .move_eligibility import tournament_diagnostic
 from .move_summary import summarize_move_dry_run
@@ -44,8 +47,12 @@ def search_slot_candidates(
     window_end: str = "20:00",
     allow_cross_half: bool = False,
     now: datetime | None = None,
+    as_of: date | None = None,
 ) -> dict[str, Any]:
-    """Evaluate the configured enumeration; the result is never an exhaustive proof."""
+    """Evaluate the configured enumeration; the result is never an exhaustive proof.
+
+    Days before ``as_of`` have been played and are never evaluated.
+    """
 
     snapshot = service.load(season)
     token = evidence_token(snapshot)
@@ -70,19 +77,22 @@ def search_slot_candidates(
         sources[host] = host_calendar_source(problem, host)
         host_windows, occupied = calendar_windows(problem, host, window_start, window_end)
         host_reports.append({**entry, "evidence": host_evidence(schedule, sources[host], host, now=now), "fully_occupied_days": occupied})
-        windows += [{**w, **entry, "candidates": []} for w in host_windows]
+        windows += [{**w, **entry, "candidates": []} for w in host_windows if not is_completed(w["date"], as_of)]
 
     plan = _evaluation_plan(windows, tournament, duration, diagnostic["evaluable"])
     for row in windows:
         if not diagnostic["evaluable"]:
             row["reasons"] = [_reason(code, code) for code in diagnostic["evaluation_blockers"]]
+    # Every candidate is compared with the same current state, and most need no comparison.
+    before_states = cache(lambda: booking_states(schedule["plan"], decisions, problem))
     candidates, unevaluated = [], []
     for index, (row, start) in enumerate(plan):
         if index >= MAX_EVALUATED_SLOTS:
             unevaluated.append({"date": row["date"], "start_time": start, "host_club": row["host_club"], "arena": row["arena"]})
             continue
         candidate = _evaluate(
-            pinned, season, tournament, diagnostic, sources[row["host_club"]], row, start, duration, allow_cross_half
+            pinned, season, tournament, diagnostic, sources[row["host_club"]], row, start, duration, allow_cross_half,
+            before_states,
         )
         row["candidates"].append(candidate)
         candidates.append(candidate)
@@ -158,7 +168,10 @@ def _rank(candidate, tournament, original_host):
     return _plan_key(candidate["host_club"], candidate["date"], candidate["start_time"], candidate["arena"], tournament, original_host)
 
 
-def _evaluate(pinned, season, tournament, diagnostic, source, row, start, duration, allow_cross_half):
+def _evaluate(
+    pinned, season, tournament, diagnostic, source, row, start, duration, allow_cross_half,
+    before_states: Callable[[], dict[str, str]],
+):
     arguments = {"date": row["date"], "start_time": start, "host_club": row["host_club"], "arena": row["arena"]}
     discovery = []
     support = date_support(source, row["date"])
@@ -166,10 +179,15 @@ def _evaluate(pinned, season, tournament, diagnostic, source, row, start, durati
         discovery.append(_reason(_SUPPORT_CODES[support["state"]], f"Host calendar evidence: {support['state']} ({', '.join(support['reasons'])})"))
     if row["minutes"] < duration:
         discovery.append(_reason("interval_too_short", f"Free interval is {row['minutes']} minutes; tournament needs {duration}"))
+
+    def verdict_of(summary):
+        return slot_verdict(summary["verdict"], discovery, placement_locked=diagnostic["placement_locked"])
+
     try:
         summary = summarize_move_dry_run(
             pinned, season=season, tournament_id=str(tournament["id"]), collect_preconditions=True,
-            include_consequences=True, allow_cross_half=allow_cross_half, **arguments,
+            consequences_when=lambda item: verdict_of(item)["feasible"], before_states=before_states,
+            allow_cross_half=allow_cross_half, **arguments,
         )
     except MoveConstructionRefused as exc:
         # An unrecoverable construction refusal: no candidate exists to judge further.
@@ -178,7 +196,7 @@ def _evaluate(pinned, season, tournament, diagnostic, source, row, start, durati
             "reasons": [{"gate": "move_precondition", "code": "move_precondition", "message": str(exc)}],
             "violations": None, "candidate_fingerprint": None,
         }
-    verdict = slot_verdict(summary["verdict"], discovery, placement_locked=diagnostic["placement_locked"])
+    verdict = verdict_of(summary)
     reasons = [*discovery, *summary["reasons"]]
     represented = {str(r.get("gate")) for r in reasons} | {str(r.get("code")) for r in reasons}
     reasons += [_reason(blocker, blocker) for blocker in verdict["blockers"] if blocker not in represented]

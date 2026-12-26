@@ -24,6 +24,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from .club_messages import club_messages, expire_section, render_section
 from .publication_changes_view import render_html
 
 CHANGES_DIRECTORY = "changes"
@@ -90,6 +91,7 @@ def retained_change_records(season_root: Path) -> dict[str, dict[str, Any]]:
 
 
 def _render(record: Mapping[str, Any], published_at: str) -> str | None:
+    from ..publication.club_changes import changes_by_club
     from ..publication.public_changes import public_publication_changes
     from .activity_publication import public_text_findings
 
@@ -102,7 +104,9 @@ def _render(record: Mapping[str, Any], published_at: str) -> str | None:
     )
     if changes is None:
         return None
-    page = render_html(changes, published_at=published_at)
+    clubs = changes_by_club(changes, before=record["before"], after=record["after"])
+    section = render_section(club_messages(clubs, published_at=published_at))
+    page = render_html(changes, published_at=published_at, club_section=section)
     if findings := public_text_findings(page):
         logger.warning("Endringsside for %s hoppet over: ikke-offentlig innhold (%s)", published_at, ", ".join(findings))
         return None
@@ -116,6 +120,7 @@ def write_change_pages(
     commit_times: Callable[[], Mapping[str, str]],
     pending: Mapping[str, Any] | None = None,
     pending_time: str = "",
+    current_time: str = "",
 ) -> None:
     """Write every change page that can be rendered.
 
@@ -123,6 +128,10 @@ def write_change_pages(
     retained evidence exists. *pending* is the publication being made now, at
     *pending_time*. The pages are derived, so a page that fails to render is
     skipped and never stops a publication.
+
+    Only the page of the publication made at *current_time*, the published season,
+    keeps its messages to clubs. Every other page on the branch loses them, also
+    one that could not be rendered again.
     """
 
     records: list[tuple[str, Mapping[str, Any]]] = []
@@ -143,6 +152,12 @@ def write_change_pages(
         target = history_dir / CHANGES_DIRECTORY / change_page_slug(published_at) / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
+    current = change_page_slug(current_time) if current_time else ""
+    for path in (history_dir / CHANGES_DIRECTORY).glob("*/index.html"):
+        if path.parent.name != current:
+            page = path.read_text(encoding="utf-8")
+            if (expired := expire_section(page)) != page:
+                path.write_text(expired, encoding="utf-8")
 
 
 def change_page_href(history_dir: Path, published_at: str) -> str:

@@ -173,7 +173,7 @@ def test_exception_does_not_follow_the_tournament_to_another_no_go_slot(season) 
     _release_move_protections(season)
     before = _files(season)
     # The tournament already had a conflict; that must not make the next one look old.
-    for target in ({"date": OTHER_BUSY}, {"start_time": "11:00"}, {"arena": "Nordby Hall 2"},
+    for target in ({"date": OTHER_BUSY}, {"start_time": "11:00"}, {"arena": "Sorby Arena"},
                    {"arena": "Sorby Arena", "host_club": "Sorby"}):
         with pytest.raises(SeasonStateError, match="operational placement work"):
             _move(season, **target)

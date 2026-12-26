@@ -245,19 +245,6 @@ def _parse_iso_date_for_move(value: str, field: str) -> _date:
         raise SeasonStateError(f"Invalid {field}: {value!r}; expected YYYY-MM-DD") from exc
 
 
-def _validate_start_time_for_move(value: str | None) -> None:
-    if value is None:
-        return
-    try:
-        hour_s, minute_s = str(value).split(":", 1)
-        hour = int(hour_s)
-        minute = int(minute_s)
-    except (TypeError, ValueError) as exc:
-        raise SeasonStateError(f"Invalid start_time: {value!r}; expected HH:MM") from exc
-    if not (0 <= hour <= 23 and 0 <= minute <= 59):
-        raise SeasonStateError(f"Invalid start_time: {value!r}; expected HH:MM")
-
-
 def _attributable_blockers(
     verification: dict[str, Any],
     tournament_id: str,
