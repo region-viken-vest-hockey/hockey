@@ -200,7 +200,10 @@ def _group_club_calendar_status(
 
 
 def unread_reason(coverage: Any) -> str:
-    """Return why a scrape read nothing at all, or ``""`` when it read some of the calendar."""
+    """Return why a scrape without events proves nothing, or ``""`` when it covered a known period.
+
+    A read that failed or stopped early reports exceptions and no ``observed_start``.
+    """
 
     if not isinstance(coverage, Mapping) or coverage.get("observed_start"):
         return ""
