@@ -468,9 +468,28 @@
         "Nordby": "known",
         "Sorby": "known"
       },
-      "club_coverage_proven": {},
-      "club_source_integrity": {},
-      "club_source_integrity_details": {},
+      "club_coverage_proven": {
+        "Nordby": true,
+        "Sorby": true
+      },
+      "club_source_integrity": {
+        "Nordby": "complete",
+        "Sorby": "complete"
+      },
+      "club_source_integrity_details": {
+        "Nordby": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        },
+        "Sorby": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        }
+      },
       "clubs": {
         "Nordby": "Nordby Arena",
         "Sorby": "Sorby Arena"

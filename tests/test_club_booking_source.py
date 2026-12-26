@@ -15,6 +15,7 @@ import json
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.booking.calendar_bookings import (
     CALENDAR_BOOKING_ASSOCIATIONS_KEY,
     CLUB_BOOKING_SOURCE_ASSERTIONS_KEY,
@@ -543,7 +544,7 @@ def test_wrong_calendar_owner_retains_exact_rejected_source_fact(tmp_path):
     }
     problem = {
         **_host_a_problem([]),
-        "club_calendar_status": {"A": "known", "B": "known"},
+        **known_calendars(["A", "B"]),
         "club_busy_intervals": {"B": [event]},
     }
     before_schedule = load_schedule("2026-2027", root=root)
@@ -578,7 +579,7 @@ def test_wrong_calendar_owner_retains_exact_rejected_source_fact(tmp_path):
 
 def test_authoritative_interval_cannot_undo_an_accepted_placement_protection(tmp_path):
     root = _promote(tmp_path, [_tournament("t1")])
-    problem = _host_a_problem([])
+    problem = {**_host_a_problem([]), **known_calendars(["A"])}
     move_tournament(
         season="2026-2027",
         root=root,

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.planning.contract import (
     CANDIDATE_SCHEMA_VERSION,
     candidate_from_plan_dict,
@@ -412,11 +415,24 @@ class TestVerifyCandidateWithProblem:
     def test_known_host_calendar_status_not_flagged(self):
         teams = [_team("Jar", "Jar 1", "U10"), _team("Kongsberg", "Kongsberg 1", "U10")]
         candidate = {"tournaments": [_tournament("t1", "2026-06-01", "Jar Isforum", "U10", teams)]}
-        problem = self._problem(club_calendar_status={"Jar": "known", "Kongsberg": "known"})
+        problem = self._problem(**known_calendars(["Jar", "Kongsberg"]))
         result = verify_candidate(candidate, problem)
         codes = {v["code"] for v in result["violations"]}
         assert "host_calendar_status_unknown" not in codes
         assert result["manual_calendar_placements"] == []
+
+    @pytest.mark.parametrize("gap", [
+        {"club_source_integrity_details": {"Jar": {"observed_start": "2025-09-01", "observed_end": "2026-05-31"}}},
+        {"club_source_integrity_details": {}},
+        {"club_source_integrity": {"Jar": "partial"}},
+        {"club_coverage_proven": {"Jar": False}},
+    ])
+    def test_a_trusted_calendar_that_was_not_read_for_the_day_is_no_evidence(self, gap):
+        teams = [_team("Jar", "Jar 1", "U10"), _team("Kongsberg", "Kongsberg 1", "U10")]
+        candidate = {"tournaments": [_tournament("t1", "2026-06-01", "Jar Isforum", "U10", teams)]}
+        result = verify_candidate(candidate, self._problem(**{**known_calendars(["Jar", "Kongsberg"]), **gap}))
+        assert result["ok"] is True
+        assert [item["tournament_id"] for item in result["manual_calendar_placements"]] == ["t1"]
 
     def test_missing_club_calendar_status_skips_check(self):
         """No status map at all (older/hand-built problem dicts) must not

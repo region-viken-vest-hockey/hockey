@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.application.canonical_season.consequence_preview import (
     STATUS_BLOCKED,
     STATUS_SAFE_TO_APPLY,
@@ -67,7 +68,7 @@ def _accepted_booking_problem() -> dict:
         "teams": _teams(),
         "ice_time_minutes": {"U10": 120},
         "club_busy_intervals": {"A": [dict(ACCEPTED_EVENT)]},
-        "club_calendar_status": {club: "known" for club in CLUBS},
+        **known_calendars(CLUBS),
     }
 
 

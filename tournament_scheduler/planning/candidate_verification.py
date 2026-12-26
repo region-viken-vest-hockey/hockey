@@ -11,7 +11,7 @@ from tournament_scheduler.planning.candidate_facts import (
     tournament_ids_by_team,
 )
 from tournament_scheduler.planning.candidate_findings import Findings
-from tournament_scheduler.planning.candidate_hosting_evidence import hosting_evidence, hosts_without_calendar
+from tournament_scheduler.planning.candidate_hosting_evidence import hosting_evidence, placements_without_calendar_evidence
 from tournament_scheduler.planning.candidate_ice_checks import IceUse, check_ice_use
 from tournament_scheduler.planning.candidate_identity import _duplicate_labels, _parse_date
 from tournament_scheduler.planning.candidate_participation_checks import (
@@ -98,7 +98,7 @@ def verify_candidate(
             if isinstance(entry, Mapping)
         ],
         **hosting_evidence(problem, tournaments),
-        "manual_calendar_placements": hosts_without_calendar(problem, tournaments),
+        "manual_calendar_placements": placements_without_calendar_evidence(problem, tournaments),
         "manual_external_conflict_placements": ice_use.external_conflicts,
         "manual_participation_placements": manual_participation_placements(participation, problem, duplicate_labels),
         "participation_deviations": participation.deviations,

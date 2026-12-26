@@ -25,6 +25,7 @@ from typing import Any, Callable
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.application.canonical_season.store_facade import promote_from_stage3
 from tournament_scheduler.application.canonical_season.consequence_preview import (
     STATUS_BLOCKED,
@@ -117,7 +118,7 @@ def _clubs_season(root: Path) -> None:
     }
     problem = build_planning_problem(config, None, date(2026, 10, 1), date(2026, 10, 31))
     problem["clubs"] = {club: f"{club} Arena" for club in clubs}
-    problem["club_calendar_status"] = {club: "known" for club in clubs}
+    problem.update(known_calendars(clubs))
 
     def tournament(tournament_id: str, tournament_date: str, host: str) -> dict:
         return {

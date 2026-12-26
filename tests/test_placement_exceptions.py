@@ -19,6 +19,7 @@ from tournament_scheduler.application.canonical_season.store_facade import mark_
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.cli.rvv_cli import main
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonStore, SeasonStateError
+from tournament_scheduler.planning.verification import verify_canonical_candidate
 from tournament_scheduler.season.placement_exceptions import PlacementExceptionError, normalize_request, parse_specification
 from tournament_scheduler.season.scoped_acceptability import check_scoped_acceptability
 from tournament_scheduler.season.state import PLACEMENT_EXCEPTIONS_KEY, canonical_state_revision
@@ -401,3 +402,58 @@ def test_audit_command_is_read_only(season, capsys) -> None:
     assert report["counts"] == {"PASS": 2, "AUTHORIZED_EXCEPTION": 0, "REVIEW_REQUIRED": 0, "BLOCKED": 0}
     assert (report["writes_canonical_state"], report["affects_publication"]) == (False, False)
     assert _files(season) == before
+
+
+# --- days that a trusted calendar was not read for --------------------------------------
+
+
+def _read_calendars_until(service: CanonicalSeasonService, last_day: str) -> None:
+    snapshot = service.load(YEAR)
+    for detail in snapshot.schedule["verification_context"]["problem"]["club_source_integrity_details"].values():
+        detail["observed_end"] = last_day
+    service.store.write(snapshot)
+
+
+def test_a_move_past_the_end_of_the_calendar_needs_the_exact_exception(season) -> None:
+    _read_calendars_until(season, "2026-10-30")
+    before = _files(season)
+    needed = _needed(season, date=FREE)
+    assert "rules=manual_calendar_placement" in needed
+    preview = preview_canonical_operation(season, operation="move", season=YEAR, tournament_id="T1", date=FREE)
+    assert preview["verdict"]["applicable"] is False
+    with pytest.raises(SeasonStateError, match="no trustworthy calendar evidence for that day"):
+        _move(season, date=FREE)
+    assert _files(season) == before
+
+    _move(season, _exception(needed), date=FREE)
+    [record] = _records(season)
+    assert record["rules"] == ["manual_calendar_placement"]
+
+
+def test_a_batch_move_past_the_end_of_the_calendar_needs_the_exact_exception(season) -> None:
+    _read_calendars_until(season, "2026-10-30")
+    batch = {
+        "season": YEAR, "operations": [{"op": "move", "tournament_id": "T1", "date": FREE}], "scope": ["T1"],
+        "request_id": "REQ-1", "actor": "kari",
+    }
+    blocked = batch_maintenance(season, **batch, dry_run=True)
+    assert blocked["verdict"]["applicable"] is False
+    with pytest.raises(SeasonStateError, match="placement-exception"):
+        batch_maintenance(season, **batch)
+    [needed] = blocked["operational_acceptability"]["required_placement_exceptions"]
+    accepted = _exception(needed["exception"])
+    assert batch_maintenance(season, **batch, placement_exceptions=[accepted])["committed"] is True
+
+
+def test_a_tournament_that_stays_on_such_a_day_is_reported_and_blocks_no_other_move(season) -> None:
+    snapshot = season.load(YEAR)
+    [_t1, t2] = snapshot.schedule["plan"]["tournaments"]
+    problem = snapshot.schedule["verification_context"]["problem"]
+    problem["club_source_integrity_details"]["Sorby"]["observed_end"] = "2026-10-01"
+    season.store.write(snapshot)
+
+    reported = verify_canonical_candidate(snapshot.schedule["plan"], problem)["manual_calendar_placements"]
+    assert [item["tournament_id"] for item in reported] == ["T2"]
+    _move(season, date=FREE)
+    after = {item["id"]: item for item in season.load(YEAR).schedule["plan"]["tournaments"]}
+    assert after["T1"]["date"] == FREE and after["T2"] == t2

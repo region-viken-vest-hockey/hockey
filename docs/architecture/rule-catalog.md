@@ -182,7 +182,7 @@ candidate regresses a higher-priority operational obligation.
 
 | Rule ID | Tier | Meaning | Canonical owner | Verifier / measurement | Tests |
 |---|---|---|---|---|---|
-| `calendar_source_trust` | soft (3) | A per-club calendar is only trustworthy when the configured source produced usable evidence this run. A 'known' status does not prove every candidate time is free; an untrusted calendar yields manual placement, never a silent pass. | `tournament_scheduler.pipeline.source_health` | `tournament_scheduler.booking.calendar_availability` | `tests/test_source_health.py`, `tests/test_calendar_availability.py` |
+| `calendar_source_trust` | soft (3) | A per-club calendar is only trustworthy when the configured source produced usable evidence this run. A 'known' status does not prove every candidate time is free; an untrusted calendar, or a day that a trusted calendar was not completely read for, yields manual placement, never a silent pass. | `tournament_scheduler.pipeline.source_health` | `tournament_scheduler.booking.calendar_date_support` | `tests/test_source_health.py`, `tests/test_calendar_availability.py` |
 | `club_venue_profile` | soft (3) | Durable club-specific venue resource footprints and internal-allocation availability are validated, evidence-backed repository profiles shared by planning, conflict checking and booking reconciliation; a club without a profile keeps generic behavior. | `tournament_scheduler.clubs.profiles` | `tournament_scheduler.booking.ice_resources / tournament_scheduler.booking.calendar_availability` | `tests/test_club_profiles.py`, `tests/test_ice_resource_assessment.py`, `tests/test_sandefjord_allocation.py` |
 | `calendar_interval_classification` | soft (3) | A host's calendar interval is classified fixed_busy (hard external conflict), movable_busy (host-controlled, requires host confirmation), club_controlled_available (profile-authorized internal allocation, not scraper-proven free), or unclassified. The classification is policy evidence, not a scheduling rule in itself. A promoted season may also carry an explicit event-to-tournament booking association overlay that makes one fixed event non-conflicting only for the associated tournament while that event still covers the tournament's current canonical occupied interval. | `tournament_scheduler.booking.calendar_availability / tournament_scheduler.booking.calendar_bookings` | `tournament_scheduler.planning.contract.external_calendar_conflict` | `tests/test_calendar_availability.py`, `tests/test_movable_capacity_repair.py`, `tests/test_approval_lifecycle.py` |
 | `club_pool_classification` | soft (3) | For each club x age group x scope, the registered teams' aggregate target/actual is classified as complete / intra_club_distribution / minor\|material_club_pool_shortfall / single_team_deviation / over_target. The classification is the single source of truth for whether a residual is a genuine player-pool shortage. | `tournament_scheduler.participation.targets` | — | `tests/test_participation_targets.py` |
@@ -1230,10 +1230,10 @@ candidate regresses a higher-priority operational obligation.
 
 `Fact / evidence semantic` · status `active` · operator-waivable: yes  
 **Priority tier:** soft (3)  
-**Meaning:** A per-club calendar is only trustworthy when the configured source produced usable evidence this run. A 'known' status does not prove every candidate time is free; an untrusted calendar yields manual placement, never a silent pass.  
+**Meaning:** A per-club calendar is only trustworthy when the configured source produced usable evidence this run. A 'known' status does not prove every candidate time is free; an untrusted calendar, or a day that a trusted calendar was not completely read for, yields manual placement, never a silent pass.  
 **Canonical owner:** `tournament_scheduler.pipeline.source_health`  
 **Input / fact source:** Stage 2 source/calendar evidence + cache provenance  
-**Verifier / measurement:** `tournament_scheduler.booking.calendar_availability`  
+**Verifier / measurement:** `tournament_scheduler.booking.calendar_date_support`  
 **Codes:** verifier — · finding `manual_calendar_placements` · score —  
 **Providers:** mutation — · search —  
 **Evidence / report:** `club_calendar_status`, `manual_calendar_placements`, `rules_model calendar_trust_by_host`  

@@ -1234,11 +1234,12 @@ _EVIDENCE: tuple[RuleEntry, ...] = (
         meaning=(
             "A per-club calendar is only trustworthy when the configured source produced usable "
             "evidence this run. A 'known' status does not prove every candidate time is free; "
-            "an untrusted calendar yields manual placement, never a silent pass."
+            "an untrusted calendar, or a day that a trusted calendar was not completely read for, yields "
+            "manual placement, never a silent pass."
         ),
         canonical_owner="tournament_scheduler.pipeline.source_health",
         input_source="Stage 2 source/calendar evidence + cache provenance",
-        verifier_owner="tournament_scheduler.booking.calendar_availability",
+        verifier_owner="tournament_scheduler.booking.calendar_date_support",
         evidence_projection=("club_calendar_status", "manual_calendar_placements", "rules_model calendar_trust_by_host"),
         tests=("tests/test_source_health.py", "tests/test_calendar_availability.py"),
         finding_codes=("manual_calendar_placements",),

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.season.acceptability import (
     CATEGORY_FIXED_BUSY_PLACEMENT,
     CATEGORY_HOST_CONFIRMATION_DEPENDENCY,
@@ -115,7 +116,7 @@ def test_profile_reads_plan_borne_host_confirmation_flag() -> None:
 def _fixed_busy_season(tmp_path: Path, *, busy_date: str, host: str = "Nordby"):
     teams = _teams([host, "Sorby"])
     problem = _problem(teams)
-    problem["club_calendar_status"] = {host: "known", "Sorby": "known"}
+    problem.update(known_calendars([host, "Sorby"]))
     problem["club_busy_intervals"] = {host: [{"date": busy_date, "start": "07:00", "end": "14:00"}]}
     plan = _plan(
         [

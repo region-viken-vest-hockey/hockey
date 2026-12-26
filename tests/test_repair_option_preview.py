@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from tournament_scheduler.application.canonical_season.consequence_preview impor
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.repair.apply import apply_repair
 from tournament_scheduler.season.maintenance import repair_options
+from tournament_scheduler.season.placement_exceptions import parse_specification
 from tests.test_unplaced_placement_repair import (
     YEAR,
     _base_plan,
@@ -434,3 +436,30 @@ def test_repair_consequences_with_no_changed_teams_are_evaluated_and_empty(tmp_p
     assert consequences["basis"] == "booked_reality"
     assert consequences["booked_evaluated"] is True
     assert consequences["affected_teams"] == []
+
+
+def test_a_repair_on_a_day_the_calendar_was_not_read_for_is_not_offered_as_applicable(tmp_path: Path) -> None:
+    root = tmp_path / "season"
+    _season_with_unplaced_obligation(root)
+    path = root / YEAR / "schedule.json"
+    schedule = json.loads(path.read_text(encoding="utf-8"))
+    for detail in schedule["verification_context"]["problem"]["club_source_integrity_details"].values():
+        detail["observed_end"] = "2026-10-09"
+    path.write_text(json.dumps(schedule), encoding="utf-8")
+
+    report = repair_options(YEAR, FINDING, root=root, as_of=AS_OF)
+    assert report["options"]
+    assert all(option["operational_acceptable"] is False for option in report["options"])
+    assert report["pareto"]["non_dominated_option_ids"] == [] and report["escalation"]["needed"] is True
+
+    option = report["options"][0]
+    [needed] = option["required_placement_exceptions"]
+    arguments = {"root": root, "finding_id": FINDING, "as_of": AS_OF}
+    for dry_run in (True, False):
+        refused = apply_repair(YEAR, option["option_id"], report["revision"], dry_run=dry_run, **arguments)
+        assert refused["ok"] is False and refused["reason"] == "operational_acceptability_regression"
+
+    said_yes = parse_specification(needed["exception"], reason="the club said yes", source="mail from the club")
+    applied = apply_repair(
+        YEAR, option["option_id"], report["revision"], placement_exceptions=[said_yes], **arguments)
+    assert applied["ok"] is True, applied

@@ -15,6 +15,7 @@ from typing import Any, Dict, List
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.repair.coupled_placement import (
     CoupledPlacementRepairError,
     apply_coupled_placement_repair_option,
@@ -373,10 +374,7 @@ def _busy_problem() -> Dict[str, Any]:
     date a coupled exchange would move its clustered U9 tournament to."""
 
     problem = _problem()
-    problem["club_calendar_status"] = {
-        club: "known"
-        for club in ("Kongsberg", "Solberg", "Tønsberg", "Frisk", "Holmen", "Jar")
-    }
+    problem.update(known_calendars(("Kongsberg", "Solberg", "Tønsberg", "Frisk", "Holmen", "Jar")))
     problem["club_busy_intervals"] = {
         "Kongsberg": [{"date": "2027-03-14", "start": "07:00", "end": "14:00"}]
     }

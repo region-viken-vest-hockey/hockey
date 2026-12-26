@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from functools import cache
 from typing import Any, Dict, List, Mapping, Sequence
 
+from tournament_scheduler.booking.assessment_sources import source_claim
+from tournament_scheduler.booking.calendar_date_support import COVERED, date_support
 from tournament_scheduler.participation.withdrawals import eligible_hosting_teams as _eligible_hosting_teams
 from tournament_scheduler.planning.candidate_identity import _parse_date
 
@@ -55,15 +58,18 @@ def hosting_evidence(problem: Mapping[str, Any], tournaments: Sequence[Dict[str,
     }
 
 
-def hosts_without_calendar(
+def placements_without_calendar_evidence(
     problem: Mapping[str, Any], tournaments: Sequence[Mapping[str, Any]],
 ) -> List[Dict[str, str]]:
-    """Tournaments whose host has no trustworthy calendar this time, for manual placement.
+    """Tournaments whose host's calendar cannot show whether the ice is free that day.
 
-    Such a host is never taken as free, but it still hosts its share with a provisional slot. A
-    problem without any calendar status skips this instead of calling every host unknown.
+    Either the calendar is not trustworthy, or it was not read completely for that day. The host still
+    hosts its share, but a person must confirm the ice. A problem without any calendar status skips
+    this instead of calling every host unknown.
     """
-    status = problem.get("club_calendar_status") or {}
+    if not problem.get("club_calendar_status"):
+        return []
+    claim = cache(lambda host: source_claim(problem, host))
     return [
         {
             "tournament_id": t.get("id", "?"),
@@ -72,6 +78,6 @@ def hosts_without_calendar(
             "date": parsed.isoformat(),
         }
         for t in tournaments
-        if (parsed := _parse_date(t.get("date"))) is not None
-        and status and t.get("host_club") and status.get(t["host_club"], "unknown") != "known"
+        if (parsed := _parse_date(t.get("date"))) is not None and t.get("host_club")
+        and date_support(claim(t["host_club"]), parsed.isoformat())["state"] != COVERED
     ]

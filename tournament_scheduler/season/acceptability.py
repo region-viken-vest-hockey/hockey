@@ -73,7 +73,7 @@ _OPT_IN_BY_CATEGORY: Dict[str, str] = {
 
 _CATEGORY_MESSAGES: Dict[str, str] = {
     CATEGORY_FIXED_BUSY_PLACEMENT: ("places {ids} inside a host's fixed_busy external-calendar interval"),
-    CATEGORY_MANUAL_CALENDAR_PLACEMENT: ("places {ids} at a host with no trustworthy calendar evidence"),
+    CATEGORY_MANUAL_CALENDAR_PLACEMENT: ("places {ids} at a host with no trustworthy calendar evidence for that day"),
     CATEGORY_UNRESOLVED_PLACEMENT_OBLIGATION: ("introduces unresolved/manual tournament placement work ({ids})"),
     CATEGORY_HOST_CONFIRMATION_DEPENDENCY: (
         "introduces a host-confirmation dependency (movable_busy allocation) for {ids}"
