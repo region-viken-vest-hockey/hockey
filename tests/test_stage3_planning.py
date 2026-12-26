@@ -14,7 +14,7 @@ from tournament_scheduler.pipeline.stage3_planning import (
 )
 from tournament_scheduler.serialization.season_plan import season_plan_to_dict
 from tournament_scheduler.pipeline.state import PipelineState, StageName, StageStatus
-from tournament_scheduler.planning.season_planner import _normalize_penalty_hints
+from tournament_scheduler.planning.penalty_hints import normalize_penalty_hints
 from tournament_scheduler.testing.canonical_input import (
     load_canonical_input_data,
     load_canonical_season_window,
@@ -121,7 +121,7 @@ def canonical_stage3_run(tmp_path_factory):
 
 class TestRunStage3:
     def test_season_planner_normalizes_structured_penalty_hints(self):
-        assert _normalize_penalty_hints({
+        assert normalize_penalty_hints({
             "source": "mid_planning_critic",
             "penalty_hints": {"diversity_score": "70", "bad": "not-a-number"},
         }) == {"diversity_score": 70.0}

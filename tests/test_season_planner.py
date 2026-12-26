@@ -23,12 +23,10 @@ from tournament_scheduler.models import (
     overlapping_age_groups,
     team_key,
 )
-from tournament_scheduler.planning.season_planner import (
-    SeasonPlanner,
-    DEFAULT_TOURNAMENT_START_TIME,
-    MIN_TEAMS_PER_TOURNAMENT,
-    _club_share_explains_shortfall,
-)
+from tournament_scheduler.planning.arena_day_sequence import DEFAULT_TOURNAMENT_START_TIME
+from tournament_scheduler.planning.participation_shortfalls import club_share_explains_shortfall
+from tournament_scheduler.planning.season_planner import SeasonPlanner
+from tournament_scheduler.planning.tournament_building import MIN_TEAMS_PER_TOURNAMENT
 from tournament_scheduler.hosting.assignment import find_slot_for_tournament
 from tournament_scheduler.repair.host_representation import repair_host_representation
 from tournament_scheduler.testing.canonical_input import OfflineScheduler, all_weekend_dates
@@ -57,7 +55,7 @@ def _load_real_roster_from_input_workbook():
 
 
 class TestClubShareExplainsShortfall:
-    """issue #327: `_club_share_explains_shortfall` decides whether a club's
+    """issue #327: `club_share_explains_shortfall` decides whether a club's
     `club_participation_fairness` row explains an individual team's
     participation shortfall as a capacity-limited proportional outcome --
     tested directly against synthetic rows (same shape as
@@ -82,22 +80,22 @@ class TestClubShareExplainsShortfall:
         }
 
     def test_no_row_never_explains_a_shortfall(self):
-        assert _club_share_explains_shortfall(None) is False
+        assert club_share_explains_shortfall(None) is False
 
     def test_club_at_its_fair_share_with_even_rotation_explains_the_shortfall(self):
         row = self._row(target_share=0.4, actual_share=0.405, sibling_spread=1)
-        assert _club_share_explains_shortfall(row) is True
+        assert club_share_explains_shortfall(row) is True
 
     def test_club_materially_below_its_fair_share_does_not_explain_the_shortfall(self):
         row = self._row(target_share=0.4, actual_share=0.25, sibling_spread=0)
-        assert _club_share_explains_shortfall(row) is False
+        assert club_share_explains_shortfall(row) is False
 
     def test_uneven_sibling_rotation_does_not_explain_the_shortfall_even_at_fair_share(self):
         """issue #327's own counter-example: `7, 7, 6, 6, 3, 3, 2, 2` can
         have a correct club-level share while still being a real intra-club
         fairness problem -- a fair aggregate alone must not be enough."""
         row = self._row(target_share=0.4, actual_share=0.4, sibling_spread=5)
-        assert _club_share_explains_shortfall(row) is False
+        assert club_share_explains_shortfall(row) is False
 
 
 @pytest.fixture(scope="module")
@@ -764,7 +762,7 @@ class TestSeasonPlanner:
         # scheduled tournaments as clubs to guarantee every club a floor
         # target, not met by this minimal single-tournament fixture).
         with patch(
-            "tournament_scheduler.planning.season_planner._hosting_targets_for_age_group",
+            "tournament_scheduler.planning.planning_run.hosting_targets_for_age_group",
             return_value={"Jar": 0, "Holmen": 0, "Kongsberg": 1},
         ):
             # Force the *default* participant selection (the loop's own
@@ -833,7 +831,7 @@ class TestSeasonPlanner:
             events_by_club={"Jar": [fixed_busy], "Holmen": [fixed_busy], "Kongsberg": [open_ice]},
         )
         with patch(
-            "tournament_scheduler.planning.season_planner._hosting_targets_for_age_group",
+            "tournament_scheduler.planning.planning_run.hosting_targets_for_age_group",
             return_value={"Jar": 0, "Holmen": 0, "Kongsberg": 1},
         ):
             forced = {"done": False}
@@ -890,7 +888,7 @@ class TestSeasonPlanner:
             events_by_club={"Jar": [busy], "Holmen": [busy], "Kongsberg": [busy]},
         )
         with patch(
-            "tournament_scheduler.planning.season_planner._hosting_targets_for_age_group",
+            "tournament_scheduler.planning.planning_run.hosting_targets_for_age_group",
             return_value={"Jar": 0, "Holmen": 0, "Kongsberg": 1},
         ):
             forced = {"done": False}

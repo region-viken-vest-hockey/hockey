@@ -145,7 +145,7 @@ moved one domain slice at a time.
 
 | Package | Owns | Status |
 |---|---|---|
-| `planning/` | planning contract (candidate extraction, planning problem, independent hard verifier and scorer) and its distribution blocks, the before/after-Christmas split, final export verification, the Stage 1/2 `season_planner`, participant selection and roster sizing, planner warnings, start date, derived plan state and the canonical date-admissibility policy | moved |
+| `planning/` | planning contract (candidate extraction, planning problem, independent hard verifier and scorer) and its distribution blocks, the before/after-Christmas split, final export verification, the Stage 1/2 `season_planner` (the configured planner; its docstring maps the focused module behind each build step), participant selection and roster sizing, planner warnings, start date, derived plan state and the canonical date-admissibility policy | moved |
 | `shape/` | tournament shape: hall occupancy contract, roster-shape feasibility, guest slots, round-robin and limited-round game generation, tournament identity | moved |
 | `placement/` | placed/provisional/unplaced normalization, unresolved placement findings and their identity, durable placement infeasibility proofs, same-date participant relocation | moved |
 | `hosting/` | hosting coverage, responsibility, representation, host assignment and candidate ranking, shared/joint-club hosting decisions, hosting repair providers | moved |

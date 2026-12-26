@@ -73,12 +73,6 @@ tournament_scheduler/pipeline/tournament_updater.py	931
 tournament_scheduler/intake/registrations.py	505
 tournament_scheduler/review/review_packet_exporter.py	446
 tournament_scheduler/rules/model.py	845
-# season_planner.py was already over this recorded baseline (2188 lines)
-# before issue #328 -- an untracked prior growth this change did not cause
-# and does not attempt to fix. issue #328 itself added the cross-age
-# hosting-repair call site, the enriched coverage-tournament/unresolved-
-# obligation dicts, and their imports (~36 lines) on top of that.
-tournament_scheduler/planning/season_planner.py	2702
 tournament_scheduler/spond/spond_exporter.py	449
 tournament_scheduler/stage3/cpsat.py	689
 # stage3/decision.py grew by 1 line for issue #324 (one extra weight-name
