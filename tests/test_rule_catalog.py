@@ -135,24 +135,8 @@ _NON_SCHEDULING_DIAGNOSTIC_PREFIXES = (
     "tournament_scheduler/application/season_blockers.py",
 )
 
-# Ratchet: scheduling-related codes emitted today that are not yet registered in
-# the catalog. Each entry is an open audit item, not an approved identity. A new
-# unregistered code fails the guard; an entry that becomes registered or stops
-# being emitted must be removed here.
-_GRANDFATHERED_UNREGISTERED_CODES = frozenset(
-    {
-        "fewer_distinct_opponent_clubs",
-        "fewer_unique_opponents",
-        "hard_violations",
-        "more_repeated_opponent_excess",
-        "opponent_measure_changed",
-        "participation_count_changed",
-        "participation_shortfall_worsened",
-        "temporal_coverage_worse",
-        "tournament_placement_shortfall",
-        "travel_worse",
-    }
-)
+# Codes that summarize many rules at once and therefore belong to none of them.
+_AGGREGATE_CODES = frozenset({"hard_violations"})
 
 
 def _all_emitted_codes_by_module() -> dict[str, set[str]]:
@@ -194,35 +178,21 @@ def _registered_codes() -> set[str]:
         registered |= set(entry.verifier_codes)
         registered |= set(entry.finding_codes)
         registered |= set(entry.regression_codes)
+        registered |= set(entry.comparison_codes)
     return registered
 
 
-def test_no_new_unregistered_scheduling_codes_are_emitted() -> None:
-    registered = _registered_codes()
-    unregistered = {
-        code
-        for code in _all_emitted_codes_by_module()
-        if code not in registered
-    }
-    new = sorted(unregistered - _GRANDFATHERED_UNREGISTERED_CODES)
-    assert new == [], (
-        "new scheduling-related codes without a catalog identity (register them or "
-        "add an explicit exemption with a reason): " + ", ".join(new)
+def test_every_emitted_scheduling_code_is_registered() -> None:
+    unregistered = sorted(set(_all_emitted_codes_by_module()) - _registered_codes() - _AGGREGATE_CODES)
+    assert unregistered == [], (
+        "scheduling-related codes without a catalog identity (register them or "
+        "add an explicit exemption with a reason): " + ", ".join(unregistered)
     )
 
 
-def test_grandfathered_unregistered_codes_are_still_open_items() -> None:
-    emitted = _all_emitted_codes_by_module()
-    registered = _registered_codes()
-    stale = sorted(
-        code
-        for code in _GRANDFATHERED_UNREGISTERED_CODES
-        if code in registered or code not in emitted
-    )
-    assert stale == [], (
-        "grandfathered codes that are now registered or no longer emitted; remove them: "
-        + ", ".join(stale)
-    )
+def test_aggregate_codes_are_still_emitted_and_unowned() -> None:
+    assert _AGGREGATE_CODES <= set(_all_emitted_codes_by_module())
+    assert not _AGGREGATE_CODES & _registered_codes()
 
 
 def test_booking_feasibility_warnings_has_one_booking_floor_owner() -> None:
@@ -233,7 +203,6 @@ def test_booking_feasibility_warnings_has_one_booking_floor_owner() -> None:
     assert "tournament_scheduler/planning/readiness.py" in _all_emitted_codes_by_module()[code]
     assert {entry.id for entry in catalog.RULE_CATALOG if code in entry.finding_codes} == {owner}
     assert catalog.rule_id_for_finding_code(code) == owner
-    assert code not in _GRANDFATHERED_UNREGISTERED_CODES
 
 
 def test_duplicate_calendar_booking_association_has_one_calendar_interval_owner() -> None:
@@ -249,7 +218,6 @@ def test_duplicate_calendar_booking_association_has_one_calendar_interval_owner(
     assert {entry.id for entry in catalog.RULE_CATALOG if code in entry.finding_codes} == {owner}
     assert catalog.rule_id_for_finding_code(code) == owner
     assert catalog.CATALOG_BY_ID[owner].classification == catalog.FACT_EVIDENCE_SEMANTIC
-    assert code not in _GRANDFATHERED_UNREGISTERED_CODES
 
     decisions = {
         "calendar_booking_associations": [
@@ -290,7 +258,6 @@ def test_manual_external_conflict_placements_has_one_calendar_interval_owner() -
     assert catalog.rule_id_for_finding_code(code) == owner
     assert catalog.rule_id_for_verifier_code(code) is None
     assert catalog.CATALOG_BY_ID[owner].classification == catalog.FACT_EVIDENCE_SEMANTIC
-    assert code not in _GRANDFATHERED_UNREGISTERED_CODES
 
     verification = {
         "violations": [],
@@ -325,7 +292,6 @@ def test_change_protection_violation_has_one_accepted_change_protection_owner() 
     entry = catalog.CATALOG_BY_ID[owner]
     assert entry.classification == catalog.HARD_CONSTRAINT
     assert entry.waivable is False
-    assert code not in _GRANDFATHERED_UNREGISTERED_CODES
 
     plan = {"tournaments": [{"id": "t1", "age_group": "U10", "teams": []}]}
     decisions = {
@@ -374,7 +340,6 @@ def test_tournament_identity_codes_have_one_durable_identity_owner() -> None:
         assert emitted[code] == {"tournament_scheduler/shape/identity.py"}
         assert {entry.id for entry in catalog.RULE_CATALOG if code in entry.verifier_codes} == {owner}
         assert catalog.rule_id_for_verifier_code(code) == owner
-        assert code not in _GRANDFATHERED_UNREGISTERED_CODES
     entry = catalog.CATALOG_BY_ID[owner]
     assert entry.classification == catalog.HARD_CONSTRAINT
     assert entry.waivable is False
@@ -968,7 +933,7 @@ _SANCTIONED_CODE_TABLES: dict[tuple[str, str], str] = {
     (
         "tournament_scheduler/repair/local_options.py",
         "REPAIR_PROVIDERS",
-    ): "repair enumerator dispatch keyed by defect name; move into the catalog repair projection",
+    ): "repair family names kept in option ids; each family's module must be a catalog provider",
     (
         "tournament_scheduler/repair/evaluation.py",
         "MAINTENANCE_DEFECT_DIMENSIONS",

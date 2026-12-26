@@ -22,6 +22,8 @@ Extended format (recommended) — includes federation defaults alongside clubs::
       }
     }
 
+Deprecated compatibility input; `input.xlsx` is the supported roster source.
+
 Both JSON and YAML config files are supported. YAML support is optional and
 only requires `pyyaml` to be installed — if it is not available, only JSON
 files can be loaded and a clear Norwegian-language error is raised when a
@@ -35,14 +37,11 @@ CLI (`cli/season_command.py`) and the interactive flow
 consistently via `TournamentOutput.print_error` / Norwegian console output.
 """
 
-import json
-import os
 import re
 
-
 from tournament_scheduler.clubs.registry import canonicalize_club_name
+from tournament_scheduler.intake.structured_file import load_structured_file
 from tournament_scheduler.models import Roster, Team
-from tournament_scheduler.season.config import _YAML_AVAILABLE, yaml
 
 
 class RosterConfigError(ValueError):
@@ -209,32 +208,7 @@ class RosterLoader:
     @classmethod
     def from_file(cls, path: str) -> Roster:
         """Load and validate a roster config file (JSON or YAML, by file extension)."""
-        if not os.path.isfile(path):
-            raise RosterConfigError(f"Fant ikke spillerlistefilen (rosterfilen): {path}")
-
-        _, ext = os.path.splitext(path)
-        ext = ext.lower()
-
-        with open(path, "r", encoding="utf-8") as handle:
-            raw_text = handle.read()
-
-        if ext in (".yaml", ".yml"):
-            if not _YAML_AVAILABLE:
-                raise RosterConfigError(
-                    f"Kan ikke lese YAML-fil '{path}': pakken 'pyyaml' er ikke installert. "
-                    "Installer 'pyyaml', eller bruk en JSON-konfigurasjonsfil i stedet."
-                )
-            try:
-                data = yaml.safe_load(raw_text) or {}
-            except Exception as exc:  # pragma: no cover - depends on optional dep
-                raise RosterConfigError(f"Klarte ikke å tolke YAML-filen '{path}': {exc}")
-        else:
-            try:
-                data = json.loads(raw_text)
-            except json.JSONDecodeError as exc:
-                raise RosterConfigError(f"Klarte ikke å tolke JSON-filen '{path}': {exc}")
-
-        return cls.from_dict(data)
+        return cls.load_with_defaults(path)[0]
 
     @classmethod
     def load_with_defaults(cls, path: str):
@@ -244,31 +218,7 @@ class RosterLoader:
         in the extended input format (contains ``parallelGames``), or an empty
         dict for flat files.
         """
-        if not os.path.isfile(path):
-            raise RosterConfigError(f"Fant ikke spillerlistefilen (rosterfilen): {path}")
-
-        _, ext = os.path.splitext(path)
-        ext = ext.lower()
-
-        with open(path, "r", encoding="utf-8") as handle:
-            raw_text = handle.read()
-
-        if ext in (".yaml", ".yml"):
-            if not _YAML_AVAILABLE:
-                raise RosterConfigError(
-                    f"Kan ikke lese YAML-fil '{path}': pakken 'pyyaml' er ikke installert. "
-                    "Installer 'pyyaml', eller bruk en JSON-konfigurasjonsfil i stedet."
-                )
-            try:
-                data = yaml.safe_load(raw_text) or {}
-            except Exception as exc:  # pragma: no cover - depends on optional dep
-                raise RosterConfigError(f"Klarte ikke å tolke YAML-filen '{path}': {exc}")
-        else:
-            try:
-                data = json.loads(raw_text)
-            except json.JSONDecodeError as exc:
-                raise RosterConfigError(f"Klarte ikke å tolke JSON-filen '{path}': {exc}")
-
+        data = load_structured_file(path, error=RosterConfigError, description="spillerlistefilen (rosterfilen)")
         roster = cls.from_dict(data)
         federation_defaults = cls.federation_defaults_from_dict(data)
         return roster, federation_defaults

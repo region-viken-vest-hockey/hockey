@@ -18,6 +18,8 @@ from zoneinfo import ZoneInfo
 import requests
 
 from ..models import CalendarEvent
+from .date_coverage import delivered_days_coverage, iter_days
+from .source_integrity import with_coverage
 
 SPORTELLO_GRAPHQL_URL = "https://kalender.sportello.no/api/graphql/"
 SPORTELLO_MAX_QUERY_DAYS = 90
@@ -149,9 +151,10 @@ def _query_public_bookings(
         message = str(first_error.get("message", "Ukjent GraphQL-feil"))
         raise RuntimeError(f"Sportello GraphQL-feil: {message}")
 
-    bookings = data.get("data", {}).get("publicBookings", []) if isinstance(data, dict) else []
+    # An answer without a booking list is a failed read, not an empty calendar.
+    bookings = (data.get("data") or {}).get("publicBookings") if isinstance(data, dict) else None
     if not isinstance(bookings, list):
-        bookings = []
+        raise RuntimeError(f"Sportello-svaret manglet bookinglisten: {response.text[:200]}")
     return bookings, response.text
 
 
@@ -220,6 +223,9 @@ def _run_sportello_scraper(
     The public page is a JS SPA, but the actual bookings are available through
     Sportello's GraphQL API, so we can fetch them deterministically without a
     browser agent.
+
+    The events carry a coverage record: a day counts as delivered when the API
+    answered the date range it belongs to with a booking list.
     """
     del name  # kept for parity with the other scraper helpers
 
@@ -232,13 +238,17 @@ def _run_sportello_scraper(
     session = session or requests.Session()
 
     seen_booking_ids: set[str] = set()
+    delivered: set[date] = set()
+    unreadable = 0
     for window in windows:
         bookings, _ = _query_public_bookings(session, club_id, window)
+        delivered.update(iter_days(window.start, window.end))
 
         for booking in bookings:
             try:
                 event_start, duration_hours = _booking_datetime_range(booking)
             except ValueError:
+                unreadable += 1
                 continue
 
             if not (window.start <= event_start.date() <= window.end):
@@ -275,4 +285,8 @@ def _run_sportello_scraper(
         },
         ensure_ascii=False,
     )
-    return unique, raw_summary
+    exceptions = [f"Sportello returnerte {unreadable} booking(er) uten lesbart tidspunkt."] if unreadable else []
+    if not unique:
+        exceptions.append("Sportello returnerte ingen bookinger for hele perioden.")
+    coverage = delivered_days_coverage("Sportello", delivered, start_date, end_date, exceptions)
+    return with_coverage(unique, **coverage), raw_summary

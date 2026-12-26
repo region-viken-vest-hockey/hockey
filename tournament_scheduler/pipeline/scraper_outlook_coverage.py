@@ -5,28 +5,8 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from .date_coverage import missing_date_ranges, summarize_ranges
 from .source_integrity import INTEGRITY_COMPLETE, INTEGRITY_PARTIAL
-
-
-def _missing_date_ranges(
-    inspected: set[date],
-    start: date,
-    end: date,
-) -> list[tuple[date, date]]:
-    missing: list[tuple[date, date]] = []
-    run_start: date | None = None
-    current = start
-    while current <= end:
-        if current not in inspected:
-            if run_start is None:
-                run_start = current
-        elif run_start is not None:
-            missing.append((run_start, current - timedelta(days=1)))
-            run_start = None
-        current += timedelta(days=1)
-    if run_start is not None:
-        missing.append((run_start, end))
-    return missing
 
 
 def _outlook_coverage_record(
@@ -80,18 +60,14 @@ def _outlook_coverage_record(
             if current.replace(day=1) in verified:
                 covered.add(current)
             current += timedelta(days=1)
-        missing = _missing_date_ranges(covered, requested_start, requested_end)
+        missing = missing_date_ranges(covered, requested_start, requested_end)
         if missing:
-            summary = ", ".join(
-                s.isoformat() if s == e else f"{s.isoformat()}..{e.isoformat()}"
-                for s, e in missing[:5]
-            )
             return {
                 **base,
                 "status": INTEGRITY_PARTIAL,
                 "navigation_complete": False,
                 "exceptions": [
-                    f"Outlook-kalenderen hadde ikke verifisert innlastede måneder for: {summary}; kalenderdekningen er ikke bekreftet."
+                    f"Outlook-kalenderen hadde ikke verifisert innlastede måneder for: {summarize_ranges(missing)}; kalenderdekningen er ikke bekreftet."
                 ],
             }
         if not completeness_proven:
@@ -119,20 +95,15 @@ def _outlook_coverage_record(
             "navigation_complete": False,
             "exceptions": ["Outlook-kalenderen viste ingen datoer som kunne bekrefte dekning."],
         }
-    missing = _missing_date_ranges(set(inspected), requested_start, requested_end)
+    missing = missing_date_ranges(set(inspected), requested_start, requested_end)
     if missing:
-        summary = ", ".join(
-            start.isoformat() if start == end else f"{start.isoformat()}..{end.isoformat()}"
-            for start, end in missing[:5]
-        )
-        more = "" if len(missing) <= 5 else f" (+{len(missing) - 5} flere)"
         missing_days = sum((end - start).days + 1 for start, end in missing)
         return {
             **base,
             "status": INTEGRITY_PARTIAL,
             "navigation_complete": False,
             "exceptions": [
-                f"Outlook event-data hadde ingen hentede hendelser for {missing_days} dato(er): {summary}{more}; kalenderdekningen er ikke uavhengig bekreftet."
+                f"Outlook event-data hadde ingen hentede hendelser for {missing_days} dato(er): {summarize_ranges(missing)}; kalenderdekningen er ikke uavhengig bekreftet."
             ],
         }
     return {

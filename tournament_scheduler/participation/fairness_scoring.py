@@ -9,14 +9,14 @@ from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.clubs.distances import compute_team_travel_distances
 from tournament_scheduler.models import SeasonPlan, find_duplicate_labels, team_key
 from tournament_scheduler.participation.temporal_coverage import season_temporal_coverage, temporal_offenders
+from tournament_scheduler.planning.config_contract import DEFAULT_MAX_HOSTING_DEVIATION
 from tournament_scheduler.planning.planner_warnings import hosting_weekend_balance_breakdown
 
 DEFAULT_FAIRNESS_THRESHOLDS = {
     "max_game_count_spread": 2,
-    "max_hosting_deviation": 1,
-    # Cumulative season travel across all away tournaments. RVV seasons with
-    # nine clubs routinely land in the low-thousands of km, so a 700 km cap
-    # was really a per-trip guess, not a realistic season-total threshold.
+    "max_hosting_deviation": DEFAULT_MAX_HOSTING_DEVIATION,
+    # Cumulative season travel across all away tournaments. RVV seasons with nine clubs
+    # routinely land in the low-thousands of km; a 700 km cap was really a per-trip guess.
     "max_team_travel_km": 4000,
     "min_diversity_score": 0.75,
     "min_pairwise_matchup_score": 0.25,

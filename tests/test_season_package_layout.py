@@ -15,7 +15,6 @@ SEASON_MODULES = {
     "banned_dates",
     "baseline_overlay",
     "change_protections",
-    "config",
     "exception_policy",
     "finding_resolution",
     "findings",

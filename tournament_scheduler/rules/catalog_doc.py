@@ -127,8 +127,8 @@ def render_markdown() -> str:
         "  registered score path;",
         "* the Regler/rules model carries `catalog_id` per per-run row.",
         "",
-        "`rule_id_for_verifier_code`, `rule_id_for_finding_code` and `rule_id_for_score_path`",
-        "own the lookups; callers must not hard-code a second mapping.",
+        "`rule_id_for_verifier_code`, `rule_id_for_finding_code`, `rule_id_for_comparison_code` and",
+        "`rule_id_for_score_path` own the lookups; callers must not hard-code a second mapping.",
         "",
         "## How to use this catalog",
         "",
@@ -214,6 +214,9 @@ def render_markdown() -> str:
     for entry in RULE_CATALOG:
         for code in entry.finding_codes:
             lines.append(f"| `{code}` (finding) | `{entry.id}` |")
+    for entry in RULE_CATALOG:
+        for code in (*entry.regression_codes, *entry.comparison_codes):
+            lines.append(f"| `{code}` (comparison) | `{entry.id}` |")
     for entry in RULE_CATALOG:
         for path in entry.score_paths:
             lines.append(f"| `{path}` (score) | `{entry.id}` |")
