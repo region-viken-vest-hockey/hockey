@@ -14,6 +14,9 @@ from tournament_scheduler.booking.candidate_weekends import season_weekend_dates
 
 
 def minutes(value: str) -> int:
+    """Minutes after midnight. A calendar can end an event at 24:00, which is no clock time."""
+    if value == "24:00":
+        return 24 * 60
     parsed = datetime.strptime(value, "%H:%M")
     return parsed.hour * 60 + parsed.minute
 

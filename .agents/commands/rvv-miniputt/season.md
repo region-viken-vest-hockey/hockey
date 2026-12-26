@@ -62,7 +62,22 @@ scripts/rvv-miniputt season inspect slots --season <season> --team "<team-label>
 scripts/rvv-miniputt season shortage-candidates --season <season> [--club <club>] [--age-group <group>] --json
 ```
 
-Start here instead of working out changes by hand. It takes the open shortages from the readiness check and proposes `add_participant` and `replace_participant` operations that pass every rule together. It never writes, and only changes tournaments after today (`--after`). Preview the `changes` list as one `season batch` before a person applies it. Each shortage that is left has a `reason`: `not_enough_places` needs an extra tournament, `refused_by_rules` lists the rules in `refused_because`, and `search_limit` or `change_limit` means that there may be more to find, so narrow the search or apply and search again.
+Start here instead of working out changes by hand. It takes the open shortages from the readiness check and proposes `add_participant` and `replace_participant` operations that pass every rule together. It never writes, and only changes tournaments after today (`--after`). Preview the `changes` list as one `season batch` before a person applies it. Each shortage that is left has a `reason`: `not_enough_places` needs an extra tournament (see below), `refused_by_rules` lists the rules in `refused_because`, and `search_limit` or `change_limit` means that there may be more to find, so narrow the search or apply and search again.
+
+### Extra tournaments
+
+```
+scripts/rvv-miniputt season extra-tournament-candidates --season <season> [--age-group <group>] [--host <club>] --output <scenario.json> --json
+scripts/rvv-miniputt season preview --operation batch --season <season> --operations-file <scenario.json> --request-id <id> --json
+```
+
+Use this when the tournaments together have too few places, so no roster change can help. A solver chooses host, day, start time and teams together, and the batch dry-run checks the proposal. It never writes. Do not place extra tournaments by hand or in a loop of your own.
+
+- By default it only uses ice that a trusted calendar shows as free, and gives every team at least 14 days between tournaments. `--max-new` (10) and `--max-per-host` (3) limit the proposal.
+- `missing_before` and `missing_after` count missing places. `proven_least_missing_in_reach` is the fewest that any proposal within the same limits can leave, so do not search again to beat it. `places_over_target` counts places that go to teams which already have enough, because a tournament must be full.
+- `hosts_without_evidence` were left out. With `--include-unconfirmed-hosts` they are used too. Each such tournament is in `review.host_confirmations`: ask the host first, and pass the `placement_exception` to the batch only after the host has said yes.
+- `--rest-days` below 14 gives more tournaments, and `review.shorter_rest` lists the teams for which a person must accept the shorter rest.
+- `review.applicable` is true when the proposal can be applied as it is. A person decides which tournaments to add; remove an operation (and its id from `scope`) to leave one out, then preview again.
 
 `season inspect` is the read-only domain interface for routine investigation: one tournament with its roster, approval/booking state, relevant request constraints and decision history; request constraints filtered by team/tournament/date; and registered same-age replacement candidates for a tournament. With `--replace`, candidate discovery also validates each candidate through the same replacement gates as `season replace-participant --dry-run` and returns an explicit per-candidate `verdict` (`safe_to_apply`/`blocked` plus `blockers`); use `--legal-only` to keep only candidates that pass. This is the supported way to find a legal replacement, so do not loop `replace-participant` as a probe. Every command supports `--json` for exact evidence, and none of them mutate canonical state.
 

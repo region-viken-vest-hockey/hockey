@@ -7,6 +7,7 @@ priority order.
 
 from __future__ import annotations
 
+import math
 from time import perf_counter
 from typing import Any
 
@@ -32,8 +33,8 @@ def solve_lexicographic(
     non-empty tier proved optimal; one bounded ``FEASIBLE`` tier makes the
     whole lexicographic result ``FEASIBLE``. A work-limited solve that the
     wall-clock safety stop interrupted is ``UNKNOWN``: its incumbent would depend
-    on machine load. Per-tier status and allowance are
-    recorded in *tier_diagnostics*.
+    on machine load. Per-tier status, allowance
+    and proven lower bound are recorded in *tier_diagnostics*.
     """
     from ortools.sat.python import cp_model
 
@@ -70,7 +71,8 @@ def solve_lexicographic(
             return status_code
         value = float(solver.ObjectiveValue())
         tier_values[name] = value
-        tier_diagnostics.append({**tier, "objective_value": value})
+        bound = math.ceil(float(solver.BestObjectiveBound()) - 1e-6)
+        tier_diagnostics.append({**tier, "objective_value": value, "proven_bound": bound})
         all_optimal = all_optimal and status_code == cp_model.OPTIMAL
         if position == len(tiers) - 1:
             break

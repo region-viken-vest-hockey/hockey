@@ -51,6 +51,13 @@ from .removal_policy import (
     require_registered_removal_target,
 )
 from .batch_add import addition_batch_consequences, apply_batch_addition
+from .batch_new_tournament import (
+    ADD_TOURNAMENT,
+    apply_new_tournament,
+    new_tournament_ids,
+    new_tournament_memberships,
+    new_tournament_protections,
+)
 from .batch_operations import (
     _batch_operation_tournament_ids,
     _normalize_batch_operation,
@@ -214,7 +221,8 @@ def batch_maintenance(
         for tournament in before_plan.get("tournaments", []) or []
         if tournament.get("id")
     }
-    unknown_scope_ids = sorted(scope_ids - set(before_tournaments))
+    created_ids = new_tournament_ids(normalized_operations, plan=before_plan, decisions=decisions)
+    unknown_scope_ids = sorted(scope_ids - set(before_tournaments) - created_ids)
     if unknown_scope_ids:
         raise SeasonStateError(
             "Refusing canonical batch: scope names unknown tournament ids: "
@@ -232,6 +240,7 @@ def batch_maintenance(
     applied_removals: list[dict[str, Any]] = []
     applied_replacements: list[dict[str, Any]] = []
     applied_additions: list[dict[str, Any]] = []
+    new_tournaments: list[dict[str, Any]] = []
     # A durable withdrawal is one decision per team identity; the affected
     # tournament ids are provenance, not the scope of the eligibility
     # reduction. Collect every reconciled removal and build one record each.
@@ -345,6 +354,8 @@ def batch_maintenance(
             applied_additions.append(
                 apply_batch_addition(candidate_plan, operation, problem=resolved_problem)
             )
+        elif op == ADD_TOURNAMENT:
+            new_tournaments.append(apply_new_tournament(candidate_plan, operation, problem=resolved_problem))
         else:  # pragma: no cover - normalization already rejects unknown operators
             raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
@@ -465,6 +476,13 @@ def batch_maintenance(
                 )
             )
 
+    new_protections.extend(
+        new_tournament_protections(
+            candidate_plan, created_ids, request_id=resolved_request_id, actor=resolved_actor, note=note,
+            created_at=now, source_revision=before_canonical_revision,
+        )
+    )
+
     from tournament_scheduler.season.baseline_overlay import (
         build_canonical_baseline,
         change_cost,
@@ -577,7 +595,9 @@ def batch_maintenance(
     # removed team where the removal judges it, and is judged as brought in everywhere else.
     removed_keys = {"|".join(identity) for identity in removed_identities}
     substitution_consequences = replacement_batch_consequences(
-        before_plan, candidate_plan, [*applied_replacements, *applied_additions], problem=resolved_problem
+        before_plan, candidate_plan,
+        [*applied_replacements, *applied_additions, *new_tournament_memberships(new_tournaments)],
+        problem=resolved_problem,
     )
     for key, consequence in substitution_consequences.items():
         if key not in removed_keys:
@@ -746,6 +766,7 @@ def batch_maintenance(
         "removals": applied_removals,
         "replacements": applied_replacements,
         "additions": applied_additions,
+        "new_tournaments": new_tournaments,
         "removed_team_consequences": removed_team_consequences,
         "before_schedule_revision": before_fingerprint,
         "before_canonical_revision": before_canonical_revision,
@@ -874,6 +895,7 @@ def batch_maintenance(
             "removals": applied_removals,
             "replacements": applied_replacements,
             "additions": applied_additions,
+            "new_tournaments": new_tournaments,
             "protections_added": [
                 str(protection.get("id") or "") for protection in new_protections
             ],

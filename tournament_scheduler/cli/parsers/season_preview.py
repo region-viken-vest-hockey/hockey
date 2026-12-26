@@ -6,6 +6,7 @@ import argparse
 
 from .as_of import add_as_of
 from .common import add_placement_exception_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
+from .season_extra_tournaments import add_extra_tournament_parser
 
 
 def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
@@ -113,6 +114,8 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     shortages.add_argument("--skip-tournament-ids", nargs="+", default=[], help="Tournaments that must stay as they are")
     shortages.add_argument("--max-changes", type=int, default=10, help="Most changes in one proposal (default: 10)")
     shortages.add_argument("--json", action="store_true", help="Print the full result as JSON")
+
+    add_extra_tournament_parser(season_sub)
 
     slots = season_sub.add_parser("slot-candidates", help="Read-only ranked slots and all rejected calendar windows with rule failures")
     slots.add_argument("--season", required=True)
