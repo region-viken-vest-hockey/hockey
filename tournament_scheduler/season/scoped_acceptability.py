@@ -9,9 +9,11 @@ its placement changes: the old state never authorizes the new slot.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Collection, Iterable, Mapping
 
+from tournament_scheduler.booking.calendar_date_support import COVERED, date_support, host_calendar_source
 from tournament_scheduler.season.acceptability import (
+    CATEGORY_MANUAL_CALENDAR_PLACEMENT,
     CATEGORY_UNRESOLVED_PLACEMENT_OBLIGATION,
     PROFILE_CATEGORIES,
     _CATEGORY_MESSAGES,
@@ -62,6 +64,22 @@ def _new_work(result: Mapping[str, Any], before_plan: Mapping[str, Any], after_p
     return new
 
 
+def _without_day_evidence(
+    created: Collection[str], placed: Mapping[str, Mapping[str, Any]], problem: Mapping[str, Any] | None
+) -> set[str]:
+    """New tournaments on a day for which the host's calendar cannot show whether the ice is free.
+
+    The verifier only knows whether a host has a trusted calendar. That calendar can end before the day.
+    """
+
+    return {
+        tournament_id for tournament_id in created
+        if (item := placed.get(tournament_id)) is not None
+        and date_support(host_calendar_source(problem or {}, str(item.get("host_club") or "")), str(item.get("date")))[
+            "state"] != COVERED
+    }
+
+
 def _mismatch(
     request: Mapping[str, Any], placement: Mapping[str, Any] | None, rules: Iterable[str], revision: str
 ) -> str | None:
@@ -88,6 +106,7 @@ def check_scoped_acceptability(
     actor: str = "",
     request_id: str = "",
     now: str = "",
+    created: Collection[str] = (),
 ) -> dict[str, Any]:
     """Return the operational verdict where only exact placement exceptions authorize new work.
 
@@ -96,14 +115,19 @@ def check_scoped_acceptability(
     and repair omit it. ``required_placement_exceptions`` lists every exception
     that would be needed, each with the exact text to pass back, and
     ``placement_exceptions`` the records that authorize new work; each key is
-    present only when it has entries.
+    present only when it has entries. ``created`` are the tournaments that the
+    operator adds by hand; their ice must be shown by a calendar that covers the day.
     """
 
     result = check_operational_acceptability(before_plan, before_verification, after_plan, after_verification)
+    placed = _placed(after_plan)
+    profile = result["after_profile"]
+    unproven = _without_day_evidence(created, placed, problem)
+    profile[CATEGORY_MANUAL_CALENDAR_PLACEMENT] = sorted({*profile[CATEGORY_MANUAL_CALENDAR_PLACEMENT], *unproven})
+    result["after_counts"][CATEGORY_MANUAL_CALENDAR_PLACEMENT] = len(profile[CATEGORY_MANUAL_CALENDAR_PLACEMENT])
     new = _new_work(result, before_plan, after_plan)
     requests = [normalize_request(item) for item in supplied]
     recorded = exception_records(decisions)
-    placed = _placed(after_plan)
     unauthorized: dict[str, list[str]] = {}
     required: list[dict[str, Any]] = []
     authorized: list[dict[str, Any]] = []

@@ -16,10 +16,12 @@ from tournament_scheduler.application.canonical_season.store_facade import add_b
 from tournament_scheduler.cli.rvv_cli import main
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonStore, SeasonStateError
 from tournament_scheduler.participation.targets import LATE_ENTRY_KEY
+from tournament_scheduler.participation.withdrawals import append_withdrawal_records, build_withdrawal_records
 from tournament_scheduler.placement.extra_tournaments import FreeIce, build_extra_tournament_problem
 from tournament_scheduler.publication.baseline import projection_problem_from_schedule
 from tournament_scheduler.publication.mutation_history import PublishedMutationHistoryError, replay_recorded_mutations
 from tournament_scheduler.publication.projection_guard import tournament_projection
+from tournament_scheduler.season.placement_exceptions import parse_specification
 
 WAITING = ("Jar", "Jutul", "Holmen", "Skien")
 AFTER = "2026-11-06"
@@ -126,16 +128,27 @@ def test_a_host_without_evidence_is_left_out_unless_asked_for(tmp_path):
     assert needed["tournament_id"] == found["tournament_id"] and "rules=" in needed["placement_exception"]
 
 
-def test_a_trusted_calendar_that_does_not_cover_the_day_still_needs_the_host(season):
-    """The batch does not ask about this one, but the proposal does."""
+def test_a_day_that_the_trusted_calendar_does_not_cover_needs_the_host_in_the_batch_too(season):
     snapshot = season.load(SEASON)
     details = snapshot.schedule["verification_context"]["problem"]["club_source_integrity_details"]["Jar"]
     details["observed_end"] = details["requested_end"] = "2026-10-31"
     CanonicalSeasonStore(season.store.root).write(snapshot)
     assert _search(season, hosts=["Jar"])["tournaments"] == []
-    review = _search(season, hosts=["Jar"], include_unconfirmed_hosts=True)["review"]
-    assert review["applicable"] is False
-    assert [item["placement_exception"] for item in review["host_confirmations"]] == [None]
+
+    result = _search(season, hosts=["Jar"], include_unconfirmed_hosts=True)
+    assert result["review"]["applicable"] is False and result["review"]["blockers"] == []
+    [needed] = result["review"]["host_confirmations"]
+
+    operations = result["scenario"]["operations"]
+    preview = _batch(season, *operations, dry_run=True)
+    assert preview["verdict"]["applicable"] is False
+    assert preview["verdict"]["checks"]["operational_acceptable"] is False
+    with pytest.raises(SeasonStateError, match="placement-exception"):
+        _batch(season, *operations)
+
+    said_yes = parse_specification(needed["placement_exception"], reason="Jar said yes", source="mail from Jar")
+    assert _batch(season, *operations, dry_run=True, placement_exceptions=[said_yes])["verdict"]["applicable"] is True
+    assert _batch(season, *operations, placement_exceptions=[said_yes])["committed"] is True
 
 
 def test_a_team_that_is_away_is_not_used(tmp_path):
@@ -238,6 +251,7 @@ def test_history_without_the_tournament_is_an_error():
     ({"date": "2027-12-04"}, "outside the season"),
     ({"date": "7 november"}, "Invalid date"),
     ({"start_time": "25:00"}, "Invalid start_time"),
+    ({"cancelled": True}, "unknown fields: cancelled"),
 ])
 def test_a_tournament_without_one_clear_meaning_is_refused(season, change, message):
     before = files(season)
@@ -269,6 +283,22 @@ def test_a_team_cannot_play_before_it_enters(tmp_path):
     service = _season(tmp_path, "Jar", "Jutul", "Holmen", late)
     with pytest.raises(SeasonStateError, match="enters the season on 2026-11-08"):
         _batch(service, EXTRA, dry_run=True)
+
+
+def test_a_team_that_has_withdrawn_gets_no_new_tournament(tmp_path):
+    service = _season(tmp_path, *WAITING, "Tønsberg")
+    snapshot = service.load(SEASON)
+    append_withdrawal_records(snapshot.decisions, build_withdrawal_records(
+        team={"club": "Skien", "label": "Skien1", "age_group": "U10"}, tournament_ids=[], request_id="r", actor="t",
+        note="n", created_at="2026-10-01T00:00:00Z", source_revision="x", effective_from="2026-10-01"))
+    CanonicalSeasonStore(service.store.root).write(snapshot)
+
+    preview = _batch(service, EXTRA, dry_run=True)
+    assert preview["verdict"]["applicable"] is False
+    assert "withdrawn_team_participating" in {v["code"] for v in preview["verification_result"]["violations"]}
+
+    [found] = _search(service)["tournaments"]
+    assert "Skien1" not in found["teams"] and "Tønsberg1" in found["teams"]
 
 
 def test_a_calendar_event_can_end_at_midnight():

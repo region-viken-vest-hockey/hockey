@@ -515,6 +515,7 @@ def batch_maintenance(
         decisions=decisions,
         actor=actor,
         request_id=resolved_request_id,
+        created=created_ids,
     )
     lock_violations = verify_canonical_locks(baseline, candidate_plan)
     # The commit also checks what this batch adds, so a preview must do the same.

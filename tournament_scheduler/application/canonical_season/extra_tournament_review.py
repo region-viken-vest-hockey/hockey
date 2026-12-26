@@ -58,13 +58,11 @@ def review_proposal(
         accepted,
         frozenset() if accepted else _choices(tournaments, operations, dry_run, refused),
         {
-            "applicable": bool(dry_run["verdict"]["applicable"]) and not waiting,
+            "applicable": bool(dry_run["verdict"]["applicable"]),
             "blockers": [] if accepted else list(dry_run["verdict"]["blockers"]),
-            # The exception is what the batch asks for. It is empty when only the search knows that the
-            # calendar cannot show free ice that day.
             "host_confirmations": [
-                {"tournament_id": tournament_id, "placement_exception": exceptions.get(tournament_id)}
-                for tournament_id in sorted(waiting)],
+                {"tournament_id": tournament_id, "placement_exception": exception}
+                for tournament_id, exception in sorted(exceptions.items())],
             "shorter_rest": [
                 {"club": row["club"], "team": row["team"], "age_group": row["age_group"], "code": row["code"]}
                 for row in worse if row["code"] in asked_for],

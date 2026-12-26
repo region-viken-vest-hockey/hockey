@@ -75,7 +75,7 @@ Use this when the tournaments together have too few places, so no roster change 
 
 - By default it only uses ice that a trusted calendar shows as free, and gives every team at least 14 days between tournaments. `--max-new` (10) and `--max-per-host` (3) limit the proposal.
 - `missing_before` and `missing_after` count missing places. `proven_least_missing_in_reach` is the fewest that any proposal within the same limits can leave, so do not search again to beat it. `places_over_target` counts places that go to teams which already have enough, because a tournament must be full.
-- `hosts_without_evidence` were left out. With `--include-unconfirmed-hosts` they are used too. Each such tournament is in `review.host_confirmations`: ask the host first, and pass the `placement_exception` to the batch only after the host has said yes.
+- `hosts_without_evidence` were left out. With `--include-unconfirmed-hosts` they are used too. Each such tournament is in `review.host_confirmations`, and the batch refuses it until the host has confirmed, also when the club's calendar is trusted but ends before that day: ask the host first, and pass the `placement_exception` to the batch only after the host has said yes.
 - `--rest-days` below 14 gives more tournaments, and `review.shorter_rest` lists the teams for which a person must accept the shorter rest.
 - `review.applicable` is true when the proposal can be applied as it is. A person decides which tournaments to add; remove an operation (and its id from `scope`) to leave one out, then preview again.
 

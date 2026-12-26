@@ -30,6 +30,9 @@ _TOURNAMENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 def normalize_new_tournament(raw: Mapping[str, Any]) -> dict[str, Any]:
     """Validate the shape of one ``add_tournament`` operation."""
 
+    unknown = sorted(set(raw) - {"op", "teams", *_TEXT_FIELDS})
+    if unknown:
+        raise SeasonStateError(f"A batch add_tournament operation has unknown fields: {', '.join(unknown)}")
     operation: dict[str, Any] = {"op": ADD_TOURNAMENT}
     operation.update({field: str(raw.get(field) or "").strip() for field in _TEXT_FIELDS})
     teams = raw.get("teams")
