@@ -9,6 +9,11 @@ function cancelledNoticesFrom(earliestDate) {
   return CANCELLED_NOTICES.filter(function(t) { return !earliestDate || !t.d || t.d >= earliestDate; });
 }
 
+function showCancelledCount(count) {
+  var label = document.getElementById('cancelledCount');
+  if (label) label.textContent = count ? ' + ' + count + (count === 1 ? ' avlyst' : ' avlyste') : '';
+}
+
 function cancelledNoticeHtml(t) {
   var di = formatDateInfo(t.d);
   var time = t.ts ? (t.te ? t.ts + '–' + t.te : t.ts) : '';

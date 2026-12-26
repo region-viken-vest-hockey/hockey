@@ -141,6 +141,7 @@ function render() {
 
   var html = '';
   var visible = 0;
+  var cancelledShown = 0;
 
   var notices = cancelledNoticesFrom(upcomingFilter && upcomingFilter.checked ? localIsoDate() : '');
   var entries = TOURNAMENTS.concat(notices).sort(compareTournaments);
@@ -154,7 +155,9 @@ function render() {
       if (haystack.indexOf(search) === -1) continue;
     }
     if (t.notice) {
-      if (!approval) html += cancelledNoticeHtml(t);
+      if (approval) continue;
+      cancelledShown++;
+      html += cancelledNoticeHtml(t);
       continue;
     }
     if (approval === 'approved' && t.ap !== 'approved') continue;
@@ -224,6 +227,7 @@ function render() {
 
   if (totalTournaments) totalTournaments.textContent = TOURNAMENTS.length;
   if (visibleCount) visibleCount.textContent = visible;
+  showCancelledCount(cancelledShown);
   if (totalCount) totalCount.textContent = TOURNAMENTS.length;
 
   if (TOURNAMENTS.length && monthRange) {
