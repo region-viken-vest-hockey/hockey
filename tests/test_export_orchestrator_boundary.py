@@ -5,14 +5,17 @@ from datetime import date
 import json
 from pathlib import Path
 import re
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import openpyxl
 import pytest
 from icalendar import Calendar
 
 from tournament_scheduler.application.export.orchestrator import ExportOrchestrator, FormatterConfig
-from tournament_scheduler.application.formatters import SpondFormatter
+from tournament_scheduler.application.export.bundle import PrivacyClassification
+from tournament_scheduler.application.formatters import CsvFormatter, IcsFormatter, SpondFormatter
+from tournament_scheduler.application.ports.common import PortCapabilities, PortError, PortErrorCode
+from tournament_scheduler.application.ports.destinations import DestinationKind, WriteResult
 from tournament_scheduler.application.ports.formats import Format
 from tournament_scheduler.csv.csv_exporter import CsvExporter
 from tournament_scheduler.excel.plan_exporter import SeasonPlanExporter
@@ -154,4 +157,99 @@ def test_destination_failure_is_reported_without_changing_plan(tmp_path, plan):
     assert not result.success
     assert any("season_plan.csv" in delivery.failed_artifacts for delivery in result.destination_results.values())
     assert blocked.is_dir()
+    assert {path.name for path in tmp_path.iterdir()} == {"season_plan.csv", "season_plan_overview.csv"}  # no temp files
     assert plan == before
+
+
+class _Recorder:
+    """A public destination that records what it was given."""
+
+    def __init__(self, error: PortError | None = None) -> None:
+        self.received: list[str] = []
+        self.error = error
+
+    def capabilities(self):
+        return PortCapabilities(adapter_id="recorder")
+
+    def write(self, artifacts, *, destination, target, options=None):
+        if self.error:
+            raise self.error
+        self.received = [artifact.name for artifact in artifacts]
+        return WriteResult(destination=destination, target=target, artifacts_written=tuple(self.received), failed_artifacts=())
+
+
+class _Publication(TypedDict):
+    verification_status: str
+    parity_passed: bool
+    authorized_by: str
+    authorization_ref: str
+
+
+READY: _Publication = {
+    "verification_status": "verified",
+    "parity_passed": True,
+    "authorized_by": "operator",
+    "authorization_ref": "approval-1",
+}
+
+
+def _publish(plan, output, pages, *, privacy=PrivacyClassification.PUBLIC, formatters=None, **changes):
+    orchestrator = ExportOrchestrator(formatters=formatters, destinations={DestinationKind.GITHUB_PAGES: pages})
+    ready = cast(_Publication, {**READY, **changes})
+    return orchestrator.export(
+        plan, output, github_pages=True, github_repo="repo", formats=(Format.CSV, Format.ICS), privacy=privacy, **IDENTITY, **ready
+    )
+
+
+def test_one_export_is_delivered_locally_and_publicly(tmp_path, plan):
+    pages = _Recorder()
+    results = _publish(plan, tmp_path / "out", pages)
+    assert {name: result.success for name, result in results.items()} == {"local": True, "github_pages": True}
+    assert set(pages.received) == {path.name for path in (tmp_path / "out").iterdir()}
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"authorized_by": ""},
+        {"authorization_ref": ""},
+        {"verification_status": "partial"},
+        {"parity_passed": False},
+        {"privacy": PrivacyClassification.INTERNAL},
+    ],
+)
+def test_public_delivery_is_refused_before_anything_is_written(tmp_path, plan, changes):
+    pages = _Recorder()
+    with pytest.raises(PortError):
+        _publish(plan, tmp_path / "out", pages, **changes)
+    assert pages.received == []
+    assert not (tmp_path / "out").exists()
+
+
+def test_only_public_artifacts_reach_a_public_destination(tmp_path, plan):
+    pages = _Recorder()
+    formatters = [
+        FormatterConfig(CsvFormatter(), Format.CSV),
+        FormatterConfig(IcsFormatter(), Format.ICS, privacy=PrivacyClassification.INTERNAL),
+    ]
+    results = _publish(plan, tmp_path / "out", pages, formatters=formatters)
+    assert results["github_pages"].success
+    assert (tmp_path / "out" / "season_plan.ics").exists()
+    assert set(pages.received) == {"season_plan.csv", "season_plan_overview.csv"}
+
+
+def test_nothing_is_published_when_the_local_export_failed(tmp_path, plan):
+    (tmp_path / "season_plan.csv").mkdir()
+    pages = _Recorder()
+    results = _publish(plan, tmp_path, pages)
+    assert not results["local"].success
+    assert not results["github_pages"].success and results["github_pages"].errors
+    assert pages.received == []
+
+
+def test_a_refusing_public_destination_is_reported_and_keeps_the_local_export(tmp_path, plan):
+    results = _publish(plan, tmp_path / "out", _Recorder(PortError(PortErrorCode.REVISION_CONFLICT, "stale")))
+    assert results["local"].success
+    assert not results["github_pages"].success
+    assert results["github_pages"].errors == ["stale"]
+    assert (tmp_path / "out" / "season_plan.csv").exists()

@@ -5,7 +5,7 @@ from typing import Any, Mapping
 
 from tournament_scheduler.application.ports.common import PortError, PortErrorCode
 from tournament_scheduler.application.ports.store_config import LocalStoreConfig
-from .canonical_season_layout import detect_layout, SeasonStateError
+from .canonical_season_layout import SeasonStateError
 from .canonical_season_store import (
     CanonicalSeasonStore, CanonicalRevisionConflictError, CanonicalCommitDurabilityError,
     _write_season_state_atomic,
@@ -41,7 +41,7 @@ def _write_canonical_payloads(
 ) -> None:
     directory = _season_root(config, season)
     store = CanonicalSeasonStore(config.data_root)
-    target_layout = layout or (detect_layout(directory) if store.has_state(season) else config.layout)
+    target_layout = layout or (store.layout(season) if store.has_state(season) else config.layout)
     try:
         _write_season_state_atomic(
             directory, dict(schedule), dict(decisions), require_absent=require_absent,

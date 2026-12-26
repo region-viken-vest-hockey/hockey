@@ -70,6 +70,8 @@ from .canonical_season_directory import (
     schedule_path,
     season_dir,
     season_exists,
+    stored_season_dir,
+    swap_backup_dir,
 )
 from .canonical_season_partitions import OPERATIONS_FILE_NAME
 from .canonical_season_locking import (
@@ -268,8 +270,7 @@ def _recover_if_needed(season: str, *, root: str | os.PathLike[str] = DEFAULT_SE
     """
 
     directory = season_dir(season, root=root)
-    backup = directory.parent / f".{directory.name}.backup"
-    _recover_interrupted_swap(directory, backup)
+    _recover_interrupted_swap(directory, swap_backup_dir(directory))
 
 
 @contextmanager
@@ -370,7 +371,7 @@ def _write_season_state_locked(
     parent = season_directory.parent
     parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{season_directory.name}.", suffix=".tmp", dir=parent))
-    backup = parent / f".{season_directory.name}.backup"
+    backup = swap_backup_dir(season_directory)
     try:
         _recover_interrupted_swap(season_directory, backup)
         # Mutations keep the season's current physical layout; only an explicit
@@ -548,7 +549,7 @@ class CanonicalSeasonStore:
 
     def layout(self, season: str) -> str:
         """The physical layout (``monolithic`` or ``partitioned``) the season uses today."""
-        return detect_layout(self.directory(season))
+        return detect_layout(stored_season_dir(season, root=self.root))
 
     def decisions_bytes(self, season: str) -> bytes:
         """The complete original decisions as one document, for a compaction backup.
@@ -566,7 +567,7 @@ class CanonicalSeasonStore:
 
     def has_decisions(self, season: str) -> bool:
         """True when durable decisions exist in either layout."""
-        directory = self.directory(season)
+        directory = stored_season_dir(season, root=self.root)
         return (directory / MANIFEST_FILE_NAME).is_file() or (directory / MONOLITHIC_DECISIONS_FILE_NAME).exists()
 
     def has_state(self, season: str) -> bool:
