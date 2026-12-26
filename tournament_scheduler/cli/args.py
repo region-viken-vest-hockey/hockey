@@ -53,6 +53,7 @@ from .parsers.season_review import add_season_review_parsers
 from .parsers.stage3 import add_stage3_parsers
 from .parsers.schedule_change import add_schedule_change_parsers
 from .parsers.critique import add_critique_parsers
+from .parsers.plan_benchmark import add_plan_benchmark_parsers
 from .parsers.plan_verify import add_plan_verify_parsers
 from .parsers.plan_ab import add_plan_ab_parsers
 from .parsers.plan_decision import add_plan_decision_parsers
@@ -116,6 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     plan_sub = plan.add_subparsers(dest="plan_command", title="plan commands")
     add_plan_verify_parsers(plan_sub)
+    add_plan_benchmark_parsers(plan_sub)
     add_plan_ab_parsers(plan_sub)
     add_plan_decision_parsers(plan_sub)
 

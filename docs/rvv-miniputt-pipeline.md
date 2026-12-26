@@ -54,6 +54,21 @@ The same verifier runs at the publication boundary, not only over Stage 4 source
 
 Before the semantic-audit/review gate, the publication preflight independently re-runs the final hard verifier over the checked export's own `reviewed_plan` against the *same* provenance-bound `verification_context.problem` the export was accepted with, resolved by the one shared resolver promotion uses (`pipeline/verification_context.resolve_publish_verification_context`). It never rebuilds a problem from mutable Stage 1/2 state: doing so applies a different ruleset and loses canonical overlays (host-confirmed per-tournament ice-time overrides, durable participation withdrawals, canonical roster renames), reporting already accepted source-backed bookings as `ice_time_governing_minimum`/`unregistered_team`/round/bye violations that `season findings` correctly does not. The gate fails closed with an actionable provenance error when the reviewed export, its verification context, problem, plan snapshot, run or fingerprint is missing/stale/inconsistent, and it reports the checked canonical revision, plan/problem fingerprints, rule set and per-code counts as compact evidence (`pipeline/publish_hard_verification.py`). A `REVIEW_REQUIRED` audit can never override a true hard failure.
 
+### Compare planners on the same facts
+
+To find out if another planner, or a person, can make a better season, both plans must be judged on the same facts by the same rules:
+
+```bash
+rvv-miniputt plan benchmark freeze --output-dir benchmarks
+rvv-miniputt plan benchmark evaluate benchmarks/<benchmark-id> candidate.json --reference canonical.json
+```
+
+`freeze` stores the planning problem and the Stage 1/2 evidence it was built from, in a directory named by the content. New facts give a new benchmark, and an edited benchmark is refused. Give the independent planner `planning_problem.json`; `source_evidence.json` is there for audit.
+
+`evaluate` uses the canonical verifier and scorer. It shows broken hard rules, the quality objectives, what is better or worse than the reference, and how many tournaments are identical to it, so that a copied plan is visible. When the rules have changed since the benchmark was frozen, the result names the changed modules. To judge with the frozen rules, run it from the code version that froze the benchmark.
+
+This is an experiment for a coming season. It never writes season state, and a benchmark candidate is not an input to a promoted season.
+
 ## Refine before promotion
 
 A reviewed but unpromoted candidate can be refined in place if the semantic audit (or the operator) finds a localized defect. This is the normal path and is deliberately not promotion, not a Stage 3 reset and not a Stage 1/2 rerun:
