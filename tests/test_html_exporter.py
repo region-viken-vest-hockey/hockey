@@ -956,7 +956,7 @@ class TestBookingStatusRendering:
         assert cards.index("First") < cards.index("Called off") < cards.index("Last")
         assert cards.count("AVLYST") == 1
         assert "<s>Called off &middot; Hall</s>" in cards
-        assert "Gjaldt: Jar &lt;b&gt;" in cards
+        assert "Lag som skulle ha spilt: Jar &lt;b&gt;" in cards
 
     def test_cancelled_card_keeps_cancellation_only_without_booking_badge(self):
         """A cancelled card must not also carry a public booking status."""

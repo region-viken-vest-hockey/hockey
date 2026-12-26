@@ -14,12 +14,12 @@ function cancelledNoticeHtml(t) {
   var time = t.ts ? (t.te ? t.ts + '–' + t.te : t.ts) : '';
   var teams = tournamentTeams(t).map(function(team) { return escapeHtml(team.l); }).join(', ');
   return '<div class="tournament-card cancelled cancelled-notice">' +
-    '<div class="cancelled-badge">AVLYST</div>' +
+    '<div class="cancelled-notice-title">AVLYST – spilles ikke</div>' +
     '<div class="tournament-card-header">' +
       '<div class="tournament-date"><div class="day">' + di.day + '</div><div class="month">' + di.month + '</div><div class="weekday">' + di.weekday + '</div>' +
         (time ? '<div class="time-range"><s>' + escapeHtml(time) + '</s></div>' : '') + '</div>' +
       '<div class="tournament-info"><h3><s>' + escapeHtml(t.h) + ' &middot; ' + escapeHtml(t.a) + '</s></h3>' +
         '<div class="tournament-meta"><span class="tag tag--age">' + escapeHtml(t.g) + '</span></div>' +
-        (teams ? '<p class="cancelled-teams">Gjaldt: ' + teams + '</p>' : '') +
+        (teams ? '<p class="cancelled-teams">Lag som skulle ha spilt: ' + teams + '</p>' : '') +
       '</div></div></div>';
 }
