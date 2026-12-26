@@ -52,8 +52,8 @@ from tournament_scheduler.repair.tournament_lookup import find_tournament as _fi
 from tournament_scheduler.planning.contract import (
     HARD_MAX_CLUB_TEAMS_PER_TOURNAMENT,
     _parse_date,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 # A bounded local neighborhood: enough verified swap alternatives for the
 # controller to choose from, without turning a local size defect into a

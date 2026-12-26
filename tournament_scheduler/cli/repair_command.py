@@ -8,6 +8,7 @@ for managing repairs and deviations.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -24,6 +25,7 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
     from .placement_exception_input import warn_retired_opt_ins
 
     warn_retired_opt_ins(args)
+    as_of = args.as_of or date.today().isoformat()
     if args.season_command == "search":
         dimensions = [
             part.strip()
@@ -36,6 +38,7 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
             root=args.root,
             age_group=getattr(args, "age_group", None),
             dimensions=dimensions,
+            as_of=as_of,
         )
     else:
         report = repair_options(
@@ -44,6 +47,7 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
             root=args.root,
             age_group=getattr(args, "age_group", None),
             allow_search=bool(args.allow_search),
+            as_of=as_of,
         )
     if args.json:
         import json as _json
@@ -95,6 +99,7 @@ def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
         placement_exceptions=placement_exceptions_from_args(args),
         accept_regressions=getattr(args, "accept_regressions", None),
         regression_reason=getattr(args, "accept_regression_reason", None),
+        as_of=args.as_of or date.today().isoformat(),
     )
     if args.json:
         import json as _json

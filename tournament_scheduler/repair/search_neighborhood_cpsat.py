@@ -24,7 +24,7 @@ from tournament_scheduler.planning.verification import verify_canonical_candidat
 from tournament_scheduler.repair.host_team_missing import RepairOption, _codes, candidate_fingerprint
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.maintenance_problem import (
-    DEFAULT_SEARCH_BUDGET_SECONDS,
+    DEFAULT_SEARCH_WORK_BUDGET,
     DIMENSION_PARTICIPANTS,
     build_participant_maintenance_problem,
 )
@@ -53,7 +53,7 @@ def cpsat_neighborhood_options(
     fingerprint: str,
     tag: str,
     effects_for: Callable[[Mapping[str, Any], Mapping[str, Any]], Dict[str, Any]],
-    search_budget_seconds: float = DEFAULT_SEARCH_BUDGET_SECONDS,
+    search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET,
     seed: int = 0,
 ) -> Tuple[List[RepairOption], List[Dict[str, Any]], Dict[str, Any]]:
     """One verified participant-only option for the neighborhood, or why none."""
@@ -64,7 +64,7 @@ def cpsat_neighborhood_options(
         problem,
         age_groups=age_groups,
         tournament_ids=neighborhood_ids,
-        search_budget_seconds=search_budget_seconds,
+        search_work_budget=search_work_budget,
         seed=seed,
         repair_baseline_conflicts=True,
     )
@@ -102,10 +102,10 @@ def cpsat_neighborhood_options(
     if sum(after_codes.values()) >= before_total:
         return [], [{**base, "reason": "no_hard_improvement", "hard_violations_before": before_total}], {}
     result_fingerprint = candidate_fingerprint(result)
-    # Result and request fingerprints make replay fail closed when a bounded
-    # apply-time solve returns a different incumbent than the previewed solve.
+    # The result fingerprint makes replay fail closed when the apply-time solve
+    # returns a different candidate than the previewed solve.
     option_id = (
-        f"{fingerprint[:12]}:search_neighborhood:{int(seed)}:{tag}:{solved.problem_fingerprint}:{result_fingerprint}"
+        f"{fingerprint[:12]}:search_neighborhood:{int(seed)}:{tag}:{result_fingerprint}"
     )
     option = RepairOption(
         option_id=option_id,

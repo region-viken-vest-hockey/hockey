@@ -134,6 +134,9 @@ def _repair_details(raw: Mapping[str, Any]) -> dict[str, Any]:
     if raw.get("ok") or raw.get("reason") == "request_constraint_violation":
         # Request constraints are checked before the dry-run can succeed.
         details["request_constraint_acceptable"] = bool(raw.get("ok"))
+    if raw.get("ok") or raw.get("reason") == "change_protection_violation":
+        details["change_protection_acceptable"] = bool(raw.get("ok"))
+        details["change_protection_violations"] = list(raw.get("change_protection_violations") or [])
     adoption = raw.get("adoption")
     if isinstance(adoption, Mapping):
         details["adoption"] = dict(adoption)

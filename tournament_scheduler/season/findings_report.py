@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any, Dict, Mapping
 
 from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate
 from tournament_scheduler.repair.dispatch import SEASON_MAINTENANCE_SCHEMA_VERSION
 from tournament_scheduler.rules.catalog import annotate_findings
 from tournament_scheduler.season.finding_resolution import annotate_resolutions, resolution_summary
@@ -29,21 +29,12 @@ def findings_report(
 ) -> Dict[str, Any]:
     """Return stable, revision-bound actionable findings for one canonical state."""
 
-    verification = verify_candidate(plan, problem)
     revision = canonical_state_revision(schedule, decisions)
     # ADR 0005: a source-confirmed accepted booking below the governing planning
     # floor is a durable follow-up finding at the audit boundary, not a
-    # new-placement hard violation. Use the same revision-bound classification
-    # the export/preflight path applies so findings/audit and export agree.
-    from tournament_scheduler.planning.verification import _reclassify_accepted_booking_floor
-
-    accepted_floor_findings, remaining_violations = _reclassify_accepted_booking_floor(
-        problem, plan, list(verification.get("violations") or [])
-    )
-    verification = dict(verification)
-    verification["violations"] = remaining_violations
-    verification["ok"] = not remaining_violations
-    verification["booking_feasibility_warnings"] = accepted_floor_findings
+    # new-placement hard violation. The canonical verifier applies the same
+    # revision-bound classification as export/preflight and repair, so they agree.
+    verification = verify_canonical_candidate(plan, problem)
     findings = construct_findings(plan, problem, verification, decisions=decisions)
     from tournament_scheduler.booking.calendar_bookings import association_findings
 

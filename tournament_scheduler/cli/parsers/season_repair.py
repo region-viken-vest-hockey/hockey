@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 
+from .as_of import add_as_of
 from .common import add_placement_exception_flags, add_retired_opt_in_flags
+
+PLAYED = "tournaments before it are played and a repair never changes them"
 
 
 def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
@@ -133,6 +136,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
     )
     season_repair.add_argument("--json", action="store_true", help="Print options as JSON")
     add_retired_opt_in_flags(season_repair)
+    add_as_of(season_repair, PLAYED)
 
     season_search = season_sub.add_parser(
         "search",
@@ -153,6 +157,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
     )
     season_search.add_argument("--json", action="store_true", help="Print search result as JSON")
     add_retired_opt_in_flags(season_search)
+    add_as_of(season_search, PLAYED)
 
     season_apply_repair = season_sub.add_parser(
         "apply-repair",
@@ -202,6 +207,7 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
         help="Mandatory operator reason recorded with any accepted cross-rule regression",
     )
     add_placement_exception_flags(season_apply_repair)
+    add_as_of(season_apply_repair, PLAYED)
 
     season_accept_deviation = season_sub.add_parser(
         "accept-deviation",

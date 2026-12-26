@@ -43,12 +43,13 @@ from tournament_scheduler.repair.capability import (
     COVERAGE_OPTION_AVAILABLE,
     COVERAGE_SEARCH_INCOMPLETE,
 )
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.repair.adoption_guard import RepairPassLedger
 from tournament_scheduler.repair.adoption_guard import adoption_history_summary
 from tournament_scheduler.repair.adoption_guard import evaluate_adoption
 from tournament_scheduler.repair.dispatch import DEFAULT_DIMENSIONS
 from tournament_scheduler.repair.option_lookup import locate_option
+from tournament_scheduler.season.change_protections import protection_violations
 from tournament_scheduler.season.request_constraints import active_request_constraints
 from tournament_scheduler.season.request_constraints import compare_constraint_violations
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
@@ -83,6 +84,7 @@ def apply_repair(
     placement_exceptions: Iterable[Mapping[str, Any]] | None = None,
     accept_regressions: Any = (),
     regression_reason: Optional[str] = None,
+    as_of: str | None = None,
 ) -> Dict[str, Any]:
     """Atomically apply one verified option to canonical state and return the delta.
 
@@ -94,6 +96,9 @@ def apply_repair(
     introduce fixed-busy/manual placement work or host-confirmation
     dependencies unless the operator named that exact placement exception.
     Exceptions recorded earlier are never applied to a repair candidate.
+
+    Tournaments dated before *as_of* are locked as played, as they were in the
+    search that offered the option.
     """
     resolved_dimensions = tuple(sorted({str(dimension) for dimension in dimensions}))
     # A bounded search result is reproduced from the dimensions that produced
@@ -105,7 +110,7 @@ def apply_repair(
     recovered_dimensions = search_dimensions_from_option_id(option_id)
     if recovered_dimensions is not None:
         resolved_dimensions = recovered_dimensions
-    schedule, decisions, plan, problem = load_maintenance_context(season, root=root)
+    schedule, decisions, plan, problem = load_maintenance_context(season, root=root, as_of=as_of)
     revision = canonical_state_revision(schedule, decisions)
     if expected_revision and expected_revision != revision:
         return _rejected_delta(
@@ -138,6 +143,13 @@ def apply_repair(
             "request_constraint_violation",
             option_id=option_id,
             request_constraint_violations=constraint_comparison["regressions"],
+        )
+    # The writer refuses a candidate that undoes an accepted change, so the dry-run does too.
+    undone_changes = protection_violations(result_candidate, decisions)
+    if undone_changes:
+        return _rejected_delta(
+            season, revision, "change_protection_violation", option_id=option_id,
+            change_protection_violations=undone_changes,
         )
     before_verification = verify_candidate(plan, problem)
     verification = applied.get("verification") or verify_candidate(dict(result_candidate), dict(problem))
@@ -238,6 +250,7 @@ def apply_repair(
         option_id=option_id,
         finding_id=finding_id,
         dimensions=resolved_dimensions,
+        as_of=as_of,
         **reproduction_opt_ins(acceptability),
     )
     if dry_run:
@@ -455,7 +468,7 @@ def _apply_option(
             expected_fingerprint=fingerprint,
             scope=scope,
             dimensions=option_dimensions,
-            search_budget_seconds=arguments.get("search_budget_seconds"),
+            search_work_budget=arguments.get("search_work_budget"),
             seed=arguments.get("seed"),
         )
     if family == "search_neighborhood":
@@ -565,6 +578,7 @@ def _annotate_pareto(
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
     canonical_revision: Optional[str] = None,
+    decisions: Mapping[str, Any] | None = None,
 ) -> Dict[str, Any]:
     """Measure every option on the same objective vector and mark the front.
 
@@ -609,7 +623,11 @@ def _annotate_pareto(
         option["request_constraint_regressions"] = constraint_comparison["regressions"]
         option["request_constraint_unchanged_violations"] = constraint_comparison["unchanged"]
         option["request_constraint_acceptable"] = constraint_comparison["acceptable"]
-        if constraint_comparison["regressions"]:
+        # The canonical writer refuses a candidate that undoes an accepted change.
+        undone_changes = protection_violations(candidate, decisions or {})
+        option["change_protection_violations"] = undone_changes
+        option["change_protection_acceptable"] = not undone_changes
+        if constraint_comparison["regressions"] or undone_changes:
             option["objectives"] = None
             option["non_dominated"] = False
             continue
@@ -690,6 +708,11 @@ def _annotate_pareto(
             option["option_id"]
             for option in options
             if option.get("request_constraint_acceptable") is False
+        ],
+        "change_protection_rejected_option_ids": [
+            option["option_id"]
+            for option in options
+            if option.get("change_protection_acceptable") is False
         ],
         "operational_rejected_option_ids": [
             option["option_id"]
