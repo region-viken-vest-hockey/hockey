@@ -13,7 +13,7 @@ import pytest
 
 from tournament_scheduler.planning.contract import score_candidate, verify_candidate
 from tournament_scheduler.scoring.quality_objectives import quality_objective_vector
-from tournament_scheduler.stage3 import optimizer
+from tournament_scheduler.stage3 import pareto_search
 
 U11 = "U11"
 
@@ -53,14 +53,14 @@ def _search(monkeypatch, proposals: list[tuple[dict[str, Any], dict[str, float]]
     vectors = {candidate["name"]: vector for candidate, vector in proposals}
     worst = {"a": 99.0, "b": 99.0}
     monkeypatch.setattr(
-        optimizer, "optimize_candidate", lambda _candidate, _problem=None, *, seed=0, **_kwargs: proposals[seed][0]
+        pareto_search, "optimize_candidate", lambda _candidate, _problem=None, *, seed=0, **_kwargs: proposals[seed][0]
     )
     monkeypatch.setattr(
         "tournament_scheduler.planning.contract.score_candidate",
         lambda candidate, *_args, **_kwargs: {"name": candidate["name"]},
     )
-    monkeypatch.setattr(optimizer, "_objective_vector", lambda score: vectors.get(score["name"], worst))
-    return optimizer.optimize_candidate_pareto(
+    monkeypatch.setattr(pareto_search, "objective_vector", lambda score: vectors.get(score["name"], worst))
+    return pareto_search.optimize_candidate_pareto(
         _legal("baseline"), seed=0, weight_vectors=[{} for _ in proposals], **kwargs
     )
 
