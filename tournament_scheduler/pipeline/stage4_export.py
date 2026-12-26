@@ -36,7 +36,7 @@ from tournament_scheduler.booking.arena_conflicts import find_arena_interval_col
 from tournament_scheduler.booking.assessment_export import normalize_booking_reconciliation
 from ..planning.verification import verify_final_candidate
 from ..planning.completion import split_completed
-from tournament_scheduler.booking.manual_booking_queue import without_completed_manual_work
+from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 from ..planning.contract import extract_candidate
 from tournament_scheduler.publication.export_lifecycle import EXPORT_LIFECYCLE_FILENAME, write_draft_manifest
 from tournament_scheduler.publication.projection_guard import (
@@ -425,7 +425,7 @@ def run(
         except Exception as exc:  # noqa: BLE001
             errors.append(f"Godkjenningsprojeksjon feilet: {exc}")
         try:
-            booking_status = without_completed_manual_work(
+            booking_status = without_completed_follow_up(
                 booking_status_report(season=resolved["season"], root=resolved["root"]), as_of
             )
             status_revision = str((booking_status or {}).get("canonical_state_revision") or "")

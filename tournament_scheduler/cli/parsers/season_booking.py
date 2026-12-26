@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 
+from .as_of import add_as_of
+
 
 def add_season_booking_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_booking_assessment = season_sub.add_parser(
@@ -22,11 +24,7 @@ def add_season_booking_parsers(season_sub: argparse._SubParsersAction) -> None:
         default=7,
         help="Bounded +/- day window for plausible changed-date candidates (default: 7)",
     )
-    season_booking_assessment.add_argument(
-        "--as-of",
-        default=None,
-        help="YYYY-MM-DD reference day; tournaments before it are completed and not counted as unresolved (default: today)",
-    )
+    add_as_of(season_booking_assessment, "tournaments before it are completed and not counted as unresolved")
     season_booking_assessment.add_argument("--json", action="store_true", help="Print structured JSON")
 
     season_booking_candidates = season_sub.add_parser(
@@ -62,6 +60,7 @@ def add_season_booking_parsers(season_sub: argparse._SubParsersAction) -> None:
     )
     season_booking_findings.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
     season_booking_findings.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    add_as_of(season_booking_findings, "associations of tournaments before it are history, not findings")
     season_booking_findings.add_argument("--json", action="store_true", help="Print structured JSON")
 
     season_booking_status = season_sub.add_parser(
@@ -78,6 +77,7 @@ def add_season_booking_parsers(season_sub: argparse._SubParsersAction) -> None:
             "prints a human-readable view with plan-vs-calendar intervals unless --json is given"
         ),
     )
+    add_as_of(season_booking_status, "tournaments before it are played and ask for no follow-up")
     season_booking_status.add_argument(
         "--json",
         action="store_true",

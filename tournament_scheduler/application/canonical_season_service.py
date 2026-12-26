@@ -757,8 +757,8 @@ class CanonicalSeasonService:
             as_of=as_of,
         )
 
-    def calendar_booking_findings(self, *, season: str, problem: dict[str, Any] | None = None) -> dict[str, Any]:
-        return _calendars.calendar_booking_findings(self, season=season, problem=problem)
+    def calendar_booking_findings(self, *, season: str, problem: dict[str, Any] | None = None, as_of: Any = None) -> dict[str, Any]:
+        return _calendars.calendar_booking_findings(self, season=season, problem=problem, as_of=as_of)
 
     def booking_status_report(self, *, season: str, problem: dict[str, Any] | None = None, host_club: str | None = None) -> dict[str, Any]:
         return _calendars.booking_status_report(self, season=season, problem=problem, host_club=host_club)
