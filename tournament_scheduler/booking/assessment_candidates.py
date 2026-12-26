@@ -56,9 +56,9 @@ def _assessment_overlaps(
     event: Mapping[str, Any],
     problem: Mapping[str, Any] | None,
 ) -> bool:
+    if str(event.get("date") or "") != str(tournament.get("date") or ""):
+        return False  # most events: decided without deriving the occupied interval
     interval = tournament_occupancy_interval_facts(tournament, problem)
-    if str(event.get("date") or "") != interval["date"]:
-        return False
     tournament_start, tournament_end = _parse_hhmm(interval["start_time"]), _parse_hhmm(interval["end_time"])
     event_start, event_end = _parse_hhmm(event.get("start")), _parse_hhmm(event.get("end"))
     if tournament_start is None or tournament_end is None or event_start is None or event_end is None:
@@ -73,9 +73,9 @@ def _near_exact_interval(
 ) -> bool:
     """Return whether the event occupies the canonical interval within tolerance."""
 
+    if str(event.get("date") or "") != str(tournament.get("date") or ""):
+        return False  # most events: decided without deriving the occupied interval
     interval = tournament_occupancy_interval_facts(tournament, problem)
-    if str(event.get("date") or "") != interval["date"]:
-        return False
     event_start, event_end = _parse_hhmm(event.get("start")), _parse_hhmm(event.get("end"))
     tournament_start = _parse_hhmm(interval["start_time"])
     tournament_end = _parse_hhmm(interval["end_time"])

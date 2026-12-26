@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Iterator, Mapping
 
 from tournament_scheduler.booking.interval_facts import _event_fingerprint_payload, event_fingerprint
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
@@ -13,7 +13,7 @@ def club_calendar_fingerprint(problem: Mapping[str, Any] | None, club: str) -> s
     """Fingerprint one club's current calendar evidence for booking review."""
 
     events = sorted(
-        (_event_fingerprint_payload(event) for event in iter_events(problem) if str(event.get("club") or "") == club),
+        (_event_fingerprint_payload(event) for event in _event_rows(problem) if str(event.get("club") or "") == club),
         key=lambda item: (item["date"], item["start"], item["end"], item["calendar_event"]),
     )
     payload = {
@@ -31,11 +31,11 @@ def with_event_fingerprint(club: str, event: Mapping[str, Any]) -> dict[str, Any
     return row
 
 
-def iter_events(problem: Mapping[str, Any] | None) -> Iterable[dict[str, Any]]:
+def _event_rows(problem: Mapping[str, Any] | None) -> Iterator[dict[str, Any]]:
+    """Yield every readable event with its club, without the cost of a fingerprint."""
     intervals = (problem or {}).get("club_busy_intervals") or {}
     if not isinstance(intervals, Mapping):
-        return ()
-    rows: list[dict[str, Any]] = []
+        return
     for club, entries in intervals.items():
         if isinstance(entries, (str, bytes, Mapping)) or not hasattr(entries, "__iter__"):
             # Structurally malformed interval evidence is not silently skipped:
@@ -45,8 +45,13 @@ def iter_events(problem: Mapping[str, Any] | None) -> Iterable[dict[str, Any]]:
             continue
         for entry in entries:
             if isinstance(entry, Mapping):
-                rows.append(with_event_fingerprint(str(club), entry))
-    return rows
+                row = dict(entry)
+                row.setdefault("club", str(club))
+                yield row
+
+
+def iter_events(problem: Mapping[str, Any] | None) -> Iterable[dict[str, Any]]:
+    return [with_event_fingerprint(row["club"], row) for row in _event_rows(problem)]
 
 
 def club_calendar_status(problem: Mapping[str, Any] | None, club: str) -> str:
