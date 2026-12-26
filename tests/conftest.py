@@ -1,8 +1,10 @@
 import os
+from datetime import date
 
 import pytest
 
 from tests.repository_sync_support import git_identity, remote_pair  # noqa: F401 - shared fixtures
+from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.season.baseline_overlay import SEASON_ROOT_ENV_VAR
 from tournament_scheduler.testing.canonical_input import (
     build_canonical_planner,
@@ -42,6 +44,19 @@ def _isolate_ambient_canonical_season_root(monkeypatch):
     unaffected.
     """
     monkeypatch.setenv(SEASON_ROOT_ENV_VAR, "/nonexistent/rvv-canonical-season")
+
+
+@pytest.fixture(autouse=True)
+def _nothing_is_played_yet():
+    """Keep fixture seasons in the future, whatever day the suite runs.
+
+    Canonical writes lock tournaments dated before today. A test about played
+    tournaments sets ``played_lock.current_day`` itself.
+    """
+    # Its own patch, so a test that undoes its patches does not undo this one.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(played_lock, "current_day", lambda: date(2000, 1, 1))
+        yield
 
 
 @pytest.fixture

@@ -12,6 +12,7 @@ from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 from tournament_scheduler.serialization.season_plan import SEASON_PLAN_SCHEMA_VERSION
 
+from .played_lock import NEW_TEAM_NAME
 from .shared import _operator_identity, _now_iso, _resolve_plan_problem
 from .single_operation_gate import verify_single_operation_candidate
 
@@ -296,7 +297,7 @@ def rename_teams(
     renamed_problem = _resolve_plan_problem(updated_schedule, None, updated_decisions)
     if renamed_problem is None:
         raise SeasonStateError("Team rename lost the promoted verification-context problem")
-    result = verify_single_operation_candidate(before_plan, plan, resolved_problem, candidate_problem=renamed_problem)
+    result = verify_single_operation_candidate(before_plan, plan, resolved_problem, candidate_problem=renamed_problem, played_may_change=NEW_TEAM_NAME)
     if not result.get("ok", True):
         messages = "; ".join(str(v.get("message") or v.get("code")) for v in result.get("violations", []))
         raise SeasonStateError(f"Refusing canonical team rename: candidate fails hard verification: {messages}")
@@ -319,8 +320,7 @@ def rename_teams(
     }
     if any(placement_neutral.values()):
         raise SeasonStateError(
-            "Refusing canonical team rename: mutation is not placement/assignment neutral: "
-            + str(placement_neutral)
+            f"Refusing canonical team rename: mutation is not placement/assignment neutral: {placement_neutral}"
         )
 
     now = _now_iso()
@@ -422,7 +422,7 @@ def rename_teams(
             schedule=updated_schedule,
             decisions=updated_decisions,
             export_context=snapshot.export_context,
-        )
+        ), played_may_change=NEW_TEAM_NAME,
     )
     report["revision"] = committed.schedule.get("revision")
     report["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)

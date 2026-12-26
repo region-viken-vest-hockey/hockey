@@ -37,7 +37,7 @@ Scenario schema `canonical-scenario/1`:
 }
 ```
 
-Operations are `move`, `swap_participants`, `cancel`, `restore`, `remove_participant`, `add_participant` (`tournament_id`, `add_team`; takes an open place) and `replace_participant` (`tournament_id`, `remove_team`, `add_team`). An incoming team must be a registered same-age team. Several replacements across tournaments preview and apply as one reviewed, revision-bound batch. `scope` lists every tournament the scenario may change; any change outside it refuses the batch. A bare JSON array of operations is still accepted, but it carries no scope, so pass `--scope` explicitly. Unknown schema versions and keys are refused.
+Operations are `move`, `swap_participants`, `cancel`, `restore`, `remove_participant`, `add_participant` (`tournament_id`, `add_team`; takes an open place) `replace_participant` (`tournament_id`, `remove_team`, `add_team`) and `add_tournament` (`tournament_id`, `age_group`, `host_club`, `arena`, `date`, `start_time`, `teams` as a list of labels; a complete extra tournament with an id that was never used, which no other operation in the batch may change). An incoming team must be a registered same-age team. Several replacements across tournaments preview and apply as one reviewed, revision-bound batch. `scope` lists every tournament the scenario may change; any change outside it refuses the batch. A bare JSON array of operations is still accepted, but it carries no scope, so pass `--scope` explicitly. Unknown schema versions and keys are refused.
 
 Preview without writing, binding the preview to the revision you reviewed:
 

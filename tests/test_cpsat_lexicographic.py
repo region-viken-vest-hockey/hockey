@@ -49,6 +49,9 @@ class _Solver:
     def ObjectiveValue(self) -> float:
         return 3.0
 
+    def BestObjectiveBound(self) -> float:
+        return 1.2
+
     def Value(self, _variable: Any) -> int:
         return 0
 
@@ -75,6 +78,8 @@ def test_feasible_earlier_tier_prevents_claiming_lexicographic_optimality(monkey
     assert status == cp_model.FEASIBLE
     assert values == {"first": 3.0, "second": 3.0}
     assert [tier["status"] for tier in diagnostics] == ["FEASIBLE", "OPTIMAL"]
+    # Every goal counts whole things, so a bound of 1.2 proves 2.
+    assert [tier["proven_bound"] for tier in diagnostics] == [2, 2]
 
 
 def test_all_tiers_share_one_total_wall_clock_budget(monkeypatch: pytest.MonkeyPatch) -> None:

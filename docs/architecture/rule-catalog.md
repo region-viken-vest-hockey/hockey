@@ -123,6 +123,7 @@ candidate regresses a higher-priority operational obligation.
 | `canonical_placement_preserved` | hard (0) | A placement-locked canonical tournament keeps its protected placement fields. | `tournament_scheduler.season.baseline_overlay` | `tournament_scheduler.season.baseline_overlay.verify_canonical_locks` | `tests/test_canonical_baseline.py`, `tests/test_approval_lifecycle.py` |
 | `canonical_participants_preserved` | hard (0) | A participant-locked canonical tournament keeps its protected participant list. | `tournament_scheduler.season.baseline_overlay` | `tournament_scheduler.season.baseline_overlay.verify_canonical_locks` | `tests/test_canonical_baseline.py`, `tests/test_approval_lifecycle.py` |
 | `completed_dates_closed_to_repair` | hard (0) | A repair must not add or move a tournament to a day before its explicit reference day. | `tournament_scheduler.season.completed_tournaments` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_completed_tournament_protection.py` |
+| `played_tournament_preserved` | hard (0) | A tournament dated before today keeps its placement, roster, guest places and cancellation, and no tournament is added or moved to a day already past, unless an operator records a correction with a reason. | `tournament_scheduler.season.completed_tournaments` | `tournament_scheduler.application.canonical_season.played_lock` | `tests/test_played_lock.py` |
 | `accepted_change_protection` | hard (0) | The protected intent of an accepted maintenance change (a team's must/must-not participation, or an accepted placement field) survives later canonical mutations until an operator explicitly releases or supersedes it. A protection guards the exact result of one accepted change; it is neither the semantic request nor a baseline approval lock. | `tournament_scheduler.season.change_protections` | `tournament_scheduler.season.change_protections.protection_violations` | `tests/test_season_state.py` |
 | `participation_hard_max` | hard (0) | An explicitly configured participation hard maximum is a legality boundary and is operator-waivable. It is separate from the ordinary participation target, which is a soft objective and never a hard cap. | `tournament_scheduler.participation.targets` | `tournament_scheduler.planning.contract.verify_candidate` | `tests/test_participation_targets.py`, `tests/test_operator_waivers.py` |
 | `game_team_membership` | hard (0) | Every exported game is between two declared participants of its tournament. | `tournament_scheduler.planning.verification` | `tournament_scheduler.planning.verification.verify_final_candidate` | `tests/test_final_verification.py` |
@@ -224,6 +225,7 @@ candidate regresses a higher-priority operational obligation.
 | `canonical_placement_locked` (verifier) | `canonical_placement_preserved` |
 | `canonical_participants_locked` (verifier) | `canonical_participants_preserved` |
 | `completed_date_used` (verifier) | `completed_dates_closed_to_repair` |
+| `played_tournament_changed` (verifier) | `played_tournament_preserved` |
 | `change_protection_violation` (verifier) | `accepted_change_protection` |
 | `participation_hard_max_exceeded` (verifier) | `participation_hard_max` |
 | `game_team_not_participant` (verifier) | `game_team_membership` |
@@ -676,6 +678,20 @@ candidate regresses a higher-priority operational obligation.
 **Providers:** mutation — · search —  
 **Evidence / report:** `verify_candidate.violations`  
 **Tests:** `tests/test_completed_tournament_protection.py`  
+**Precedence:** precedes — · depends on —
+
+### `played_tournament_preserved`
+
+`Hard constraint` · status `active` · operator-waivable: no (structural)  
+**Priority tier:** hard (0)  
+**Meaning:** A tournament dated before today keeps its placement, roster, guest places and cancellation, and no tournament is added or moved to a day already past, unless an operator records a correction with a reason.  
+**Canonical owner:** `tournament_scheduler.season.completed_tournaments`  
+**Input / fact source:** the stored canonical plan and the day of the write  
+**Verifier / measurement:** `tournament_scheduler.application.canonical_season.played_lock`  
+**Codes:** verifier `played_tournament_changed` · finding — · score —  
+**Providers:** mutation — · search —  
+**Evidence / report:** `season move --dry-run`, `season batch --dry-run`  
+**Tests:** `tests/test_played_lock.py`  
 **Precedence:** precedes — · depends on —
 
 ### `accepted_change_protection`

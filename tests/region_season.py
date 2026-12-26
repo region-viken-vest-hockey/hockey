@@ -7,6 +7,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season.move_summary import summarize_move_dry_run
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.application.ports.store_config import LocalStoreConfig
@@ -62,6 +63,7 @@ def _leaks(export: Path) -> list[str]:
 
 
 def run() -> None:
+    played_lock.current_day = lambda: NOW.date()
     work = Path.cwd()
     _enter_ice_times(work)
     config = to_legacy_config(LocalBundleAdapter(_bundle(work), clock=lambda: NOW).read())
