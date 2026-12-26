@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import html
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 _KIND_LABELS = {"publish": "Publisert", "rollback": "Tilbakerullet til"}
 
@@ -14,6 +14,19 @@ def _changes_cell(entry: Mapping[str, str]) -> str:
     return "Gjelder ikke sesongplanen" if entry.get("scope") == "activities" else "Ingen detaljer lagret"
 
 
+def published_season_index(entries: Sequence[Mapping[str, str]], season_run_id: str | None) -> int | None:
+    """Index of the newest-first entry that put the published season in place, if it is known."""
+
+    return next(
+        (
+            index
+            for index, entry in enumerate(entries)
+            if entry.get("scope") == "season" and season_run_id and entry.get("run_id") == season_run_id
+        ),
+        None,
+    )
+
+
 def render_history_page(entries: Iterable[Mapping[str, str]], season_run_id: str | None = None) -> str:
     """Render the public history page. Two rows carry a current marker.
 
@@ -22,14 +35,7 @@ def render_history_page(entries: Iterable[Mapping[str, str]], season_run_id: str
     Entries with no scope are unclassified: they are labelled, and no season is assigned to them.
     """
     entries = list(entries)
-    season_index = next(
-        (
-            index
-            for index, entry in enumerate(entries)
-            if entry.get("scope") == "season" and season_run_id and entry.get("run_id") == season_run_id
-        ),
-        None,
-    )
+    season_index = published_season_index(entries, season_run_id)
     rows: list[str] = []
     unclassified = False
     for index, entry in enumerate(entries):

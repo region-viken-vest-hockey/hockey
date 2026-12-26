@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from .pages_history_view import render_history_page
+from .pages_history_view import published_season_index, render_history_page
 from .publication_change_pages import change_page_href, write_change_pages
 
 HISTORY_DIRECTORY = "history"
@@ -171,17 +171,20 @@ def write_history_page(
         published_at = entries[0]["date"] if entries else when
     history_dir = branch_root / HISTORY_DIRECTORY
     history_dir.mkdir(parents=True, exist_ok=True)
+    season_run = season_run_id(branch_root)
+    current = published_season_index(entries, season_run)
     write_change_pages(
         history_dir,
         season_root=season_root,
         commit_times=lambda: commit_times(git, str(branch_root)),
         pending=pending_changes if record else None,
         pending_time=when,
+        current_time=entries[current]["date"] if current is not None else "",
     )
     for entry in entries:
         entry["changes_href"] = change_page_href(history_dir, entry["date"])
     (history_dir / "index.html").write_text(
-        render_history_page(entries, season_run_id=season_run_id(branch_root)), encoding="utf-8"
+        render_history_page(entries, season_run_id=season_run), encoding="utf-8"
     )
     return when, published_at
 
