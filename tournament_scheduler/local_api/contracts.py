@@ -88,6 +88,13 @@ class Gesture(str, Enum):
 MOVE_DIMENSIONS = ("date", "start_time", "arena", "host_club")
 
 
+def check_placement_value(dimension: str, value: str) -> None:
+    if dimension == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ApiError(400, ErrorCode.BAD_REQUEST, "date must be YYYY-MM-DD")
+    if dimension == "start_time" and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        raise ApiError(400, ErrorCode.BAD_REQUEST, "start_time must be HH:MM")
+
+
 @dataclass(frozen=True)
 class OperatorIntent:
     """One validated operator intent. Structured gestures never degrade to prose."""
@@ -151,11 +158,7 @@ class OperatorIntent:
                            "a structured gesture needs tournament_id, dimension and value")
         if not self.expected_revision:
             raise ApiError(400, ErrorCode.BAD_REQUEST, "a structured gesture needs expected_revision")
-        if self.dimension == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.value):
-            raise ApiError(400, ErrorCode.BAD_REQUEST, "date must be YYYY-MM-DD")
-        if self.dimension == "start_time":
-            if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", self.value):
-                raise ApiError(400, ErrorCode.BAD_REQUEST, "start_time must be HH:MM")
+        check_placement_value(self.dimension, self.value)
         if self.dimension in ("date", "start_time"):
             from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
             try:

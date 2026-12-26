@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
+from tournament_scheduler.local_api.change_preview import MAX_CHANGES
 from tournament_scheduler.local_api.contracts import DURABLE_ID, REQUEST_ID, SEASON_ID
 
 SeasonId = Annotated[str, StringConstraints(pattern=SEASON_ID.pattern, max_length=40)]
@@ -53,6 +54,29 @@ class ReplacementCandidatesInput(TournamentInput):
     legal_only: bool = True
 
 
+class ChangeInput(ToolInput):
+    """One change. Which fields belong to which ``op`` is checked by the application."""
+
+    op: Literal["move", "swap_participants", "replace_participant", "remove_participant", "cancel", "restore"]
+    tournament_id: TournamentId | None = None
+    date: Day | None = None
+    start_time: Text | None = None
+    arena: Text | None = None
+    host_club: Text | None = None
+    tournament_a: TournamentId | None = None
+    team_a: Text | None = None
+    tournament_b: TournamentId | None = None
+    team_b: Text | None = None
+    remove_team: Text | None = None
+    add_team: Text | None = None
+    reason: Text | None = None
+
+
+class ChangePreviewInput(SeasonInput):
+    expected_revision: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    changes: Annotated[list[ChangeInput], Field(min_length=1, max_length=MAX_CHANGES)]
+
+
 INPUTS = {
     "season_summary": SeasonInput,
     "tournament_inspection": TournamentInput,
@@ -62,6 +86,7 @@ INPUTS = {
     "booking_status": BookingStatusInput,
     "move_candidates": MoveCandidatesInput,
     "replacement_candidates": ReplacementCandidatesInput,
+    "change_preview": ChangePreviewInput,
 }
 DESCRIPTIONS = {
     "season_summary": "Inspect canonical season revision, lifecycle and tournaments.",
@@ -72,4 +97,7 @@ DESCRIPTIONS = {
     "booking_status": "Show which tournaments have booked ice, for one host club or the season.",
     "move_candidates": "Find dates with verified free ice at the same host, with consequences; never moves.",
     "replacement_candidates": "Find the best teams to take one team's place in a tournament; never changes a roster.",
+    "change_preview": "Preview up to 10 changes together: move, swap_participants (tournament_a, team_a, tournament_b, "
+                      "team_b), replace_participant (tournament_id, remove_team, add_team), remove_participant, cancel, "
+                      "restore. Never writes.",
 }
