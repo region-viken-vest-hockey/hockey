@@ -20,7 +20,7 @@ from .contracts import ApiError, ErrorCode, OperatorIntent
 from .usecases import NO_WRITE_TYPES, AmbiguousCommit, NoWriteRejection, SeasonUseCases, season_error
 
 #: What the batch dry-run changed, by kind.
-_CHANGE_KINDS = ("moves", "swaps", "replacements", "removals", "cancellations", "restorations")
+_CHANGE_KINDS = ("moves", "swaps", "replacements", "additions", "removals", "cancellations", "restorations")
 #: Where the dry-run names each problem that blocks a change.
 _REASON_LISTS = (
     "lock_violations", "change_protection_violations", "request_constraint_regressions",

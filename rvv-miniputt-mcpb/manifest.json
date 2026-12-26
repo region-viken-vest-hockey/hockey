@@ -86,8 +86,12 @@
       "description": "Find the best teams to take one team's place in a tournament. Never changes a roster."
     },
     {
+      "name": "shortage_candidates",
+      "description": "Find roster changes that give teams the tournaments they are missing, checked together against every rule, and say why each remaining shortage is not solved. Never changes a roster."
+    },
+    {
       "name": "change_preview",
-      "description": "Preview one or several changes together: move, swap, replace or remove a team, cancel or restore. Never writes to canonical state."
+      "description": "Preview one or several changes together: move, swap, add, replace or remove a team, cancel or restore. Never writes to canonical state."
     },
     {
       "name": "request_preview",

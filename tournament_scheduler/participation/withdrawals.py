@@ -660,7 +660,7 @@ def append_withdrawal_records(
     decisions: dict[str, Any],
     records: list[dict[str, Any]],
 ) -> None:
-    existing = decisions.setdefault(PARTICIPATION_WITHDRAWALS_KEY, [])
+    existing = decisions[PARTICIPATION_WITHDRAWALS_KEY] = list(decisions.get(PARTICIPATION_WITHDRAWALS_KEY) or [])
     existing_ids = {str(record.get("id") or "") for record in existing if isinstance(record, Mapping)}
     for record in records:
         record_id = str(record.get("id") or "")

@@ -51,6 +51,7 @@ from .removal_policy import (
     require_no_avoidable_underfill,
     require_registered_removal_target,
 )
+from .batch_add import addition_batch_consequences, addition_protections, apply_batch_addition
 from .batch_operations import (
     _batch_operation_tournament_ids,
     _normalize_batch_operation,
@@ -90,6 +91,7 @@ def batch_maintenance(
     accept_reviewed_consequences: str | None = None,
     expected_revision: str | None = None,
     expected_token: str | None = None,
+    include_booked_fairness: bool = True,
 ) -> dict[str, Any]:
     """Compose several canonical mutations against one in-memory candidate.
 
@@ -118,6 +120,9 @@ def batch_maintenance(
     scenario, its scope, request id, gate inputs and candidate. ``expected_token``
     makes apply require that exact reviewed identity; a mismatch refuses before
     any write, even when the revision still matches.
+
+    ``include_booked_fairness=False`` leaves out the booked-participation report. It
+    is the slowest part and no gate reads it, so a search over many scenarios skips it.
     """
 
     if not operations:
@@ -227,6 +232,7 @@ def batch_maintenance(
     applied_restorations: list[dict[str, Any]] = []
     applied_removals: list[dict[str, Any]] = []
     applied_replacements: list[dict[str, Any]] = []
+    applied_additions: list[dict[str, Any]] = []
     # A durable withdrawal is one decision per team identity; the affected
     # tournament ids are provenance, not the scope of the eligibility
     # reduction. Collect every reconciled removal and build one record each.
@@ -335,6 +341,10 @@ def batch_maintenance(
         elif op == "replace_participant":
             applied_replacements.append(
                 apply_batch_replacement(candidate_plan, operation, problem=resolved_problem)
+            )
+        elif op == "add_participant":
+            applied_additions.append(
+                apply_batch_addition(candidate_plan, operation, problem=resolved_problem)
             )
         else:  # pragma: no cover - normalization already rejects unknown operators
             raise SeasonStateError(f"Unsupported batch operation {op!r}")
@@ -449,6 +459,17 @@ def batch_maintenance(
                 source_revision=before_canonical_revision,
             )
         )
+
+    new_protections.extend(
+        addition_protections(
+            applied_additions,
+            request_id=resolved_request_id,
+            actor=resolved_actor,
+            note=note,
+            created_at=now,
+            source_revision=before_canonical_revision,
+        )
+    )
 
     # Placement protections are derived from the final pre-batch -> final
     # difference, so a repeated move of one tournament protects the result.
@@ -600,6 +621,10 @@ def batch_maintenance(
         before_plan, candidate_plan, applied_replacements, problem=resolved_problem
     ).items():
         team_consequences.setdefault(key, consequence)
+    for key, consequence in addition_batch_consequences(
+        before_plan, candidate_plan, applied_additions, problem=candidate_problem
+    ).items():
+        team_consequences.setdefault(key, consequence)
     cancelled_ids = [
         str(cancellation.get("tournament_id") or "")
         for cancellation in applied_cancellations
@@ -742,6 +767,7 @@ def batch_maintenance(
         "restorations": applied_restorations,
         "removals": applied_removals,
         "replacements": applied_replacements,
+        "additions": applied_additions,
         "removed_team_consequences": removed_team_consequences,
         "before_schedule_revision": before_fingerprint,
         "before_canonical_revision": before_canonical_revision,
@@ -811,14 +837,15 @@ def batch_maintenance(
         problem=resolved_problem,
     )
     report["reviewed_token"] = reviewed_token
-    report["booked_fairness"] = impacted_booked_fairness(
-        before_plan=before_plan,
-        candidate_plan=candidate_plan,
-        before_decisions=decisions,
-        after_decisions=updated_decisions,
-        problem=resolved_problem,
-        changed_ids=changed_ids,
-    )
+    if include_booked_fairness:
+        report["booked_fairness"] = impacted_booked_fairness(
+            before_plan=before_plan,
+            candidate_plan=candidate_plan,
+            before_decisions=decisions,
+            after_decisions=updated_decisions,
+            problem=resolved_problem,
+            changed_ids=changed_ids,
+        )
     if not dry_run and expected_token is not None and str(expected_token) != reviewed_token:
         raise ReviewedScenarioChangedError(
             "Refusing canonical batch: the reviewed scenario no longer matches the preview "
@@ -868,6 +895,7 @@ def batch_maintenance(
             "restorations": applied_restorations,
             "removals": applied_removals,
             "replacements": applied_replacements,
+            "additions": applied_additions,
             "protections_added": [
                 str(protection.get("id") or "") for protection in new_protections
             ],
