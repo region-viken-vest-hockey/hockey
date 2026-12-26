@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "rvv-miniputt-mcpb"
 NAMES = {"season_summary", "tournament_inspection", "ice_time_sources", "move_preview",
          "constraints", "booking_status", "move_candidates", "replacement_candidates",
-         "change_preview", "request_preview"}
+         "change_preview", "request_preview", "change_history"}
 
 
 def make_workspace(tmp_path):
@@ -158,7 +158,8 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
         call("change_preview", {"season": SEASON, "expected_revision": revision, "changes": [
             {"op": "move", "tournament_id": TID, "date": "2026-09-13"}]}),
         call("request_preview", {"season": SEASON, "type": "team_unavailable", "date_from": "2026-09-12",
-                                 "teams": [{"club": "A", "label": "A1"}]})])
+                                 "teams": [{"club": "A", "label": "A1"}]}),
+        call("change_history", {"season": SEASON, "tournament_id": TID})])
     assert result.returncode == 0, result.stderr
     assert payload(replies[1])["result"]["revision"] == revision
     assert "result" in payload(replies[2])
@@ -172,6 +173,7 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
     assert payload(replies[10])["error"]["code"] == "bad_request"
     assert payload(replies[11])["result"]["changed_tournament_ids"] == [TID]
     assert payload(replies[12])["result"]["satisfied"] is False
+    assert payload(replies[13])["result"]["season"] == SEASON
     _, denied = exchange(staged, workspace, [initialize(), call("apply_move", {
         **move, "digest": preview["after_fingerprint"], "confirmed": True})])
     assert payload(denied[1])["error"]["code"] == "unsupported"
