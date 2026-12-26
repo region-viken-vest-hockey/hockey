@@ -16,6 +16,7 @@ BOOKING_MODULES = {
     "assessment_candidates",
     "assessment_export",
     "calendar_audit",
+    "calendar_agreement",
     "calendar_completeness",
     "calendar_event_ownership",
     "tournament_event_signals",

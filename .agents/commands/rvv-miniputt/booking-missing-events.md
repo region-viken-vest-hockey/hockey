@@ -2,6 +2,34 @@
 
 Load from `booking-reconciliation.md` when a planned tournament is absent from a worksheet or calendar, when a calendar tournament may be missing from the plan, or when a host/operator asserts that a complete host calendar is final. The shared evidence steps and completion boundary in `booking-reconciliation.md` still apply.
 
+## Season and calendars in both directions
+
+Start here. One command answers whether anything was removed or cancelled while its ice is still booked, and whether the season shows a tournament that its club calendar does not have:
+
+```bash
+scripts/rvv-miniputt season calendar-agreement --season <season> [--refresh] [--json]
+```
+
+It gives every upcoming tournament one coded outcome (`in_calendar`, a mismatch, or unverified with the reason and the recorded club confirmation) and lists what a publication would change since the last one. Report its result; do not compare the season and the calendars by hand or describe a result that it does not contain. `--refresh` checks a fresh scrape and writes nothing.
+
+| Exit | Verdict | Meaning |
+|---|---|---|
+| 0 | `AGREES` | Every upcoming tournament is in a recently read calendar, and no calendar tournament is missing. |
+| 1 | `MISMATCH` | The calendars contradict the season. `operator publish` stops. |
+| 2 | `NOT_PROVEN` | No contradiction, but something could not be checked, or a calendar was not read recently. Publishing continues and lists it. |
+
+| Mismatch | Correct it by |
+|---|---|
+| `cancelled_but_in_calendar` | asking the club; restore the tournament, or have the club release the ice |
+| `published_tournament_missing_from_season` | restoring it, or cancelling it through the canonical lifecycle |
+| `calendar_event_not_in_season` | matching or adding the tournament; if it is unrelated, `season review-calendar-event` |
+| `tournament_not_in_calendar` | asking the club; then move, cancel or have the ice booked |
+| `calendar_has_another_slot` | following the calendar (`season follow-calendar`, or a move) |
+
+A tournament counts as found when its event covers the planned time or differs by at most 15 minutes. The report lists such small differences; adopt them with `season follow-calendar`. A larger difference the same day is `calendar_has_another_slot`. Read every unverified row too: `cancelled_slot_has_another_event` means that a newly cancelled tournament's ice is still occupied, perhaps under another title.
+
+A new or moved proposal without a booking is unverified in the publication that introduces it, so the host can be asked for ice. In later publications it must be in the calendar. Days that have passed count only when the season changes what is already published. The sections below explain each direction in detail.
+
 ## Planned tournaments without booking
 
 A planned tournament absent from a worksheet or calendar is a **follow-up**, not automatically cancelled. Check source coverage, other booking evidence, club response, approval/lock, accepted constraints, and whether the tournament is merely proposed. Do not label it booked. When reliable host/operator evidence explicitly establishes that ice is unavailable and the event will not occur, classify as cancellation rather than postponement; load `tournament-maintenance.md`, preview participant/host/distribution consequences, and use the supported canonical cancel/removal lifecycle. Preserve durable ID, reason, evidence and history; remove from active/public upcoming plan through the canonical projection, not file deletion. If no supported action exists, report the capability gap. A proposed event may otherwise remain visibly proposed under the actual publication policy.

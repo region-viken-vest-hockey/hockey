@@ -41,6 +41,7 @@ from tournament_scheduler.publication.projection_guard import (
     occupied_end_time,
 )
 
+from tournament_scheduler.publication.decision_only_events import DECISION_ONLY_EVENTS
 from tournament_scheduler.publication.mutation_history_cancellation import (
     apply_batch_cancel_restore,
     apply_batch_roster_changes,
@@ -56,34 +57,6 @@ PLACEMENT_FIELDS = ("date", "start_time", "arena", "host_club")
 
 class PublishedMutationHistoryError(RuntimeError):
     """Raised when recorded mutation history is missing replayable provenance."""
-
-
-_DECISION_ONLY_EVENTS = {
-    "add_request_constraint",
-    "allow_holiday_date",
-    "approve",
-    "ban_date",
-    "clear_manual_booking_assertion",
-    "disallow_holiday_date",
-    "mark_export_fresh",
-    "record_placement_infeasibility",
-    "reconcile_calendar_bookings",
-    "registered_team_added",
-    "refresh_calendar_evidence",
-    "reject_booking_evidence",
-    "release_calendar_booking",
-    "release_change_protection",
-    "release_participation_withdrawal",
-    "release_placement_infeasibility",
-    "release_request_constraint",
-    "season_baseline_advance",
-    "season_baseline_create",
-    "season_baseline_replace",
-    "set_ice_time_minutes",
-    "set_club_booking_source",
-    "unapprove",
-    "unban_date",
-}
 
 
 def _participant_key(team: Mapping[str, Any], fallback_age_group: str) -> str:
@@ -244,7 +217,7 @@ def replay_recorded_mutations(
             continue
         kind = str(event.get("event") or "")
         details = raw if isinstance(raw := event.get("details"), Mapping) else {}
-        if kind in _DECISION_ONLY_EVENTS:
+        if kind in DECISION_ONLY_EVENTS:
             continue
         if kind == "clear_ice_time_minutes":
             # Releasing an override restores the age-group default. The default

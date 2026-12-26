@@ -1,4 +1,4 @@
-"""Parser for the read-only calendar-to-plan completeness audit."""
+"""Parsers for the read-only checks between the club calendars and the season."""
 
 from __future__ import annotations
 
@@ -25,6 +25,24 @@ def add_season_calendar_completeness_parser(season_sub: argparse._SubParsersActi
     parser.add_argument("--input", default="input.xlsx", help="Workbook with the configured sources (with --refresh)")
     add_as_of(parser, "earlier events are reported but do not affect the verdict")
     parser.add_argument("--json", action="store_true", help="Print the stable audit report as JSON")
+
+    agreement = season_sub.add_parser(
+        "calendar-agreement",
+        help=(
+            "Read-only check that the season and the club calendars agree in both directions; "
+            "exits 0 agree, 1 mismatch, 2 some tournaments could not be checked"
+        ),
+    )
+    agreement.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    agreement.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    agreement.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Force-refresh every configured calendar and check that scrape without writing canonical state",
+    )
+    agreement.add_argument("--input", default="input.xlsx", help="Workbook with the configured sources (with --refresh)")
+    add_as_of(agreement, "earlier tournaments count only when this season changes the published one")
+    agreement.add_argument("--json", action="store_true", help="Print the stable report as JSON")
 
     review = season_sub.add_parser(
         "review-calendar-event",
