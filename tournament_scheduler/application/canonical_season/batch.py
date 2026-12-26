@@ -59,6 +59,7 @@ from .batch_replace import (
     apply_batch_replacement,
     replacement_batch_consequences,
 )
+from .played_lock import CORRECTION_HINT, OPERATOR_CORRECTION, played_changes
 from .roster import _apply_swap_to_plan
 from .withdrawal import _apply_remove_participant_to_plan
 
@@ -91,6 +92,7 @@ def batch_maintenance(
     expected_revision: str | None = None,
     expected_token: str | None = None,
     include_booked_fairness: bool = True,
+    played_correction: str | None = None,
 ) -> dict[str, Any]:
     """Compose several canonical mutations against one in-memory candidate.
 
@@ -122,7 +124,14 @@ def batch_maintenance(
 
     ``include_booked_fairness=False`` leaves out the booked-participation report. It
     is the slowest part and no gate reads it, so a search over many scenarios skips it.
+
+    A tournament that has been played is locked. ``played_correction`` is the reason an
+    operator gives for correcting what was recorded about one; every other gate still applies.
     """
+
+    correction = str(played_correction or "").strip()
+    if played_correction is not None and not correction:
+        raise SeasonStateError("Refusing canonical batch: a correction of a played tournament needs a reason")
 
     if not operations:
         raise SeasonStateError("Refusing canonical batch: at least one operation is required")
@@ -486,6 +495,7 @@ def batch_maintenance(
             candidate_plan, baseline_verification=before_verification
         )
     )
+    played_tournament_changes = played_changes(before_plan, candidate_plan)
     operational_acceptability = evaluate_scoped_placement(
         before_plan,
         before_verification,
@@ -693,6 +703,10 @@ def batch_maintenance(
         )
     if lock_violations:
         refusal_reasons.append("final candidate violates an approval/lock")
+    if played_tournament_changes and not correction:
+        refusal_reasons.append(
+            "; ".join(item["message"] for item in played_tournament_changes) + f"; {CORRECTION_HINT}"
+        )
     if existing_protection_violations:
         refusal_reasons.append(
             "final candidate would undo an accepted change protection"
@@ -755,6 +769,8 @@ def batch_maintenance(
         "operational_acceptability": operational_acceptability,
         "operational_acceptable": bool(operational_acceptability.get("ok")),
         "lock_violations": lock_violations,
+        "played_tournament_changes": played_tournament_changes,
+        "played_correction": correction,
         "change_protection_violations": existing_protection_violations,
         "change_protection_acceptable": not existing_protection_violations,
         "guest_reservation_integrity": {
@@ -788,6 +804,7 @@ def batch_maintenance(
             "hosting_responsibility_acceptable": not hosting_transfers,
             "request_constraints_acceptable": bool(constraint_comparison["acceptable"]),
             "consequences_acceptable": bool(consequence_acceptable),
+            "played_tournaments_unchanged": bool(correction) or not played_tournament_changes,
             "scope_respected": not (referenced_outside_scope or changed_outside_scope),
         },
         "blockers": list(refusal_reasons),
@@ -803,6 +820,7 @@ def batch_maintenance(
         "accept_regressions": list(accept_regressions or []),
         "accept_regression_reason": str(accept_regression_reason or ""),
         "accept_reviewed_consequences": str(accept_reviewed_consequences or ""),
+        **({"played_correction": correction} if correction else {}),
     }
     reviewed_token = reviewed_scenario_token(
         season=season,
@@ -881,13 +899,16 @@ def batch_maintenance(
             "operational_acceptable": bool(operational_acceptability.get("ok")),
             "accepted_regressions": regression_acceptance["accepted_regressions"],
             "reviewed_token": reviewed_token,
+            **({"played_correction": correction} if correction else {}),
             **exception_details,
         },
     )
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="batch")
     try:
-        committed = service._commit(updated_snapshot, expected_revision=before_canonical_revision)
+        committed = service._commit(
+            updated_snapshot, expected_revision=before_canonical_revision, played_may_change=OPERATOR_CORRECTION if correction else (),
+        )
     except CanonicalRevisionConflictError as exc:
         raise SeasonStateError(
             "Refusing canonical batch: the canonical revision changed while the batch was being "

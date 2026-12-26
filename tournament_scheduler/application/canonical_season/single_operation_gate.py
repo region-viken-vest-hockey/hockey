@@ -14,10 +14,12 @@ same message and writes nothing.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Collection, Mapping
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.planning.verification import verify_canonical_candidate
+
+from .played_lock import with_played_lock
 
 
 def verify_single_operation_candidate(
@@ -26,11 +28,13 @@ def verify_single_operation_candidate(
     baseline_problem: Mapping[str, Any] | None,
     *,
     candidate_problem: Mapping[str, Any] | None = None,
+    played_may_change: Collection[str] = (),
 ) -> dict[str, Any]:
     """Classify the candidate against the pre-operation baseline.
 
     ``candidate_problem`` defaults to ``baseline_problem``; remove passes its
     projected problem because withdrawal records change the candidate's facts.
+    A tournament that has been played is locked, except for the facts in ``played_may_change``.
     """
 
     if candidate_problem is None:
@@ -40,8 +44,10 @@ def verify_single_operation_candidate(
     else:
         baseline = verify_canonical_candidate(dict(baseline_plan))
     if candidate_problem:
-        return verify_canonical_candidate(candidate, candidate_problem, baseline_verification=baseline)
-    return verify_canonical_candidate(candidate, baseline_verification=baseline)
+        result = verify_canonical_candidate(candidate, candidate_problem, baseline_verification=baseline)
+    else:
+        result = verify_canonical_candidate(candidate, baseline_verification=baseline)
+    return with_played_lock(result, baseline_plan, candidate, played_may_change)
 
 
 def refuse_on_verification(

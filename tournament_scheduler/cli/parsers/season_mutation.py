@@ -206,7 +206,6 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_rename.add_argument("--work-dir", default=".pipeline", help="Pipeline work directory for verification context")
     season_rename.add_argument("--json", action="store_true", help="Print rename result as JSON")
 
-
     season_batch = season_sub.add_parser(
         "batch",
         help=(
@@ -253,6 +252,10 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
         "--dry-run",
         action="store_true",
         help="Validate and report every gate without writing canonical state",
+    )
+    season_batch.add_argument(
+        "--played-correction", metavar="REASON",
+        help="Correct what was recorded about a tournament already played; needed in preview and apply",
     )
     add_placement_exception_flags(season_batch)
     add_regression_acceptance_flags(season_batch)

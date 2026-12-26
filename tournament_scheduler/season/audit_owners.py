@@ -22,6 +22,7 @@ REQUEST_CONSTRAINT_OWNER = CATALOG_BY_ID["request_team_unavailable"].verifier_ow
 HOSTING_COVERAGE_OWNER = CATALOG_BY_ID["hosting_age_group_coverage"].verifier_owner
 HOSTING_RESPONSIBILITY_OWNER = CATALOG_BY_ID["hosting_responsibility"].verifier_owner
 CHANGE_PROTECTION_OWNER = CATALOG_BY_ID["accepted_change_protection"].verifier_owner
+PLAYED_TOURNAMENT_OWNER = CATALOG_BY_ID["played_tournament_preserved"].verifier_owner
 
 _REQUEST_CONSTRAINT_RULES = (
     "request_team_unavailable",
@@ -53,7 +54,9 @@ def _audit_owner_evidence(
     from tournament_scheduler.participation.withdrawals import eligible_hosting_teams
     from .request_constraints import request_constraint_violations
 
-    covered: List[str] = []
+    # This rule compares a write with the stored season. The audit reads the stored season
+    # itself, which differs from nothing, so the rule holds without further evidence.
+    covered: List[str] = [PLAYED_TOURNAMENT_OWNER]
     incomplete_reasons: Dict[str, str] = {}
     violations: List[Dict[str, Any]] = []
     findings: List[Dict[str, Any]] = []
