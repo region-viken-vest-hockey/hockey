@@ -91,6 +91,13 @@ class RequestPreviewInput(SeasonInput):
     min_days: Annotated[int, Field(ge=1, le=365)] | None = None
 
 
+class ChangeHistoryInput(SeasonInput):
+    team: Text | None = None
+    tournament_id: Text | None = None
+    open_only: bool = False
+    limit: Annotated[int, Field(ge=1, le=50)] = 20
+
+
 INPUTS = {
     "season_summary": SeasonInput,
     "tournament_inspection": TournamentInput,
@@ -102,6 +109,7 @@ INPUTS = {
     "replacement_candidates": ReplacementCandidatesInput,
     "change_preview": ChangePreviewInput,
     "request_preview": RequestPreviewInput,
+    "change_history": ChangeHistoryInput,
 }
 DESCRIPTIONS = {
     "season_summary": "Inspect canonical season revision, lifecycle and tournaments.",
@@ -117,4 +125,6 @@ DESCRIPTIONS = {
                       "restore. Never writes.",
     "request_preview": "Show which tournaments a new request would affect: team_unavailable (one team, dates), "
                        "minimum_gap (one team, min_days), opponent_avoidance (two teams, dates). Never records it.",
+    "change_history": "Show what was changed, when, by whom and why, for a team, a tournament or the season; "
+                      "open_only lists requests that still need work.",
 }

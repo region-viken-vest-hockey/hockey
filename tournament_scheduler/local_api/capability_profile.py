@@ -60,7 +60,7 @@ class CapabilityProfile:
 
     kind: ProfileKind
     capabilities: tuple[CapabilityDescriptor, ...]
-    version: int = 4
+    version: int = 5
 
     def get(self, name: str) -> CapabilityDescriptor | None:
         for cap in self.capabilities:
@@ -207,6 +207,20 @@ READ_ONLY_PROFILE = CapabilityProfile(
                     "date_from": _TEXT, "date_to": _TEXT, "min_days": {"type": "integer"},
                 },
                 "required": ["season", "type", "teams"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.CHANGE_HISTORY.value,
+            kind="inspect",
+            description="Show what was changed, when, by whom and why, newest first: for a team, a tournament, "
+                        "the whole season, or only requests that are still open",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT, "team": _TEXT, "tournament_id": _TEXT, "open_only": {"type": "boolean"},
+                    "limit": {"type": "integer"},
+                },
+                "required": ["season"],
             },
         ),
     ),

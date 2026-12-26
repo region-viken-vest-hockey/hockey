@@ -36,13 +36,15 @@ class Capability(str, Enum):
     REPLACEMENT_CANDIDATES = "replacement_candidates"
     CHANGE_PREVIEW = "change_preview"
     REQUEST_PREVIEW = "request_preview"
+    CHANGE_HISTORY = "change_history"
 
 
 KINDS = {Capability.SEASON_SUMMARY: "inspect", Capability.TOURNAMENT_INSPECTION: "inspect",
          Capability.ICE_TIME_SOURCES: "search", Capability.MOVE_PREVIEW: "preview",
          Capability.CONSTRAINTS: "inspect", Capability.BOOKING_STATUS: "inspect",
          Capability.MOVE_CANDIDATES: "search", Capability.REPLACEMENT_CANDIDATES: "search",
-         Capability.CHANGE_PREVIEW: "preview", Capability.REQUEST_PREVIEW: "preview"}
+         Capability.CHANGE_PREVIEW: "preview", Capability.REQUEST_PREVIEW: "preview",
+         Capability.CHANGE_HISTORY: "inspect"}
 
 
 class ToolRegistry:
@@ -61,6 +63,7 @@ class ToolRegistry:
             Capability.REPLACEMENT_CANDIDATES: lookups.replacement_candidates,
             Capability.CHANGE_PREVIEW: ChangePreview(uses.service).preview,
             Capability.REQUEST_PREVIEW: lookups.request_preview,
+            Capability.CHANGE_HISTORY: lookups.change_history,
         }
 
     def names(self) -> list[str]:

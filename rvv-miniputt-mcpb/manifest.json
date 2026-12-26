@@ -92,6 +92,10 @@
     {
       "name": "request_preview",
       "description": "Show which tournaments a new request would affect: a team that cannot play, days between tournaments, or two teams that must not meet. Never records the request."
+    },
+    {
+      "name": "change_history",
+      "description": "Show what was changed, when, by whom and why, for a team, a tournament or the season, or only the requests that still need work."
     }
   ],
   "tools_generated": false,

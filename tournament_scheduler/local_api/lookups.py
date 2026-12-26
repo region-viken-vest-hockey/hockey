@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from tournament_scheduler.application.canonical_season.change_history import change_history
 from tournament_scheduler.application.canonical_season.move_search import search_tournament_moves
 from tournament_scheduler.application.canonical_season.request_preview import preview_request
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
@@ -48,6 +49,11 @@ class SeasonLookups:
             "counts": report["counts"],
             "tournaments": [{field: row.get(field) for field in _BOOKING_FIELDS} for row in report["tournaments"]],
         }
+
+    def change_history(self, season: str, team: str | None = None, tournament_id: str | None = None,
+                       open_only: bool = False, limit: int = 20) -> dict[str, Any]:
+        return self._read(lambda: change_history(
+            self._service, season=season, team=team, tournament_id=tournament_id, open_only=open_only, limit=limit))
 
     def move_candidates(self, season: str, tournament_ids: list[str]) -> dict[str, Any]:
         return self._read(lambda: search_tournament_moves(self._service, season=season, tournament_ids=tournament_ids))

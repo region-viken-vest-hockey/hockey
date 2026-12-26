@@ -151,6 +151,7 @@ def _mutation_from_history(
     mutation = {
         "event": _text(event.get("event")),
         "timestamp": event.get("timestamp") or event.get("created_at"),
+        "recorded_at": event.get("at"),
         "actor": event.get("actor"),
         "note": event.get("note") or details.get("note"),
         "tournament_id": event.get("tournament_id") or None,
