@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import date
 from typing import Any, Mapping
 
 
@@ -101,7 +102,9 @@ def _row_lines(row: Mapping[str, Any], action: str | None = None) -> list[str]:
     follow_up = [str(reason) for reason in row.get("follow_up_reasons") or []]
     if follow_up:
         lines.append(f"  follow-up: {', '.join(follow_up)}")
-    if row.get("rejected_booking_evidence"):
+    if row.get("completed"):
+        lines.append("  already played: no follow-up")
+    elif row.get("rejected_booking_evidence"):
         lines.append(f"  rejected evidence: {len(row['rejected_booking_evidence'])} record(s) need resolution")
     accepted = row.get("accepted_evidence")
     if isinstance(accepted, Mapping):
@@ -189,8 +192,11 @@ def print_booking_status(args: argparse.Namespace) -> None:
     """
 
     from ..application.canonical_season.store_facade import booking_status_report
+    from ..booking.completed_follow_up import without_completed_follow_up
 
     report = booking_status_report(season=args.season, root=args.root, host_club=args.host_club)
+    # Nobody can confirm a day that has passed, so follow-up starts today.
+    report = without_completed_follow_up(report, args.as_of or date.today()) or {}
     if args.host_club and not args.json:
         from ..pipeline.source_health import snapshot_scope
 

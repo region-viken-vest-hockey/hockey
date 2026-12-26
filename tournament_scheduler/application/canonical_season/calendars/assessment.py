@@ -148,13 +148,16 @@ def calendar_booking_assessment(
         as_of=as_of,
     )
 
-def calendar_booking_findings(service, *, season: str, problem: dict[str, Any] | None = None) -> dict[str, Any]:
+def calendar_booking_findings(
+    service, *, season: str, problem: dict[str, Any] | None = None, as_of: Any = None
+) -> dict[str, Any]:
     snapshot = service.load(season)
     resolved_problem = _resolve_plan_problem(snapshot.schedule, problem, snapshot.decisions)
     findings = association_findings(
         problem=resolved_problem,
         plan=snapshot.schedule.get("plan") or {},
         decisions=snapshot.decisions,
+        as_of=as_of,
     )
     return {"season": season, "findings": findings, "count": len(findings)}
 

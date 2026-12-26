@@ -44,6 +44,7 @@ BOOKING_MODULES = {
     "club_source_projection",
     "manual_assertions",
     "manual_booking_queue",
+    "completed_follow_up",
     "stated_intervals",
     "calendar_presence",
     "candidate_weekend_availability",

@@ -12,6 +12,10 @@ Keep machine/audit status values intact, but do not expose a conservative intern
 - a wrong-age/clearly unrelated event occupying the current slot -> **Calendar conflict**, not a tournament match.
 - no defensible identity candidate -> **No matching booking found** (subject to source-coverage caveats).
 
+### Tournaments already played
+
+Never ask a club to confirm, rebook or correct a tournament whose date has passed, and leave it out of open questions, handover notes and follow-up lists. `season booking-status` marks it `completed` with nothing to follow up. If the plan disagrees with what happened, that is a history correction for the operator, not a question for the club.
+
 ### Active calendar audit buckets
 
 `season booking-status` carries one `calendar_audit` block built from the same rows as the operator tables. Each active tournament falls into exactly one bucket; cancelled tournaments are `cancelled_historical` and never active discrepancies.

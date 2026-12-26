@@ -431,7 +431,7 @@ def _cmd_season_calendar_booking_findings(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season calendar-booking-findings`` — read-only findings."""
     from ..application.canonical_season.store_facade import calendar_booking_findings
 
-    _emit_json(calendar_booking_findings(season=args.season, root=args.root))
+    _emit_json(calendar_booking_findings(season=args.season, root=args.root, as_of=args.as_of or date.today()))
     return 0
 
 
