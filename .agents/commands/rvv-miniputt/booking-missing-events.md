@@ -24,11 +24,33 @@ It gives every upcoming tournament one coded outcome (`in_calendar`, a mismatch,
 | `published_tournament_missing_from_season` | restoring it, or cancelling it through the canonical lifecycle |
 | `calendar_event_not_in_season` | matching or adding the tournament; if it is unrelated, `season review-calendar-event` |
 | `tournament_not_in_calendar` | asking the club; then move, cancel or have the ice booked |
-| `calendar_has_another_slot` | following the calendar (`season follow-calendar`, or a move) |
+| `calendar_has_another_slot` | following the calendar (`season follow-calendar`, a verdict as described below, or a move); with reason `accepted_event_changed_in_calendar` the club moved or renamed the bound event itself |
 
 A tournament counts as found when its event covers the planned time or differs by at most 15 minutes. The report lists such small differences; adopt them with `season follow-calendar`. A larger difference the same day is `calendar_has_another_slot`. Read every unverified row too: `cancelled_slot_has_another_event` means that a newly cancelled tournament's ice is still occupied, perhaps under another title.
 
 A new or moved proposal without a booking is unverified in the publication that introduces it, so the host can be asked for ice. In later publications it must be in the calendar. Days that have passed count only when the season changes what is already published. The sections below explain each direction in detail.
+
+## Judge events that no rule can read
+
+Clubs change times a little and write titles such as "Knøttecup". A reader sees that it is our tournament, but no fixed rule does. Do this after each refresh, before you ask the club or accept a mismatch. Do not decide it in prose: only a recorded verdict counts.
+
+```bash
+scripts/rvv-miniputt season judge-calendar-events --season <season> --json
+scripts/rvv-miniputt season judge-calendar-events --season <season> --verdicts <file.json> --judged-by "<model or person>" --dry-run
+scripts/rvv-miniputt season judge-calendar-events --season <season> --verdicts <file.json> --judged-by "<model or person>"
+```
+
+The first command lists every tournament that was not found in its calendar, with the events that could be it. Judge each candidate that has no verdict from the facts in the list: title, host, age group, participating clubs, and how far the time and date differ. The file is a list of:
+
+```json
+{"tournament_id": "<id>", "event_fingerprint": "<from the list>", "basis": "<from the list>", "verdict": "same_tournament", "reason": "<the facts that decide it>"}
+```
+
+- `same_tournament`: a person at the club would clearly mean this tournament. The plan then takes the calendar's time and the event is bound as its booking. Give it to one event for each tournament.
+- `different_event`: it is clearly something else. The mismatch stays.
+- `unsure`: the facts do not settle it. The mismatch stays; ask the club.
+
+A verdict is reused until the event or the tournament changes, and then the case is open again. It overrides no rule: another host, another age group in the title, a pinned club time and a real clash are still refused or left for review. An event on another date is never followed automatically. Tell the operator, and move the tournament with `season move` when they agree.
 
 ## Planned tournaments without booking
 

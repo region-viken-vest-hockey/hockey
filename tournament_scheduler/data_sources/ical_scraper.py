@@ -140,6 +140,7 @@ class ICalScraper(CalendarScraper):
                     duration_hours=duration_hours,
                     location=location,
                     all_day=all_day,
+                    source_event_id=str(event.get('UID', '')),
                 ))
 
             # Deduplicate. all-day vs genuinely timed-midnight events are

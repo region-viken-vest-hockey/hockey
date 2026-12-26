@@ -34,6 +34,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 from tournament_scheduler.planning.contract import verify_candidate
 
 from .association_retention import retain_repeat_association
+from .calendar_protections import protect_calendar_start
 from .booking_approval import confirmed_booking_approval, resolve_participants_lock
 from .manual_supersession import record_calendar_association, supersession_attested
 from ..ice_time import _minimum_override_minutes, _record_override_decision
@@ -278,7 +279,7 @@ def confirm_calendar_booking(
     """Bind one scraped calendar event to one canonical tournament and approve it.
 
     *same_booking_moved* lets the event replace this tournament's vanished event at
-    another start; club, date and title still have to match.
+    another start; club, date and title still have to match. A protected start follows it.
     """
 
     snapshot = service.load(season)
@@ -317,6 +318,8 @@ def confirm_calendar_booking(
         now=checked_at,
         problem=base_problem,
     )
+    if same_booking_moved:
+        updated = protect_calendar_start(updated, tournament_id=tournament_id, event=event, actor=resolved_actor, now=checked_at, source_revision=canonical_state_revision(schedule, decisions))
     updated_problem = _resolve_plan_problem(updated_schedule, base_problem, updated)
     assoc = new_association_record(
         event=event,
@@ -374,7 +377,7 @@ def confirm_calendar_booking(
     policy_blockers = reconciliation_policy_blockers(
         baseline_plan=plan,
         candidate_plan=updated_schedule["plan"],
-        decisions=decisions,
+        decisions=updated,
         tournament_id=tournament_id,
     )
     # The deviation must stay durably attached to the booking evidence as

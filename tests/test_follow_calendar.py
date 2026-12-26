@@ -21,6 +21,7 @@ from tournament_scheduler.cli.rvv_cli import main
 from tournament_scheduler.application.canonical_season.shared import _resolve_plan_problem
 from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonStore
 from tournament_scheduler.publication.projection_guard import tournament_projection
+from tournament_scheduler.season.change_protections import active_change_protections, build_move_protections
 
 SEASON = "2026-2027"
 TID = "rvv-1"
@@ -257,3 +258,24 @@ def test_command_reports_the_change_as_text_and_json(tmp_path, capsys) -> None:
     assert "10:00-12:00 becomes 10:00-11:45" in capsys.readouterr().out
     assert main([*command, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["adjusted"][0]["tournament_id"] == TID
+
+
+def test_a_protected_start_time_follows_the_calendar_and_other_protections_hold(tmp_path) -> None:
+    root = _write(tmp_path / "season", [])
+    service = CanonicalSeasonService(root=root)
+    snapshot = service.load(SEASON)
+    fields = {"start_time": "10:00", "date": DAY}
+    protections = build_move_protections(
+        tournament_id=TID, changed_fields=fields, request_id="club:time", actor="tester", note="", created_at="t",
+        source_revision="r",
+    )
+    service.store.write(snapshot.with_decisions({**snapshot.decisions, "change_protections": protections}))
+    _publish(root, [_event("10:20", "12:10", "U10 turnering")])
+    _seal(root)
+
+    assert len(_follow(root)["adjusted"]) == 1
+
+    decisions = service.load(SEASON).decisions
+    active = {(item["field"], item["value"]) for item in active_change_protections(decisions)}
+    assert active == {("start_time", "10:20"), ("date", DAY)}
+    assert [item["value"] for item in decisions["change_protections"] if item["status"] == "released"] == ["10:00"]

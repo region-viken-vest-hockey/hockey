@@ -17,6 +17,8 @@ from tournament_scheduler.booking.calendar_bookings import (
     active_associations,
     iter_events,
 )
+from tournament_scheduler.booking.calendar_event_verdicts import judged_same
+from tournament_scheduler.booking.calendar_source_ids import edited_events
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
 
@@ -35,7 +37,10 @@ def replaced_association_ids(
     club, date, start and calendar title, so only the end or availability moved.
     A vanished event is not proof of an edit by itself: a different start or
     title is a different booking. The calendar's source identity is a content
-    hash, so these facts are the only continuity evidence available here.
+    hash, so these facts are the continuity evidence for a calendar without event ids.
+
+    When the calendar's own event id proves that this is the same event, or a recorded
+    verdict says so, its start and title may differ as well. Club and date still have to match.
 
     An operator attestation that the calendar block is the same booking (the
     manual-supersession path) lets the start and end move too, since a host can
@@ -51,7 +56,8 @@ def replaced_association_ids(
     ]
     if not prior:
         return []
-    live = {str(candidate.get("fingerprint") or "") for candidate in iter_events(base_problem)}
+    events = list(iter_events(base_problem))
+    live = {str(candidate.get("fingerprint") or "") for candidate in events}
     for record in prior:
         if str(record.get("event_fingerprint") or "") in live:
             raise SeasonStateError(
@@ -70,7 +76,12 @@ def replaced_association_ids(
         ("date", str(event.get("date") or "")),
         ("title", str(event.get("calendar_event") or event.get("title") or "")),
     ]
-    if not attested_same_booking:
+    same_event = judged_same(decisions, tournament_id, new_fingerprint) or any(
+        str(found["fingerprint"]) == new_fingerprint for _, found in edited_events(prior, events)
+    )
+    if same_event:
+        continuity.pop()
+    elif not attested_same_booking:
         continuity.insert(2, ("start", str(event.get("start") or "")))
     if any(str(replaced.get(key) or "") != value for key, value in continuity):
         raise SeasonStateError(
