@@ -243,7 +243,7 @@ def replay_recorded_mutations(
         if not isinstance(event, Mapping):
             continue
         kind = str(event.get("event") or "")
-        details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+        details = raw if isinstance(raw := event.get("details"), Mapping) else {}
         if kind in _DECISION_ONLY_EVENTS:
             continue
         if kind == "clear_ice_time_minutes":
@@ -546,7 +546,7 @@ def replayed_occupancy_overrides(
         if kind == "clear_ice_time_minutes":
             active.pop(tournament_id, None)
             continue
-        details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+        details = raw if isinstance(raw := event.get("details"), Mapping) else {}
         try:
             minutes = int(details.get("minutes"))
         except (TypeError, ValueError) as exc:

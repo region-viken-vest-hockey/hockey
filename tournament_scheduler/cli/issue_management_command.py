@@ -65,9 +65,10 @@ def _cmd_season_findings(args: argparse.Namespace) -> int:
         for finding in visible:
             is_hard = str(finding.get("severity") or "").lower() == "hard"
             marker = "[red]![/red] " if is_hard else "  "
-            _console.print(
-                f"{marker}[dim]{finding['category']}[/dim] {finding['finding_id']}: {finding['message']}"
-            )
+            # Calendar-association findings carry their own identity and reasons instead of a message.
+            identity = finding.get("finding_id") or finding.get("association_id")
+            message = finding.get("message") or f"{finding.get('tournament_id')}: {', '.join(finding.get('reasons') or [])}"
+            _console.print(f"{marker}[dim]{finding.get('category') or finding['code']}[/dim] {identity}: {message}")
     return 0
 
 

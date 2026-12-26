@@ -20,10 +20,8 @@ _console = Console()
 
 def _cmd_season_ban_date(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season ban-date`` — ban a date."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import add_banned_date
 
-    state = PipelineState(args.work_dir)
     result = add_banned_date(
         season=args.season,
         date=args.date,
@@ -60,10 +58,8 @@ def _cmd_season_ban_date(args: argparse.Namespace) -> int:
 
 def _cmd_season_unban_date(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season unban-date`` — unban a date."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import release_banned_dates
 
-    state = PipelineState(args.work_dir)
     result = release_banned_dates(
         season=args.season,
         root=args.root,
@@ -87,10 +83,8 @@ def _cmd_season_unban_date(args: argparse.Namespace) -> int:
 
 def _cmd_season_allow_holiday_date(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season allow-holiday-date`` — allow a holiday date."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import allow_holiday_date
 
-    state = PipelineState(args.work_dir)
     result = allow_holiday_date(
         season=args.season,
         date=args.date,
@@ -119,10 +113,8 @@ def _cmd_season_allow_holiday_date(args: argparse.Namespace) -> int:
 
 def _cmd_season_disallow_holiday_date(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season disallow-holiday-date`` — disallow holiday date exceptions."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import disallow_holiday_dates
 
-    state = PipelineState(args.work_dir)
     result = disallow_holiday_dates(
         season=args.season,
         root=args.root,

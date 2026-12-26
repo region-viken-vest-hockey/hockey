@@ -9,134 +9,28 @@ from rich.console import Console
 _console = Console()
 
 
-def _cmd_season_history(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season history`` — show season history."""
-    from ..application.canonical_season.store_facade import history_inventory
-
-    result = history_inventory(
-        season=args.season,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        entries = result.get("entries", [])
-        if entries:
-            _console.print(f"[green]✓[/green] History for season {args.season}:")
-            for entry in entries:
-                _console.print(f"  {entry.get('timestamp')}: {entry.get('description')}")
-        else:
-            _console.print(f"[green]✓[/green] No history entries for season {args.season}")
-    return 0
-
-
 def _cmd_season_compact_history(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season compact-history`` — show compact season history."""
+    """Handle ``rvv-miniputt season compact-history``. Nothing is written without ``--apply``."""
     from ..application.canonical_season.store_facade import compact_history
 
     result = compact_history(
         season=args.season,
         root=args.root,
+        actor=args.actor,
+        note=args.note,
+        dry_run=args.dry_run or not args.apply,
     )
     if args.json:
         import json as _json
         print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:
-        entries = result.get("entries", [])
-        if entries:
-            _console.print(f"[green]✓[/green] Compact history for season {args.season}:")
-            for entry in entries:
-                _console.print(f"  {entry.get('timestamp')}: {entry.get('description')}")
-        else:
-            _console.print(f"[green]✓[/green] No compact history entries for season {args.season}")
-    return 0
-
-
-def _cmd_season_tourney_inspection(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season tourney-inspection`` — inspect tournament details."""
-    from ..application.canonical_season.store_facade import tournament_inspection
-
-    result = tournament_inspection(
-        season=args.season,
-        tournament_id=args.tournament_id,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        if result:
-            _console.print(f"[green]✓[/green] Inspection for tournament {args.tournament_id} in season {args.season}:")
-            for key, value in result.items():
-                _console.print(f"  {key}: {value}")
-        else:
-            _console.print(f"[yellow]⚠[/yellow] No inspection data found for tournament {args.tournament_id}")
-    return 0
-
-
-def _cmd_season_placement_infeasibility(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season placement-infeasibility`` — show placement infeasibility details."""
-    from ..application.canonical_season.store_facade import placement_infeasibility_report
-
-    result = placement_infeasibility_report(
-        season=args.season,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        if result:
-            _console.print(f"[green]✓[/green] Placement infeasibility report for season {args.season}:")
-            for key, value in result.items():
-                _console.print(f"  {key}: {value}")
-        else:
-            _console.print(f"[yellow]⚠[/yellow] No placement infeasibility data for season {args.season}")
-    return 0
-
-
-def _cmd_season_decision_ledger(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season decision-ledger`` — show decision ledger."""
-    from ..application.canonical_season.store_facade import change_request_ledger
-
-    result = change_request_ledger(
-        season=args.season,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        entries = result.get("entries", [])
-        if entries:
-            _console.print(f"[green]✓[/green] Decision ledger for season {args.season}:")
-            for entry in entries:
-                _console.print(f"  {entry.get('timestamp')}: {entry.get('description')}")
-        else:
-            _console.print(f"[green]✓[/green] No decision ledger entries for season {args.season}")
-    return 0
-
-
-def _cmd_season_guest_slot_report(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season guest-slot-report`` — show guest slot report."""
-    from ..application.canonical_season.store_facade import guest_slot_report
-
-    result = guest_slot_report(
-        season=args.season,
-        root=args.root,
-    )
-    if args.json:
-        import json as _json
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        report = result.get("report", {})
-        if report:
-            _console.print(f"[green]✓[/green] Guest slot report for season {args.season}:")
-            for key, value in report.items():
-                _console.print(f"  {key}: {value}")
-        else:
-            _console.print(f"[yellow]⚠[/yellow] No guest slot data for season {args.season}")
+        action = "Would compact" if result["dry_run"] else "Compacted"
+        _console.print(
+            f"[green]✓[/green] {action} {result['compacted_moves']} of {result['history_events']} history events "
+            f"for season {args.season}, saving {result['chars_saved']} characters"
+        )
+        if result["dry_run"] and result["compacted_moves"]:
+            _console.print("  Nothing was written. Run again with --apply to compact.")
     return 0
 
 

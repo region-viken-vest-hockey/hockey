@@ -47,6 +47,7 @@ from tournament_scheduler.planning.start_date import compute_effective_start_dat
 from tournament_scheduler.participation.fairness_scoring import build_fairness_gate as _build_fairness_gate
 from ..models import SeasonPlan
 from tournament_scheduler.planning.season_planner import SeasonPlanner
+from tournament_scheduler.utils.progress import report_progress
 from .fingerprints import stable_payload_sha256
 from .not_started import NOT_STARTED_MESSAGE
 from .state import PipelineState, StageName, StageStatus
@@ -297,11 +298,10 @@ def _adopt_canonical_baseline(
     config_fingerprint = stable_payload_sha256(config)
     source_fingerprint = stable_payload_sha256(scraping_result)
     tournament_count = len(plan_dict.get("tournaments", []) or [])
-    print(
+    report_progress(
         "[plan] Kanonisk sesong "
         f"{canonical_state.get('season')} funnet - bruker publisert plan som baseline "
         f"({tournament_count} turneringer, revisjon {schedule.get('revision')})",
-        flush=True,
     )
     checkpoint: dict[str, Any] = {
         "plan": plan_dict,
@@ -397,7 +397,7 @@ def run(
 
     roster = _build_roster(config)
     if not roster.teams:
-        print(f"[plan] {NOT_STARTED_MESSAGE}", flush=True)
+        report_progress(f"[plan] {NOT_STARTED_MESSAGE}")
         plan = SeasonPlan(
             tournaments=[],
             start_date=planning_start.date(),
@@ -556,12 +556,11 @@ def run(
                     "" if allow_penalty_hint_relaxation
                     else " (kun logget — terskel-lemping er avslått på kanonisk sti)"
                 )
-                print(
+                report_progress(
                     f"[plan] Forsøk {idx}/{n_iters}: straffetips fra beste forsøk hittil "
                     f"(forsøk {best_attempt}): {hint_str}{relaxation_note}",
-                    flush=True,
                 )
-        print(f"[plan] Forsøk {idx}/{n_iters} (seed={seed if seed is not None else 'default'})", flush=True)
+        report_progress(f"[plan] Forsøk {idx}/{n_iters} (seed={seed if seed is not None else 'default'})")
         candidate: dict[str, Any] = {
             "attempt": idx,
             "seed": seed,
@@ -598,9 +597,8 @@ def run(
         def _heartbeat() -> None:
             while not stop_heartbeat.wait(20):
                 elapsed = datetime.now() - heartbeat_started
-                print(
+                report_progress(
                     f"[plan] Forsøk {idx}/{n_iters}: fortsatt i gang ({int(elapsed.total_seconds())}s)",
-                    flush=True,
                 )
 
         heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
@@ -609,7 +607,7 @@ def run(
         stop_heartbeat.set()
         heartbeat_thread.join(timeout=1)
         if plan is None or not plan.tournaments:
-            print(f"[plan] Forsøk {idx}/{n_iters}: ingen plan kunne bygges", flush=True)
+            report_progress(f"[plan] Forsøk {idx}/{n_iters}: ingen plan kunne bygges")
             candidate.update({"status": "failed", "score": None, "tournament_count": 0, "rank": None})
             candidates.append(candidate)
             continue
@@ -628,7 +626,7 @@ def run(
         })
         candidates.append(candidate)
 
-        print(f"[plan] Forsøk {idx}/{n_iters}: fairness score={score} (status={status})", flush=True)
+        report_progress(f"[plan] Forsøk {idx}/{n_iters}: fairness score={score} (status={status})")
         for metric in gate.get("metrics", []):
             metric_status = str(metric.get("status", "pass"))
             if metric_status == "pass":
@@ -636,7 +634,7 @@ def run(
             tag = "FEIL" if metric_status == "fail" else "ADVARSEL"
             label = metric.get("label", metric.get("key", "?"))
             detail = str(metric.get("detail", ""))
-            print(f"[plan] Forsøk {idx}/{n_iters}:   {tag} {label}: {detail}", flush=True)
+            report_progress(f"[plan] Forsøk {idx}/{n_iters}:   {tag} {label}: {detail}")
 
         # When a club's arena has no free slot near its assigned date, the
         # scheduler falls back to a different host — this is the direct
@@ -655,10 +653,9 @@ def run(
             gained_summary = ", ".join(
                 f"{club} fikk {count}" for club, count in sorted(gained_counts.items(), key=lambda kv: -kv[1])[:5]
             )
-            print(
+            report_progress(
                 f"[plan] Forsøk {idx}/{n_iters}:   INFO Vertsbytte pga. opptatt arena ({len(substitutions)} tilfelle(r)): "
                 f"{lost_summary} -> {gained_summary}",
-                flush=True,
             )
         if best_rank is None or rank > best_rank:
             best_rank = rank
@@ -668,10 +665,9 @@ def run(
             best_gate = gate
 
         if status == "pass" and idx < n_iters:
-            print(
+            report_progress(
                 f"[plan] Forsøk {idx}/{n_iters} bestod fairness-gaten — hopper over "
                 f"resten av forsøkene ({n_iters - idx} sparte).",
-                flush=True,
             )
             break
 

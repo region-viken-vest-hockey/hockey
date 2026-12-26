@@ -251,7 +251,7 @@ def compact_history(
             compacted.append(entry)
             continue
         event = entry.get("event")
-        original_details = entry.get("details") if isinstance(entry.get("details"), Mapping) else {}
+        original_details = raw if isinstance(raw := entry.get("details"), Mapping) else {}
         if event != MOVE_EVENT:
             # Only historical ``move`` events embedded the oversized
             # whole-season result. A non-move event carrying direct evidence is

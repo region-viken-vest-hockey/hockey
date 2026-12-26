@@ -28,7 +28,6 @@ import copy
 import json
 import logging
 import os
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -46,6 +45,7 @@ from tournament_scheduler.publication.projection_guard import (
     tournament_projection,
 )
 from .fingerprints import stable_payload_sha256
+from tournament_scheduler.utils.progress import report_progress
 from ..excel.plan_exporter import SeasonPlanExporter
 from ..ical.ical_exporter import ICalExporter
 from ..csv.csv_exporter import CsvExporter
@@ -173,7 +173,7 @@ def run(
         Checkpoint data with output file paths.
     """
     def _progress(message: str) -> None:
-        print(f"[progress] {message}", file=sys.stdout, flush=True)
+        report_progress(f"[progress] {message}")
 
     primary_export_path, canonical_build_timestamp = prepare_export_destination(export_dir, build_timestamp, timestamped_export)
     export_path = Path(export_dir)

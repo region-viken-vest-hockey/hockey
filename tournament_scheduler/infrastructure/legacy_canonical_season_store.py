@@ -8,6 +8,7 @@ minimal implementations for new port methods.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -133,7 +134,6 @@ class LegacyCanonicalSeasonStore:
         rev_path = revision_snapshot_path(season, revision, season_root=self.root)
         if rev_path.exists():
             try:
-                import json
                 data = json.loads(rev_path.read_text(encoding="utf-8"))
                 return CanonicalSeasonSnapshot(
                     season=data.get("season", season),

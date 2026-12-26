@@ -103,6 +103,9 @@ jobs:
       - name: Run ruff
         run: scripts/check lint
 
+      - name: Type check (no new errors)
+        run: scripts/check types
+
   quick:
     name: Python quick test suite
     runs-on: ubuntu-latest

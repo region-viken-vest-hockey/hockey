@@ -39,6 +39,7 @@ from tournament_scheduler.placement.findings import (
     UNPLACED_PLACEMENT_CATEGORY,
     unplaced_placement_finding_id,
 )
+from tournament_scheduler.utils.progress import report_progress
 from tournament_scheduler.models import (
     CalendarEvent,
     DatePreference,
@@ -313,7 +314,7 @@ class SeasonPlanner:
                     self.fairness_thresholds[min_key] = new_val
                     _hint_keys_log.append(f"{min_key}: {old:.2f}→{new_val:.2f} (score={score_val})")
             if _hint_keys_log:
-                print(f"[penalty_hints] {', '.join(_hint_keys_log)}")
+                report_progress(f"[penalty_hints] {', '.join(_hint_keys_log)}")
         self.fairness_model = fairness_model or SeasonFairnessModel()
         self._fallback_host_substitutions: List[Tuple[date, str, str, str]] = []
         self.date_preferences: List[DatePreference] = date_preferences or []
@@ -504,28 +505,28 @@ class SeasonPlanner:
         self._allocated_tournament_ids = set()
 
         t = perf_counter()
-        print("[plan] Henter tilgjengelige datoer...", flush=True)
+        report_progress("[plan] Henter tilgjengelige datoer...")
         scheduling_result = self.scheduler.find_available_dates(start_date, end_date)
         free_dates = sorted(scheduling_result.available_dates)
-        print(f"[plan] Fant {len(free_dates)} fridager i vinduet {start_date.date()}–{end_date.date()}", flush=True)
+        report_progress(f"[plan] Fant {len(free_dates)} fridager i vinduet {start_date.date()}–{end_date.date()}")
         self._baseline_timings["free_date_discovery"] = round(perf_counter() - t, 6)
 
         plan = SeasonPlan(tournaments=[], start_date=start_date.date(), end_date=end_date.date())
 
         age_groups = self.roster.age_groups()
         if not age_groups:
-            print("[plan] Ingen aldersgrupper i rosteren — returnerer tom plan.", flush=True)
+            report_progress("[plan] Ingen aldersgrupper i rosteren — returnerer tom plan.")
             self._baseline_timings["total_seconds"] = round(perf_counter() - build_started, 6)
             return plan
 
         self._rng.shuffle(age_groups)
-        print(f"[plan] Aldergrupper: {', '.join(age_groups)}", flush=True)
+        report_progress(f"[plan] Aldergrupper: {', '.join(age_groups)}")
 
         # Reset hosting-day tracking so each build_plan call starts clean.
         self._hosting_days_by_club_month = {}
 
         target_counts = {age_group: self._target_tournaments_for_age_group(age_group) for age_group in age_groups}
-        print(f"[plan] Mål per aldersgruppe: {', '.join(f'{ag}={target_counts[ag]}' for ag in age_groups)}", flush=True)
+        report_progress(f"[plan] Mål per aldersgruppe: {', '.join(f'{ag}={target_counts[ag]}' for ag in age_groups)}")
 
         t = perf_counter()
         season_start_date = start_date.date()
@@ -547,7 +548,7 @@ class SeasonPlanner:
         # priority: a split-aware greedy builder keeps the half targets and
         # independence, but never runs the legacy global search/repair.
         if has_split_targets and split_date is not None and self.cheap_baseline:
-            print("[plan] Bruker delt før/etter-jul-planlegging (cheap_baseline)...", flush=True)
+            report_progress("[plan] Bruker delt før/etter-jul-planlegging (cheap_baseline)...")
             t = perf_counter()
             scheduled = self._build_split_greedy_date_schedule(
                 age_groups,
@@ -557,9 +558,9 @@ class SeasonPlanner:
                 target_counts,
             )
             self._baseline_timings["date_schedule_construction"] = round(perf_counter() - t, 6)
-            print(f"[plan] Delt grov dato-plan klar ({len(scheduled)} turneringer)", flush=True)
+            report_progress(f"[plan] Delt grov dato-plan klar ({len(scheduled)} turneringer)")
         elif has_split_targets and split_date is not None:
-            print("[plan] Bruker delt før/etter-jul-planlegging...", flush=True)
+            report_progress("[plan] Bruker delt før/etter-jul-planlegging...")
             t = perf_counter()
             scheduled = self._build_split_date_schedule(
                 age_groups,
@@ -569,12 +570,12 @@ class SeasonPlanner:
                 target_counts,
             )
             self._baseline_timings["date_schedule_construction"] = round(perf_counter() - t, 6)
-            print(f"[plan] Delt dato-plan klar ({len(scheduled)} turneringer)", flush=True)
+            report_progress(f"[plan] Delt dato-plan klar ({len(scheduled)} turneringer)")
         elif self.cheap_baseline:
             # issue #265 P1: canonical path -- a feasible greedy schedule is
             # enough to seed the generic v2 optimizer, so skip building and
             # scoring a second, globally optimized schedule here.
-            print("[plan] Bygger grov dato-plan (cheap_baseline)...", flush=True)
+            report_progress("[plan] Bygger grov dato-plan (cheap_baseline)...")
             t = perf_counter()
             scheduled, _ = self._build_greedy_date_schedule(
                 age_groups,
@@ -585,9 +586,9 @@ class SeasonPlanner:
             )
             self._baseline_timings["date_schedule_construction"] = round(perf_counter() - t, 6)
             self._baseline_timings["legacy_global_optimization_and_repair"] = False
-            print(f"[plan] Grov dato-plan klar ({len(scheduled)} turneringer)", flush=True)
+            report_progress(f"[plan] Grov dato-plan klar ({len(scheduled)} turneringer)")
         else:
-            print("[plan] Bygger grov dato-plan...", flush=True)
+            report_progress("[plan] Bygger grov dato-plan...")
             t = perf_counter()
             baseline_scheduled, _ = self._build_greedy_date_schedule(
                 age_groups,
@@ -597,8 +598,8 @@ class SeasonPlanner:
                 target_counts,
             )
             self._baseline_timings["date_schedule_construction"] = round(perf_counter() - t, 6)
-            print(f"[plan] Grov dato-plan klar ({len(baseline_scheduled)} turneringer)", flush=True)
-            print("[plan] Bygger sesong-optimalisert dato-plan...", flush=True)
+            report_progress(f"[plan] Grov dato-plan klar ({len(baseline_scheduled)} turneringer)")
+            report_progress("[plan] Bygger sesong-optimalisert dato-plan...")
             t = perf_counter()
             optimized_scheduled, _ = self._build_global_date_schedule(
                 age_groups,
@@ -608,14 +609,13 @@ class SeasonPlanner:
                 target_counts,
             )
             self._baseline_timings["legacy_global_optimization_and_repair"] = round(perf_counter() - t, 6)
-            print(f"[plan] Optimalisert dato-plan klar ({len(optimized_scheduled)} turneringer)", flush=True)
-            print("[plan] Optimalisering: ferdig — kjører finjustering og forbedringsanalyse...", flush=True)
+            report_progress(f"[plan] Optimalisert dato-plan klar ({len(optimized_scheduled)} turneringer)")
+            report_progress("[plan] Optimalisering: ferdig — kjører finjustering og forbedringsanalyse...")
             baseline_score = self._score_date_schedule(baseline_scheduled, season_start_date, season_end_date)
             optimized_score = self._score_date_schedule(optimized_scheduled, season_start_date, season_end_date)
             scheduled = optimized_scheduled if optimized_score <= baseline_score else baseline_scheduled
-            print(
+            report_progress(
                 f"[plan] Valgte {'optimalisert' if scheduled is optimized_scheduled else 'grov'} plan (score {optimized_score:.1f} vs {baseline_score:.1f})",
-                flush=True,
             )
 
         self._month_counts = {}
@@ -652,9 +652,9 @@ class SeasonPlanner:
         # in the loop below rather than separable passes, so they are timed
         # together as a single phase.
         t_tournament_building = perf_counter()
-        print("[plan] Fordeler verter og tidspunkter (kan ta litt tid)...", flush=True)
+        report_progress("[plan] Fordeler verter og tidspunkter (kan ta litt tid)...")
         host_assignments = self._assign_hosts(scheduled)
-        print(f"[plan] Verter fordelt ({len(host_assignments)}/{len(scheduled)})", flush=True)
+        report_progress(f"[plan] Verter fordelt ({len(host_assignments)}/{len(scheduled)})")
         collisions: List[Tuple[date, str, str]] = []
         self._fallback_host_substitutions = []
 
@@ -672,7 +672,7 @@ class SeasonPlanner:
             for age_group, count in scheduled_counts.items()
         }
         host_counts_by_age: Dict[str, Dict[str, int]] = {age_group: {} for age_group in scheduled_counts}
-        print("[plan] Bygger turneringer, verter og kamper...", flush=True)
+        report_progress("[plan] Bygger turneringer, verter og kamper...")
         reserved_events_by_club: Dict[str, List[CalendarEvent]] = {}
 
         # issue #316: balanced roster-size plan per (age_group, period), so
@@ -708,7 +708,7 @@ class SeasonPlanner:
             return None
         for index, ((tournament_date, age_group), original_host_club) in enumerate(zip(scheduled, host_assignments), start=1):
             if index == 1 or index % 10 == 0:
-                print(f"[plan] Ferdigstiller turnering {index}/{len(scheduled)} ({age_group} {tournament_date})", flush=True)
+                report_progress(f"[plan] Ferdigstiller turnering {index}/{len(scheduled)} ({age_group} {tournament_date})")
             self._record_month(tournament_date)
             collision = self._check_overlap_collision(tournament_date, age_group, scheduled_age_groups_by_date)
             if collision:
@@ -1877,9 +1877,8 @@ class SeasonPlanner:
         while any(remaining_by_age_group.values()):
             best_choice: Optional[Tuple[float, date, str, List[Team]]] = None
             if placed_count == 0 or placed_count % 10 == 0:
-                print(
+                report_progress(
                     f"[plan] Optimalisering: {placed_count}/{total_remaining} turneringer plassert...",
-                    flush=True,
                 )
             for age_group in age_groups:
                 remaining = remaining_by_age_group.get(age_group, 0)
@@ -1960,15 +1959,15 @@ class SeasonPlanner:
             remaining_by_age_group[age_group] -= 1
             placed_count += 1
 
-        print(f"[plan] Optimalisering: ferdig ({placed_count}/{total_remaining})", flush=True)
-        print("[plan] Optimalisering: starter forbedringsanalyse...", flush=True)
+        report_progress(f"[plan] Optimalisering: ferdig ({placed_count}/{total_remaining})")
+        report_progress("[plan] Optimalisering: starter forbedringsanalyse...")
         repaired_schedule, repaired_score = self._repair_date_schedule(
             scheduled,
             free_dates,
             window_start,
             window_end,
         )
-        print(f"[plan] Optimalisering: forbedring ferdig ({len(repaired_schedule)}/{total_remaining})", flush=True)
+        report_progress(f"[plan] Optimalisering: forbedring ferdig ({len(repaired_schedule)}/{total_remaining})")
         if saved_state is not None:
             (
                 self._month_counts,
@@ -2009,7 +2008,7 @@ class SeasonPlanner:
 
         total_passes = max(1, max_passes)
         for pass_index in range(1, total_passes + 1):
-            print(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes}...", flush=True)
+            report_progress(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes}...")
             improved = False
             # issue #316: duplicate (date, age_group) slots must only come
             # from genuine volume need in the initial greedy/global builder
@@ -2060,9 +2059,9 @@ class SeasonPlanner:
                     break
 
             if not improved:
-                print(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes} ga ingen forbedring", flush=True)
+                report_progress(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes} ga ingen forbedring")
                 break
-            print(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes} ga forbedring", flush=True)
+            report_progress(f"[plan] Optimalisering: forbedringsrunde {pass_index}/{total_passes} ga forbedring")
 
         return best_schedule, best_score
 

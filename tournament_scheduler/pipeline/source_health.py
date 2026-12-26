@@ -165,17 +165,14 @@ def _source_health_result(
         status = "blocked"
         requires_human = True
         problems.append(str(source.get("block_reason") or "Kilde blokkert uten oppgitt grunn."))
-        try:
-            from ..clubs.registry import club_for_source_name
-            from .scraper_strategies import get_strategy, requires_credentials
-        except ImportError:
-            get_strategy = None  # type: ignore[assignment]
-        if get_strategy is not None:
-            strategy = get_strategy(club_for_source_name(name) or name)
-            if strategy is not None and requires_credentials(strategy):
-                suggested_actions.append(
-                    f"Sett legitimasjon via miljøvariabler: {', '.join(strategy.credential_env_vars)}"
-                )
+        from ..clubs.registry import club_for_source_name
+        from .scraper_strategies import get_strategy, requires_credentials
+
+        strategy = get_strategy(club_for_source_name(name) or name)
+        if strategy is not None and requires_credentials(strategy):
+            suggested_actions.append(
+                f"Sett legitimasjon via miljøvariabler: {', '.join(strategy.credential_env_vars)}"
+            )
         if llm_fallback:
             suggested_actions.append(f"Kjør 'rvv-miniputt scrape-llm --club \"{name}\"' i en browser-aktivert Pi-/Claude-/Codex-session.")
         else:

@@ -66,6 +66,7 @@ def _cmd_season_banned_dates(args: argparse.Namespace) -> int:
     result = banned_date_report(
         season=args.season,
         root=args.root,
+        include_released=args.all,
     )
     if args.json:
         import json as _json

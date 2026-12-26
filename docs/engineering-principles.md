@@ -130,6 +130,8 @@ Target at most 300 lines per module. The target guides design; it does not justi
 
 The guard is `scripts/check_file_length.py`, run by `scripts/check`. Its ratchet is an enforced gate: existing oversized files in `scripts/file-length-baseline.txt` are migration debt and may not grow without an explicit reviewed exception. A genuinely cohesive over-budget owner requires a concrete rationale, not merely a domain label. Prefer focused implementation owners behind small stable facades, and remove obsolete baseline entries after extraction. Characterize behavior before extracting a mixed owner; keep the extraction separately reviewable from a bug fix rather than treating narrow-fix discipline as a ban on necessary structural work.
 
+`scripts/check types` runs Pyright with the same kind of ratchet. `scripts/type-error-baseline.txt` records the errors each file already had; a file may not gain errors, and an unlisted file must have none. Fix the cause rather than adding a cast or an ignore, and run `scripts/check_types.py --lower-baseline` after removing errors.
+
 ## Expected operating context
 
 Assume, unless the repository shows otherwise:

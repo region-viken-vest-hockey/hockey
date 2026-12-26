@@ -6,7 +6,6 @@ from typing import List, Dict
 from tournament_scheduler.interfaces import ConflictChecker
 from tournament_scheduler.models import ConflictContext, ConflictResult
 from tournament_scheduler.utils.date_parser import DateParser
-from tournament_scheduler.utils.rich_output import TournamentOutput
 import openpyxl
 
 logger = logging.getLogger(__name__)
@@ -50,7 +49,7 @@ class ExcelTeamConflictChecker(ConflictChecker):
                 checker_name=self.get_checker_name()
             )
 
-        TournamentOutput.print_info(f"Sjekker Excel-fil for lag-konflikter ({len(self.tournament_teams)} lag)...")
+        logger.info(f"Sjekker Excel-fil for lag-konflikter ({len(self.tournament_teams)} lag)...")
 
         # Scan Excel file for team mentions with event details
         team_events = self._find_team_events_in_excel()
@@ -87,12 +86,9 @@ class ExcelTeamConflictChecker(ConflictChecker):
                         weekend_conflicts.append((check_date, warning_teams))
 
         if same_day_list:
-            TournamentOutput.print_conflict_table(
-                "EXCEL SAMME DAG-KONFLIKTER",
-                same_day_list
-            )
+            logger.info("EXCEL SAMME DAG-KONFLIKTER: %d datoer blokkert", len(same_day_list))
         else:
-            TournamentOutput.print_success("Ingen samme dag-konflikter i Excel")
+            logger.info("Ingen samme dag-konflikter i Excel")
 
         if weekend_conflicts:
             # Warnings are diagnostics: keep them off stdout so --json output stays clean.
@@ -205,11 +201,11 @@ class ExcelTeamConflictChecker(ConflictChecker):
             wb.close()
 
         except Exception as e:
-            TournamentOutput.print_warning(f"Kunne ikke skanne Excel-fil for lag-konflikter: {e}")
+            logger.warning(f"Kunne ikke skanne Excel-fil for lag-konflikter: {e}")
 
         return team_events
 
-    def _get_weekend_pair(self, check_date: date) -> date:
+    def _get_weekend_pair(self, check_date: date) -> date | None:
         """Get the other day of the same weekend.
 
         Args:

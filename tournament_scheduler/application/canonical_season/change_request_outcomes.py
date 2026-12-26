@@ -28,7 +28,7 @@ MANUAL_FOLLOW_UP_REQUIRED = "manual_follow_up_required"
 def mutation_request_status(event: Mapping[str, Any]) -> str | None:
     """Map durable mutation outcome evidence to the ledger lifecycle status."""
 
-    details = event.get("details") if isinstance(event.get("details"), Mapping) else {}
+    details = raw if isinstance(raw := event.get("details"), Mapping) else {}
     outcome = details.get("change_request_outcome")
     if outcome is None:
         return None

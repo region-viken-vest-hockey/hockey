@@ -63,40 +63,6 @@ def _cmd_season_promote(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_season_plan(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt season plan`` — generate a plan."""
-    from ..pipeline.state import PipelineState
-    from ..application.canonical_season.store_facade import plan
-
-    state = PipelineState(args.work_dir)
-    result = plan(
-        season=args.season,
-        root=args.root,
-        work_dir=args.work_dir,
-        actor=args.actor,
-        note=args.note,
-    )
-    if args.json:
-        import json as _json
-
-        print(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
-    else:
-        _console.print(
-            f"[green]✓[/green] Planned {args.season}: "
-            f"{result['tournament_count']} tournament(s), "
-            f"{result.get('placed_count', 0)} placed"
-        )
-        if result.get("verification"):
-            v = result["verification"]
-            _console.print(
-                f"  verification: {v.get('ok', False)} ({len(v.get('violations', []))} violations)"
-                )
-            if not v.get("ok", True):
-                for violation in v.get("violations", []):
-                    _console.print(f"    [red]✗[/red] {violation}")
-    return 0
-
-
 def _cmd_season_replan(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season replan`` — replan around baseline."""
     from ..pipeline.state import PipelineState

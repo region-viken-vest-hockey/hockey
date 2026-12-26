@@ -1,12 +1,14 @@
 """Tournament conflict checker for ice hall."""
 
+import logging
 from datetime import date
 from typing import List
 from tournament_scheduler.interfaces import ConflictChecker
 from tournament_scheduler.models import ConflictContext, ConflictResult
 from tournament_scheduler.data_sources.ice_hall_calendar import IceHallCalendar
 from tournament_scheduler.utils.date_parser import DateParser
-from tournament_scheduler.utils.rich_output import TournamentOutput
+
+logger = logging.getLogger(__name__)
 
 
 class TournamentConflictChecker(ConflictChecker):
@@ -33,7 +35,7 @@ class TournamentConflictChecker(ConflictChecker):
         excluded_dates = set()
         reasons = {}
 
-        TournamentOutput.print_info("Sjekker ishall for andre turneringer...")
+        logger.info("Sjekker ishall for andre turneringer...")
 
         # Build tournament dates from context events (already filtered for tournaments)
         tournament_dates = {}
@@ -55,12 +57,9 @@ class TournamentConflictChecker(ConflictChecker):
                 conflicts_list.append((check_date, tournament_name))
 
         if conflicts_list:
-            TournamentOutput.print_conflict_table(
-                "TURNERINGSKONFLIKTER I ISHALL",
-                conflicts_list
-            )
+            logger.info("TURNERINGSKONFLIKTER I ISHALL: %d datoer blokkert", len(conflicts_list))
         else:
-            TournamentOutput.print_success("Ingen turneringskonflikter funnet")
+            logger.info("Ingen turneringskonflikter funnet")
 
         return ConflictResult(
             excluded_dates=excluded_dates,

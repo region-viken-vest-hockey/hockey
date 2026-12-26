@@ -1,11 +1,13 @@
 """Team availability conflict checker - KEY for rescheduling feature."""
 
+import logging
 from datetime import date
 from typing import List
 from tournament_scheduler.interfaces import ConflictChecker
 from tournament_scheduler.models import ConflictContext, ConflictResult, CalendarEvent
 from tournament_scheduler.utils.date_parser import DateParser
-from tournament_scheduler.utils.rich_output import TournamentOutput
+
+logger = logging.getLogger(__name__)
 
 
 class TeamAvailabilityChecker(ConflictChecker):
@@ -40,7 +42,7 @@ class TeamAvailabilityChecker(ConflictChecker):
                 checker_name=self.get_checker_name()
             )
 
-        TournamentOutput.print_info(
+        logger.info(
             f"Sjekker tilgjengelighet for {len(context.team_names)} lag mot {len(self.calendar_events)} kalenderhendelser..."
         )
 
@@ -59,12 +61,9 @@ class TeamAvailabilityChecker(ConflictChecker):
                     conflicts_list.append((check_date, f"{team} har '{event[:60]}'"))
 
         if conflicts_list:
-            TournamentOutput.print_conflict_table(
-                "LAG-KONFLIKTER",
-                conflicts_list
-            )
+            logger.info("LAG-KONFLIKTER: %d datoer blokkert", len(conflicts_list))
         else:
-            TournamentOutput.print_success(f"Alle {len(dates)} datoer ledige for alle lag")
+            logger.info(f"Alle {len(dates)} datoer ledige for alle lag")
 
         return ConflictResult(
             excluded_dates=excluded_dates,

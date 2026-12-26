@@ -20,11 +20,9 @@ _console = Console()
 
 def _cmd_season_refresh_calendars(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season refresh-calendars`` — refresh calendar evidence."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import refresh_calendars
     from .stage2_progress_view import show_stage2_progress
 
-    state = PipelineState(args.work_dir)
     with show_stage2_progress(args.work_dir):
         result = refresh_calendars(
             season=args.season,
@@ -116,10 +114,8 @@ def _follow_refreshed_calendar(args: argparse.Namespace) -> dict:
 
 def _cmd_season_reconcile_config(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season reconcile-config`` — reconcile configuration."""
-    from ..pipeline.state import PipelineState
     from ..application.canonical_season.store_facade import reconcile_config
 
-    state = PipelineState(args.work_dir)
     result = reconcile_config(
         season=args.season,
         root=args.root,
@@ -127,7 +123,6 @@ def _cmd_season_reconcile_config(args: argparse.Namespace) -> int:
         actor=args.actor,
         note=args.note,
         dry_run=args.dry_run,
-        # Note: The original function didn't have all these parameters, but I'm keeping the signature consistent
     )
     if args.json:
         import json as _json

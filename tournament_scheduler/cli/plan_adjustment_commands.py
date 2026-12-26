@@ -8,7 +8,6 @@ This module contains the implementations of the `rvv-miniputt replan` and
 from __future__ import annotations
 
 import argparse
-import json as _json
 from datetime import date as _date
 from typing import TYPE_CHECKING
 
@@ -23,95 +22,36 @@ _console = Console()
 
 
 def _cmd_replan(args: argparse.Namespace) -> int:
-    """Handle ``rvv-miniputt replan`` — replan around baseline."""
-    from ..pipeline.state import PipelineState
-    from ..season.replan import replan_around_baseline
-    from ..season.waivers import load_active_waivers
-    from ..pipeline.stage1_config import load_effective_config
-    from ..pipeline.state import StageName, StageStatus
-    from ..application.canonical_season.store_facade import apply_candidate
+    """Handle ``rvv-miniputt replan`` — move one tournament in the pipeline plan and re-export."""
+    from ..pipeline.cancellation_workflow import CancellationWorkflow
 
-    replan_state = PipelineState(args.work_dir)
+    plan, updater, state = load_plan_and_updater(args.work_dir)
     try:
-        replan_config = load_effective_config(replan_state)
-    except Exception as exc:
-        _console.print(f"[red]✗[/red] Kunne ikke laste Stage 1-konfigurasjon: {exc}")
-        return 1
-    if not replan_config or not replan_config.get("start_date") or not replan_config.get("end_date"):
-        _console.print(
-            "[red]✗[/red] Fant ingen brukbar Stage 1-konfigurasjon. Kjør Stage 1 på nytt før replan."
-        )
+        tournament = updater.find_tournament(plan, args.tournament_id)
+    except ValueError as exc:
+        _console.print(f"[red]✗[/red] {exc}")
         return 1
 
-    result = replan_around_baseline(
-        season=args.season,
-        config=replan_config,
-        scraping_result=replan_state.read_stage(StageName.SCRAPING),
-        start_date=_date.fromisoformat(str(replan_config["start_date"])),
-        end_date=_date.fromisoformat(str(replan_config["end_date"])),
-        root=args.root,
-        waivers=load_active_waivers(replan_state.work_dir),
-        engine=str(args.engine).replace("-", "_"),
-        request={
-            "iterations": args.iterations,
-            "seed": args.seed,
-            "move_dates": args.move_dates,
-            "move_hosts": args.move_hosts,
-            "move_slots": args.move_slots,
-        },
-    )
-    if result["lock_violations"]:
-        _console.print("[red]✗[/red] Replan-kandidaten bryter kanoniske l\u00e5ser:")
-        for violation in result["lock_violations"]:
-            _console.print(f"  [red]•[/red] {violation['message']}")
-        return 1
-    if not result["verification"].get("ok", True):
-        _console.print("[red]✗[/red] Replan-kandidaten feiler hard verifisering:")
-        for violation in result["verification"].get("violations", []):
-            _console.print(f"  [red]•[/red] {violation.get('message')}")
+    if args.suggest:
+        _console.print("[bold]Foreslåtte datoer:[/bold]")
+        for suggestion in CancellationWorkflow(state).suggest_makeup_dates(tournament, plan):
+            _console.print(f"  [cyan]{suggestion.date.isoformat()}[/cyan] ({suggestion.days_from_original:+d}d)")
+        return 0
+    try:
+        new_date = _date.fromisoformat(str(args.new_date))
+    except ValueError:
+        _console.print("[red]✗[/red] Oppgi --new-date som YYYY-MM-DD, eller bruk --suggest.")
         return 1
 
-    planning_checkpoint = replan_state.read_stage(StageName.PLANNING) or {}
-    if not planning_checkpoint:
-        planning_checkpoint = {"source": "season_replan"}
-    planning_checkpoint = dict(planning_checkpoint)
-    planning_checkpoint["plan"] = result["candidate"]
-    planning_checkpoint["source"] = f"season_replan:{args.engine}"
-    replan_state.write_stage(StageName.PLANNING, planning_checkpoint, status=StageStatus.DONE)
-
-    cost = result["change_cost"]
-    applied_schedule = None
-    if args.apply:
-        applied_schedule, _, _ = apply_candidate(
-            season=args.season,
-            candidate=result["candidate"],
-            root=args.root,
-            problem=result["problem"],
-            allow_manual_placement=bool(getattr(args, "allow_manual_placement", False)),
-            allow_host_confirmation=bool(getattr(args, "allow_host_confirmation", False)),
-        )
-
-    if args.json:
-        print(
-            _json.dumps(
-                {
-                    "change_cost": cost,
-                    "revision": (applied_schedule or {}).get("revision"),
-                    "applied": bool(args.apply),
-                },
-                ensure_ascii=False,
-                indent=2,
-                sort_keys=True,
-            )
-        )
-    else:
-        _console.print(
-            f"[green]✓[/green] Replan av {args.season} skrevet til Stage 3"
-            f"{' og anvendt' if args.apply else ''}; endringskostnad {cost['total']:.1f}"
-        )
-        for category, count in cost["counts"].items():
-            _console.print(f"  {category}: {count}")
-    return 0
+    result = updater.move_date(args.tournament_id, new_date, plan=plan, force=args.force)
+    if not result.success:
+        _console.print(f"[red]✗[/red] {result.summary_nb}")
+        return 1
+    if args.reason:
+        result.changes["reason"] = args.reason
+    updater.persist_update(plan, result)
+    _console.print(f"[green]✓[/green] {result.summary_nb}")
+    return do_re_export(args.work_dir, args.export_dir, timestamped_export=args.timestamped_export)
 
 
 def _cmd_adjust(args: argparse.Namespace) -> int:

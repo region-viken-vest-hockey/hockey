@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -73,7 +74,6 @@ def _git_revision_list(self, season: str) -> list[str]:
             )
             if blob_result.returncode == 0:
                 try:
-                    import json
                     payload = json.loads(blob_result.stdout)
                     rev = payload.get("revision") or payload.get("canonical_state_revision")
                     if rev and rev not in revisions:
@@ -110,7 +110,6 @@ def load_at_revision(self, season: str, revision: str) -> CanonicalSeasonSnapsho
     rev_path = revision_snapshot_path(season, revision, season_root=self.root)
     if rev_path.exists():
         try:
-            import json
             data = json.loads(rev_path.read_text(encoding="utf-8"))
             if not isinstance(data.get("schedule"), dict) or not isinstance(data.get("decisions"), dict):
                 return None
