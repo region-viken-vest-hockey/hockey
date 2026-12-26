@@ -88,7 +88,8 @@ The publication boundary refuses to publish when:
 ## 4. Verify before publication
 
 - hard verification, artifact parity and freshness are part of the canonical export/publish gates and must be `PASS`;
-- the semantic safety-net audit must be bound to the exact fresh export fingerprint.
+- the semantic safety-net audit must be bound to the exact fresh export fingerprint;
+- the season must agree with the club calendars. Refresh them first (`season refresh-calendars`), then run `season calendar-agreement --season <season>`, and refresh again after a long pause. `operator publish` runs the same check, saves the full report as `calendar_agreement.json` in the work directory and stops on a mismatch. Correct the mismatch as [`booking-missing-events.md`](booking-missing-events.md) describes. Only when the operator names one mismatch and decides to publish it anyway, pass `--accept-calendar-mismatch <id>` for that id; never accept one on their behalf. Always show the operator the tournaments that the calendars could not confirm.
 
 ### Active harness: semantic audit is in-session
 

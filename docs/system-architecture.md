@@ -191,6 +191,7 @@ through the facade.
 | Read-only tournament/event crosswalk composition | `booking_assessment` |
 | Assessment source coverage, tournament classification and reverse event view | `assessment_sources`, `assessment_tournament`, `assessment_events` |
 | Calendar-to-plan completeness dispositions over the crosswalk; accepted event ownership; event relevance | `calendar_completeness`, `calendar_event_ownership`, `tournament_event_signals` |
+| Season and calendars compared in both directions, consumed by `season calendar-agreement` and the publish gate (`pipeline/publish_calendar_gate.py`) | `calendar_agreement` |
 
 The read models compose evidence/authority facts without persisting decisions or
 changing placements. Source coverage is not event identity; accepted evidence is

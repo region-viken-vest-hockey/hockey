@@ -67,6 +67,8 @@ def _execute_operator_publish(args: argparse.Namespace) -> "Any | None":
         action_kwargs["expected_canonical_revision"] = args.expected_revision
         action_kwargs["expected_audit_id"] = getattr(args, "expected_audit_id", None)
         action_kwargs["require_empty_public_delta"] = getattr(args, "require_empty_public_delta", False)
+    if getattr(args, "accept_calendar_mismatches", None):
+        action_kwargs["accept_calendar_mismatches"] = args.accept_calendar_mismatches
     if getattr(args, "extra_public_files", None):
         from ...pipeline.pages_bundle import DEFAULT_ALLOWED_FILENAMES
 
