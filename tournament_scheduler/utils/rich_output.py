@@ -228,7 +228,6 @@ class TournamentOutput:
             console.print()
 
     @staticmethod
-    @staticmethod
     def print_skipped_age_groups(plan: "SeasonPlan") -> None:
         """Print a list of age groups that were intentionally skipped.
 
@@ -258,6 +257,7 @@ class TournamentOutput:
 
         console.print(table)
 
+    @staticmethod
     def print_season_overview(plan: "SeasonPlan") -> None:
         """Print a season overview table — one row per proposed tournament.
 

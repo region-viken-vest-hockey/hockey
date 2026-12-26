@@ -118,7 +118,7 @@ def _club_booking_source_projection(
                 left_end = _parse_hhmm(left["effective_source_interval"]["end_time"])
                 right_start = _parse_hhmm(right["effective_source_interval"]["start_time"])
                 right_end = _parse_hhmm(right["effective_source_interval"]["end_time"])
-                if None in (left_start, left_end, right_start, right_end):
+                if left_start is None or left_end is None or right_start is None or right_end is None:
                     continue
                 if left_start < right_end and right_start < left_end:
                     overlaps.append([left["tournament_id"], right["tournament_id"]])

@@ -4,8 +4,10 @@ from datetime import date
 from typing import Set, List, Optional
 import logging
 import openpyxl
+from openpyxl.worksheet.worksheet import Worksheet
 from tournament_scheduler.models import TournamentInfo
 from tournament_scheduler.utils.date_parser import DateParser
+from tournament_scheduler.utils.worksheets import active_worksheet
 
 logger = logging.getLogger(__name__)
 
@@ -30,19 +32,19 @@ class ExcelTournamentReader:
         """
         self.file_path = file_path
         self.date_parser = date_parser
-        self.workbook = None
-        self.worksheet = None
+        self.worksheet: Optional[Worksheet] = None
 
-    def _load_workbook(self):
-        """Load workbook if not already loaded."""
-        if self.workbook is None:
+    def _load_workbook(self) -> Worksheet:
+        """Load the workbook if not already loaded and return its active sheet."""
+        if self.worksheet is None:
             try:
-                self.workbook = openpyxl.load_workbook(self.file_path, data_only=True)
-                self.worksheet = self.workbook.active
+                workbook = openpyxl.load_workbook(self.file_path, data_only=True)
+                self.worksheet = active_worksheet(workbook)
             except FileNotFoundError as e:
                 raise ExcelTournamentError(f"Feil: Excel-fil ikke funnet: {self.file_path}") from e
             except Exception as e:
                 raise ExcelTournamentError(f"Feil: Kunne ikke åpne Excel-fil: {e}") from e
+        return self.worksheet
 
     def get_all_tournament_dates(self) -> Set[date]:
         """Get all tournament dates from Excel file.
@@ -50,10 +52,10 @@ class ExcelTournamentReader:
         Returns:
             Set of dates containing tournaments
         """
-        self._load_workbook()
+        worksheet = self._load_workbook()
         dates = set()
 
-        for row in self.worksheet.iter_rows(min_row=1, values_only=True):
+        for row in worksheet.iter_rows(min_row=1, values_only=True):
             for cell in row:
                 parsed = self.date_parser.parse_datetime_cell(cell)
                 if parsed:
@@ -73,7 +75,6 @@ class ExcelTournamentReader:
         Raises:
             ExcelTournamentError: If no tournament found on the specified date
         """
-        self._load_workbook()
         teams = self.extract_teams_for_date(tournament_date)
         location = self._extract_location_for_date(tournament_date)
 
@@ -112,12 +113,12 @@ class ExcelTournamentReader:
         Returns:
             List of team names
         """
-        self._load_workbook()
+        worksheet = self._load_workbook()
         teams = []
         found_date_row = None
 
         # Find the row containing the tournament date
-        for row_idx, row in enumerate(self.worksheet.iter_rows(min_row=1, values_only=True), start=1):
+        for row_idx, row in enumerate(worksheet.iter_rows(min_row=1, values_only=True), start=1):
             for cell in row:
                 parsed = self.date_parser.parse_datetime_cell(cell)
                 if parsed and parsed.date() == tournament_date:
@@ -132,8 +133,8 @@ class ExcelTournamentReader:
         # Look for "Deltagende lag:" or team names in subsequent rows
         # Team names typically appear after the date row
         max_rows_to_check = 30
-        for row_idx in range(found_date_row, min(found_date_row + max_rows_to_check, self.worksheet.max_row + 1)):
-            row = list(self.worksheet.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))[0]
+        for row_idx in range(found_date_row, min(found_date_row + max_rows_to_check, worksheet.max_row + 1)):
+            row = list(worksheet.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))[0]
 
             # Stop if we hit another date (next tournament)
             for cell in row:
@@ -202,10 +203,11 @@ class ExcelTournamentReader:
         Returns:
             Location string if found, None otherwise
         """
+        worksheet = self._load_workbook()
         found_date_row = None
 
         # Find the row containing the tournament date
-        for row_idx, row in enumerate(self.worksheet.iter_rows(min_row=1, values_only=True), start=1):
+        for row_idx, row in enumerate(worksheet.iter_rows(min_row=1, values_only=True), start=1):
             for cell in row:
                 parsed = self.date_parser.parse_datetime_cell(cell)
                 if parsed and parsed.date() == tournament_date:
@@ -218,8 +220,8 @@ class ExcelTournamentReader:
             return None
 
         # Look in nearby rows for location keywords
-        for row_idx in range(max(1, found_date_row - 5), min(found_date_row + 10, self.worksheet.max_row + 1)):
-            row = list(self.worksheet.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))[0]
+        for row_idx in range(max(1, found_date_row - 5), min(found_date_row + 10, worksheet.max_row + 1)):
+            row = list(worksheet.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))[0]
             for cell in row:
                 if cell and isinstance(cell, str):
                     cell_lower = cell.lower()

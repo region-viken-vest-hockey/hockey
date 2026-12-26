@@ -7,6 +7,8 @@ mutability guarantees.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from tournament_scheduler.application.canonical_season.placement_authorization import (
     evaluate_scoped_placement,
     reproduction_opt_ins,
@@ -61,7 +63,7 @@ from typing import Mapping
 from typing import Optional
 
 
-def list_findings(season: str, *, root: str = DEFAULT_SEASON_ROOT) -> Dict[str, Any]:
+def list_findings(season: str, *, root: str | Path = DEFAULT_SEASON_ROOT) -> Dict[str, Any]:
     """Return stable, revision-bound actionable findings over canonical state."""
     schedule, decisions, plan, problem = load_maintenance_context(season, root=root)
     return findings_report(season, schedule, decisions, plan, problem)
@@ -72,7 +74,7 @@ def apply_repair(
     option_id: str,
     expected_revision: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
     actor: Optional[str] = None,
     dry_run: bool = False,
     finding_id: Optional[str] = None,
@@ -556,7 +558,7 @@ def _annotate_pareto(
     plan: Mapping[str, Any],
     problem: Mapping[str, Any],
     options: List[Dict[str, Any]],
-    finding: Mapping[str, Any],
+    finding: Dict[str, Any],
     dimensions: Iterable[str],
     *,
     active_constraints: Iterable[Mapping[str, Any]] = (),

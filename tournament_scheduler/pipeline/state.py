@@ -77,17 +77,17 @@ class StageName(str, Enum):
     EXPORT = "export"
 
     @property
-    def index(self) -> int:
+    def stage_number(self) -> int:
         """1-based index matching the stage number used in file names."""
         return _STAGE_ORDER.index(self) + 1
 
     @property
     def filename(self) -> str:
         """JSON checkpoint file name for this stage."""
-        return f"stage{self.index}_{self.value}.json"
+        return f"stage{self.stage_number}_{self.value}.json"
 
 
-# Ordered list used by StageName.index
+# Ordered list used by StageName.stage_number
 _STAGE_ORDER: list[StageName] = [
     StageName.CONFIG,
     StageName.SCRAPING,

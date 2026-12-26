@@ -703,7 +703,7 @@ def _acceptance_label(acceptance: Mapping[str, Any]) -> str:
 
 def evaluate_regression_acceptances(
     team_consequences: Mapping[str, Mapping[str, Any]],
-    acceptances: list[Mapping[str, str]] | None,
+    acceptances: Sequence[Mapping[str, str]] | None,
     *,
     code_scope: Mapping[str, set[TeamIdentity]] | None = None,
 ) -> dict[str, Any]:
@@ -839,7 +839,7 @@ def reviewed_consequence_token(
 
 def apply_reviewed_consequence_acceptance(
     team_consequences: Mapping[str, Mapping[str, Any]],
-    acceptances: list[Mapping[str, Any]] | None,
+    acceptances: Sequence[Mapping[str, Any]] | None,
     *,
     code_scope: Mapping[str, set[TeamIdentity]] | None = None,
     reviewed_token: str | None = None,

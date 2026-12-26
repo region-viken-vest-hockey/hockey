@@ -116,7 +116,7 @@ def _season_inventory(season: str, *, root: str | os.PathLike[str]) -> dict[str,
                     "bytes": size,
                 }
             )
-            details = entry.get("details") if isinstance(entry.get("details"), Mapping) else {}
+            details = details if isinstance(details := entry.get("details"), Mapping) else {}
             for key, value in details.items():
                 key_size = len(json.dumps(value, ensure_ascii=False, sort_keys=True))
                 largest_detail_keys[key] = largest_detail_keys.get(key, 0) + key_size

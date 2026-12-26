@@ -30,13 +30,10 @@ from typing import Optional
 from typing import Tuple
 
 
-DEFAULT_DIMENSIONS: Tuple[str, str, str] = ("participants", "host")
+DEFAULT_DIMENSIONS: Tuple[str, ...] = ("participants", "host")
 
 
 SEASON_MAINTENANCE_SCHEMA_VERSION = 1
-
-
-DEFAULT_DIMENSIONS: Tuple[str, str, str] = ("participants", "host")
 
 
 
@@ -71,7 +68,7 @@ def supported_dimensions_for_finding(finding: Mapping[str, Any]) -> Tuple[str, .
 def _options_for_finding(
     plan: Mapping[str, Any],
     problem: Mapping[str, Any],
-    finding: Mapping[str, Any],
+    finding: Dict[str, Any],
     *,
     allow_search: bool,
     dimensions: Iterable[str] = DEFAULT_DIMENSIONS,
@@ -137,7 +134,7 @@ def _hosting_options(
 def _unplaced_options(
     plan: Mapping[str, Any],
     problem: Mapping[str, Any],
-    finding: Mapping[str, Any],
+    finding: Dict[str, Any],
     *,
     allow_search: bool,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:

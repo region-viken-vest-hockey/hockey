@@ -6,6 +6,7 @@ from typing import List, Dict
 from tournament_scheduler.interfaces import ConflictChecker
 from tournament_scheduler.models import ConflictContext, ConflictResult
 from tournament_scheduler.utils.date_parser import DateParser
+from tournament_scheduler.utils.worksheets import active_worksheet
 import openpyxl
 
 logger = logging.getLogger(__name__)
@@ -132,7 +133,7 @@ class ExcelTeamConflictChecker(ConflictChecker):
 
         try:
             wb = openpyxl.load_workbook(self.excel_file, data_only=True)
-            ws = wb.active
+            ws = active_worksheet(wb)
 
             # Track current tournament context
             current_tournament_num = None

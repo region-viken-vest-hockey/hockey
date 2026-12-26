@@ -25,6 +25,7 @@ canonical atomically-verified mutation boundary (``application.canonical_season.
 from __future__ import annotations
 
 from tournament_scheduler.repair.capability import COVERAGE_SEARCH_INCOMPLETE
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from .baseline_overlay import build_canonical_baseline
@@ -144,7 +145,7 @@ from tournament_scheduler.repair.dispatch import (
 load_context = load_maintenance_context
 
 
-def season_audit(season: str, *, root: str = DEFAULT_SEASON_ROOT) -> Dict[str, Any]:
+def season_audit(season: str, *, root: str | Path = DEFAULT_SEASON_ROOT) -> Dict[str, Any]:
     """Run the catalog-driven season-wide completion gate over canonical state.
 
     The audit is exhaustive by construction: it combines the ordinary
@@ -304,7 +305,7 @@ def repair_options(
     season: str,
     finding_id: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     allow_search: bool = False,
 ) -> Dict[str, Any]:
@@ -345,7 +346,7 @@ def search(
     season: str,
     finding_id: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     dimensions: Iterable[str] = ("participants", "host"),
 ) -> Dict[str, Any]:
@@ -393,7 +394,7 @@ def accept_finding(
     season: str,
     finding_id: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     actor: Optional[str] = None,
     note: str = "",
@@ -434,7 +435,7 @@ def revoke_acceptance(
     season: str,
     finding_id: str,
     *,
-    root: str = DEFAULT_SEASON_ROOT,
+    root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     actor: Optional[str] = None,
     note: str = "",

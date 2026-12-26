@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from typing import Any, Callable, Dict, Hashable, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from tournament_scheduler.booking.candidate_weekend_availability import (
     AVAILABILITY_CLUB_CONTROLLED,
@@ -71,7 +71,7 @@ DEFAULT_MAX_DATES = 24
 #: A roster replacement callback: given a candidate date, return
 #: ``(team_keys, display_roster)`` for a hard-valid roster that still
 #: represents the responsible host, or ``None`` when none exists.
-ReplacementRoster = Callable[[date], Optional[Tuple[Set[Hashable], List[Dict[str, str]]]]]
+ReplacementRoster = Callable[[date], Optional[Tuple[Set[Any], List[Dict[str, str]]]]]
 
 
 @dataclass(frozen=True)
@@ -147,12 +147,12 @@ def enumerate_candidate_weekends(
     problem: Mapping[str, Any],
     *,
     host_club: str,
-    team_keys: Set[Hashable],
+    team_keys: Set[Any],
     candidate_dates: Sequence[date],
     duration_minutes: int,
     preferred_start_time: str,
     candidate_start_times: Optional[Sequence[str]] = None,
-    occupancy: Optional[Mapping[str, Set[Hashable]]] = None,
+    occupancy: Optional[Mapping[str, Set[Any]]] = None,
     team_labels: Optional[Mapping[str, str]] = None,
     current_roster: Optional[Sequence[Mapping[str, str]]] = None,
     replacement_roster: Optional[ReplacementRoster] = None,
@@ -314,7 +314,7 @@ def _calendar_known(problem: Mapping[str, Any], host_club: str) -> bool:
     return statuses.get(host_club) == "known"
 
 
-def _conflicts(team_keys: Set[Hashable], occupied: Optional[Set[Hashable]]) -> List[Hashable]:
+def _conflicts(team_keys: Set[Any], occupied: Optional[Set[Any]]) -> List[Any]:
     if not team_keys or not occupied:
         return []
     return sorted(team_keys & set(occupied))
@@ -325,7 +325,7 @@ def _rejection(
     date_iso: str,
     reason: str,
     *,
-    conflicts: Optional[Sequence[Hashable]] = None,
+    conflicts: Optional[Sequence[Any]] = None,
     team_labels: Optional[Mapping[str, str]] = None,
     availability: Optional[str] = None,
 ) -> Dict[str, Any]:

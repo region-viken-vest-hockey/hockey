@@ -358,12 +358,11 @@ def _resolve_participation_scope(
 
     split = _parse_date(problem.get("christmas_split_date"))
     if split is None:
-        split = planning_half.christmas_split_date(_parse_date(problem.get("start_date")), _parse_date(problem.get("end_date")))
+        start, end = _parse_date(problem.get("start_date")), _parse_date(problem.get("end_date"))
+        split = planning_half.christmas_split_date(start, end) if start and end else None
     half = planning_half.tournament_half(t_date, split)
     if args.half and str(args.half) != half:
-        raise WaiverError(
-            f"turnering {tournament_id!r} ligger {_HALF_LABELS.get(half, half)}, ikke {args.half!r}"
-        )
+        raise WaiverError(f"turnering {tournament_id!r} ligger {_HALF_LABELS.get(half, half)}, ikke {args.half!r}")
 
     team_label = str(args.team or "").strip()
     if not team_label:

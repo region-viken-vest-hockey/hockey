@@ -8,7 +8,7 @@ placement fields such as date, arena, host, participants or start time.
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 
 def allocate_tournament_id(existing_ids: Iterable[str], *, prefix: str = "rvv") -> str:
@@ -40,7 +40,7 @@ def active_tournament_ids(candidate: dict[str, Any]) -> list[str]:
     return ids
 
 
-def validate_tournament_identity(candidate: dict[str, Any]) -> list[dict[str, Any]]:
+def validate_tournament_identity(candidate: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Validate structural identity invariants for a serialized candidate.
 
     Checks are planner-neutral and deterministic: every active tournament must

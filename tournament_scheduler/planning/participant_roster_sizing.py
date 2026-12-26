@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from datetime import date
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape
 from tournament_scheduler.placement.participant_relocation import MIN_TEAMS_PER_TOURNAMENT
@@ -208,7 +208,7 @@ def rebalance_roster_sizes_across_dates(
     capacity: int,
     distinct_team_count: int,
     min_teams: int = MIN_TEAMS_PER_TOURNAMENT,
-) -> Tuple[Dict[date, List[int]], List[Dict[str, object]]]:
+) -> Tuple[Dict[date, List[int]], List[Dict[str, Any]]]:
     """Resize `flat_sizes` so no date's parallel-slot demand exceeds the
     age group's distinct team pool.
 
@@ -242,8 +242,8 @@ def rebalance_roster_sizes_across_dates(
         at their team-pool ceiling.
     """
     sizes_by_date: Dict[date, List[int]] = {}
-    evidence: List[Dict[str, object]] = []
-    limiting_dates: List[date] = []
+    evidence: List[Dict[str, Any]] = []
+    limiting_dates: List[str] = []
     carry_sizes: List[int] = []
     index = 0
     for slot_date, slot_count in date_groups:

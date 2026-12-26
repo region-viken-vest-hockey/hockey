@@ -187,6 +187,7 @@ def compose_planning_evidence(
     findings: list[ScopeFinding] = []
     failures: list[SourceFailure] = []
     for source in sources:
+        problem = (PortErrorCode.UNAVAILABLE, "capabilities unavailable")
         try:
             caps = source.capabilities()
             adapter_id = caps.adapter_id

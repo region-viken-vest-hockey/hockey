@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html as _html
+from typing import Any
 
 from ..models import SeasonPlan
 from ..html.data_computation import (
@@ -48,7 +49,7 @@ def _manual_schedule_html(
     manual_entries: list[dict[str, str]] | None = None,
     candidate_weekends_by_tournament: dict[str, dict] | None = None,
     participation_entries: list[dict[str, str]] | None = None,
-    waiver_entries: list[dict[str, object]] | None = None,
+    waiver_entries: list[dict[str, Any]] | None = None,
     completed_entry_count: int = 0,
     generated_at: str = "",
     input_path: str = "",
@@ -120,7 +121,7 @@ def _manual_schedule_html(
             arena_cell = arena
             interval_cell = interval
         categories = item.get("categories") or []
-        category_cell = " · ".join(CATEGORY_LABELS.get(name, name) for name in categories) or "-"
+        category_cell = " · ".join(str(CATEGORY_LABELS.get(name, name)) for name in categories) or "-"
         conflict_cell = ", ".join(item.get("conflicting") or []) or "-"
         detail = render_findings_html(item.get("findings") or [])
         detail += render_candidate_weekends_html(item.get("candidate_weekends"))

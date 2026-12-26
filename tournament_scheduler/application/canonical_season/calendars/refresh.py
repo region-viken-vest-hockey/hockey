@@ -214,7 +214,7 @@ def refresh_calendars(
         classify_refresh_reconciliation(
             clubs=reconcile_scope,
             plan=plan,
-            resolved_problem=resolved_problem,
+            resolved_problem=resolved_problem or {},
             decisions=decisions,
             actor=actor,
             note=note,

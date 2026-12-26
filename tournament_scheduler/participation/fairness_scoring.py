@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.clubs.distances import compute_team_travel_distances
@@ -38,7 +38,7 @@ DEFAULT_FAIRNESS_THRESHOLDS = {
 }
 
 
-def _team_participation_records(plan: SeasonPlan) -> Dict[str, Dict[str, object]]:
+def _team_participation_records(plan: SeasonPlan) -> Dict[str, Dict[str, Any]]:
     """Return per-team participation records built from *plan.tournaments*.
 
     Each record is ``{"club", "label", "age_group", "dates"}`` where
@@ -56,7 +56,7 @@ def _team_participation_records(plan: SeasonPlan) -> Dict[str, Dict[str, object]
     ]
     duplicate_labels = find_duplicate_labels(all_teams)
 
-    records: Dict[str, Dict[str, object]] = {}
+    records: Dict[str, Dict[str, Any]] = {}
     for tournament in plan.tournaments:
         if tournament.cancelled:
             continue
@@ -70,7 +70,7 @@ def _team_participation_records(plan: SeasonPlan) -> Dict[str, Dict[str, object]
     return records
 
 
-def build_fairness_gate(planner, plan: SeasonPlan) -> Dict[str, object]:
+def build_fairness_gate(planner, plan: SeasonPlan) -> Dict[str, Any]:
     """Return a structured pass/warn/fail summary for key fairness metrics.
 
     Issue #260 Phase 4 ("separate fairness measurement from soft default
@@ -97,7 +97,7 @@ def build_fairness_gate(planner, plan: SeasonPlan) -> Dict[str, object]:
     whether an operator happened to override the default value.
     """
     thresholds = planner.fairness_thresholds
-    metrics: List[Dict[str, object]] = []
+    metrics: List[Dict[str, Any]] = []
 
     def add_metric(
         key: str,
@@ -229,7 +229,7 @@ def build_fairness_gate(planner, plan: SeasonPlan) -> Dict[str, object]:
         "Ingen lag har et opphold i sesongdekningen (før første, mellom to, "
         "eller etter siste turnering) som overstiger terskelen."
     )
-    temporal_offenders_detail: List[Dict[str, object]] = []
+    temporal_offenders_detail: List[Dict[str, Any]] = []
     if plan.start_date is not None and plan.end_date is not None:
         dates_by_team = {key: record["dates"] for key, record in participation_records.items()}
         team_meta = {
@@ -319,7 +319,7 @@ def build_fairness_gate(planner, plan: SeasonPlan) -> Dict[str, object]:
     )
     if metrics and metrics[-1].get("key") == "hosting_deviation":
         metrics[-1]["age_group_breakdown"] = hosting_breakdown.get("age_group_breakdown", [])
-    notes: List[Dict[str, object]] = []
+    notes: List[Dict[str, Any]] = []
     if missing_calendar_clubs:
         notes.append(
             {

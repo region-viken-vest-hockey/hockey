@@ -10,6 +10,13 @@ from tournament_scheduler.models import CalendarEvent, Roster, SchedulingResult,
 from tournament_scheduler.pipeline.input_workbook import load_workbook_config
 from tournament_scheduler.scheduler import TournamentScheduler
 from tournament_scheduler.planning.season_planner import SeasonPlanner
+from tournament_scheduler.utils.date_parser import DateParser
+
+
+class CanonicalSeasonPlanner(SeasonPlanner):
+    """Planner that also carries the plan its diagnostics were populated from."""
+
+    _canonical_plan: SeasonPlan | None = None
 
 
 def canonical_input_path(path: str | Path | None = None) -> Path:
@@ -66,40 +73,20 @@ def all_weekend_dates(start: datetime, end: datetime) -> list[date]:
     return dates
 
 
-class OfflineScheduler:
+class OfflineScheduler(TournamentScheduler):
     """Deterministic scheduler for canonical tests with no calendar I/O."""
 
     def __init__(self, free_dates: list[date]):
+        super().__init__(calendar_sources=[], conflict_checkers=[], date_parser=DateParser())
         self.free_dates = free_dates
-        self._real_scheduler = TournamentScheduler(
-            calendar_sources=[], conflict_checkers=[], date_parser=None
-        )
 
-    def find_available_dates(self, start_date, end_date, **kwargs):
+    def find_available_dates(self, start_date, end_date, team_names=None, excel_dates=None, calendar_events=None):
         return SchedulingResult(
             available_dates=list(self.free_dates),
             excluded_dates=[],
             exclusion_breakdown={},
             detailed_exclusions=[],
             total_weekends_checked=len(self.free_dates),
-        )
-
-    def find_arena_slot_for_date(
-        self,
-        check_date,
-        host_club,
-        required_minutes,
-        events_by_club,
-        preferred_start="11:00",
-        club_calendar_status=None,
-    ):
-        return self._real_scheduler.find_arena_slot_for_date(
-            check_date,
-            host_club,
-            required_minutes,
-            events_by_club,
-            preferred_start=preferred_start,
-            club_calendar_status=club_calendar_status,
         )
 
 
@@ -180,7 +167,7 @@ def build_canonical_planner(
     parallel_games = data.get("parallel_games", {})
     start, end = load_canonical_season_window(path)
     clubs = sorted({team.club for team in roster.teams})
-    planner = SeasonPlanner(
+    planner = CanonicalSeasonPlanner(
         scheduler=OfflineScheduler(free_dates or all_weekend_dates(start, end)),
         roster=roster,
         club_arenas={club: f"{club}hallen" for club in clubs},

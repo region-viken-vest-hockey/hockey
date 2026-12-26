@@ -11,12 +11,12 @@ from .refinement_loop import _MAX_REFINEMENT_ITERATIONS, _run_refinement_loop
 
 def _run_refinement_and_reexport(
     args: "argparse.Namespace",
-    plan: "dict[str, Any]",
+    plan: "dict[str, Any] | None",
     state: "Any",
     strict: bool,
     log_fn: "Any",
     resume_from: int,
-) -> "tuple[dict[str, Any], bool, bool]":
+) -> "tuple[dict[str, Any] | None, bool, bool]":
     """Run the skill-driven refinement loop and optional Stage 4 re-export.
 
     Only runs when the plan verdict tone is 'rough'.  Failures here do not
@@ -43,7 +43,7 @@ def _run_refinement_and_reexport(
 
         initial_tone = _compute_verdict_tone(plan)
         log_fn(f"Post-Stage4 verdict tone: {initial_tone}")
-        if initial_tone == "rough":
+        if initial_tone == "rough" and plan is not None:
             _console.print(
                 "\n[bold cyan]Plankvalitet: ROUGH — starter automatisk refinering...[/bold cyan]"
             )

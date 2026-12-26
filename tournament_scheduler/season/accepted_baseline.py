@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timezone
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.state import schedule_fingerprint
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
@@ -245,7 +245,7 @@ def _resolve_baseline_entry_current_id(
 
 def compare_findings_to_baseline(
     baseline: Mapping[str, Any] | None,
-    current_findings: list[Mapping[str, Any]],
+    current_findings: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
     """Compare fresh findings against a stored baseline record."""
 

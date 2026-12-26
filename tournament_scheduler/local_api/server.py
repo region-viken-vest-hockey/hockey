@@ -20,7 +20,7 @@ def make_server(app: LocalApp, host: str = "127.0.0.1", port: int = 0, *, allow_
         protocol_version = "HTTP/1.1"
         server_version = "operate"
 
-        def log_message(self, *args) -> None:  # request lines may carry URLs; app.log is the only log
+        def log_message(self, format: str, *args) -> None:  # request lines may carry URLs; app.log is the only log
             pass
 
         def _serve(self) -> None:

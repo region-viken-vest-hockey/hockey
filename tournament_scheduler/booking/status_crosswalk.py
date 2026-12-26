@@ -131,7 +131,14 @@ def interval_comparison(canonical: Any, observed: Any) -> dict[str, Any] | None:
     observed_day = _parse_date(observed_interval["date"])
     effective_start, observed_start = _parse_hhmm(effective["start"]), _parse_hhmm(observed_interval["start"])
     effective_end, observed_end = _parse_hhmm(effective["end"]), _parse_hhmm(observed_interval["end"])
-    if None in (effective_day, observed_day, effective_start, observed_start, effective_end, observed_end):
+    if (
+        effective_day is None
+        or observed_day is None
+        or effective_start is None
+        or observed_start is None
+        or effective_end is None
+        or observed_end is None
+    ):
         start_delta = end_delta = None
         status = "not_comparable"
     else:

@@ -752,7 +752,7 @@ if __name__ == "__main__":  # pragma: no cover
         cached = _result.get("cached", [])
         cached_sources = [s for s in _result.get("sources", []) if isinstance(s, dict) and s.get("from_cache")]
         if cached_sources:
-            ages = [s.get("cache_age_hours") for s in cached_sources if isinstance(s.get("cache_age_hours"), (int, float))]
+            ages = [age for s in cached_sources if isinstance(age := s.get("cache_age_hours"), (int, float))]
             age_text = f", cache alder ~{max(ages):.1f}t" if ages else ", fra cache"
         else:
             age_text = ""

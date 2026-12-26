@@ -229,7 +229,7 @@ def validate_and_normalize(
                 "Constraint type 'minimum_gap' does not accept a date range"
             )
         try:
-            resolved_min_days = int(min_days)
+            resolved_min_days = int("" if min_days is None else min_days)
         except (TypeError, ValueError) as exc:
             raise RequestConstraintError(
                 f"Invalid min_days: {min_days!r}; expected a positive integer"

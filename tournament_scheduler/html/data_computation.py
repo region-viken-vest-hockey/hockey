@@ -10,13 +10,13 @@ from __future__ import annotations
 from datetime import datetime as _dt
 from zoneinfo import ZoneInfo
 from pathlib import Path
+from typing import Any
 
 from tournament_scheduler.clubs.distances import (
     compute_team_travel_distances as _compute_team_travel_distances,
 )
 from tournament_scheduler.clubs.registry import canonicalize_club_name as _canonicalize_club_name
-from tournament_scheduler.models import team_key as _team_key
-from tournament_scheduler.models import find_duplicate_labels as _find_duplicate_labels
+from tournament_scheduler.models import find_duplicate_labels as _find_duplicate_labels, team_key as _team_key
 
 # ---------------------------------------------------------------------------
 # Inline SVG icons (14x14 or 16x16 viewBox, currentColor stroke, 1.5px)
@@ -223,14 +223,14 @@ def compute_team_travel_info(plan: object) -> tuple[dict[str, int], str, str, in
 def compute_heatmap_data(
     plan: object,
     *,
-    booking_by_tournament: dict[str, dict[str, object]] | None = None,
+    booking_by_tournament: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[dict[str, dict[str, list[dict[str, str]]]], list[str], list[str]]:
     """Build the heatmap dict from tournament data.
 
     Returns a 3‑tuple ``(heatmap, heatmap_weeks, heatmap_clubs)``.
     """
     booking_by_tournament = booking_by_tournament or {}
-    heatmap: dict[str, dict[str, list[dict[str, str]]]] = {}
+    heatmap: dict[str, dict[str, list[dict[str, Any]]]] = {}
     all_host_clubs: set[str] = set()
     for t in getattr(plan, "tournaments", []):
         if getattr(t, "cancelled", False) or not getattr(t, "date", None):
@@ -268,7 +268,7 @@ def compute_heatmap_data(
 # ---------------------------------------------------------------------------
 
 
-def compute_club_stats(plan: object, team_travel: dict[str, int]) -> tuple[dict[str, dict[str, object]], list[str]]:
+def compute_club_stats(plan: object, team_travel: dict[str, int]) -> tuple[dict[str, dict[str, Any]], list[str]]:
     """Aggregate hosting, away, teams, and travel per club.
 
     Returns a 2‑tuple ``(club_stats, all_clubs_list)``.
@@ -309,7 +309,7 @@ def compute_club_stats(plan: object, team_travel: dict[str, int]) -> tuple[dict[
         if club_name:
             club_travel[club_name] = club_travel.get(club_name, 0) + km
 
-    club_stats: dict[str, dict[str, object]] = {}
+    club_stats: dict[str, dict[str, Any]] = {}
     all_clubs_set: set[str] = set()
     for club in set(club_hosted) | set(club_away) | set(club_teams):
         all_clubs_set.add(club)

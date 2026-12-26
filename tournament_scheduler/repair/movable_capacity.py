@@ -269,7 +269,7 @@ def enumerate_movable_capacity_repairs(
 
             for start_time, opportunity in starts:
                 for roster, removed, added in variants:
-                    trial = copy.deepcopy(candidate)
+                    trial = copy.deepcopy(dict(candidate))
                     trial_tournament = _find_tournament(trial, tournament_id)
                     if trial_tournament is None:
                         rejected.append({**base, "reason": "tournament_not_found"})
@@ -430,7 +430,7 @@ def apply_movable_capacity_repair_option(
             "before_fingerprint": before,
         }
 
-    mutated = copy.deepcopy(candidate)
+    mutated = copy.deepcopy(dict(candidate))
     tournament = _find_tournament(mutated, option["tournament_id"])
     if tournament is None:
         return {
@@ -476,7 +476,7 @@ def _roster_variants(
     occupied: Iterable[Tuple[str, str, str]],
     host: str,
 ) -> Tuple[
-    List[Tuple[List[Mapping[str, Any]], List[Mapping[str, Any]], List[Mapping[str, Any]]]],
+    List[Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]],
     List[Dict[str, Any]],
 ]:
     """Current roster or bounded same-age one-for-one replacements."""
@@ -509,7 +509,7 @@ def _roster_variants(
     registered.sort(key=lambda team: _replacement_rank(problem, team, counts))
 
     variants: List[
-        Tuple[List[Mapping[str, Any]], List[Mapping[str, Any]], List[Mapping[str, Any]]]
+        Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]
     ] = []
     rejected: List[Dict[str, Any]] = []
     examined = 0

@@ -403,7 +403,7 @@ def replay_recorded_mutations(
                 source_key = _participant_key(mapping.get("from") or {}, "")
                 target_key = _participant_key(mapping.get("to") or {}, "")
                 for entry in projection.values():
-                    if source_key in entry.get("participants") or []:
+                    if source_key in (entry.get("participants") or []):
                         _replace_participant(entry, source_key, target_key)
                 applied.append({"event": "team_identity_rename"})
         elif kind == "reserve_guest_slot":
@@ -548,7 +548,7 @@ def replayed_occupancy_overrides(
             continue
         details = raw if isinstance(raw := event.get("details"), Mapping) else {}
         try:
-            minutes = int(details.get("minutes"))
+            minutes = int(details.get("minutes", ""))
         except (TypeError, ValueError) as exc:
             raise PublishedMutationHistoryError(
                 f"set_ice_time_minutes history for {tournament_id!r} has no valid duration"

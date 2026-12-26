@@ -117,7 +117,7 @@ def _cmd_operator(args: argparse.Namespace) -> int:
         "audit-submit": _cmd_operator_audit_submit,
         "audit-run": _cmd_operator_audit_run,
     }
-    handler = handlers.get(subcommand)
+    handler = handlers.get(subcommand or "")
     if handler is None:
         _console.print("[red]✗[/red] Mangler operator-underkommando (kjør 'rvv-miniputt operator --help')")
         return 1

@@ -28,7 +28,7 @@ def makeup_date_policy_inputs(state: PipelineState, plan: Any) -> tuple[list[dat
 
 
 def canonical_date_policy_inputs(
-    state: PipelineState, start: date, end: date
+    state: PipelineState, start: date | None, end: date | None
 ) -> tuple[list[date], list[date]]:
     """Return ``(holiday_date_exceptions, banned_dates)`` for a planning window.
 

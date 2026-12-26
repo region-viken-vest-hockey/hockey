@@ -196,20 +196,25 @@ def _repair(
     # The same maintenance context the writer loads, so the candidate matches.
     schedule, decisions, plan, problem = load_maintenance_context(season, root=str(service.store.root))
     recovered = search_dimensions_from_option_id(option_id)
+    candidate: Any = None
     try:
+        opt_ins = reproduction_opt_ins(result.get("operational_acceptability") or {"added_by_category": {}})
         reproduction = apply_repair_to_plan(
             plan,
             problem,
             option_id,
             finding_id=finding_id,
             dimensions=recovered or tuple(dimensions or DEFAULT_DIMENSIONS),
-            **reproduction_opt_ins(result.get("operational_acceptability") or {"added_by_category": {}}),
+            allow_manual_placement=opt_ins["allow_manual_placement"],
+            allow_host_confirmation=opt_ins["allow_host_confirmation"],
             decisions=decisions,
         )
+        if reproduction.get("ok"):
+            candidate = reproduction.get("candidate")
     except (SeasonMaintenanceError, SeasonStateError, KeyError, ValueError):
-        reproduction = {"ok": False}
-    if reproduction.get("ok") and isinstance(reproduction.get("candidate"), Mapping):
-        result.update(repair_team_consequences(plan, reproduction["candidate"], problem, decisions))
+        pass
+    if isinstance(candidate, Mapping):
+        result.update(repair_team_consequences(plan, candidate, problem, decisions))
     return result
 
 

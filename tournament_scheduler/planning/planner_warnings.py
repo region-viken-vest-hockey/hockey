@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from datetime import date
-from typing import Dict, List, Optional, Sequence, Set
+from typing import Any, Dict, List, Optional, Sequence, Set
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.html.data_computation import canonical_rvv_club_name
@@ -46,14 +46,14 @@ def holiday_heavy_weekend_dates(start_date: date, end_date: date) -> Set[date]:
     }
 
 
-def hosting_weekend_balance_breakdown(planner, plan: SeasonPlan) -> Dict[str, object]:
+def hosting_weekend_balance_breakdown(planner, plan: SeasonPlan) -> Dict[str, Any]:
     """Return weekend-adjacent hosting diagnostics for the fairness gate.
 
     Consecutive-weekend streaks are computed per age group so that hosting
     U7 one week and U10 the next week does not create a false streak.
     The reported max per club is the worst streak across its age groups.
     """
-    rows: List[Dict[str, object]] = []
+    rows: List[Dict[str, Any]] = []
     host_dates_by_club_age: dict[tuple[str, str], list[date]] = {}
 
     for tournament in plan.tournaments:
@@ -199,14 +199,14 @@ def scan_game_count_warnings(
 
 def scan_per_team_share_warnings(
     planner,
-    skipped_age_groups: Optional[List[Dict[str, object]]] = None,
+    skipped_age_groups: Optional[List[Dict[str, Any]]] = None,
 ) -> None:
     """Scan computed game counts for per-club/per-age-group skew."""
     planner._per_team_share_warnings = []
 
     skipped_set: Set[str] = set()
     if skipped_age_groups:
-        skipped_set = {entry["age_group"] for entry in skipped_age_groups}
+        skipped_set = {str(entry["age_group"]) for entry in skipped_age_groups}
 
     teams_by_age_group: Dict[str, List[Team]] = {}
     for team in planner.roster.teams:
@@ -334,14 +334,14 @@ def _club_calendar_available(club: str, available_calendar_clubs: Set[str]) -> b
     return any(part in available_calendar_clubs for part in parts)
 
 
-def hosting_fairness_breakdown(planner, plan: SeasonPlan) -> Dict[str, object]:
+def hosting_fairness_breakdown(planner, plan: SeasonPlan) -> Dict[str, Any]:
     """Return age-group-aware expected vs actual hosting diagnostics.
 
     All registered clubs remain part of the fairness calculation. Missing
     calendar data changes placement confidence (manual vs automatic), not the
     club's hosting obligation.
     """
-    rows: List[Dict[str, object]] = []
+    rows: List[Dict[str, Any]] = []
     max_deviation = 0.0
     max_detail = ""
     max_deviation_capacity_explained = False

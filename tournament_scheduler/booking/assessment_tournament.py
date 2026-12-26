@@ -111,7 +111,7 @@ def _assessment_tournament_row(
     if has_manual_authority:
         authority: str | None = (
             BOOKING_AUTHORITY_MANUAL_INTERPRETATION
-            if str(manual.get("source_scope") or "") == "club_wide_interpretation"
+            if manual is not None and str(manual.get("source_scope") or "") == "club_wide_interpretation"
             else BOOKING_AUTHORITY_MANUAL
         )
     elif associated_event is not None:

@@ -159,7 +159,7 @@ def load_move_evidence(
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise EvidenceArchiveError(f"Referenced evidence archive is not readable JSON: {exc}") from exc
-    if not isinstance(payload, Mapping):
+    if not isinstance(payload, dict):
         raise EvidenceArchiveError("Referenced evidence archive is not a JSON object")
     stored = str(payload.get("evidence_hash") or "")
     if stored != expected:

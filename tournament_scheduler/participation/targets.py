@@ -442,13 +442,13 @@ def _club_pool_views(
         if identity not in known_members:
             club_age_teams.setdefault((identity[0], identity[2]), []).append(identity)
 
-    scopes: Tuple[Tuple[str, Optional[str]], ...] = ((SEASON_SCOPE, None),)
+    scopes: Tuple[str, ...] = (SEASON_SCOPE,)
     if split_date is not None:
-        scopes = scopes + tuple((half, half) for half in HALVES)
+        scopes = scopes + tuple(HALVES)
 
     pools: List[Dict[str, Any]] = []
     for (club, age_group), identities in sorted(club_age_teams.items()):
-        for scope, half in scopes:
+        for scope in scopes:
             per_team_targets: List[int] = []
             per_team_actuals: List[int] = []
             distribution: List[Dict[str, Any]] = []
@@ -459,7 +459,7 @@ def _club_pool_views(
                     actual = sum(counts.get(identity, {}).get(h, 0) for h in HALVES)
                 else:
                     target = resolve_half_target(identity, problem, scope, team=registered_team)
-                    actual = counts.get(identity, {}).get(half, 0)
+                    actual = counts.get(identity, {}).get(scope, 0)
                 if target is None:
                     continue
                 per_team_targets.append(int(target))
@@ -633,7 +633,6 @@ def evaluate_participation(
                 evidence, scope=scope, direction=direction, actual=actual, target=target
             ):
                 return str(explicit_status), dict(evidence)
-        evidence: Dict[str, Any] = {}
         if direction == "under_target" and available_tournaments < target:
             # No assignment of participants can give a team more participations
             # than there are distinct tournaments in the scope, so within the
@@ -651,7 +650,7 @@ def evaluate_participation(
             "available_tournaments": available_tournaments,
             "target": target,
             "scope": scope,
-            "coverage": str(evidence.get("coverage") or "bounded_search"),
+            "coverage": "bounded_search",
         }
 
     for identity in sorted(known_identities):

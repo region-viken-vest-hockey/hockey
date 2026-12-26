@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Mapping, Optional, Set, Tuple
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.booking.candidate_weekends import season_weekend_dates
 from tournament_scheduler.planning.date_policy import problem_date_exclusions, problem_forbidden_dates
+from tournament_scheduler.repair.tournament_lookup import find_tournament as _find_tournament
 from tournament_scheduler.repair.host_team_missing import (
     RepairOption,
     _candidate_start_times,
@@ -289,16 +290,6 @@ def _time_to_minutes(value: str) -> Optional[int]:
         return None
     return hour * 60 + minute
 
-
-def _find_tournament(candidate: Mapping[str, Any], tournament_id: str) -> Optional[Dict[str, Any]]:
-    return next(
-        (
-            tournament
-            for tournament in candidate.get("tournaments", [])
-            if str(tournament.get("id")) == str(tournament_id)
-        ),
-        None,
-    )
 
 
 # ---------------------------------------------------------------------------

@@ -9,6 +9,7 @@ points to an existing replacement with the exact recorded id and fingerprint.
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import re
@@ -49,7 +50,7 @@ def _record(path: Path, reason: str) -> dict[str, Any]:
     return {"export_dir": str(path), "export_id": path.name, "reason": reason}
 
 
-def plan_superseded_export_cleanup(export_root: str | Path = "export") -> dict[str, Any]:
+def plan_superseded_export_cleanup(export_root: str | os.PathLike[str] = "export") -> dict[str, Any]:
     """Return a deterministic cleanup plan without mutating the filesystem."""
     root = Path(export_root)
     eligible: list[dict[str, Any]] = []

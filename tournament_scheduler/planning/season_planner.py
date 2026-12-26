@@ -12,7 +12,7 @@ import random
 from collections import Counter
 from datetime import date, datetime, timedelta
 from time import perf_counter
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.planning.config_contract import DEFAULT_MAX_HOSTING_DEVIATION
@@ -123,8 +123,8 @@ def _normalize_penalty_hints(raw: Optional[Dict[str, Any]]) -> Dict[str, float]:
     """Accept flat or structured planning hints and return numeric penalties."""
     if not isinstance(raw, dict):
         return {}
-    if isinstance(raw.get("penalty_hints"), dict):
-        raw = raw["penalty_hints"]
+    if isinstance(nested := raw.get("penalty_hints"), dict):
+        raw = nested
 
     normalized: Dict[str, float] = {}
     for key, value in raw.items():
@@ -135,7 +135,7 @@ def _normalize_penalty_hints(raw: Optional[Dict[str, Any]]) -> Dict[str, float]:
     return normalized
 
 
-def _club_share_explains_shortfall(club_participation_fairness_row: Optional[Dict[str, object]]) -> bool:
+def _club_share_explains_shortfall(club_participation_fairness_row: Optional[Dict[str, Any]]) -> bool:
     """issue #327: does *row* (one club's `club_participation_fairness` entry
     for a given age group/period) explain an individual team's shortfall as
     a capacity-limited proportional outcome rather than a genuine defect?
@@ -179,7 +179,7 @@ class SeasonPlanner:
         events_by_club: Optional[Dict[str, List[CalendarEvent]]] = None,
         club_calendar_status: Optional[Dict[str, str]] = None,
         shared_host_decisions: Optional[Dict[Tuple[str, str], str]] = None,
-        club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]] = None,
+        club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]] = None,
         fairness_thresholds: Optional[Dict[str, float]] = None,
         fairness_model: Optional[SeasonFairnessModel] = None,
         date_preferences: Optional[List[DatePreference]] = None,
@@ -214,10 +214,10 @@ class SeasonPlanner:
         self._hosting_pool_keys: Optional[Set[Tuple[str, str, str]]] = None
         self._club_load_warnings: List[Tuple[str, str, str, int]] = []
         self._hosting_warnings: List[str] = []
-        self._unresolved_hosting_obligations: List[Dict[str, str]] = []
+        self._unresolved_hosting_obligations: List[Dict[str, Any]] = []
         self._unresolved_external_conflicts: List[Dict[str, str]] = []
         self._unresolved_participation_shortfalls: List[Dict[str, str]] = []
-        self._unresolved_tournament_placements: List[Dict[str, object]] = []
+        self._unresolved_tournament_placements: List[Dict[str, Any]] = []
         self._game_count_warnings: List[Tuple[str, int, int, str]] = []
         self._grouped_with: Dict[str, Set[str]] = {}
         self._team_game_counts: Dict[str, int] = {}
@@ -444,7 +444,7 @@ class SeasonPlanner:
     def _team_key(self, team: Team) -> str:
         return team_key(team, self._duplicate_team_labels)
 
-    def _compute_club_participation_fairness(self, skipped_age_groups_set: Set[str]) -> List[Dict[str, object]]:
+    def _compute_club_participation_fairness(self, skipped_age_groups_set: Set[str]) -> List[Dict[str, Any]]:
         """Return per (age_group, period, club) proportional fairness evidence.
 
         issue #327: non-blocking evidence -- registered demand share vs
@@ -459,7 +459,7 @@ class SeasonPlanner:
         periods: Tuple[Optional[str], ...] = (
             ("before_christmas", "after_christmas") if self._has_split_tournament_targets() else (None,)
         )
-        rows: List[Dict[str, object]] = []
+        rows: List[Dict[str, Any]] = []
         for age_group in sorted({t.age_group for t in self.roster.teams} - skipped_age_groups_set):
             teams = self.roster.by_age_group(age_group)
             if not teams:
@@ -993,7 +993,7 @@ class SeasonPlanner:
                 # explicitly out of scope here; see the #329 steering
                 # issue).
                 if allow_participant_host_fallback:
-                    deficit_clubs_by_shortfall = sorted(
+                    deficit_clubs_by_shortfall: List[str] = sorted(
                         (
                             club
                             for club, target in host_targets_by_age.get(age_group, {}).items()
@@ -1377,7 +1377,7 @@ class SeasonPlanner:
             (age_group, original_host)
             for _date, age_group, original_host, _final_host in self.fallback_host_substitutions
         }
-        unresolved_hosting_obligations: List[Dict[str, object]] = []
+        unresolved_hosting_obligations: List[Dict[str, Any]] = []
         coverage_rows_final = _hosting_coverage_matrix(coverage_teams, coverage_tournaments)
         cross_age_evidence = _club_hosting_evidence(coverage_teams, coverage_tournaments)
         cross_age_evidence_by_key = {(row["club"], row["age_group"]): row for row in cross_age_evidence}
@@ -1690,7 +1690,7 @@ class SeasonPlanner:
 
     def restrict_hosting_pool(self, eligible_teams: Optional[Sequence[Dict[str, Any]]]) -> None:
         """Limit hosting coverage to a canonical eligible pool (``eligible_hosting_teams``); ``None`` restores the roster."""
-        self._hosting_pool_keys = None if eligible_teams is None else {(t.get("club"), t.get("label"), t.get("age_group")) for t in eligible_teams}
+        self._hosting_pool_keys = None if eligible_teams is None else {(str(t.get("club")), str(t.get("label")), str(t.get("age_group"))) for t in eligible_teams}
 
     def hosting_pool_teams(self) -> List[Team]:
         keys = self._hosting_pool_keys
@@ -1713,7 +1713,7 @@ class SeasonPlanner:
         return list(self._unresolved_participation_shortfalls)
 
     @property
-    def unresolved_tournament_placements(self) -> List[Dict[str, object]]:
+    def unresolved_tournament_placements(self) -> List[Dict[str, Any]]:
         return list(self._unresolved_tournament_placements)
 
     @property
@@ -2461,7 +2461,7 @@ class SeasonPlanner:
 
     def _record_unresolved_placement(
         self,
-        entry: Dict[str, object],
+        entry: Dict[str, Any],
         *,
         tournament_date: date,
         age_group: str,
@@ -2658,45 +2658,44 @@ class SeasonPlanner:
             pair = frozenset((self._team_key(game.home), self._team_key(game.away)))
             self._opponent_history[pair] = self._opponent_history.get(pair, 0) + 1
 
-
-SeasonPlanner._pick_spread_dates = _pick_spread_dates
-SeasonPlanner._target_tournaments_for_age_group = _target_tournaments_for_age_group
-SeasonPlanner._plan_roster_sizes_for_age_group = _plan_roster_sizes_for_age_group
-SeasonPlanner._assign_hosts = _assign_hosts
-SeasonPlanner._participant_derived_host_candidates = _participant_derived_host_candidates
-SeasonPlanner._find_slot_for_tournament = _find_slot_for_tournament
-SeasonPlanner._next_age_group = _next_age_group
-SeasonPlanner._select_participants = _select_participants
-SeasonPlanner._cap_per_club_deficit_aware = _cap_per_club_deficit_aware
-SeasonPlanner._participant_limit_for = _participant_limit_for
-SeasonPlanner._max_teams_for = _max_teams_for
-SeasonPlanner._max_club_teams_for = _max_club_teams_for
-SeasonPlanner._club_count_excess_over_2 = staticmethod(_club_count_excess_over_2)
-SeasonPlanner._expected_average_for = _expected_average_for
-SeasonPlanner._deficit_score = _deficit_score
-SeasonPlanner._normalized_invite_count = _normalized_invite_count
-SeasonPlanner._pick_least_recently_grouped = _pick_least_recently_grouped
-SeasonPlanner._pick_scored_participants = _pick_scored_participants
-SeasonPlanner._participant_selection_score = staticmethod(_participant_selection_score)
-SeasonPlanner._hosting_targets_for_age_group = _hosting_targets_for_age_group
-SeasonPlanner._proportional_integer_targets = staticmethod(_proportional_integer_targets)
-SeasonPlanner._default_target_count = staticmethod(_default_target_count)
-SeasonPlanner._build_fairness_gate = _build_fairness_gate
-SeasonPlanner._compute_game_counts = _compute_game_counts
-SeasonPlanner._scan_game_count_warnings = _scan_game_count_warnings
-SeasonPlanner._scan_per_team_share_warnings = _scan_per_team_share_warnings
-SeasonPlanner._scan_feasibility_warnings = _scan_feasibility_warnings
-SeasonPlanner._scan_month_load_warnings = _scan_month_load_warnings
-SeasonPlanner._scan_club_load_warnings = _scan_club_load_warnings
-SeasonPlanner._hosting_fairness_breakdown = _hosting_fairness_breakdown
-SeasonPlanner._scan_hosting_warnings = _scan_hosting_warnings
-SeasonPlanner.generate_round_robin_games = staticmethod(_generate_round_robin_games)
-SeasonPlanner._rebalance_rounds = staticmethod(_rebalance_rounds)
-SeasonPlanner._best_round_subset = staticmethod(_best_round_subset)
-SeasonPlanner._arena_counts = staticmethod(_arena_counts)
-SeasonPlanner._diversity_score = _diversity_score
-SeasonPlanner._pairwise_matchup_score = _pairwise_matchup_score
-SeasonPlanner._month_balance_score = _month_balance_score
-SeasonPlanner.rules_report = _rules_report
-SeasonPlanner.DEFAULT_TOURNAMENT_START_TIME = DEFAULT_TOURNAMENT_START_TIME
-SeasonPlanner.ARENA_DAY_SEQUENCE_BUFFER_MINUTES = ARENA_DAY_SEQUENCE_BUFFER_MINUTES
+    _pick_spread_dates = _pick_spread_dates
+    _target_tournaments_for_age_group = _target_tournaments_for_age_group
+    _plan_roster_sizes_for_age_group = _plan_roster_sizes_for_age_group
+    _assign_hosts = _assign_hosts
+    _participant_derived_host_candidates = _participant_derived_host_candidates
+    _find_slot_for_tournament = _find_slot_for_tournament
+    _next_age_group = _next_age_group
+    _select_participants = _select_participants
+    _cap_per_club_deficit_aware = _cap_per_club_deficit_aware
+    _participant_limit_for = _participant_limit_for
+    _max_teams_for = _max_teams_for
+    _max_club_teams_for = _max_club_teams_for
+    _club_count_excess_over_2 = staticmethod(_club_count_excess_over_2)
+    _expected_average_for = _expected_average_for
+    _deficit_score = _deficit_score
+    _normalized_invite_count = _normalized_invite_count
+    _pick_least_recently_grouped = _pick_least_recently_grouped
+    _pick_scored_participants = _pick_scored_participants
+    _participant_selection_score = staticmethod(_participant_selection_score)
+    _hosting_targets_for_age_group = _hosting_targets_for_age_group
+    _proportional_integer_targets = staticmethod(_proportional_integer_targets)
+    _default_target_count = staticmethod(_default_target_count)
+    _build_fairness_gate = _build_fairness_gate
+    _compute_game_counts = _compute_game_counts
+    _scan_game_count_warnings = _scan_game_count_warnings
+    _scan_per_team_share_warnings = _scan_per_team_share_warnings
+    _scan_feasibility_warnings = _scan_feasibility_warnings
+    _scan_month_load_warnings = _scan_month_load_warnings
+    _scan_club_load_warnings = _scan_club_load_warnings
+    _hosting_fairness_breakdown = _hosting_fairness_breakdown
+    _scan_hosting_warnings = _scan_hosting_warnings
+    generate_round_robin_games = staticmethod(_generate_round_robin_games)
+    _rebalance_rounds = staticmethod(_rebalance_rounds)
+    _best_round_subset = staticmethod(_best_round_subset)
+    _arena_counts = staticmethod(_arena_counts)
+    _diversity_score = _diversity_score
+    _pairwise_matchup_score = _pairwise_matchup_score
+    _month_balance_score = _month_balance_score
+    rules_report = _rules_report
+    DEFAULT_TOURNAMENT_START_TIME = DEFAULT_TOURNAMENT_START_TIME
+    ARENA_DAY_SEQUENCE_BUFFER_MINUTES = ARENA_DAY_SEQUENCE_BUFFER_MINUTES

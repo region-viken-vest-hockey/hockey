@@ -84,7 +84,7 @@ def build_registered_teams_payload(
 
     configured_age_groups = _load_configured_age_groups(config_path)
     rows: list[dict[str, str]] = []
-    seen: dict[tuple[str, str, str], int] = {}
+    seen: dict[tuple[str, ...], int] = {}
     if not missing_columns:
         for index, raw_row in enumerate(reader, start=2):
             row = {column: _normalize_value(raw_row.get(header_by_canonical[column], "")) for column in PUBLIC_COLUMNS}

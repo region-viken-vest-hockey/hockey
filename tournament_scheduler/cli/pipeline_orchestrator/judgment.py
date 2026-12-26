@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from ._shared import _console
 
 if TYPE_CHECKING:
+    from ...models import SeasonPlan
     from ...pipeline.state import StageName
 
 _STAGE_NAMES = {1: "stage1", 2: "stage2", 3: "stage3"}
@@ -134,6 +135,13 @@ def _judge_stage(
 def _extract_plan_obj(plan: "dict[str, Any] | Any") -> "dict[str, Any] | Any":
     """Return the SeasonPlan-like payload from a Stage 3 checkpoint or plan object."""
     return plan.get("plan", plan) if isinstance(plan, dict) else plan
+
+
+def _decoded_plan(plan_obj: "dict[str, Any] | SeasonPlan") -> "SeasonPlan":
+    """Return *plan_obj* as a SeasonPlan; a checkpoint holds the plan as a serialized dict."""
+    from ...serialization.season_plan import season_plan_from_dict
+
+    return season_plan_from_dict(plan_obj) if isinstance(plan_obj, dict) else plan_obj
 
 
 def _score_attr(plan_obj: "dict[str, Any] | Any", name: str, default: float = 0.0) -> float:

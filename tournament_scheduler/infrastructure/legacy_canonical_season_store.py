@@ -189,7 +189,7 @@ class LegacyCanonicalSeasonStore:
         self.write(restored_snapshot, require_absent=False)
 
     def list_backups(self, season: str) -> list[Mapping[str, Any]]:
-        return list_compaction_backups(season, root=self.root)
+        return list(list_compaction_backups(season, root=self.root))
 
     def projection(self, season: str, *, include: frozenset[str] | None = None) -> Mapping[str, Any]:
         from tournament_scheduler.application.ports.common import PortError, PortErrorCode

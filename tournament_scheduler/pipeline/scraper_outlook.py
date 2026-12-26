@@ -64,11 +64,10 @@ def _run_outlook_scraper(
             page.wait_for_timeout(2000)
 
             iframe_element = page.query_selector("iframe")
-            has_iframe = iframe_element is not None and iframe_element.content_frame() is not None
+            iframe = iframe_element.content_frame() if iframe_element is not None else None
 
-            if has_iframe:
+            if iframe is not None:
                 # ---- Outlook iframe approach ----
-                iframe = iframe_element.content_frame()
                 iframe.wait_for_timeout(3000)
 
                 # The calendar opens on whatever month the browser currently
@@ -297,13 +296,14 @@ def _align_iframe_to_month(
                 f"Outlook calendar did not change while aligning to requested start month {target:%Y-%m}."
             )
             break
-        displayed = _iframe_displayed_month(iframe, month_names)
-        if displayed is None:
+        reached = _iframe_displayed_month(iframe, month_names)
+        if reached is None:
             exceptions.append(
                 "Outlook displayed month became unreadable while aligning to the requested start month."
             )
             return None, exceptions
-    if displayed is not None and displayed != target:
+        displayed = reached
+    if displayed != target:
         exceptions.append(
             f"Outlook calendar aligned to {displayed:%Y-%m}, not requested start month {target:%Y-%m}."
         )

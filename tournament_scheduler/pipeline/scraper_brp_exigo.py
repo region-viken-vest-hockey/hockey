@@ -164,7 +164,7 @@ def _parse_brp_exigo_day_strict(
                 f"BRP/Exigo-svaret for {expected_date} inneholder en ugyldig ressurs."
             )
         try:
-            resource_id = int(resource.get("id"))
+            resource_id = int(resource.get("id", ""))
         except (TypeError, ValueError) as exc:
             raise BrpExigoPayloadError(
                 f"BRP/Exigo-svaret for {expected_date} har en ressurs uten gyldig id."
@@ -286,7 +286,7 @@ def _group_by_booking(raw_events: list, resource_names: dict[int, str]) -> list[
         )
         resource_id = item.get("resourceId")
         try:
-            label = resource_names.get(int(resource_id), "")
+            label = resource_names.get(int(resource_id), "") if resource_id is not None else ""
         except (TypeError, ValueError):
             label = ""
         resource = SourceResource(id=str(resource_id), label=label)

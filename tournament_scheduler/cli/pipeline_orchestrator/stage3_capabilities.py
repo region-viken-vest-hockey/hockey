@@ -238,7 +238,7 @@ class InteractiveStage3Capabilities:
         problem = self._problem() or {}
         ice_time = problem.get("ice_time_minutes") or problem.get("round_length_minutes") or {}
         pending = _pending_arena_collisions(candidate, decisions, unresolved, ice_time)
-        common = dict(
+        common: dict[str, Any] = dict(
             arena_decisions=decisions,
             unresolved=unresolved,
             candidate=checkpoint,

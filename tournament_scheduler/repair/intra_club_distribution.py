@@ -872,10 +872,8 @@ def _in_scope(
     if pool_scope in ("before_christmas", "after_christmas"):
         from tournament_scheduler.planning import half as planning_half
 
-        half = planning_half.tournament_half(
-            _parse_date(tournament.get("date")), _split_date(problem)
-        )
-        return half == pool_scope
+        on_date = _parse_date(tournament.get("date"))
+        return on_date is not None and planning_half.tournament_half(on_date, _split_date(problem)) == pool_scope
     return True
 
 

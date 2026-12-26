@@ -283,7 +283,7 @@ def records_against_projection(
                 )
         if "duration_minutes" in entry and entry.get("duration_minutes") not in (None, ""):
             try:
-                expected_duration = int(entry.get("duration_minutes"))
+                expected_duration = int(entry["duration_minutes"])
             except (TypeError, ValueError):
                 expected_duration = None
             if expected_duration is not None and expected_duration <= 0:

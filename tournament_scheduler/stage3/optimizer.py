@@ -47,7 +47,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 from itertools import combinations
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
 
 from tournament_scheduler.shape.game_generation import generate_tournament_games
 from tournament_scheduler.planning.date_policy import problem_forbidden_dates as _problem_forbidden_dates
@@ -196,7 +196,7 @@ def _pair_counts(slots: List[_Slot]) -> Dict[Tuple[TeamIdentity, TeamIdentity], 
         ids = slot.team_ids
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
-                pair = tuple(sorted((ids[i], ids[j])))
+                pair = (ids[j], ids[i]) if ids[j] < ids[i] else (ids[i], ids[j])
                 counts[pair] = counts.get(pair, 0) + 1
     return counts
 
@@ -798,13 +798,13 @@ class _SearchState:
         for i, other in enumerate(a.team_ids):
             if i == pos_a:
                 continue
-            delta += self._adjust_pair(tuple(sorted((team_a, other))), -1)
-            delta += self._adjust_pair(tuple(sorted((team_b, other))), 1)
+            delta += self._adjust_pair((other, team_a) if other < team_a else (team_a, other), -1)
+            delta += self._adjust_pair((other, team_b) if other < team_b else (team_b, other), 1)
         for i, other in enumerate(b.team_ids):
             if i == pos_b:
                 continue
-            delta += self._adjust_pair(tuple(sorted((team_b, other))), -1)
-            delta += self._adjust_pair(tuple(sorted((team_a, other))), 1)
+            delta += self._adjust_pair((other, team_b) if other < team_b else (team_b, other), -1)
+            delta += self._adjust_pair((other, team_a) if other < team_a else (team_a, other), 1)
 
         delta += self._adjust_club(slot_a, team_a[0], -1, a.age_group)
         delta += self._adjust_club(slot_a, team_b[0], 1, a.age_group)
@@ -867,7 +867,7 @@ class _SearchState:
         self.total += delta
         return delta
 
-    def move_host(self, index: int, new_host: str, new_arena: Optional[str]) -> float:
+    def move_host(self, index: int, new_host: Optional[str], new_arena: Optional[str]) -> float:
         # Host/arena are not fairness-objective inputs (only team_ids/dates
         # are), so without a canonical baseline this move does not change
         # :attr:`total` -- but with one, a host/arena change is a placement
@@ -885,7 +885,7 @@ class _SearchState:
         self.total += delta
         return delta
 
-    def move_slot_time(self, index: int, new_time: str) -> float:
+    def move_slot_time(self, index: int, new_time: Optional[str]) -> float:
         # start_time is likewise not a fairness-objective input, but it is a
         # placement field in the canonical change-cost model.
         slot = self.slots[index]
@@ -1048,7 +1048,7 @@ def _date_swap_is_valid(
     slot_a: int,
     slot_b: int,
     state: Optional["_SearchState"] = None,
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]] = None,
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]] = None,
     split_date: Optional[date] = None,
     allow_cross_half_moves: bool = False,
     problem: Optional[Dict[str, Any]] = None,
@@ -1185,7 +1185,7 @@ def _within_half_date_move_is_valid(
     index: int,
     new_date: date,
     state: Optional["_SearchState"] = None,
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]] = None,
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]] = None,
     problem: Optional[Dict[str, Any]] = None,
 ) -> bool:
     slot = slots[index]
@@ -1294,7 +1294,7 @@ def _host_move_is_valid(
     club_arenas: Dict[str, str],
     club_calendar_status: Dict[str, str],
     state: Optional["_SearchState"] = None,
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]] = None,
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]] = None,
     problem: Optional[Dict[str, Any]] = None,
     host_eligibility_cache: Optional[Dict[Tuple[str, str], bool]] = None,
 ) -> bool:
@@ -1340,7 +1340,7 @@ def _slot_time_move_is_valid(
     index: int,
     new_time: str,
     state: Optional["_SearchState"] = None,
-    club_busy_intervals: Optional[Dict[str, List[Dict[str, str]]]] = None,
+    club_busy_intervals: Optional[Mapping[str, List[Dict[str, str]]]] = None,
 ) -> bool:
     slot = slots[index]
     if _interval_overlaps(slots, index, slot.arena, slot.date, new_time, slot.duration_minutes, state):

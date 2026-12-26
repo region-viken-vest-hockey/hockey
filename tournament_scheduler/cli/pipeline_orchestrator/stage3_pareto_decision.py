@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ...pipeline.run_log_paths import resolve_active_run_log_dir
+from ...pipeline.state import PipelineState
 from .interactive_state_io import (
     _current_run_id,
     _read_stage3_interactive_state,
@@ -211,7 +212,7 @@ def _emit_stage3_pareto_decision(
 
     payload = context.to_dict()
     try:
-        log_dir = resolve_active_run_log_dir(work_dir)
+        log_dir = resolve_active_run_log_dir(PipelineState(work_dir))
         log_dir.mkdir(parents=True, exist_ok=True)
         with open(log_dir / "decision_context.json", "w", encoding="utf-8") as fh:
             _json.dump(payload, fh, indent=2, ensure_ascii=False)

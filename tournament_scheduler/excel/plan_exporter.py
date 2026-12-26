@@ -28,6 +28,7 @@ from tournament_scheduler.clubs.distances import furthest_traveling_team
 from tournament_scheduler.participation.fairness_model import SeasonFairnessModel
 from tournament_scheduler.models import SeasonPlan, Tournament
 from tournament_scheduler.shape.occupancy import tournament_end_time
+from tournament_scheduler.utils.worksheets import new_workbook
 
 logger = logging.getLogger(__name__)
 
@@ -97,11 +98,8 @@ class SeasonPlanExporter:
 
         Returns the path the workbook was saved to.
         """
-        self.workbook = openpyxl.Workbook()
-
         approval_by_id, booking_by_id = self._decision_index(decision_status)
-        overview_sheet = self.workbook.active
-        overview_sheet.title = "Sesongoversikt"
+        self.workbook, overview_sheet = new_workbook("Sesongoversikt")
         self._write_overview_sheet(
             overview_sheet,
             plan,
@@ -210,8 +208,8 @@ class SeasonPlanExporter:
     ) -> tuple[Dict[str, Mapping[str, Any]], Dict[str, Mapping[str, Any]]]:
         """Index the read-only approval/booking status projection by tournament id."""
         report = decision_status if isinstance(decision_status, Mapping) else {}
-        approval = report.get("approval") if isinstance(report.get("approval"), Mapping) else {}
-        booking = report.get("booking") if isinstance(report.get("booking"), Mapping) else {}
+        approval = approval if isinstance(approval := report.get("approval"), Mapping) else {}
+        booking = booking if isinstance(booking := report.get("booking"), Mapping) else {}
 
         def _index(section: Mapping[str, Any]) -> Dict[str, Mapping[str, Any]]:
             entries = section.get("tournaments") if isinstance(section, Mapping) else None

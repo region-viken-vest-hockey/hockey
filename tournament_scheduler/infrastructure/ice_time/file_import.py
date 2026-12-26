@@ -19,6 +19,7 @@ from tournament_scheduler.application.ports.ice_time import (
     WindowKind,
 )
 
+from tournament_scheduler.utils.worksheets import active_worksheet
 from .snapshot import IceTimeSnapshot, SnapshotSource
 
 FEATURES = frozenset({"allocations", "file", "offline"})
@@ -45,7 +46,7 @@ def _rows_csv(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
 def _rows_xlsx(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
     from openpyxl import load_workbook
 
-    ws = load_workbook(io.BytesIO(data), read_only=True, data_only=True).active
+    ws = active_worksheet(load_workbook(io.BytesIO(data), read_only=True, data_only=True))
     it = iter(ws.iter_rows(values_only=True))
     head = [str(h).strip() if h is not None else "" for h in next(it, ())]
     return head, [{h: ("" if v is None else str(v)) for h, v in zip(head, r)} for r in it

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Mapping, Sequence
+from typing import Any
 from urllib.parse import urljoin
 
 import requests
@@ -50,7 +51,7 @@ def discover_message_action_id(
 def fetch_booking_messages(
     session: requests.Session,
     page_url: str,
-    groups: Sequence[Mapping[str, object]],
+    groups: Sequence[Mapping[str, Any]],
     *,
     action_id: str,
 ) -> list[str]:
@@ -58,7 +59,7 @@ def fetch_booking_messages(
 
     messages = [str(group.get("item", {}).get("message") or "").strip() for group in groups]
     request_indexes: list[int] = []
-    requests_payload: list[dict[str, object]] = []
+    requests_payload: list[dict[str, Any]] = []
     for index, group in enumerate(groups):
         item = group.get("item")
         if not isinstance(item, Mapping) or item.get("orderId") is None:

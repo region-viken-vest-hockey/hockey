@@ -34,6 +34,7 @@ from tournament_scheduler.shape.game_generation import generate_tournament_games
 from tournament_scheduler.hosting.representation import clubs_represent_same_club, constituent_clubs, host_eligible_teams
 from tournament_scheduler.models import Team
 from tournament_scheduler.season.waivers import find_participation_waiver
+from tournament_scheduler.repair.tournament_lookup import find_tournament as _find_tournament, require_tournament as _require_tournament
 from tournament_scheduler.planning.contract import (
     _parse_date,
     candidate_content_fingerprint,
@@ -418,14 +419,11 @@ def _rehost_options(candidate, problem, tournament, finding_id: str, fingerprint
     duration = _duration_minutes(tournament, problem)
     if str(tournament.get("id")) in {str(item) for item in (problem.get("manual_adjustments") or {}).get("pinned_tournament_ids", [])}:
         return [], [
-            {
-                "finding_id": finding_id,
-                "tournament_id": tournament.get("id"),
-                "host_club": host,
-                "reason": "manual_restriction_forbids_mutation",
-            }
+            {"finding_id": finding_id, "tournament_id": tournament.get("id"), "host_club": host, "reason": "manual_restriction_forbids_mutation"}
             for host in represented
         ]
+    if t_date is None:
+        return [], [{"finding_id": finding_id, "tournament_id": tournament.get("id"), "reason": "tournament_missing_date"}]
     for host in represented:
         base = {"finding_id": finding_id, "tournament_id": tournament.get("id"), "host_club": host}
         if clubs_represent_same_club(host, current_host or ""):
@@ -443,7 +441,7 @@ def _rehost_options(candidate, problem, tournament, finding_id: str, fingerprint
                 rejected.append({**base, "arena": arena, "start_time": start, "reason": "external_calendar_conflict"})
                 continue
             trial = copy.deepcopy(candidate)
-            tt = _find_tournament(trial, tournament.get("id"))
+            tt = _require_tournament(trial, tournament.get("id"))
             tt.update({"host_club": host, "arena": arena, "start_time": start})
             result = verify_candidate(trial, dict(problem))
             if result.get("ok"):
@@ -476,7 +474,7 @@ def _apply_participant_option(candidate, problem, option):
 
 
 def _apply_rehost_option(candidate, option):
-    t = _find_tournament(candidate, option["tournament_id"])
+    t = _require_tournament(candidate, option["tournament_id"])
     t.update(option["arguments"])
 
 
@@ -489,7 +487,7 @@ def _apply_remove_tournament_option(candidate, option):
 
 
 def _mutate_participants(candidate, tournament_id, remove, add, problem):
-    t = _find_tournament(candidate, tournament_id)
+    t = _require_tournament(candidate, tournament_id)
     teams = [dict(team) for team in t.get("teams", [])]
     if remove:
         rid = _identity(remove)
@@ -621,8 +619,6 @@ def bounded_start_times(preferred: str, limit: int) -> List[str]:
     return [preferred, *sample][:limit]
 
 
-def _find_tournament(candidate, tournament_id):
-    return next((t for t in candidate.get("tournaments", []) if str(t.get("id")) == str(tournament_id)), None)
 
 
 def _identity(team) -> TeamIdentity:

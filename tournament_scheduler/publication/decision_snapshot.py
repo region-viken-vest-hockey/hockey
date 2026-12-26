@@ -100,7 +100,7 @@ def decision_snapshot(decisions: Mapping[str, Any] | None) -> dict[str, Any]:
     """
 
     resolved = decisions if isinstance(decisions, Mapping) else {}
-    records = resolved.get("decisions") if isinstance(resolved.get("decisions"), Mapping) else {}
+    records = records if isinstance(records := resolved.get("decisions"), Mapping) else {}
     approvals: dict[str, Any] = {}
     for tournament_id, record in records.items():
         if not isinstance(record, Mapping):
@@ -157,8 +157,8 @@ def diff_decision_snapshot(
         }
     after = after if isinstance(after, Mapping) else {}
 
-    before_approvals = before.get("approvals") if isinstance(before.get("approvals"), Mapping) else {}
-    after_approvals = after.get("approvals") if isinstance(after.get("approvals"), Mapping) else {}
+    before_approvals = before_approvals if isinstance(before_approvals := before.get("approvals"), Mapping) else {}
+    after_approvals = after_approvals if isinstance(after_approvals := after.get("approvals"), Mapping) else {}
     approval_changes = [
         {
             "tournament_id": tournament_id,

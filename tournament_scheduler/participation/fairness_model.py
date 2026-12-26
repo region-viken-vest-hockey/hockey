@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import Dict, Mapping, Sequence
+from typing import Any, Dict, Mapping, Sequence
 
 from tournament_scheduler.models import SeasonPlan, Team, team_key
 
@@ -145,7 +145,7 @@ class SeasonFairnessModel:
             for team in age_group_teams
         }
 
-    def adjustment_rows_for_plan(self, plan: SeasonPlan) -> list[dict[str, object]]:
+    def adjustment_rows_for_plan(self, plan: SeasonPlan) -> list[dict[str, Any]]:
         """Return a sorted fairness-adjustment overview for a finished plan.
 
         Each row contains the team label, club, age group, actual game count,
@@ -173,7 +173,7 @@ class SeasonFairnessModel:
                 seen_keys.add(key)
                 teams_by_age_group.setdefault(team.age_group, []).append(team)
 
-        rows: list[dict[str, object]] = []
+        rows: list[dict[str, Any]] = []
         for age_group, teams in teams_by_age_group.items():
             if not teams:
                 continue

@@ -121,7 +121,7 @@ def evaluate_removal_consequences(
         compare_changed_team_schedule_consequence,
     )
 
-    removed_set = {tuple(str(part) for part in identity) for identity in removed_identities}
+    removed_set = {(str(club), str(label), str(age_group)) for club, label, age_group in removed_identities}
     removed_consequences: dict[str, Any] = {}
     for identity in sorted(removed_set):
         key = "|".join(identity)

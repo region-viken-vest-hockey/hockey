@@ -11,11 +11,13 @@ swapped entry cannot relocate the lease outside that trusted directory.
 from __future__ import annotations
 
 import errno
+import importlib
 import os
 import stat
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from tournament_scheduler.application.ports.common import PortError, PortErrorCode
 from .local_store_support import LocalStoreLockError, _lock_path
@@ -24,10 +26,8 @@ try:
     import fcntl
 except ImportError:  # pragma: no cover - Windows
     fcntl = None
-try:
-    import msvcrt
-except ImportError:  # pragma: no cover - POSIX
-    msvcrt = None
+# Loaded by name: type stubs only describe its contents when checked on Windows.
+msvcrt: Any = importlib.import_module("msvcrt") if os.name == "nt" else None
 
 
 def acquire_fd(path: Path, timeout: float) -> int | None:

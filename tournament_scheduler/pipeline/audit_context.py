@@ -310,8 +310,9 @@ def _collect_plan_audit_facts(
         start_time = tournament.get("start_time")
         duration_minutes = None
         end_time = None
-        if round_count > 0 and ((override or 0) > 0 or (isinstance(ice_time, int) and ice_time > 0)):
-            duration_minutes = override or ice_time
+        planned_minutes = override or ice_time
+        if round_count > 0 and isinstance(planned_minutes, int) and planned_minutes > 0:
+            duration_minutes = planned_minutes
             duration_values.append(duration_minutes)
             if start_time:
                 try:

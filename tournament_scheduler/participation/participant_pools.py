@@ -123,7 +123,13 @@ def _minimum_unavoidable_spacing(
                     updated[index] = ordinal
                 # Lanes are interchangeable. Sorting collapses symmetric states.
                 key = tuple(sorted(updated, key=lambda value: -1 if value is None else value))
-                candidate = tuple(cost[i] + delta[i] for i in range(5))
+                candidate = (
+                    cost[0] + delta[0],
+                    cost[1] + delta[1],
+                    cost[2] + delta[2],
+                    cost[3] + delta[3],
+                    cost[4] + delta[4],
+                )
                 incumbent = next_states.get(key)
                 if incumbent is None or candidate < incumbent:
                     next_states[key] = candidate

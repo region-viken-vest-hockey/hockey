@@ -2,9 +2,9 @@
 
 from datetime import datetime
 from typing import List
-from tournament_scheduler.interfaces import CalendarDataSource
+from tournament_scheduler.interfaces import CalendarDataSource, CalendarScraper
 from tournament_scheduler.models import CalendarEvent
-from tournament_scheduler.data_sources.calendar_scraper import CalendarScraper
+
 
 
 class IceHallCalendar(CalendarDataSource):

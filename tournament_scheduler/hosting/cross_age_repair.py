@@ -19,7 +19,7 @@ never decides which repair (if any) to apply.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Tuple
 
 from tournament_scheduler.hosting.representation import constituent_clubs as _constituent_clubs
 from tournament_scheduler.hosting.coverage import (
@@ -29,7 +29,7 @@ from tournament_scheduler.hosting.coverage import (
 
 
 def club_hosting_evidence(
-    teams: Iterable[Dict[str, Any]],
+    teams: Iterable[Mapping[str, Any]],
     tournaments: Iterable[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
     """One row per (physical club, age_group) with a registered team.

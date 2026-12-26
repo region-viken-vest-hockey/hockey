@@ -403,7 +403,7 @@ def demote_tournament_to_unplaced(
     ice_time = ice_time_for_age_group
     if ice_time is None:
         ice_time = (problem or {}).get("ice_time_minutes") or (problem or {}).get("round_length_minutes") or {}
-    verdict = {
+    verdict: dict[str, Any] = {
         "state": UNPLACED,
         "reason": reason,
         "tournament_id": str(tournament_id),

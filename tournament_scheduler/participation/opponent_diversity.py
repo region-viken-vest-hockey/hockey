@@ -261,7 +261,7 @@ def compute_opponent_diversity(
     squad whose own schedule is being evaluated.
     """
 
-    subject = tuple(identity)
+    subject = identity
     subject_club, _, age_group = subject
     age_group = _subject_age_group(plan, subject) or age_group
 

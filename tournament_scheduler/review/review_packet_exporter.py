@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
 from tournament_scheduler.excel.sheet_style import bold_row
@@ -18,6 +17,7 @@ from tournament_scheduler.shape.guest_slots import guest_slot_summary
 from ..models import SeasonPlan, Tournament, find_duplicate_labels, team_key
 from tournament_scheduler.shape.occupancy import tournament_end_time
 from ..spond.spond_exporter import SpondExporter
+from ..utils.worksheets import new_workbook
 
 logger = logging.getLogger(__name__)
 
@@ -203,9 +203,7 @@ class ReviewPacketExporter:
         club_tournaments: list[Tournament],
         ice_time_for_age_group: dict[str, int],
     ) -> None:
-        wb = openpyxl.Workbook()
-        overview = wb.active
-        overview.title = "Oversikt"
+        wb, overview = new_workbook("Oversikt")
         tournaments_sheet = wb.create_sheet("Turneringer")
         hosting_sheet = wb.create_sheet("Hjemmeturneringer")
         travel_sheet = wb.create_sheet("Reise")
@@ -378,7 +376,7 @@ class ReviewPacketExporter:
         spond_path: Path,
         schedule_path: Path,
         club_tournaments: list[Tournament],
-    ) -> dict[str, object]:
+    ) -> dict[str, Any]:
         hosted = [t for t in club_tournaments if t.host_club == club]
         return {
             "club": club,
@@ -398,7 +396,7 @@ class ReviewPacketExporter:
         }
 
     @staticmethod
-    def _response_template(club: str) -> dict[str, object]:
+    def _response_template(club: str) -> dict[str, Any]:
         return {
             "club": club,
             "decision": "accept",

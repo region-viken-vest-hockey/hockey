@@ -171,7 +171,7 @@ def withdrawal_report(
         entry["scope"] = record_scope(record)
         entry["tournament_ids"] = record_tournament_ids(record)
         if status == WITHDRAWAL_ACTIVE:
-            team = entry.get("team") if isinstance(entry.get("team"), Mapping) else {}
+            team = team if isinstance(team := entry.get("team"), Mapping) else {}
             identity = (
                 str(team.get("club") or ""),
                 str(team.get("label") or ""),

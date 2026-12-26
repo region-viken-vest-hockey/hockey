@@ -48,7 +48,10 @@ import signal
 import sys
 import time
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from playwright.sync_api import Browser, Page
 
 # Navigation timeout constants
 GOTO_TIMEOUT_MS = 30_000   # initial page.goto — networkidle wait
@@ -87,19 +90,13 @@ def _sanitize_html(html: str) -> str:
     return _CREDENTIAL_INPUT_RE.sub(r"\1\2", html)
 
 
-
-# ---------------------------------------------------------------------------
-# Command handlers
-# ---------------------------------------------------------------------------
-
-
 class BrowserWorker:
     """Manages a Chromium page and executes commands against it."""
 
     def __init__(self) -> None:
-        self._page = None
-        self._browser = None
-        self._playwright = None
+        self._page: Page | None = None
+        self._browser: Browser | None = None
+        self._playwright: Any = None
 
     def start(self) -> None:
         """Launch the browser (lazy — first command triggers it)."""
@@ -109,9 +106,15 @@ class BrowserWorker:
 
         self._playwright = sync_playwright()
         p = self._playwright.__enter__()
-        self._browser = p.chromium.launch(headless=True)
-        self._page = self._browser.new_page()
-        self._page.set_default_timeout(15_000)
+        browser = self._browser = p.chromium.launch(headless=True)
+        page = self._page = browser.new_page()
+        page.set_default_timeout(15_000)
+
+    def _active_page(self) -> Page:
+        """Return the open page; every command opens it with ``start()`` first."""
+        if self._page is None:
+            raise RuntimeError("Nettleseren er ikke startet")
+        return self._page
 
     def stop(self) -> None:
         """Shut down browser and Playwright."""
@@ -258,10 +261,10 @@ class BrowserWorker:
         url = params.get("url", "")
         wait_ms = int(params.get("wait_ms", 3000))
         try:
-            self._page.goto(url, timeout=GOTO_TIMEOUT_MS, wait_until="networkidle")
+            self._active_page().goto(url, timeout=GOTO_TIMEOUT_MS, wait_until="networkidle")
         except Exception:
             try:
-                self._page.goto(url, timeout=GOTO_RETRY_TIMEOUT_MS, wait_until="domcontentloaded")
+                self._active_page().goto(url, timeout=GOTO_RETRY_TIMEOUT_MS, wait_until="domcontentloaded")
             except Exception as exc:
                 return {"ok": False, "error": f"goto feilet: {exc}"}
         time.sleep(wait_ms / 1000.0)
@@ -271,12 +274,12 @@ class BrowserWorker:
     def _target(self, params: dict[str, Any]):
         """Return the page or iframe context based on params."""
         if params.get("iframe"):
-            iframe_el = self._page.query_selector("iframe")
+            iframe_el = self._active_page().query_selector("iframe")
             if iframe_el:
                 frame = iframe_el.content_frame()
                 if frame:
                     return frame
-        return self._page
+        return self._active_page()
 
     def cmd_click(self, params: dict[str, Any]) -> dict[str, Any]:
         self.start()
@@ -313,17 +316,11 @@ class BrowserWorker:
 
         try:
             if use_iframe:
-                iframe_el = self._page.query_selector("iframe")
-                if iframe_el:
-                    frame = iframe_el.content_frame()
-                    if frame:
-                        html = frame.content()
-                    else:
-                        html = self._page.content()
-                else:
-                    html = self._page.content()
+                iframe_el = self._active_page().query_selector("iframe")
+                frame = iframe_el.content_frame() if iframe_el else None
+                html = (frame or self._active_page()).content()
             else:
-                html = self._page.content()
+                html = self._active_page().content()
         except Exception as exc:
             return {"ok": False, "error": f"extract feilet: {exc}"}
 
@@ -355,7 +352,7 @@ class BrowserWorker:
         if not js:
             return {"ok": False, "error": "eval krever en 'js'-parameter"}
         try:
-            result = self._page.evaluate(js)
+            result = self._active_page().evaluate(js)
             return {"ok": True, "result": result}
         except Exception as exc:
             return {"ok": False, "error": f"eval feilet: {exc}"}
@@ -369,7 +366,7 @@ class BrowserWorker:
         if not selector:
             return {"ok": False, "error": "type krever en selector"}
         try:
-            element = self._page.locator(selector)
+            element = self._active_page().locator(selector)
             if element.count() == 0:
                 return {"ok": False, "error": f"Fant ingen elementer med selector '{selector}'"}
             element.first.fill(text)
@@ -382,7 +379,7 @@ class BrowserWorker:
     def cmd_screenshot(self, params: dict[str, Any]) -> dict[str, Any]:
         self.start()
         try:
-            raw = self._page.screenshot(type="png")
+            raw = self._active_page().screenshot(type="png")
             b64 = base64.b64encode(raw).decode("ascii")
             return {"ok": True, "screenshot": b64}
         except Exception as exc:

@@ -239,7 +239,7 @@ def compact_history(
     if not isinstance(history, list):
         raise SeasonStateError("Canonical decisions history is not a list; refusing compaction")
 
-    compacted: list[dict[str, Any]] = []
+    compacted: list[Any] = []
     archived_hashes: list[str] = []
     archived_count = 0
     already_compacted = 0

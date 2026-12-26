@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from itertools import combinations
-from typing import Any
+from typing import Any, Mapping
 
 from tournament_scheduler.hosting.representation import constituent_clubs
 from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape
@@ -70,8 +70,9 @@ def _check_games(
     # slot is filled (or released).
     provisional = has_open_guest_slots(tournament)
     rounds_per_tournament = (problem or {}).get("rounds_per_tournament") or {}
-    configured_rounds = rounds_per_tournament.get(age_group)
-    limited_rounds = isinstance(configured_rounds, int) and configured_rounds > 0
+    raw_rounds = rounds_per_tournament.get(age_group)
+    configured_rounds: int = raw_rounds if isinstance(raw_rounds, int) else 0
+    limited_rounds = configured_rounds > 0
     expected_limited_rounds = configured_rounds
     if limited_rounds and problem is not None:
         registered_count = sum(
@@ -95,7 +96,7 @@ def _check_games(
         shape = compute_effective_tournament_shape(
             age_group,
             registered_count,
-            configured_rounds=int(configured_rounds),
+            configured_rounds=configured_rounds,
             parallel_game_capacity=((problem.get("parallel_games") or {}).get(age_group)),
         )
         expected_limited_rounds = shape.effective_round_count
@@ -130,7 +131,7 @@ def _check_games(
             )
             continue
 
-        actual[tuple(sorted((home, away)))] += 1
+        actual[(away, home) if away < home else (home, away)] += 1
         home_team = team_by_label.get(home, {})
         away_team = team_by_label.get(away, {})
         home_club = str(home_team.get("club") or "")
@@ -186,11 +187,7 @@ def _check_games(
                     tid,
                 )
     if limited_rounds:
-        actual_rounds = {
-            g.get("round_number")
-            for g in (tournament.get("games") or [])
-            if isinstance(g, dict)
-        }
+        actual_rounds = {g.get("round_number") or 0 for g in (tournament.get("games") or []) if isinstance(g, dict)}
         if not provisional and actual_rounds and max(actual_rounds) != expected_limited_rounds:
             _add(
                 violations,
@@ -240,7 +237,7 @@ def _check_games(
 
 
 def _reclassify_accepted_booking_floor(
-    problem: dict[str, Any] | None,
+    problem: Mapping[str, Any] | None,
     candidate: dict[str, Any],
     violations: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -314,7 +311,7 @@ def verify_final_candidate(
 
 def verify_canonical_candidate(
     candidate: dict[str, Any],
-    problem: dict[str, Any] | None = None,
+    problem: Mapping[str, Any] | None = None,
     *,
     base_verifier: Any | None = None,
     baseline_verification: dict[str, Any] | None = None,

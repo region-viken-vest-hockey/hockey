@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.booking.calendar_bookings import booking_status_report as build_report
 from tournament_scheduler.booking.calendar_evidence import club_calendar_evidence_diagnostic
@@ -41,7 +41,7 @@ def _source_rows(context: Mapping[str, Any], club: str, *, now: datetime) -> lis
 calendar_source_rows = _source_rows
 
 
-def source_attention(rows: list[Mapping[str, Any]]) -> list[str]:
+def source_attention(rows: Sequence[Mapping[str, Any]]) -> list[str]:
     """Advisory provenance/age messages shared by booking-status and slot discovery."""
 
     messages = []

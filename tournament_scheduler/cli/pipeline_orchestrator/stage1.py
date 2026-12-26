@@ -8,11 +8,11 @@ from typing import Any
 from rich.console import Console
 
 from ._shared import _console
-from .judgment import _judge_stage
+from .judgment import _decoded_plan, _judge_stage
 
 def _run_approval_gate(
     args: argparse.Namespace,
-    plan_checkpoint: "dict[str, Any]",
+    plan_checkpoint: "dict[str, Any] | None",
     state: "Any",
     strict: bool,
     console: "Console",
@@ -50,7 +50,7 @@ def _run_approval_gate(
     elif gate_status == "warn":
         if season_plan is not None:
             try:
-                issues = generate_critic_summary(season_plan)
+                issues = generate_critic_summary(_decoded_plan(season_plan))
                 if issues:
                     console.print("[bold cyan]Plan critic (advarsel):[/bold cyan]")
                     for issue in issues:
@@ -61,7 +61,7 @@ def _run_approval_gate(
     # ── General critic pass (for pass status) ───────────────────────────────
     if gate_status == "pass" and season_plan is not None:
         try:
-            issues = generate_critic_summary(season_plan)
+            issues = generate_critic_summary(_decoded_plan(season_plan))
             if issues:
                 console.print("[bold cyan]Plan critic:[/bold cyan]")
                 for issue in issues:

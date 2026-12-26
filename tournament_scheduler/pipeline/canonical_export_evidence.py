@@ -67,8 +67,8 @@ def build_canonical_export_evidence(
 
     public_context = export_checkpoint.get("public_export_context")
     scrape = (
-        public_context.get("scrape")
-        if isinstance(public_context, dict) and isinstance(public_context.get("scrape"), dict)
+        raw_scrape
+        if isinstance(public_context, dict) and isinstance(raw_scrape := public_context.get("scrape"), dict)
         else {}
     )
     bundle = build_run_evidence_bundle(

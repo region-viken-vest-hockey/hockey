@@ -31,6 +31,7 @@ protections and audit history.
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from itertools import product
 from typing import Any, Collection, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -1175,7 +1176,7 @@ def enumerate_coupled_placement_repairs(
             )
         )
         for partner in partners[: max(1, int(max_partners))]:
-            pair = tuple(sorted((target_id, partner)))
+            pair = (partner, target_id) if partner < target_id else (target_id, partner)
             if pair in seen_pairs:
                 continue
             seen_pairs.add(pair)
@@ -1206,11 +1207,9 @@ def enumerate_coupled_placement_repairs(
 
     options.sort(key=_option_rank)
     ranked = options[: max(1, int(max_options))]
-    for index, option in enumerate(ranked, start=1):
-        option.effects["rank"] = index
 
     return {
-        "options": [option.to_dict() for option in ranked],
+        "options": [replace(o, effects={**o.effects, "rank": i}).to_dict() for i, o in enumerate(ranked, start=1)],
         "rejected_candidates": rejected,
         "candidate_fingerprint": candidate_fingerprint(plan),
         "verified_candidate_count": len(options),
@@ -1245,7 +1244,7 @@ def _option_rank(option: RepairOption) -> Tuple[int, int, float, int, int, str]:
     effects = option.effects or {}
     consequence_rejected = 0 if effects.get("consequence_acceptable", True) else 1
     requires_opt_in = 1 if effects.get("requires_operational_opt_in") else 0
-    cost = effects.get("change_cost_total")
+    cost = effects.get("change_cost_total", "")
     try:
         cost_value = float(cost)
     except (TypeError, ValueError):

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 from itertools import groupby
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from tournament_scheduler.models import overlapping_age_groups
 from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape
@@ -55,7 +55,7 @@ def relocate_structurally_impossible_slots(
     age_groups_by_date: Dict[date, List[str]],
     alternative_dates: Sequence[date],
     min_teams: int = MIN_TEAMS_PER_TOURNAMENT,
-) -> Tuple[List[Tuple[date, int]], List[Dict[str, object]]]:
+) -> Tuple[List[Tuple[date, int]], List[Dict[str, Any]]]:
     """Relocate excess same-date parallel slots to another legal date.
 
     issue #318: `rebalance_roster_sizes_across_dates` proves a date cannot
@@ -91,7 +91,7 @@ def relocate_structurally_impossible_slots(
     """
     counts: Dict[date, int] = dict(date_groups)
     order: List[date] = [d for d, _ in date_groups]
-    evidence: List[Dict[str, object]] = []
+    evidence: List[Dict[str, Any]] = []
 
     for slot_date in list(order):
         slot_count = counts[slot_date]
@@ -99,7 +99,7 @@ def relocate_structurally_impossible_slots(
             continue
         feasible_slots = distinct_team_count // min_teams
         excess = slot_count - feasible_slots
-        alternatives_considered: List[Dict[str, object]] = []
+        alternatives_considered: List[Dict[str, Any]] = []
         relocated = 0
 
         for _ in range(excess):
@@ -164,7 +164,7 @@ def relocate_structurally_impossible_scheduled_slots(
     free_dates: Sequence[date],
     period_for_date: Callable[[date], Optional[str]],
     min_teams_for: Optional[Callable[[str], int]] = None,
-) -> Tuple[List[Tuple[date, str]], List[Dict[str, object]]]:
+) -> Tuple[List[Tuple[date, str]], List[Dict[str, Any]]]:
     """Apply `relocate_structurally_impossible_slots` across every
     (age_group, period) group in a full `scheduled` list.
 
@@ -179,7 +179,7 @@ def relocate_structurally_impossible_scheduled_slots(
     generic `MIN_TEAMS_PER_TOURNAMENT` applies to every age group, which
     under-counts shapes such as U12/JU12 that need four teams per slot.
     """
-    same_date_relocation_evidence: List[Dict[str, object]] = []
+    same_date_relocation_evidence: List[Dict[str, Any]] = []
     age_groups_by_date: Dict[date, List[str]] = {}
     for d, ag in scheduled:
         age_groups_by_date.setdefault(d, []).append(ag)

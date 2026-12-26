@@ -124,8 +124,8 @@ def check_scoped_acceptability(
                 covered |= rules_covered
         for request in (item for item in requests if item["tournament_id"] == tournament_id):
             mismatch = _mismatch(request, placement, rules, revision)
-            if mismatch is not None:
-                unusable.append(f"the placement exception for {tournament_id} {mismatch}")
+            if mismatch is not None or placement is None:
+                unusable.append(f"the placement exception for {tournament_id} {mismatch or 'has no exact interval'}")
                 continue
             covered |= set(request["rules"])
             authorized.append(
@@ -134,9 +134,11 @@ def check_scoped_acceptability(
         open_rules = [rule for rule in rules if rule not in covered]
         for rule in open_rules:
             unauthorized.setdefault(rule, []).append(tournament_id)
-        if open_rules and placement is None:
+        if not open_rules:
+            continue
+        if placement is None:
             unusable.append(f"{tournament_id} has no exact interval, so no placement exception can authorize it")
-        elif open_rules:
+        else:
             required.append(
                 {
                     "tournament_id": tournament_id,

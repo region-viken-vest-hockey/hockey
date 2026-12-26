@@ -56,7 +56,7 @@ def status_label(status: str) -> str:
     return _STATUS_LABELS.get(_text(status), _text(status) or "Ukjent")
 
 
-def status_badge(status: str) -> str:
+def status_badge(status: Any) -> str:
     tone = _STATUS_TONES.get(_text(status), "muted")
     return f'<span class="rules-status rules-status--{tone}">{_e(status_label(status))}</span>'
 
@@ -90,7 +90,7 @@ def _join_html(values: list[str] | None) -> str:
 
 
 def _mutation_detail(mutation: Mapping[str, Any]) -> str:
-    details = mutation.get("details") if isinstance(mutation.get("details"), Mapping) else {}
+    details = details if isinstance(details := mutation.get("details"), Mapping) else {}
     event = _text(mutation.get("event"))
     before = details.get("before")
     after = details.get("after")
@@ -218,12 +218,12 @@ def _protection_rows(item: Mapping[str, Any]) -> list[list[str]]:
 
 
 def _current_state_rows(item: Mapping[str, Any]) -> list[list[str]]:
-    current = item.get("current_state") if isinstance(item.get("current_state"), Mapping) else {}
+    current = current if isinstance(current := item.get("current_state"), Mapping) else {}
     rows = []
     for tournament_id, state in current.items():
         if not isinstance(state, Mapping):
             continue
-        roster = state.get("roster") if isinstance(state.get("roster"), list) else []
+        roster = roster if isinstance(roster := state.get("roster"), list) else []
         rows.append(
             [
                 f"<code>{_e(tournament_id)}</code>",

@@ -37,7 +37,6 @@ from tournament_scheduler.repair.host_team_missing import (
     RepairOption,
     _codes,
     _count_code,
-    _find_tournament,
     _identity,
     _participation_counts,
     _participation_limit_reason,
@@ -49,6 +48,7 @@ from tournament_scheduler.repair.host_team_missing import (
     _team_ref,
     candidate_fingerprint,
 )
+from tournament_scheduler.repair.tournament_lookup import find_tournament as _find_tournament, require_tournament as _require_tournament
 from tournament_scheduler.planning.contract import (
     HARD_MAX_CLUB_TEAMS_PER_TOURNAMENT,
     _parse_date,
@@ -291,7 +291,7 @@ def _edit_roster(
     it cannot express a remove-only relocation. This is the same mutation with
     optional remove/add halves, kept local to the fill/swap family.
     """
-    tournament = _find_tournament(candidate, tournament_id)
+    tournament = _require_tournament(candidate, tournament_id)
     teams = [dict(team) for team in tournament.get("teams") or []]
     if remove is not None:
         removed = _identity(remove)
