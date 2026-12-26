@@ -6,6 +6,8 @@ from typing import Any, Mapping
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
+from .batch_new_tournament import ADD_TOURNAMENT, normalize_new_tournament
+
 _BATCH_MOVE_FIELDS: tuple[str, ...] = ("date", "arena", "host_club", "start_time")
 
 
@@ -99,6 +101,8 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
         if not (tournament_id and add_team):
             raise SeasonStateError("A batch add_participant operation requires tournament_id and add_team")
         return {"op": "add_participant", "tournament_id": tournament_id, "add_team": add_team}
+    if op == ADD_TOURNAMENT:
+        return normalize_new_tournament(raw)
     raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
 
@@ -115,6 +119,6 @@ def _batch_operation_tournament_ids(operation: Mapping[str, Any]) -> tuple[str, 
         )
     if op in ("cancel", "restore"):
         return (str(operation.get("tournament_id") or ""),)
-    if op in ("remove_participant", "replace_participant", "add_participant"):
+    if op in ("remove_participant", "replace_participant", "add_participant", ADD_TOURNAMENT):
         return (str(operation.get("tournament_id") or ""),)
     return ()

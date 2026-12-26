@@ -1,9 +1,11 @@
-"""Replay of batch cancellation, restoration and roster history onto a published projection."""
+"""Replay of batch new-tournament, cancellation, restoration and roster history onto a published projection."""
 
 from __future__ import annotations
 
 from collections import Counter
 from typing import Any, Mapping
+
+from tournament_scheduler.publication.baseline import projection_entry
 
 
 class _BatchHistoryError(RuntimeError):
@@ -33,6 +35,24 @@ def apply_batch_cancel_restore(
             entry["cancelled"] = cancelled
             entry["cancellation_reason"] = str(record.get("reason") or "") if cancelled else ""
             applied.append({"event": event, "tournament_id": tournament_id})
+
+
+def apply_batch_new_tournaments(
+    projection: dict[str, dict[str, Any]],
+    details: Mapping[str, Any],
+    applied: list[dict[str, Any]],
+    *,
+    error: type[Exception] = _BatchHistoryError,
+) -> None:
+    """Add each tournament that a batch created. A baseline published later already holds it."""
+
+    for item in details.get("new_tournaments") or []:
+        record = item.get("record") if isinstance(item, Mapping) else None
+        if not isinstance(record, Mapping) or not record.get("id"):
+            raise error("batch new-tournament history is missing the tournament record")
+        tournament_id = str(record["id"])
+        projection.setdefault(tournament_id, projection_entry(tournament_id, record))
+        applied.append({"event": "batch_new_tournament", "tournament_id": tournament_id})
 
 
 #: Batch operation -> the list that holds one record for each such operation, in order.

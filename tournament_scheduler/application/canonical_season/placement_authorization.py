@@ -7,7 +7,7 @@ pass back, and stores accepted exceptions with the same atomic decision write.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Collection, Iterable, Mapping
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.acceptability import (
@@ -34,6 +34,7 @@ def evaluate_scoped_placement(
     decisions: Mapping[str, Any] | None = None,
     actor: str | None = None,
     request_id: str | None = None,
+    created: Collection[str] = (),
 ) -> dict[str, Any]:
     """Evaluate the scoped rule; a malformed exception refuses before any write."""
 
@@ -50,6 +51,7 @@ def evaluate_scoped_placement(
             actor=_operator_identity(actor),
             request_id=str(request_id or ""),
             now=_now_iso(),
+            created=created,
         )
     except PlacementExceptionError as exc:
         raise SeasonStateError(f"Refusing placement exception: {exc}") from exc

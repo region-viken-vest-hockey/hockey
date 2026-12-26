@@ -44,6 +44,7 @@ from tournament_scheduler.publication.projection_guard import (
 from tournament_scheduler.publication.decision_only_events import DECISION_ONLY_EVENTS
 from tournament_scheduler.publication.mutation_history_cancellation import (
     apply_batch_cancel_restore,
+    apply_batch_new_tournaments,
     apply_batch_roster_changes,
 )
 from tournament_scheduler.publication.baseline import (
@@ -241,6 +242,7 @@ def replay_recorded_mutations(
             _set_placement(projection, tournament_id, new_placement)
             applied.append({"event": "move", "tournament_id": tournament_id})
         elif kind == "batch_maintenance":
+            apply_batch_new_tournaments(projection, details, applied, error=PublishedMutationHistoryError)
             for move in details.get("moves") or []:
                 if not isinstance(move, Mapping):
                     raise PublishedMutationHistoryError("batch move history entry is not an object")
