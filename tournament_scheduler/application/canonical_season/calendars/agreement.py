@@ -13,6 +13,7 @@ from tournament_scheduler.booking.calendar_agreement import (
     STATUS_NOT_PROVEN,
     calendar_agreement,
 )
+from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.publication.baseline import (
     active_baseline,
     baseline_projection,
@@ -20,6 +21,7 @@ from tournament_scheduler.publication.baseline import (
 )
 from tournament_scheduler.publication.projection_guard import diff_tournament_projection
 
+from ..shared import _resolve_plan_problem
 from .completeness import calendar_completeness_audit
 
 CALENDAR_AGREEMENT_SCHEMA_VERSION = 1
@@ -52,10 +54,15 @@ def season_calendar_agreement(
         str(row.get("tournament_id") or ""): row
         for row in service.booking_status_report(season=season).get("tournaments") or []
     }
+    tournaments = (snapshot.schedule.get("plan") or {}).get("tournaments") or []
+    problem = _resolve_plan_problem(snapshot.schedule, None, snapshot.decisions)
     report = calendar_agreement(
         events=audit["events"],
         sources=audit["sources"],
-        tournaments=(snapshot.schedule.get("plan") or {}).get("tournaments") or [],
+        tournaments=tournaments,
+        planned_ends={
+            str(row.get("id") or ""): tournament_occupancy_interval_facts(row, problem)["end_time"] for row in tournaments
+        },
         booked_ids={key for key, row in booking.items() if row.get("operational_state") == OPERATIONAL_BOOKED},
         published=published,
         as_of=reference_day,

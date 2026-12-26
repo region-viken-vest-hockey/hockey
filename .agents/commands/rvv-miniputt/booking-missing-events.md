@@ -26,6 +26,8 @@ It gives every upcoming tournament one coded outcome (`in_calendar`, a mismatch,
 | `tournament_not_in_calendar` | asking the club; then move, cancel or have the ice booked |
 | `calendar_has_another_slot` | following the calendar (`season follow-calendar`, or a move) |
 
+A tournament counts as found when its event covers the planned time or differs by at most 15 minutes. The report lists such small differences; adopt them with `season follow-calendar`. A larger difference the same day is `calendar_has_another_slot`. Read every unverified row too: `cancelled_slot_has_another_event` means that a newly cancelled tournament's ice is still occupied, perhaps under another title.
+
 A new or moved proposal without a booking is unverified in the publication that introduces it, so the host can be asked for ice. In later publications it must be in the calendar. Days that have passed count only when the season changes what is already published. The sections below explain each direction in detail.
 
 ## Planned tournaments without booking

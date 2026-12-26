@@ -70,6 +70,14 @@ def render_calendar_agreement(report: Mapping[str, Any]) -> str:
             f"  {club}: read {str(report['calendars_read'].get(club) or 'unknown')[:16]}"
             for club in report["clubs_not_fresh"]
         ]
+    differing = [row for row in report["in_calendar"] if row["time_differs"]]
+    if differing:
+        lines += ["", "SMALL TIME DIFFERENCES"]
+        lines += [
+            f"  {row['id']} {row['club']} {row['date']}: planned {row['planned_time']['start']}-{row['planned_time']['end']}, "
+            f"calendar {row['event']['start']}-{row['event']['end']}"
+            for row in differing
+        ]
     for heading, key in (("MISMATCHES", "mismatches"), ("NOT CONFIRMED BY A CALENDAR", "unverified")):
         if report[key]:
             lines += ["", heading]

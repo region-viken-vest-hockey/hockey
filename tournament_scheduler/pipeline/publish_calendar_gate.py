@@ -20,6 +20,7 @@ from tournament_scheduler.booking.calendar_agreement import (
     CALENDAR_UNUSABLE,
     CANCELLATION_UNCHECKED,
     CANCELLED_BUT_BOOKED,
+    CANCELLED_SLOT_IN_USE,
     DAY_NOT_READ,
     EVENT_NOT_IN_SEASON,
     MISSING_FROM_SEASON,
@@ -49,6 +50,7 @@ _TEXT = {
     CALENDAR_UNUSABLE: "klubbens kalender kan ikke brukes som bevis",
     CALENDAR_INCOMPLETE: "klubbens kalender er ikke lest fullstendig",
     DAY_NOT_READ: "klubbens kalender er ikke lest for denne dagen",
+    CANCELLED_SLOT_IN_USE: "er nylig avlyst, men en annen hendelse står på istiden i klubbens kalender",
     CANCELLATION_UNCHECKED: "er nylig avlyst, men kalenderen kan ikke vise om istiden er avbestilt",
 }
 
@@ -161,6 +163,11 @@ def _notes(report: Mapping[str, Any]) -> list[str]:
             f"Kalenderne er ikke lest nylig (eldste lesing {oldest}): {', '.join(report['clubs_not_fresh'])}. "
             "Endringer etter det er ikke sjekket."
         )
+    notes += [
+        f"Liten tidsforskjell: {row['id']} {row['club']} {row['date']} er planlagt {row['planned_time']['start']}-"
+        f"{row['planned_time']['end']}, kalenderen viser {row['event']['start']}-{row['event']['end']}"
+        for row in report["in_calendar"] if row["time_differs"]
+    ]
     notes += [f"Ikke bekreftet av kalender: {_line(row)}" for row in report["unverified"]]
     return notes
 

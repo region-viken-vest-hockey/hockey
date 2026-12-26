@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tests.test_calendar_completeness_audit import AS_OF, CLUB, _event, _fingerprint, _tournament
+from tests.test_calendar_completeness_audit import AS_OF, CLUB, _association, _event, _fingerprint, _tournament
 from tests.test_calendar_completeness_audit import _audit as _completeness
 from tests.test_publish_rerun_after_incomplete import workspace as workspace  # noqa: PLC0414 - pytest fixture
 from tests.test_published_season_sealing import _effective_projection, _publication_export, _tournament as _full
@@ -29,6 +29,7 @@ def _agreement(tournaments, events, *, published=None, booked=(), as_of=AS_OF, *
     return calendar_agreement(
         events=audit["events"], sources=audit["sources"], tournaments=tournaments,
         booked_ids=set(booked), published=published, as_of=as_of,
+        planned_ends={row["id"]: f"{int(row['start_time'][:2]) + 2:02d}:00" for row in tournaments},
     )
 
 
@@ -94,8 +95,8 @@ def test_played_day_counts_only_when_the_season_changes_what_is_published():
 
 
 def test_new_cancellation_that_the_calendar_cannot_answer_is_unverified():
-    report = _agreement([_tournament("t1", cancelled=True)], [_event("Booket")], published=_published(_tournament("t1")),
-                        status="untrusted")
+    report = _agreement([_tournament("t1", cancelled=True)], [_event("Booket", start="15:00", end="17:00")],
+                        published=_published(_tournament("t1")), status="untrusted")
     assert _codes(report["unverified"]) == [("t1", "cancellation_cannot_be_checked")]
 
 
@@ -114,6 +115,54 @@ def test_tournament_on_another_day_in_the_calendar_is_one_mismatch():
     row = _tournament("t1")
     report = _agreement([row], [_event("U10 Turnering", day="2026-09-13")], published=_published(row), booked=["t1"])
     assert _codes(report["mismatches"]) == [("t1", "calendar_has_another_slot")]
+
+
+@pytest.mark.parametrize(("start", "end"), [("11:00", "13:00"), ("11:55", "13:55"), ("10:00", "11:30")])
+def test_an_event_at_another_time_the_same_day_is_a_mismatch(start, end):
+    report = _agreement([_tournament("t1")], [_event("U10 Turnering", start=start, end=end)])
+    assert (_codes(report["mismatches"]), report["in_calendar"]) == ([("t1", "calendar_has_another_slot")], [])
+
+
+@pytest.mark.parametrize(("start", "end", "differs"), [("10:10", "12:10", True), ("09:30", "12:30", True), ("10:00", "12:00", False)])
+def test_a_small_difference_or_a_longer_booking_agrees_and_is_shown(start, end, differs):
+    report = _agreement([_tournament("t1")], [_event("U10 Turnering", start=start, end=end)])
+    (row,) = report["in_calendar"]
+    assert (report["mismatches"], row["time_differs"], row["planned_time"]) == ([], differs, {"start": "10:00", "end": "12:00"})
+
+
+@pytest.mark.parametrize("title", ["Booket", "Holmen kamp", "Trening"])
+def test_new_cancellation_whose_ice_has_another_title_is_shown(title):
+    report = _agreement([_tournament("t1", cancelled=True)], [_event(title)], published=_published(_tournament("t1")))
+    (row,) = report["unverified"]
+    assert (row["code"], row["event"]["title"]) == ("cancelled_slot_has_another_event", title)
+
+
+def test_new_cancellation_inside_a_merged_event_is_shown_but_a_neighbour_is_not():
+    tournaments = [_tournament("t1", cancelled=True), _tournament("t2", age="U12", start="12:00")]
+    published = _published(_tournament("t1"), tournaments[1])
+    merged = _agreement(tournaments, [_event("Turnering", start="10:00", end="14:00")], published=published)
+    assert ("t1", "cancelled_slot_has_another_event") in _codes(merged["unverified"])
+    own = _agreement(tournaments, [_event("U12 Turnering", start="11:50", end="14:00")], published=published)
+    assert _codes(own["unverified"]) == []
+
+
+def test_a_second_event_that_claims_an_accounted_for_tournament_is_shown():
+    first, second = _event("U10 Turnering"), _event("U10 Serierunde", start="10:30", end="12:30")
+    accepted = _association(first, _tournament("t1"))
+    report = _agreement([_tournament("t1")], [first, second], decisions={"calendar_booking_associations": [accepted]})
+    assert _codes(report["in_calendar"]) == [("t1", "in_calendar")]
+    assert _codes(report["unverified"]) == [(_fingerprint(second)[:12], "calendar_event_is_unclear")]
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "code"),
+    [("11:00", "13:00", "calendar_has_another_slot"), ("10:10", "12:00", "calendar_event_is_unclear")],
+)
+def test_an_accepted_booking_whose_event_moved_is_a_mismatch(start, end, code):
+    accepted = _association(_event("U10 Turnering"), _tournament("t1"))
+    report = _agreement([_tournament("t1")], [_event("U10 Turnering", start=start, end=end)],
+                        decisions={"calendar_booking_associations": [accepted]})
+    assert _codes([*report["mismatches"], *report["unverified"]]) == [("t1", code)]
 
 
 def test_only_a_new_unbooked_proposal_may_await_the_host():
