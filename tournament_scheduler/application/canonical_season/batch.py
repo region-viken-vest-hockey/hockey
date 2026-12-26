@@ -573,11 +573,13 @@ def batch_maintenance(
         for removal in applied_removals
     ]
     # A team that a replacement or addition brings in is judged for that role, whichever other
-    # operation touches the same tournament. A team the batch also removes is judged below.
+    # operation touches the same tournament. A team the batch also removes keeps the role of a
+    # removed team where the removal judges it, and is judged as brought in everywhere else.
     removed_keys = {"|".join(identity) for identity in removed_identities}
-    for key, consequence in replacement_batch_consequences(
+    substitution_consequences = replacement_batch_consequences(
         before_plan, candidate_plan, [*applied_replacements, *applied_additions], problem=resolved_problem
-    ).items():
+    )
+    for key, consequence in substitution_consequences.items():
         if key not in removed_keys:
             team_consequences.setdefault(key, consequence)
     removed_team_consequences: dict[str, Any] = {}
@@ -595,6 +597,8 @@ def batch_maintenance(
         )
         for key, consequence in removal_retained.items():
             team_consequences.setdefault(key, consequence)
+    for key, consequence in substitution_consequences.items():
+        team_consequences.setdefault(key, consequence)
     for key, consequence in addition_batch_consequences(
         before_plan, candidate_plan, applied_additions, problem=candidate_problem
     ).items():

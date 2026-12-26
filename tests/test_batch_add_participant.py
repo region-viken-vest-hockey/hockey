@@ -110,6 +110,32 @@ def test_removing_one_team_and_adding_another_is_judged_as_a_replacement(tmp_pat
     assert report["verdict"]["applicable"] is True, report["verdict"]
 
 
+@pytest.mark.parametrize("operations", [
+    [REMOVE_X, ADD_FIRST, _replace(THIRD, "D1", "X1")],
+    [_replace(THIRD, "D1", "X1"), ADD_FIRST, REMOVE_X],
+    [REMOVE_X, ADD_FIRST, _replace(THIRD, "D1", "F1")],
+    [REMOVE_X, ADD_FIRST, _replace(FIRST, "Y1", "F1"), {**ADD, "add_team": "Y1"}],
+    [REMOVE_X, ADD_FIRST, {**ADD, "add_team": "X1"}],
+    [ADD, _replace(FIRST, "X1", "F1")],
+])
+def test_every_team_that_is_brought_in_is_judged(tmp_path, operations):
+    service = make_season(tmp_path, "E", "F")
+    if any(operation["op"] == "add_participant" and operation["tournament_id"] == THIRD for operation in operations):
+        leave_open_place(service, THIRD, "D2")
+    report = _batch(service, *operations, dry_run=True)
+    judged = {key.split("|")[1] for key in report["team_consequences"]}
+    assert {operation["add_team"] for operation in operations if "add_team" in operation} <= judged
+
+
+def test_a_team_moved_too_close_to_its_other_tournament_is_blocked(tmp_path):
+    service = make_season(tmp_path, "E")
+    report = _batch(service, {"op": "move", "tournament_id": THIRD, "date": "2026-09-26"}, REMOVE_X, ADD_FIRST,
+                    _replace(THIRD, "D1", "X1"), dry_run=True)
+    codes = {item["code"] for item in report["team_consequences"]["X|X1|U10"]["material_regressions"]}
+    assert "more_gaps_under_7_days" in codes
+    assert report["verdict"]["checks"]["consequences_acceptable"] is False
+
+
 @pytest.mark.parametrize(("operations", "protected"), [
     ([ADD, _replace(THIRD, "E1", "F1")], [("F1", "must_participate")]),
     ([_replace(THIRD, "D1", "E1"), {**ADD, "add_team": "D1"}], [("E1", "must_participate")]),
