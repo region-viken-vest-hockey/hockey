@@ -17,6 +17,7 @@ DECISION_ONLY_EVENTS = frozenset(
         "disallow_holiday_date",
         "mark_export_fresh",
         "reconcile_calendar_bookings",
+        "record_calendar_event_verdict",
         "record_placement_infeasibility",
         "refresh_calendar_evidence",
         "registered_team_added",

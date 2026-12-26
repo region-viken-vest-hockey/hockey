@@ -155,6 +155,7 @@ def _run_styledcalendar_scraper(
             name=title,
             datetime=start_dt,
             duration_hours=duration_hours,
+            source_event_id=str(occurrence.get("uid") or ""),
         ))
 
     status = INTEGRITY_PARTIAL if problems else INTEGRITY_COMPLETE
@@ -294,7 +295,7 @@ def _build_icalendar(raw_events: list[dict[str, Any]]) -> tuple[icalendar.Calend
 
         vevent = icalendar.Event()
         vevent.add("summary", raw.get("title", ""))
-        vevent.add("uid", raw.get("id", ""))
+        vevent.add("uid", raw.get("id") or "")
         vevent.add("dtstart", start)
         vevent.add("dtend", end)
 

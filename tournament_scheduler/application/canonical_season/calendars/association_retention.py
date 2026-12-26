@@ -5,9 +5,12 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from tournament_scheduler.booking.calendar_bookings import CALENDAR_BOOKING_ASSOCIATIONS_KEY
+from tournament_scheduler.booking.calendar_source_ids import SOURCE_EVENT_ID
 
 _PROVENANCE_KEYS = ("source_revision", "note", "created_at", "created_by")
 _LIFECYCLE_KEYS = ("status",)
+# The calendar's own event id says which event it is; learning it changes no booking fact.
+_IDENTITY_KEYS = (SOURCE_EVENT_ID,)
 
 
 def _matches(record: Any, *, event_fingerprint: str, tournament_id: str) -> bool:
@@ -20,7 +23,7 @@ def _matches(record: Any, *, event_fingerprint: str, tournament_id: str) -> bool
 
 def _same_facts(previous: Mapping[str, Any], candidate: Mapping[str, Any]) -> bool:
     """True when every non-provenance field of the candidate matches the stored record."""
-    ignored = set(_PROVENANCE_KEYS) | set(_LIFECYCLE_KEYS)
+    ignored = set(_PROVENANCE_KEYS) | set(_LIFECYCLE_KEYS) | set(_IDENTITY_KEYS)
     return all(previous.get(key) == value for key, value in candidate.items() if key not in ignored)
 
 

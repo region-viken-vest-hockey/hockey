@@ -113,6 +113,7 @@ def apply_publish_calendar_gate(
         problems=[_line(row) for row in report["mismatches"]],
         suggested_actions=[
             "Les kalenderne på nytt med 'season refresh-calendars', og rett turneringen eller bookingen som er feil.",
+            "Kan en kalenderhendelse likevel være turneringen, vurder den med 'season judge-calendar-events'.",
             "Gjelder kalenderhendelsen ikke RVV, registrer det med 'season review-calendar-event'.",
             "Skal avviket likevel publiseres, navngi det med '--accept-calendar-mismatch <id>'.",
         ],

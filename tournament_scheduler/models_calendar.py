@@ -58,6 +58,9 @@ class CalendarEvent:
     # several resources. Empty for sources that do not report resources.
     resources: Tuple[SourceResource, ...] = ()
     order_id: str = ""
+    # The source calendar's own event id. It says which event this is, not what the
+    # event says, so it never makes two events differ.
+    source_event_id: str = field(default="", compare=False)
     # Canonical normalized duration. ``duration_hours`` remains as a
     # compatibility input/output for existing adapters, but consumers should
     # use this integer or ``end_datetime`` instead of reinterpreting the float.
@@ -104,6 +107,8 @@ def source_identity_to_dict(event: CalendarEvent) -> dict[str, Any]:
         identity["resources"] = [{"id": res.id, "label": res.label} for res in event.resources]
     if event.order_id:
         identity["order_id"] = event.order_id
+    if event.source_event_id:
+        identity["source_event_id"] = event.source_event_id
     return identity
 
 
@@ -111,5 +116,9 @@ def source_identity_from_dict(data: Mapping[str, Any]) -> dict[str, Any]:
     """Return ``CalendarEvent`` keyword arguments for the identity written by :func:`source_identity_to_dict`."""
 
     resources = tuple(SourceResource(id=str(res["id"]), label=str(res["label"])) for res in data.get("resources", ()))
-    return {"resources": resources, "order_id": str(data.get("order_id") or "")}
+    return {
+        "resources": resources,
+        "order_id": str(data.get("order_id") or ""),
+        "source_event_id": str(data.get("source_event_id") or ""),
+    }
 

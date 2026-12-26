@@ -1,4 +1,4 @@
-"""Parsers for the read-only checks between the club calendars and the season."""
+"""Parsers for the checks between the club calendars and the season."""
 
 from __future__ import annotations
 
@@ -56,3 +56,19 @@ def add_season_calendar_completeness_parser(season_sub: argparse._SubParsersActi
     review.add_argument("--withdraw", action="store_true", help="Withdraw an earlier review so the event is reported again")
     review.add_argument("--expected-revision", default=None, help="Refuse when the canonical revision has changed")
     review.add_argument("--dry-run", action="store_true", help="Show the record without writing it")
+
+    judge = season_sub.add_parser(
+        "judge-calendar-events",
+        help=(
+            "List the calendar events that no rule could tie to a tournament, or record verdicts on them; "
+            "later runs reuse a verdict until its facts change"
+        ),
+    )
+    judge.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    judge.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    add_as_of(judge, "earlier tournaments are not asked about")
+    judge.add_argument("--verdicts", default=None, help="JSON file with verdicts to record; without it the cases are listed")
+    judge.add_argument("--judged-by", default=None, help="The model or person that judged the events (with --verdicts)")
+    judge.add_argument("--actor", default=None, help="Who ran the command")
+    judge.add_argument("--dry-run", action="store_true", help="Check the verdicts without writing them")
+    judge.add_argument("--json", action="store_true", help="Print the cases or the result as JSON")

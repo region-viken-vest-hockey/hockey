@@ -7,8 +7,9 @@ import os
 from datetime import date
 from typing import Any, Mapping
 
-from tournament_scheduler.booking.calendar_bookings import booking_assessment
+from tournament_scheduler.booking.calendar_bookings import booking_assessment, iter_events
 from tournament_scheduler.booking.calendar_bookings import booking_status_report as _booking_status_report
+from tournament_scheduler.booking.calendar_source_ids import record_source_ids
 from tournament_scheduler.booking.refresh_consequences import refresh_tournament_consequences
 from tournament_scheduler.season.state import (
     canonical_state_revision,
@@ -294,6 +295,7 @@ def refresh_calendars(
     promoted_from["export_stale_reason"] = "calendar evidence refreshed"
     promoted_from["export_stale_at"] = fetched_at
     schedule["promoted_from"] = promoted_from
+    recorded_event_ids = record_source_ids(decisions, iter_events(new_problem))
     decisions["updated_at"] = fetched_at
     decisions["export_state"] = {
         "status": "stale",
@@ -320,6 +322,7 @@ def refresh_calendars(
             "source_policy_fingerprint": evidence_record["source_policy_fingerprint"],
             "source_policy_changes": source_policy_changes,
             "previous_snapshot": evidence_record["previous_snapshot"],
+            "calendar_event_ids_recorded": recorded_event_ids,
             "planned_tournament_reconciliation": {
                 club: {"count": entry["count"], "requires_review_count": entry["requires_review_count"]}
                 for club, entry in planned_tournament_reconciliation["clubs"].items()
