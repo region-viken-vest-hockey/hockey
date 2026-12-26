@@ -164,20 +164,9 @@ def season_audit(season: str, *, root: str | Path = DEFAULT_SEASON_ROOT) -> Dict
 
     schedule, decisions, plan, problem = load_context(season, root=root)
     revision = canonical_state_revision(schedule, decisions)
+    # The canonical verifier has already moved each accepted booking exception from
+    # the violations to the feasibility warnings, so nothing reclassifies them here.
     verification = verify_candidate(plan, problem)
-    # Use the same accepted-booking exception owner as final verification and
-    # findings before constructing the season-wide hard gate. The raw planning
-    # verifier remains strict, but an exact accepted source interval is a
-    # resolved fact rather than an unresolved hard violation.
-    from .exception_policy import reclassify_accepted_exceptions
-
-    accepted_booking = reclassify_accepted_exceptions(
-        problem, plan, list(verification.get("violations") or [])
-    )
-    verification = dict(verification)
-    verification["violations"] = accepted_booking["blocking_violations"]
-    verification["booking_feasibility_warnings"] = accepted_booking["accepted_exceptions"]
-    verification["ok"] = not verification["violations"]
     final = verify_final_candidate(dict(plan), dict(problem))
     locks = verify_canonical_locks(build_canonical_baseline(schedule, decisions), dict(plan))
     (
@@ -331,6 +320,7 @@ def repair_options(
         DEFAULT_DIMENSIONS,
         active_constraints=constraints,
         canonical_revision=revision,
+        decisions=decisions,
     )
     return {
         "season": season,
@@ -375,6 +365,7 @@ def search(
         resolved_dimensions,
         active_constraints=constraints,
         canonical_revision=revision,
+        decisions=decisions,
     )
     return {
         "season": season,

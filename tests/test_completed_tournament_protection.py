@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,12 @@ import pytest
 
 from tests.test_cpsat_maintenance import U11, _scenario
 from tests.test_season_maintenance import YEAR, _write_season
+from tournament_scheduler.application.canonical_season.consequence_preview import (
+    STATUS_BLOCKED,
+    preview_canonical_operation,
+)
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule
+from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
@@ -77,6 +83,18 @@ def test_no_tournament_is_added_or_moved_to_a_day_that_has_passed() -> None:
     assert "completed_date_used" in _codes(added, problem)
 
 
+def test_a_participants_only_lock_does_not_let_a_tournament_move_to_a_passed_day() -> None:
+    plan, problem = _scenario()
+    decisions = {"decisions": {"t4": {"participants_locked": True}}}
+    problem["canonical_baseline"] = build_canonical_baseline({"plan": plan}, decisions)
+    problem = protect_completed_tournaments(problem, plan, AS_OF)
+    assert _codes(plan, problem) == set()
+
+    moved = copy.deepcopy(plan)
+    moved["tournaments"][4]["date"] = "2025-09-20"
+    assert _codes(moved, problem) == {"completed_date_used"}
+
+
 def test_previewed_repair_is_applied_exactly_and_leaves_played_tournaments_alone(tmp_path: Path) -> None:
     pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
     plan, problem = _scenario(ice_time_minutes={U11: 120})
@@ -94,3 +112,64 @@ def test_previewed_repair_is_applied_exactly_and_leaves_played_tournaments_alone
     rosters = {t["id"]: t["teams"] for t in load_schedule(YEAR, root=root)["plan"]["tournaments"]}
     for tournament in plan["tournaments"][:2]:
         assert rosters[tournament["id"]] == tournament["teams"]
+
+
+def test_repair_that_undoes_an_accepted_change_is_refused_before_it_is_offered(tmp_path: Path) -> None:
+    pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
+    plan, problem = _scenario(ice_time_minutes={U11: 120})
+    root = tmp_path / "season"
+    _write_season(root, plan, problem)
+    offered = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
+    assert offered["options"][0]["change_protection_acceptable"] is True
+    assert offered["escalation"]["needed"] is False
+
+    decisions_path = root / YEAR / "decisions.json"
+    decisions = json.loads(decisions_path.read_text(encoding="utf-8"))
+    decisions["change_protections"] = [
+        {
+            "id": f"change:{tournament['id']}:{team['label']}",
+            "kind": "must_participate",
+            "status": "active",
+            "team": {key: team[key] for key in ("club", "label", "age_group")},
+            "tournament_id": tournament["id"],
+            "request_id": "request-1",
+        }
+        for tournament in plan["tournaments"]
+        for team in tournament["teams"]
+    ]
+    decisions_path.write_text(json.dumps(decisions), encoding="utf-8")
+
+    report = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
+    option = report["options"][0]
+    assert option["change_protection_violations"]
+    assert option["change_protection_acceptable"] is False
+    assert option["non_dominated"] is False
+    assert report["pareto"]["change_protection_rejected_option_ids"] == [option["option_id"]]
+    assert report["escalation"]["needed"] is True
+
+    for dry_run in (True, False):
+        result = apply_repair(
+            YEAR,
+            option["option_id"],
+            report["revision"],
+            root=root,
+            finding_id=FINDING,
+            as_of=AS_OF,
+            dry_run=dry_run,
+        )
+        assert result["ok"] is False
+        assert result["reason"] == "change_protection_violation"
+        assert result["change_protection_violations"]
+
+    preview = preview_canonical_operation(
+        CanonicalSeasonService(root=root),
+        operation="repair",
+        as_of=AS_OF,
+        season=YEAR,
+        expected_revision=report["revision"],
+        option_id=option["option_id"],
+        finding_id=FINDING,
+    )
+    assert preview["verdict"]["status"] == STATUS_BLOCKED
+    assert "change_protection_violation" in preview["verdict"]["blockers"]
+    assert load_schedule(YEAR, root=root)["plan"] == plan

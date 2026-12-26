@@ -49,6 +49,7 @@ from tournament_scheduler.repair.adoption_guard import adoption_history_summary
 from tournament_scheduler.repair.adoption_guard import evaluate_adoption
 from tournament_scheduler.repair.dispatch import DEFAULT_DIMENSIONS
 from tournament_scheduler.repair.option_lookup import locate_option
+from tournament_scheduler.season.change_protections import protection_violations
 from tournament_scheduler.season.request_constraints import active_request_constraints
 from tournament_scheduler.season.request_constraints import compare_constraint_violations
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
@@ -142,6 +143,13 @@ def apply_repair(
             "request_constraint_violation",
             option_id=option_id,
             request_constraint_violations=constraint_comparison["regressions"],
+        )
+    # The writer refuses a candidate that undoes an accepted change, so the dry-run does too.
+    undone_changes = protection_violations(result_candidate, decisions)
+    if undone_changes:
+        return _rejected_delta(
+            season, revision, "change_protection_violation", option_id=option_id,
+            change_protection_violations=undone_changes,
         )
     before_verification = verify_candidate(plan, problem)
     verification = applied.get("verification") or verify_candidate(dict(result_candidate), dict(problem))
@@ -570,6 +578,7 @@ def _annotate_pareto(
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
     canonical_revision: Optional[str] = None,
+    decisions: Mapping[str, Any] | None = None,
 ) -> Dict[str, Any]:
     """Measure every option on the same objective vector and mark the front.
 
@@ -614,7 +623,11 @@ def _annotate_pareto(
         option["request_constraint_regressions"] = constraint_comparison["regressions"]
         option["request_constraint_unchanged_violations"] = constraint_comparison["unchanged"]
         option["request_constraint_acceptable"] = constraint_comparison["acceptable"]
-        if constraint_comparison["regressions"]:
+        # The canonical writer refuses a candidate that undoes an accepted change.
+        undone_changes = protection_violations(candidate, decisions or {})
+        option["change_protection_violations"] = undone_changes
+        option["change_protection_acceptable"] = not undone_changes
+        if constraint_comparison["regressions"] or undone_changes:
             option["objectives"] = None
             option["non_dominated"] = False
             continue
@@ -695,6 +708,11 @@ def _annotate_pareto(
             option["option_id"]
             for option in options
             if option.get("request_constraint_acceptable") is False
+        ],
+        "change_protection_rejected_option_ids": [
+            option["option_id"]
+            for option in options
+            if option.get("change_protection_acceptable") is False
         ],
         "operational_rejected_option_ids": [
             option["option_id"]

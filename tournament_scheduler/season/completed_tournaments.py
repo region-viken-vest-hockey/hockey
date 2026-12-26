@@ -54,7 +54,9 @@ def verify_no_new_completed_dates(
     day = (baseline or {}).get(COMPLETED_BEFORE_KEY)
     if not baseline or not day:
         return []
-    locks = baseline.get("locks") or {}
+    # A tournament that stays on its recorded day is history. Its locks say nothing about the day:
+    # a participants-only lock leaves the placement open.
+    recorded = {str(item.get("id") or ""): str(item.get("date") or "") for item in baseline.get("tournaments") or []}
     return [
         {
             "code": "completed_date_used",
@@ -66,6 +68,6 @@ def verify_no_new_completed_dates(
         }
         for tournament in candidate.get("tournaments") or []
         if not tournament.get("cancelled")
-        and str(tournament.get("id") or "") not in locks
+        and str(tournament.get("date") or "") != recorded.get(str(tournament.get("id") or ""))
         and is_completed(tournament.get("date"), day)
     ]

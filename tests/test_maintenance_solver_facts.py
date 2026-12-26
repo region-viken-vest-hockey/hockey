@@ -17,6 +17,7 @@ import pytest
 pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
 
 from tests.test_cpsat_maintenance import U11, _roster, _scenario, _starved_scope, _team
+from tests.test_season_maintenance import YEAR, _write_season
 from tournament_scheduler.participation.deviation_repair import enumerate_participation_deviation_repairs
 from tournament_scheduler.participation.withdrawals import (
     SCOPE_AGE_GROUP,
@@ -24,7 +25,9 @@ from tournament_scheduler.participation.withdrawals import (
     WITHDRAWN_TEAMS_FIELD,
 )
 from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.repair import adoption_guard
 from tournament_scheduler.season import exception_policy
+from tournament_scheduler.season.maintenance import season_audit
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.maintenance_problem import build_participant_maintenance_problem
 
@@ -87,6 +90,33 @@ def test_accepted_booking_exception_does_not_hide_every_repair(monkeypatch: pyte
     )
     offered = enumerate_participation_deviation_repairs(candidate, problem, allow_search=True, scope=_starved_scope())
     assert len(offered["options"]) == 1
+
+
+def test_season_audit_still_lists_an_accepted_booking_exception(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    candidate, problem = _scenario(ice_time_minutes={U11: 30}, round_length_minutes={U11: 40})
+    root = tmp_path / "season"
+    _write_season(root, candidate, problem)
+    monkeypatch.setattr(
+        exception_policy,
+        "accepted_exception_identity",
+        lambda _problem, tournament: {"tournament_id": tournament["id"], "record_id": "accepted", "interval": {}},
+    )
+
+    audited: list[dict[str, Any]] = []
+    original = adoption_guard.season_wide_audit
+
+    def recording_audit(**arguments: Any) -> dict[str, Any]:
+        audited.extend(arguments["findings"])
+        return original(**arguments)
+
+    monkeypatch.setattr(adoption_guard, "season_wide_audit", recording_audit)
+
+    season_audit(YEAR, root=root)
+
+    accepted = [item for item in audited if item.get("accepted_booking_interval")]
+    assert {item["tournament_id"] for item in accepted} == {item["id"] for item in candidate["tournaments"]}
 
 
 def test_withdrawn_team_is_never_assigned() -> None:
