@@ -165,6 +165,14 @@ def test_an_accepted_booking_whose_event_moved_is_a_mismatch(start, end, code):
     assert _codes([*report["mismatches"], *report["unverified"]]) == [("t1", code)]
 
 
+@pytest.mark.parametrize("title", ["Holmen kamp", "Booket"])
+def test_an_event_that_took_over_the_old_slot_does_not_hide_the_move(title):
+    moved = _event("U10 Turnering", start="11:55", end="13:55")
+    report = _agreement([_tournament("t1")], [moved, _event(title, end="11:55")])
+    (row,) = report["mismatches"]
+    assert (row["code"], row["event"]["start"], report["in_calendar"]) == ("calendar_has_another_slot", "11:55", [])
+
+
 def test_only_a_new_unbooked_proposal_may_await_the_host():
     row, events = _tournament("t1"), [_event("U18 - Comet")]
     assert _codes(_agreement([row], events, published={})["unverified"]) == [("t1", "new_proposal_awaiting_host")]

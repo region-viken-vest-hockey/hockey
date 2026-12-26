@@ -45,6 +45,7 @@ CANCELLED_SLOT_IN_USE = "cancelled_slot_has_another_event"
 
 _OTHER_SLOT_REASONS = frozenset({"possible_changed_slot_of_plan_tournament", "accepted_association_no_longer_valid"})
 _ACCEPTED_EVENT_CHANGED = "accepted_event_identity_missing_from_calendar"
+_CO_BOOKED = "co_booked_with_matched_tournament"
 _SLOT_FIELDS = ("date", "start_time", "arena", "host_club")
 _EVENT_ID_LENGTH = 12
 
@@ -86,6 +87,8 @@ def calendar_agreement(
     on_time: set[str] = set()
     for event in events:
         disposition, ids = event["disposition"], [str(item) for item in event["tournament_ids"]]
+        if event["reason"] == _CO_BOOKED:
+            continue  # it fills the slot, but only the event that identifies the tournament says when it is
         if disposition == MATCHED:
             for tournament_id in ids:
                 at_planned_time = _fits(event, slots[tournament_id])
