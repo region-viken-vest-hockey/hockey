@@ -42,7 +42,8 @@ def _blocked_sources_warning(
 ) -> str:
     names = ", ".join(sorted({b.get('name', '?') for b in blocked})) or "ukjent kilde"
     path = state.checkpoint_path(StageName.SCRAPING)
-    recovery = _recovery_hint_for_source(blocked[0].get("name", "")) if blocked else _recovery_hint_for_source("")
+    first = blocked[0] if blocked else {}
+    recovery = first.get("recovery_hint") or _recovery_hint_for_source(first.get("name", ""))
     prefix = "Delvise resultater er lagret" if allow_missing_sources else "Delvise resultater er lagret, men Stage 2 er markert som feilet"
     return f"{prefix} i {path}. Blokkerte kilder: {names}. {recovery}"
 

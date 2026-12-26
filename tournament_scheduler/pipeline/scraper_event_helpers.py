@@ -13,6 +13,7 @@ from typing import Any
 from ..clubs.registry import club_for_source_name
 from ..models import CalendarEvent
 from ..models_calendar import source_identity_to_dict
+from .scraper_constants import SOURCE_MANUAL_ICE_TIME
 
 # Frisk Asker's configured Teamup source is the Askerhallen calendar. Its
 # LOCATION/resource labels are audit metadata only; they must not reassign
@@ -170,11 +171,16 @@ def _group_club_calendar_status(
     from ..clubs.registry import CLUB_REGISTRY
 
     status: dict[str, str] = {}
+    # The registry's distrust is about a club's published calendar, not about
+    # ice times the club or an operator has confirmed by hand.
+    published: set[str] = set()
     for source_result in source_results:
         source_name = source_result.get("name", "")
         club_name = club_for_source_name(source_name)
         if club_name is None:
             continue
+        if source_result.get("type") != SOURCE_MANUAL_ICE_TIME:
+            published.add(club_name)
         is_unknown = bool(
             source_result.get("blocked")
             or source_result.get("skipped")
@@ -185,7 +191,7 @@ def _group_club_calendar_status(
         status[club_name] = "unknown" if is_unknown else "known"
 
     for club_name, club_status in status.items():
-        if club_status != "known":
+        if club_status != "known" or club_name not in published:
             continue
         registry_entry = CLUB_REGISTRY.get(club_name)
         if registry_entry is not None and not registry_entry.trusted_for_auto_placement:

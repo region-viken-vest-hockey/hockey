@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..clubs.registry import CLUB_REGISTRY, ClubCalendarSource, arena_for_source_name, club_for_source_name
-from .scraper_constants import _BROWSER_SOURCE_TYPES, _ICAL_SOURCE_TYPES, SOURCE_FIXED_ALLOCATION, SOURCE_ICAL
+from .scraper_constants import _BROWSER_SOURCE_TYPES, _ICAL_SOURCE_TYPES, SOURCE_ICAL, URL_FREE_SOURCE_TYPES
 from .scraper_strategies import (
     STRATEGIES,
     ScraperStrategy,
@@ -64,8 +64,8 @@ class SourceCapability:
     def scraper_type(self, source_type: str) -> str | None:
         """Return the deterministic scraper for a workbook row of *source_type*, or None."""
         kind = source_type.lower()
-        if kind == SOURCE_FIXED_ALLOCATION:
-            return SOURCE_FIXED_ALLOCATION
+        if kind in URL_FREE_SOURCE_TYPES:
+            return kind
         if kind in _ICAL_SOURCE_TYPES:
             return SOURCE_ICAL
         engine = get_deterministic_scraper_type(self.strategy) if self.strategy else None

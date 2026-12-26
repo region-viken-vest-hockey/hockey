@@ -23,7 +23,10 @@ def _cmd_sources(args: argparse.Namespace) -> int:
     # If no subcommand provided, return error
     if not getattr(args, 'sources_command', None):
         return 1
-    
+    if args.sources_command == "set-ice-time":
+        from .sources_ice_time_command import _cmd_sources_set_ice_time
+        return _cmd_sources_set_ice_time(args)
+
     # Ensure required attributes exist with defaults
     if not hasattr(args, 'work_dir'):
         args.work_dir = '.pipeline'

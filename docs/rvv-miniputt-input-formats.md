@@ -153,7 +153,23 @@ Columns:
 - `type`
 - `url`
 
-Empty rows are ignored and sources with empty URLs are dropped. This is the normal place to declare calendar sources consumed by Stage 2.
+Empty rows are ignored and sources with empty URLs are dropped, except the types `fixed_allocation` and `manual_ice_time`, which need no URL. This is the normal place to declare calendar sources consumed by Stage 2.
+
+#### Ice times entered by hand
+
+Use the type `manual_ice_time` for a club without a readable calendar. Write the club's ice times in a CSV or XLSX file with the columns `date`, `start` and `end` (for example `2026-10-10,10:00,14:00`). An optional `kind` column holds `available` (the default) or `blocked`, and an optional `venue_id` column must name the club's rink. Then save the file:
+
+```bash
+rvv-miniputt sources set-ice-time --club Skien --file skien.csv --from 2026-09-01 --to 2027-03-31 \
+  --entered-by "Skien IHK" --complete --valid-until 2027-03-31
+```
+
+- `--complete` confirms that the list holds all ice the club offers in the period. All other time is then unavailable, and a confirmed empty list means that the club offers no ice.
+- Without `--complete`, or after `--valid-until`, the club needs review and is not used as available. Missing ice times stop Stage 2 like a blocked calendar.
+- One bad row rejects the whole file. `--dry-run` checks the file and shows what would change.
+- Saving again replaces the list. The next run reads it directly, never from the calendar cache. Existing bookings and approvals are not changed.
+- The files are stored in `ice_time/`. The setting `ice_time_dir` in `Innstillinger` names another directory; pass the same one with `--ice-time-dir`.
+- Two saved lists that disagree about the same rink and day are reported as a contradiction for a person to settle.
 
 ### `Datopreferanser`
 

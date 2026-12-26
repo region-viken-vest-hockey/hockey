@@ -45,6 +45,7 @@ KNOWN_CONFIG_FIELDS = frozenset(LEGACY_ALIASES.values()) | {
     "participation_targets_by_age_group",
     "rotatable_participant_pools",
     "fairness_thresholds",
+    "ice_time_dir",
     ALIASES_USED_KEY,
 }
 
