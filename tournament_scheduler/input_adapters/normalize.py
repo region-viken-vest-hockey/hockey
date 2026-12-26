@@ -5,7 +5,7 @@
 and calls :func:`normalize_raw_config`, so validation and semantics live in one
 place. All problems are collected and raised together; nothing partial escapes.
 Default/alias normalization of club and source names stays with the club
-registry (#337); this module only checks structure and references.
+registry; this module only checks structure and references.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from tournament_scheduler.application.ports.season_input import (
     SourceDeclaration,
     TeamInput,
 )
+from tournament_scheduler.planning.config_contract import canonicalize_config
 
 AGE_GROUP_PARAMS = (
     "parallel_games",
@@ -141,6 +142,7 @@ def normalize_raw_config(
     extra_diagnostics: tuple[InputDiagnostic, ...] = (),
 ) -> NormalizedSeasonInput:
     """Validate *raw* and return the normalized input, or raise :class:`SeasonInputError`."""
+    raw = canonicalize_config(raw)
     found: list[InputDiagnostic] = list(extra_diagnostics)
     days: dict[str, str | None] = {}
     for key in ("start_date", "end_date"):

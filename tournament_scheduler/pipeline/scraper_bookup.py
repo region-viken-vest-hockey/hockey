@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from ..models import CalendarEvent
+from .date_coverage import missing_date_ranges, summarize_ranges
 from .source_integrity import INTEGRITY_COMPLETE, INTEGRITY_PARTIAL, with_coverage
 
 
@@ -183,42 +184,14 @@ def _bookup_coverage_record(
             "navigation_complete": False,
             "exceptions": ["BookUp-kalenderen viste ingen ukeoverskrifter."],
         }
-    missing_ranges = _missing_date_ranges(set(inspected_dates), start_date.date(), end_date.date())
+    missing_ranges = missing_date_ranges(set(inspected_dates), start_date.date(), end_date.date())
     if missing_ranges:
-        summary = ", ".join(
-            f"{start.isoformat()}" if start == end else f"{start.isoformat()}..{end.isoformat()}"
-            for start, end in missing_ranges[:5]
-        )
-        more = "" if len(missing_ranges) <= 5 else f" (+{len(missing_ranges) - 5} flere)"
         return {
             "status": INTEGRITY_PARTIAL,
             "navigation_complete": False,
-            "exceptions": [f"BookUp-dekningen manglet datoer: {summary}{more}."],
+            "exceptions": [f"BookUp-dekningen manglet datoer: {summarize_ranges(missing_ranges)}."],
         }
     return {"status": INTEGRITY_COMPLETE, "navigation_complete": True, "exceptions": []}
-
-
-def _missing_date_ranges(
-    inspected: set[date],
-    start: date,
-    end: date,
-) -> list[tuple[date, date]]:
-    """Return the contiguous ``[start, end]`` date ranges in *start*..*end* not inspected."""
-
-    missing: list[tuple[date, date]] = []
-    run_start: date | None = None
-    current = start
-    while current <= end:
-        if current not in inspected:
-            if run_start is None:
-                run_start = current
-        elif run_start is not None:
-            missing.append((run_start, current - timedelta(days=1)))
-            run_start = None
-        current += timedelta(days=1)
-    if run_start is not None:
-        missing.append((run_start, end))
-    return missing
 
 
 def _deduplicate_bookup_events(events: list[CalendarEvent]) -> list[CalendarEvent]:

@@ -30,8 +30,8 @@ boundaries reuse it instead of re-deriving prose:
   registered score path;
 * the Regler/rules model carries `catalog_id` per per-run row.
 
-`rule_id_for_verifier_code`, `rule_id_for_finding_code` and `rule_id_for_score_path`
-own the lookups; callers must not hard-code a second mapping.
+`rule_id_for_verifier_code`, `rule_id_for_finding_code`, `rule_id_for_comparison_code` and
+`rule_id_for_score_path` own the lookups; callers must not hard-code a second mapping.
 
 ## How to use this catalog
 
@@ -247,6 +247,7 @@ candidate regresses a higher-priority operational obligation.
 | `unexplained_hosting_responsibility_transfer` (finding) | `hosting_responsibility` |
 | `unplaced_placement` (finding) | `tournament_placement_obligation` |
 | `unplaced_tournament_placement` (finding) | `tournament_placement_obligation` |
+| `tournament_placement_shortfall` (finding) | `tournament_placement_obligation` |
 | `completed_tournament_placement_shortfall` (finding) | `tournament_placement_obligation` |
 | `hosting_balance_imbalances` (finding) | `hosting_proportional_balance` |
 | `hosting_balance_imbalance` (finding) | `hosting_proportional_balance` |
@@ -275,6 +276,37 @@ candidate regresses a higher-priority operational obligation.
 | `stale_approvals` (finding) | `approval_lifecycle` |
 | `orphaned_approvals` (finding) | `approval_lifecycle` |
 | `incomplete_verification` (finding) | `verification_completeness` |
+| `unresolved_hosting_obligation_worse` (comparison) | `hosting_age_group_coverage` |
+| `hosting_balance_worse` (comparison) | `hosting_proportional_balance` |
+| `participation_target_deviation_worse` (comparison) | `participation_target` |
+| `club_pool_shortfall_worse` (comparison) | `participation_target` |
+| `avoidable_participation_worse` (comparison) | `participation_target` |
+| `participation_count_changed` (comparison) | `participation_target` |
+| `participation_shortfall_worsened` (comparison) | `participation_target` |
+| `home_representation_worse` (comparison) | `home_representation` |
+| `club_pair_repetition_worse` (comparison) | `opponent_repetition` |
+| `fewer_unique_opponents` (comparison) | `opponent_repetition` |
+| `more_repeated_opponent_excess` (comparison) | `opponent_repetition` |
+| `more_concentrated_club_exposure` (comparison) | `opponent_club_diversity` |
+| `fewer_unique_opponent_clubs` (comparison) | `opponent_club_diversity` |
+| `fewer_distinct_opponent_clubs` (comparison) | `opponent_club_diversity` |
+| `opponent_measure_changed` (comparison) | `opponent_club_diversity` |
+| `same_club_clustering_worse` (comparison) | `inter_club_diversity` |
+| `inter_club_coverage_worse` (comparison) | `inter_club_diversity` |
+| `more_gaps_under_7_days` (comparison) | `temporal_spacing` |
+| `more_gaps_under_14_days` (comparison) | `temporal_spacing` |
+| `more_unavoidable_same_day_pool_load` (comparison) | `rotatable_participant_pool` |
+| `more_unavoidable_back_to_back_days` (comparison) | `rotatable_participant_pool` |
+| `more_unavoidable_consecutive_weekends` (comparison) | `rotatable_participant_pool` |
+| `exact_label_regression_distributable_in_pool` (comparison) | `rotatable_participant_pool` |
+| `sibling_label_imbalance_worse` (comparison) | `rotatable_participant_pool` |
+| `extreme_sibling_label_imbalance` (comparison) | `rotatable_participant_pool` |
+| `severe_sibling_deprivation` (comparison) | `rotatable_participant_pool` |
+| `temporal_coverage_materially_worse` (comparison) | `temporal_coverage` |
+| `temporal_offenders_worse` (comparison) | `temporal_coverage` |
+| `temporal_coverage_worse` (comparison) | `temporal_coverage` |
+| `travel_materially_worse` (comparison) | `travel_distance` |
+| `travel_worse` (comparison) | `travel_distance` |
 | `hosting.unresolved_obligations_count` (score) | `hosting_age_group_coverage` |
 | `hosting.spread` (score) | `hosting_proportional_balance` |
 | `participation.spread` (score) | `participation_target` |
@@ -415,7 +447,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** candidate start_time/duration + arena identity  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `arena_interval_conflict`, `arena_interval_check_failed` · finding — · score —  
-**Providers:** mutation `arena_conflict_decision`, `date_policy_relocation` · search `tournament_scheduler.repair.search_neighborhood`  
+**Providers:** mutation `tournament_scheduler.booking.arena_conflict_decision`, `tournament_scheduler.repair.date_policy_relocation` · search `tournament_scheduler.repair.search_neighborhood`  
 **Evidence / report:** `verify_candidate.violations`, `plan.arena_day_collisions`, `rules_model arena_day_collisions`  
 **Tests:** `tests/test_arena_conflicts.py`, `tests/test_planning_contract.py`  
 **Precedence:** precedes — · depends on —
@@ -499,7 +531,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem start/end date  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `date_outside_window` · finding — · score —  
-**Providers:** mutation `date_policy_relocation` · search —  
+**Providers:** mutation `tournament_scheduler.repair.date_policy_relocation` · search —  
 **Evidence / report:** `verify_candidate.violations`, `rules_model date_within_planning_window`  
 **Tests:** `tests/test_planning_contract.py`  
 **Precedence:** precedes — · depends on —
@@ -513,7 +545,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem window -> derived date exclusions  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `holiday_date_used` · finding — · score —  
-**Providers:** mutation `date_policy_relocation` · search —  
+**Providers:** mutation `tournament_scheduler.repair.date_policy_relocation` · search —  
 **Evidence / report:** `verify_candidate.violations`, `rules_model holiday_dates_not_used`  
 **Tests:** `tests/test_holiday_date_policy.py`  
 **Precedence:** precedes — · depends on —
@@ -527,7 +559,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** decisions.json banned dates projected into the planning problem  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `banned_date_used` · finding — · score —  
-**Providers:** mutation `canonical season batch`, `date_policy_relocation` · search —  
+**Providers:** mutation `canonical season batch`, `tournament_scheduler.repair.date_policy_relocation` · search —  
 **Evidence / report:** `verify_candidate.violations`, `season banned-dates --json`  
 **Tests:** `tests/test_canonical_banned_dates.py`  
 **Precedence:** precedes — · depends on —
@@ -541,7 +573,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem manual_adjustments excluded_host_clubs  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `excluded_host_club_used` · finding — · score —  
-**Providers:** mutation `host_placement_repair` · search `tournament_scheduler.repair.search_neighborhood`  
+**Providers:** mutation `tournament_scheduler.repair.host_placement` · search `tournament_scheduler.repair.search_neighborhood`  
 **Evidence / report:** `verify_candidate.violations`, `rules_model excluded_host_clubs_not_used`  
 **Tests:** `tests/test_planning_contract.py`  
 **Precedence:** precedes — · depends on —
@@ -555,7 +587,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** candidate host_club + tournament roster  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
 **Codes:** verifier `host_team_missing` · finding — · score —  
-**Providers:** mutation `host_team_missing_repair`, `placement_preserving_roster_repair` · search `tournament_scheduler.repair.search_neighborhood`  
+**Providers:** mutation `tournament_scheduler.repair.host_team_missing`, `tournament_scheduler.repair.placement_preserving_roster` · search `tournament_scheduler.repair.search_neighborhood`  
 **Evidence / report:** `verify_candidate.violations`  
 **Tests:** `tests/test_stage3_optimizer_host_representation.py`, `tests/test_host_team_missing_repair.py`  
 **Precedence:** precedes `hosting_age_group_coverage`, `hosting_proportional_balance` · depends on —
@@ -821,7 +853,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem eligible teams (registered roster minus durable age-group withdrawals) + candidate tournaments (hosting_coverage_matrix)  
 **Verifier / measurement:** `tournament_scheduler.hosting.coverage.hosting_coverage_matrix`  
 **Codes:** verifier — · finding `unresolved_hosting_obligations`, `unresolved_hosting`, `unresolved_hosting_obligation` · score `hosting.unresolved_obligations_count`  
-**Providers:** mutation `hosting_balance_repair`, `host_placement_repair`, `unplaced_placement_repair`, `hosting_same_age_repair`, `hosting_cross_age_repair` · search `tournament_scheduler.repair.search_neighborhood`  
+**Providers:** mutation `tournament_scheduler.hosting.balance_repair`, `tournament_scheduler.repair.host_placement`, `tournament_scheduler.repair.unplaced_placement`, `tournament_scheduler.hosting.same_age_repair`, `tournament_scheduler.hosting.cross_age_repair` · search `tournament_scheduler.repair.search_neighborhood`  
 **Evidence / report:** `plan.unresolved_hosting_obligations`, `verify_candidate.unresolved_hosting_obligations`, `publication_readiness unresolved_hosting`, `rules_model hosting_obligation_coverage`  
 **Tests:** `tests/test_hosting_coverage.py`, `tests/test_hosting_same_age_repair.py`  
 **Precedence:** precedes `hosting_proportional_balance` · depends on `host_representation`
@@ -835,7 +867,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** hosting_coverage target/actual ledger + candidate physical hosting  
 **Verifier / measurement:** `tournament_scheduler.hosting.responsibility.hosting_responsibility_facts`  
 **Codes:** verifier — · finding `unexplained_hosting_responsibility_transfer` · score —  
-**Providers:** mutation `responsibility_preserving_repair`, `unplaced_placement_repair` · search —  
+**Providers:** mutation `tournament_scheduler.repair.responsibility_preserving`, `tournament_scheduler.repair.unplaced_placement` · search —  
 **Evidence / report:** `hosting_responsibility finding code`, `repair/search option rejection evidence`, `review/audit evidence`  
 **Tests:** `tests/test_hosting_responsibility.py`  
 **Precedence:** precedes — · depends on `hosting_age_group_coverage`
@@ -848,8 +880,8 @@ candidate regresses a higher-priority operational obligation.
 **Canonical owner:** `tournament_scheduler.placement.normalization`  
 **Input / fact source:** candidate placements + host calendar availability  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.verify_candidate`  
-**Codes:** verifier — · finding `unplaced_placement`, `unplaced_tournament_placement`, `completed_tournament_placement_shortfall` · score —  
-**Providers:** mutation `unplaced_placement_repair`, `host_placement_repair` · search —  
+**Codes:** verifier — · finding `unplaced_placement`, `unplaced_tournament_placement`, `tournament_placement_shortfall`, `completed_tournament_placement_shortfall` · score —  
+**Providers:** mutation `tournament_scheduler.repair.unplaced_placement`, `tournament_scheduler.repair.host_placement` · search —  
 **Evidence / report:** `plan.unresolved_tournament_placements`, `manual work items`  
 **Tests:** `tests/test_placement_normalization.py`, `tests/test_unplaced_placement_repair.py`  
 **Precedence:** precedes — · depends on —
@@ -877,7 +909,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem eligible teams + candidate tournaments  
 **Verifier / measurement:** `tournament_scheduler.hosting.coverage.material_hosting_balance_imbalances`  
 **Codes:** verifier — · finding `hosting_balance_imbalances`, `hosting_balance_imbalance` · score `hosting.spread`  
-**Providers:** mutation `hosting_balance_repair` · search —  
+**Providers:** mutation `tournament_scheduler.hosting.balance_repair` · search —  
 **Evidence / report:** `score_candidate.hosting.spread`, `verify_candidate.hosting_balance_imbalances`, `rules_model hosting_deviation`  
 **Tests:** `tests/test_hosting_coverage.py`  
 **Precedence:** precedes — · depends on `hosting_age_group_coverage`
@@ -905,7 +937,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** planning_problem club pools + candidate participations  
 **Verifier / measurement:** `tournament_scheduler.participation.targets`  
 **Codes:** verifier — · finding `intra_club_participation_distribution` · score —  
-**Providers:** mutation `intra_club_distribution_repair` · search —  
+**Providers:** mutation `tournament_scheduler.repair.intra_club_distribution` · search —  
 **Evidence / report:** `verify_candidate.participation_club_pools`, `rules_model club_participation_fairness`  
 **Tests:** `tests/test_participation_targets.py`, `tests/test_intra_club_distribution.py`  
 **Precedence:** precedes — · depends on —
@@ -919,7 +951,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** candidate host club + tournament roster  
 **Verifier / measurement:** `tournament_scheduler.participation.home_representation`  
 **Codes:** verifier — · finding `home_representation`, `home_representation_skew` · score `home_representation.max_material_spread`, `home_representation.material_skew_pool_count`  
-**Providers:** mutation `home_representation_repair` · search —  
+**Providers:** mutation `tournament_scheduler.repair.home_representation` · search —  
 **Evidence / report:** `score_candidate.home_representation.*`, `rules_model`  
 **Tests:** `tests/test_home_representation.py`  
 **Precedence:** precedes — · depends on —
@@ -975,7 +1007,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** candidate tournament dates plus explicit rotatable participant-pool declarations  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.score_candidate`  
 **Codes:** verifier — · finding `temporal_clustering` · score `turnaround.min_turnaround_days`, `turnaround.gaps_under_days.7`, `turnaround.gaps_under_days.14`  
-**Providers:** mutation — · search —  
+**Providers:** mutation `tournament_scheduler.repair.coupled_placement` · search —  
 **Evidence / report:** `score_candidate.turnaround.*`, `rules_model`  
 **Tests:** `tests/test_team_schedule_quality.py`, `tests/test_fairness_temporal.py`  
 **Precedence:** precedes — · depends on —
@@ -1199,7 +1231,7 @@ candidate regresses a higher-priority operational obligation.
 **Input / fact source:** configured club profiles + stage-2 calendar intervals + decisions.json calendar_booking_associations  
 **Verifier / measurement:** `tournament_scheduler.planning.contract.external_calendar_conflict`  
 **Codes:** verifier — · finding `external_calendar_conflicts`, `manual_external_conflict_placements`, `movable_host_confirmation_required`, `movable_capacity_opportunity`, `duplicate_calendar_booking_association`, `stale_calendar_booking_association` · score —  
-**Providers:** mutation `movable_capacity_repair`, `CanonicalSeasonService.confirm_calendar_booking` · search —  
+**Providers:** mutation `tournament_scheduler.repair.movable_capacity`, `tournament_scheduler.application.canonical_season.calendars.associations.confirm_calendar_booking` · search —  
 **Evidence / report:** `movable_allocations_used`, `club_controlled_available_allocations_used`, `manual_external_conflict_placements`, `calendar_booking_associations`  
 **Tests:** `tests/test_calendar_availability.py`, `tests/test_movable_capacity_repair.py`, `tests/test_approval_lifecycle.py`  
 **Precedence:** precedes — · depends on —

@@ -14,6 +14,7 @@ PLANNING_MODULES = {
     "club_profile_contract",
     "completion",
     "contract",
+    "config_contract",
     "contract_distribution",
     "date_policy",
     "derived_state",

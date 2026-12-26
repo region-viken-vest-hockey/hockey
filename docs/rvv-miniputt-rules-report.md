@@ -314,4 +314,4 @@ This classification is evidence for the operator/publication decision; it does n
 - `tournament_scheduler/planning/season_planner.py`
 - `tournament_scheduler/shape/game_generation.py`
 - `tournament_scheduler/models.py`
-- `tournament_scheduler/season/config.py`
+- `tournament_scheduler/planning/config_contract.py`
