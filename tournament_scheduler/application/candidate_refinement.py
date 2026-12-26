@@ -39,10 +39,12 @@ the selected candidate into exactly one review handoff at the batch boundary.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Optional
+
+from tournament_scheduler.infrastructure.canonical_season_directory import list_season_ids
+from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError, load_schedule
 
 from .stage3_session import TRANSITION_APPLY_REPAIR
 from .stage3_session_store import (
@@ -64,13 +66,10 @@ def _promoted_from_matches(
     export_fingerprint: str | None, candidate_fingerprint: str | None, season_root: str | Path
 ) -> bool:
     """True when this reviewed candidate is already the promoted season state."""
-    root = Path(season_root)
-    if not root.exists():
-        return False
-    for schedule_path in sorted(root.glob("*/schedule.json")):
+    for season in list_season_ids(season_root):
         try:
-            schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            schedule = load_schedule(season, root=season_root)
+        except (OSError, SeasonStateError):
             continue
         promoted = schedule.get("promoted_from") or {}
         if export_fingerprint and promoted.get("stage4_export_fingerprint") == export_fingerprint:

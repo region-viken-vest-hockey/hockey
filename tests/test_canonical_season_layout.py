@@ -259,15 +259,15 @@ def test_unreadable_installed_layout_is_rolled_back_without_reading_it(tmp_path:
     _assert_monolithic_unchanged(root, before)
 
 
-def test_partitioned_season_refuses_byte_exact_compaction_backup(tmp_path: Path) -> None:
+def test_partitioned_season_backs_up_its_complete_decisions(tmp_path: Path) -> None:
     root = tmp_path / "season"
     _write_monolithic(root)
     store = CanonicalSeasonStore(root)
-    assert store.decisions_bytes(SEASON).startswith(b"{")
+    original = store.decisions_bytes(SEASON)
     migrate_season_to_partitioned(SEASON, root=root)
 
-    with pytest.raises(SeasonStateError, match="not yet supported"):
-        store.decisions_bytes(SEASON)
+    assert json.loads(store.decisions_bytes(SEASON)) == json.loads(original)
+    assert store.decisions_bytes(SEASON) == store.decisions_bytes(SEASON)
 
 
 PRODUCTION_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
@@ -283,6 +283,11 @@ PERSISTENCE_BOUNDARY = {
     "infrastructure/local_canonical_season_store.py",
     "infrastructure/legacy_canonical_season_store.py",
     "infrastructure/git_canonical_season_store.py",
+    # Names the files of its own backup copies, and the paths it reads from Git history.
+    "infrastructure/store_backups.py",
+    "infrastructure/git_store_history.py",
+    "infrastructure/canonical_revision_history.py",
+    "infrastructure/canonical_season_directory.py",
     # Reads the physical partition files to recognise export-only bookkeeping (#1041).
     "infrastructure/canonical_season_export_bookkeeping.py",
 }
@@ -293,6 +298,10 @@ PARTITION_LITERALS = (
     "'season.json'",
     '"decisions/',
     "'decisions/",
+    'schedule.json"',
+    "schedule.json'",
+    'export_context.json"',
+    "export_context.json'",
 )
 
 

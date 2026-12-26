@@ -149,6 +149,7 @@ After successful publication, inspect and classify the working-tree delta. The n
 
 - `season/<season>/season.json`: canonical revision and partition hash movement caused by publication bookkeeping;
 - `season/<season>/decisions/operations.json`: appended publication history / published baseline / publication lifecycle metadata;
+- `season/<season>/evidence/lifecycle/chunks/`: new immutable chunk files that `operations.json` references, when the season stores its publication records as chunks; commit them together with it;
 - `season/<season>/evidence/publications/<publication_id>/`: retained before/after publication evidence and rollback provenance;
 - `season/<season>/change-log.md`: regenerated deterministic projection reflecting the post-publication canonical revision;
 - the exact export directory used for publication, when export artifacts are repository-tracked by the current workflow.

@@ -30,6 +30,7 @@ from tournament_scheduler.season.state import (
     participation_acceptance_id,
     schedule_fingerprint,
 )
+from tournament_scheduler.infrastructure.canonical_season_directory import season_exists
 from tournament_scheduler.infrastructure.canonical_season_store import (
     DECISIONS_SCHEMA_VERSION,
     DEFAULT_SEASON_ROOT,
@@ -138,6 +139,7 @@ __all__ = [
     "season_baseline_replace",
     "season_baseline_show",
     "season_dir",
+    "season_exists",
     "season_id_from_plan",
     "unapprove_tournament",
 ]

@@ -1,10 +1,10 @@
-# Calendar evidence storage
+# Calendar evidence and publication record storage
 
 Calendar facts are large (about 1,000 events per club) and nearly identical
 between refreshes, so they are stored once as content-addressed chunks and
-referenced by digest. This applies to both places that used to embed them:
+referenced by digest. This applies to every place that used to embed them:
 the replaced-snapshot archive (`previous_snapshot`) and
-`schedule.json` (`verification_context.problem`).
+`schedule.json` (`verification_context.problem` and the refresh history).
 
 Identity is unchanged: `previous_snapshot.sha256` is `stable_payload_sha256` of
 the *logical* snapshot, the schedule's problem fingerprint and the canonical
@@ -24,8 +24,37 @@ because no logical value changed; the physical encoding is owned by the store
   without its event arrays plus `sequences` (one index digest per club/array).
 - `schedule.json`: `verification_context.problem` keeps its scalar fields and
   gets `calendar_sequences` (same shape) instead of the event/busy arrays.
+- `verification_context.calendar_evidence_history` (one full record per refresh) is
+  stored as one chunk per record; `schedule.json` keeps only
+  `calendar_evidence_history_index`, the digest of the ordered index chunk. The file
+  therefore stays the same size however many refreshes a season has had, and a
+  refresh adds one record and one short index.
 - Loading verifies every chunk digest and the rebuilt snapshot hash; order and
   duplicates are preserved exactly. A missing or altered chunk fails closed.
+
+## Publication records
+
+`season_lifecycle` in `decisions/operations.json` keeps one complete record per
+publication, including every tournament and the decision snapshot at that time.
+Successive records are nearly identical, so each large list or mapping inside it is
+stored as chunks in `evidence/lifecycle/chunks/` with the format above, and the file
+holds references only (`$rows` for a list, `$items` for a mapping). The logical
+decisions, the canonical revision, rollback and the publication audit are unchanged,
+and a missing or altered chunk fails closed.
+
+An existing season that still holds the records inline keeps that form on every
+ordinary commit. Only the re-encoding command below converts it. The publication
+checkpoint must include new files under `evidence/lifecycle/chunks/`.
+
+On a copy of the 2026-2027 season the command takes `decisions/operations.json` from
+8.9 MB to 85 KB and `schedule.json` from 2.0 MB to 1.4 MB, with the same revision and
+the same booking status, findings, change and publication reports.
+
+## What is not a partition
+
+`export_context.json` is the presentation snapshot written once at promotion. It holds
+no operational fact and is outside the canonical revision, so it stays a separate file
+and is not listed in the `season.json` manifest.
 
 ## Dual read and migration
 
@@ -35,7 +64,8 @@ once the legacy file is gone. The next canonical commit writes the new encoding.
 
 One-off re-encoding of an existing season (lossless; compares logical payloads and
 the canonical revision before and after, and each snapshot against its original
-before deleting it):
+before deleting it). It covers the calendar facts, the refresh history and the
+publication records, and reports each canonical file's size before and after:
 
     python -m tournament_scheduler.infrastructure.canonical_calendar_migration <season> --root season [--dry-run]
 
@@ -43,5 +73,3 @@ before deleting it):
 
 - Whether archived snapshots belong in git at all (or an ignored archive that audit
   resolves by digest) is an owner decision; the chunk layout works for either.
-- `verification_context.calendar_evidence_history` is still inline and appends one
-  entry per refresh.
