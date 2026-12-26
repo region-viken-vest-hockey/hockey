@@ -90,6 +90,14 @@ cached READY report nor a fresh revision bypasses them. Focused regressions live
 `tests/test_planning_io_ports.py`, `tests/test_operate_preflight.py` and
 `tests/test_local_api_boundaries.py`.
 
+A season moves between stores only by an explicit copy:
+`rvv-miniputt season copy-to-store --season SEASON --root season --to DATA_ROOT [--dry-run]`.
+It copies schedule, decisions, history, export context and retained evidence, compares every
+group of facts and the canonical revision, and names what differs if anything does. It never
+writes to the source, refuses a destination that already holds the season, and links nothing:
+after the copy the operator chooses which store is maintained. Revisions that exist only in
+the Git history of the source are not copied.
+
 ## 4. Export formats
 
 | Assumption | Where | Owner | Target |

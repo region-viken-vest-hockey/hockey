@@ -19,6 +19,25 @@ def season_dir(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROO
     return Path(root) / season
 
 
+def swap_backup_dir(season_directory: Path) -> Path:
+    """Where a commit keeps the previous state while it swaps the season directory."""
+
+    return season_directory.parent / f".{season_directory.name}.backup"
+
+
+def stored_season_dir(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
+    """The directory that holds the season's last durable state right now.
+
+    During a commit, or after a writer was killed in the middle of one, the season
+    directory is absent and the previous state is in the backup; the next locked read
+    restores it. Such a season exists and must never be taken for a missing one.
+    """
+
+    directory = season_dir(season, root=root)
+    backup = swap_backup_dir(directory)
+    return backup if not directory.exists() and backup.is_dir() else directory
+
+
 def schedule_path(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> Path:
     return season_dir(season, root=root) / SCHEDULE_FILE_NAME
 
@@ -40,7 +59,7 @@ def export_context_path(season: str, *, root: str | os.PathLike[str] = DEFAULT_S
 def season_exists(season: str, *, root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> bool:
     """True when a promoted schedule is stored for ``season``, in either layout."""
 
-    return schedule_path(season, root=root).exists()
+    return (stored_season_dir(season, root=root) / SCHEDULE_FILE_NAME).exists()
 
 
 def list_season_ids(root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> list[str]:
@@ -49,10 +68,12 @@ def list_season_ids(root: str | os.PathLike[str] = DEFAULT_SEASON_ROOT) -> list[
     base = Path(root)
     if not base.is_dir():
         return []
-    # Dot-directories are the store's own staging and rollback copies.
-    return sorted(
-        child.name for child in base.iterdir() if not child.name.startswith(".") and season_exists(child.name, root=base)
-    )
+    # Other dot-directories are the store's own staging copies.
+    names = {child.name for child in base.iterdir()}
+    names = {name for name in names if not name.startswith(".")} | {
+        name[1 : -len(".backup")] for name in names if name.startswith(".") and name.endswith(".backup")
+    }
+    return sorted(name for name in names if season_exists(name, root=base))
 
 
 __all__ = [
@@ -64,4 +85,6 @@ __all__ = [
     "schedule_path",
     "season_dir",
     "season_exists",
+    "stored_season_dir",
+    "swap_backup_dir",
 ]

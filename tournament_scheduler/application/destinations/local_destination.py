@@ -69,6 +69,7 @@ class LocalDestination:
         failed = []
 
         for artifact in artifacts:
+            staged: Path | None = None
             try:
                 dest_file = target_path / artifact.name
 
@@ -77,9 +78,9 @@ class LocalDestination:
                     with tempfile.NamedTemporaryFile(
                         mode="wb", delete=False, dir=target_path, prefix=f".{artifact.name}.tmp."
                     ) as tmp:
+                        staged = Path(tmp.name)
                         tmp.write(artifact.content)
-                        tmp_path = Path(tmp.name)
-                    tmp_path.replace(dest_file)
+                    staged.replace(dest_file)
                 else:
                     dest_file.write_bytes(artifact.content)
 
@@ -94,6 +95,9 @@ class LocalDestination:
                 failed.append(artifact.name)
                 # Log but continue with other artifacts
                 logger.warning("Failed to write %s: %s", artifact.name, e)
+            finally:
+                if staged is not None:
+                    staged.unlink(missing_ok=True)
 
         return WriteResult(
             destination=destination,

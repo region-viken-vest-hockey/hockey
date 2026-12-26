@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 import uuid
@@ -26,6 +26,7 @@ from tournament_scheduler.application.export.bundle import (
     PrivacyClassification,
     VerificationStatus,
 )
+from tournament_scheduler.application.ports.common import PortError, PortErrorCode
 from tournament_scheduler.application.ports.formats import Format
 from tournament_scheduler.application.ports.destinations import DestinationKind
 from tournament_scheduler.application.export.internal.runner import (
@@ -33,6 +34,30 @@ from tournament_scheduler.application.export.internal.runner import (
     DestinationRunner,
     build_bundle_and_manifest,
 )
+
+
+PUBLISHING_DESTINATIONS = frozenset({DestinationKind.GITHUB_PAGES, DestinationKind.WORDPRESS})
+
+
+def require_publishable(request: ExportRequest, *, parity_passed: bool) -> None:
+    """Refuse a public delivery that is unauthorized, unverified, unequal or not public.
+
+    A local export is never a publication and is not subject to these conditions.
+    """
+
+    if not any(kind in PUBLISHING_DESTINATIONS for kind, _target in request.destinations):
+        return
+    if not request.authorized_by or not request.authorization_ref:
+        raise PortError(
+            PortErrorCode.AUTHORIZATION_REQUIRED,
+            "Publishing requires explicit operator authorization (authorized_by and authorization_ref)",
+        )
+    if request.privacy_classification != PrivacyClassification.PUBLIC:
+        raise PortError(PortErrorCode.UNAVAILABLE, "Only an export classified as public can be published")
+    if request.verification_status != VerificationStatus.VERIFIED:
+        raise PortError(PortErrorCode.UNAVAILABLE, "Only a verified export can be published")
+    if not parity_passed:
+        raise PortError(PortErrorCode.UNAVAILABLE, "The export files have not been shown to agree with each other")
 
 
 @dataclass
@@ -141,12 +166,15 @@ class ExportOrchestrator:
         authorized_by: str = "",
         authorization_ref: str = "",
     ) -> dict[str, ExportResult]:
-        """Full export to multiple destinations."""
-        results = {}
-        
-        # Build destinations tuple
+        """Export locally, then deliver the same artifacts to each requested public destination.
+
+        Every condition for a public delivery is checked before any file is written, and
+        nothing is published when the local delivery failed.
+        """
+        if github_pages and not github_repo:
+            raise ValueError("github_repo is required to publish to GitHub Pages")
         destinations = [(DestinationKind.LOCAL, str(local_dir))]
-        if github_pages and github_repo:
+        if github_pages:
             destinations.append((DestinationKind.GITHUB_PAGES, str(github_repo)))
         if wordpress:
             destinations.append((DestinationKind.WORDPRESS, "auto"))
@@ -164,6 +192,11 @@ class ExportOrchestrator:
             authorized_by=authorized_by or None,
             authorization_ref=authorization_ref or None,
         )
+        require_publishable(request, parity_passed=parity_passed)
+        adapters = {DestinationKind.LOCAL: LocalDestination(base_dir=local_dir), **self._destinations}
+        missing = [kind.value for kind, _target in destinations if kind not in adapters]
+        if missing:
+            raise PortError(PortErrorCode.NOT_FOUND, f"No adapter for destination {', '.join(missing)}")
         
         # Run formatters to get artifacts
         formatter_runner = FormatterRunner(self._formatter_configs)
@@ -172,18 +205,24 @@ class ExportOrchestrator:
         # Build bundle and manifest
         bundle, manifest = build_bundle_and_manifest(artifacts, request, parity_status="pass" if parity_passed else "fail")
         
-        # Run each destination
-        for dest_kind, target in destinations:
-            adapter = self._destinations.get(dest_kind)
-            if not adapter:
-                raise RuntimeError(f"No adapter for destination {dest_kind.value}")
-            
-            dest_runner = DestinationRunner({dest_kind: adapter})
-            destination_results = dest_runner.run(bundle, artifacts, request)
-            
+        results: dict[str, ExportResult] = {}
+        for kind, target in destinations:
             result = ExportResult(request_id=request.request_id, bundle=bundle, manifest=manifest)
-            result.destination_results = destination_results
-            result.success = all(not delivery.failed_artifacts for delivery in destination_results.values())
-            results[dest_kind.value] = result
-        
+            results[kind.value] = result
+            if kind in PUBLISHING_DESTINATIONS and not results[DestinationKind.LOCAL.value].success:
+                result.add_error("Not attempted: the local export failed")
+                continue
+            delivered = _public_only(artifacts) if kind in PUBLISHING_DESTINATIONS else artifacts
+            try:
+                result.destination_results = DestinationRunner({kind: adapters[kind]}).run(
+                    bundle, delivered, replace(request, destinations=((kind, target),))
+                )
+            except PortError as exc:
+                result.add_error(exc.message)
+                continue
+            result.success = all(not delivery.failed_artifacts for delivery in result.destination_results.values())
         return results
+
+
+def _public_only(artifacts: dict[str, Any]) -> dict[str, Any]:
+    return {name: item for name, item in artifacts.items() if item[2] == PrivacyClassification.PUBLIC}
