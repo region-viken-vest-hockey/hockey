@@ -54,6 +54,7 @@ def _preview_arguments(args: argparse.Namespace) -> dict:
             "placement_exceptions": placement_exceptions_from_args(args),
             "accept_regressions": args.accept_team_regressions or (),
             "regression_reason": args.accept_regression_reason,
+            "as_of": args.as_of,
         }
     elif args.operation == "batch":
         if not args.operations_file:

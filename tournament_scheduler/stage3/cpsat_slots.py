@@ -17,6 +17,7 @@ from typing import Any, Dict, Iterable, Optional, Tuple
 
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.shape.game_generation import generate_tournament_games
+from tournament_scheduler.shape.guest_slots import active_guest_slot_count, guest_teams, rvv_teams
 from tournament_scheduler.models import Team
 from tournament_scheduler.planning.contract import _parse_date, _team_identity
 
@@ -33,6 +34,9 @@ class _TournamentSlot:
     roster_size: int
     baseline_team_ids: tuple[TeamIdentity, ...]
     pinned: bool
+    # External teams hold a place but are never assigned by the solver.
+    guests: tuple[Dict[str, Any], ...] = ()
+    guest_places: int = 0
 
 
 def _registered_team_map(
@@ -45,7 +49,7 @@ def _registered_team_map(
             if isinstance(raw, dict):
                 result[_team_identity(raw)] = dict(raw)
     for tournament in candidate.get("tournaments", []) or []:
-        for raw in tournament.get("teams", []) or []:
+        for raw in rvv_teams(tournament):
             if isinstance(raw, dict):
                 result.setdefault(_team_identity(raw), dict(raw))
     return result
@@ -63,7 +67,7 @@ def _active_slots(candidate: Dict[str, Any], problem: Optional[Dict[str, Any]]) 
         on_date = _parse_date(tournament.get("date"))
         if on_date is None:
             continue
-        baseline = tuple(_team_identity(team) for team in tournament.get("teams", []) or [])
+        baseline = tuple(_team_identity(team) for team in rvv_teams(tournament))
         tournament_id = str(tournament.get("id", index))
         slots.append(
             _TournamentSlot(
@@ -75,6 +79,8 @@ def _active_slots(candidate: Dict[str, Any], problem: Optional[Dict[str, Any]]) 
                 roster_size=len(baseline),
                 baseline_team_ids=baseline,
                 pinned=tournament_id in pinned_ids,
+                guests=tuple(guest_teams(tournament)),
+                guest_places=active_guest_slot_count(tournament),
             )
         )
     return slots
@@ -97,7 +103,7 @@ def _baseline_duplicate_date_conflicts(
             same_date = sorted(
                 {o.tournament_id for o in slots if o.index in indexes and identity in o.baseline_team_ids}
             )
-            if len(same_date) > 1:
+            if len(same_date) > 1 and not all(o.pinned for o in slots if o.tournament_id in same_date):
                 key = (":".join(identity), slot.age_group, slot.on_date.isoformat())
                 found[key] = {
                     "team": key[0],

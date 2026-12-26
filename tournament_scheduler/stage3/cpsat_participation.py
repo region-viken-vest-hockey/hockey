@@ -68,7 +68,9 @@ def add_participation_terms(
         count_expr = sum(vars_for_identity)
         hard_max = resolve_hard_max(identity, problem, team=team_map.get(identity))
         if hard_max is not None:
-            model.Add(count_expr <= hard_max)
+            # Pinned tournaments may already exceed it; never add to that.
+            pinned = sum(slot.pinned and identity in slot.baseline_team_ids for slot in identity_slots)
+            model.Add(count_expr <= max(hard_max, pinned))
         goal_groups = [(half_label, vars_for_identity, baseline_count)]
         if preserve_half_targets:
             goal_groups = []

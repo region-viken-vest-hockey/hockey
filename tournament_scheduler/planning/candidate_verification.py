@@ -25,6 +25,7 @@ from tournament_scheduler.rules.catalog import annotate_violations
 from tournament_scheduler.season.baseline_overlay import (
     verify_canonical_locks as _verify_canonical_locks,
 )
+from tournament_scheduler.season.completed_tournaments import verify_no_new_completed_dates
 from tournament_scheduler.shape.guest_slots import guest_reservation_integrity_violations
 from tournament_scheduler.shape.identity import validate_tournament_identity
 
@@ -182,7 +183,11 @@ def _check_required_tournaments(
     # operator approved/booked on a promoted season is a hard-preserve
     # constraint, not a soft preference. This is a no-op for a from-scratch
     # plan whose problem carries no canonical_baseline section.
-    for lock_violation in _verify_canonical_locks(facts.problem.get("canonical_baseline"), candidate):
+    baseline = facts.problem.get("canonical_baseline")
+    for lock_violation in (
+        *_verify_canonical_locks(baseline, candidate),
+        *verify_no_new_completed_dates(baseline, candidate),
+    ):
         findings.violate(
             lock_violation["code"],
             lock_violation["message"],

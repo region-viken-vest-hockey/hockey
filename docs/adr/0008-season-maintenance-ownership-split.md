@@ -8,7 +8,7 @@ A promoted season is the operational baseline, so day-to-day work is maintenance
 ## Decision
 Each kind of logic has one owner:
 
-1. **Domain and canonical facts** own booked reality, eligibility, approvals and locks, protections, requests, withdrawals, mutation scope and authoritative verification. The independent `verify_candidate` contract in `planning/contract.py` decides hard legality. Shared rule math lives there and is not copied into solvers or repair providers.
+1. **Domain and canonical facts** own booked reality, eligibility, approvals and locks, protections, requests, withdrawals, mutation scope and authoritative verification. The independent `verify_candidate` contract in `planning/contract.py` decides hard legality. Every maintenance consumer reads it through `verify_canonical_candidate` (`planning/verification.py`), which does not count an exact accepted booking exception as a new violation; the raw verifier would refuse every repair of a season that has one. Shared rule math lives there and is not copied into solvers or repair providers.
 2. **CP-SAT** owns combinatorial search over an explicitly bounded mutable neighbourhood. It may prune with hard rules, but every emitted candidate is still re-checked by `verify_candidate`. A CP-SAT model must never be the only place a hard rule is enforced.
 3. **Deterministic repair providers** own cheap, local, rule-directed mutations (for example the host-team-missing, underfilled-roster and host-placement families). They run before solver search.
 4. **Scoring and objective policy** live in the shared quality/Pareto modules. Solvers and providers consume them and do not define their own objectives.
@@ -44,6 +44,8 @@ Scope rules the projection enforces (and tests pin in `tests/test_cpsat_maintena
 
 - A participant lock or an operator pin fixes a roster. A placement-only lock does **not** fix participants, even though the planning-problem contract folds every canonical lock into `manual_adjustments.pinned_tournament_ids`; the projection subtracts placement-only locks again and the solver input overrides the pin list.
 - Cancelled and undated tournaments are excluded, never searched and never counted as participation opportunity.
+- A tournament dated before the repair's explicit reference day (`--as-of`, today by default in the commands) has been played. `season/completed_tournaments.py` projects it as a full lock, so no provider can change it, and the verifier also refuses a tournament that a repair adds or moves to a day before the reference day. Preview, reproduction and apply use the same day. Commands that correct recorded history pass no reference day.
+- A fixed roster is copied as it is and not judged again. An old irregular roster must not make its whole age group unsolvable.
 - Everything outside the scoped age groups is outside the problem; everything inside it but not mutable is pinned to its exact baseline roster, so untouched tournaments are byte-equal to the baseline.
 - A solve is refused (`StaleMaintenanceBaseline`) unless the candidate and planning problem match the fingerprints the problem was built from.
 - Outcomes distinguish `solved`, `unchanged`, `infeasible` (a proof or deterministic structural finding), `budget_exhausted` (never proof of infeasibility), `no_mutable_scope` and `unavailable` (backend missing).
@@ -56,8 +58,8 @@ Every rule below stays authoritative in `verify_candidate` or the maintenance ga
 
 | Rule | In the CP-SAT model | Authority |
 |---|---|---|
-| Roster size equals the effective tournament shape | yes (size fixed to baseline; shape violations reported as infeasible) | `verify_candidate`, `shape/effective_shape.py` |
-| Full registered pool in fixed-cohort age groups | yes (membership fixed) | `verify_candidate`, `planning/participant_roster_sizing.py` |
+| Roster size equals the effective tournament shape | yes (size fixed to baseline; judged with the available pool and guest places, as the verifier does; shape violations of a mutable roster reported as infeasible) | `verify_candidate`, `shape/effective_shape.py` |
+| Full available pool in fixed-cohort age groups | yes (follows from the fixed size and the available pool) | `verify_candidate`, `planning/participant_roster_sizing.py` |
 | Host club represented in the roster | yes | `verify_candidate`, `hosting/representation.py` |
 | No team twice on one date | yes (hard; a conflicting baseline is reported as such) | `verify_candidate` |
 | Participant lock / operator pin | yes (roster fixed) | canonical lock records, `verify_canonical_locks` |
@@ -66,7 +68,9 @@ Every rule below stays authoritative in `verify_candidate` or the maintenance ga
 | Club hard maximum per tournament | yes (hard cap, plus the soft club-concentration tier below it) | `verify_candidate` |
 | Same-club pairings no worse than baseline | yes | `verify_candidate`, scoring |
 | Date, holiday, arena and host rules | not modelled; placement is never mutable here | `verify_candidate`, placement providers |
-| Withdrawals, cancellations, constraints and protections | not reinterpreted; projected by the domain into the registered pool and fixed values | canonical season state |
+| Withdrawals | yes (a withdrawn team is never assigned to a tournament its withdrawal covers) | `participation/withdrawals.py`, `verify_candidate` |
+| Guest places | yes (count as places; a guest is never moved or assigned) | `shape/guest_slots.py`, `verify_candidate` |
+| Cancellations, constraints and protections | not reinterpreted; projected by the domain into the registered pool and fixed values | canonical season state |
 | Host responsibility and approval state | outside the solver | canonical commands |
 
 A rule that is not encoded for pruning can only make a returned candidate fail verification; it can never be silently weakened.
@@ -84,7 +88,7 @@ A rule that is not encoded for pruning can only make a returned candidate fail v
 
 Every migrated family keeps its own acceptance gate: the CP-SAT plan is turned back into the family's replayable `swap` units (or checked as a whole candidate) and goes through the same `verify_candidate`, consequence and responsibility checks as a deterministic move. The solver can therefore not widen what a family accepts.
 
-Reproducibility is a requirement, not a nicety: a repair is previewed in one process and re-enumerated when applied in another, so the model must not depend on per-process hashing. Variables and constraints are created in sorted order, and `tests/test_cpsat_maintenance.py` solves the same fixture under different `PYTHONHASHSEED` values and requires identical output. A final `minimal_change` tier prefers the smallest roster difference from the baseline, so equally good plans resolve to the smallest patch.
+Reproducibility is a requirement, not a nicety: a repair is previewed in one process and re-enumerated when applied in another, so the model must not depend on per-process hashing. A maintenance solve is limited by an amount of solver work, not by seconds, because a wall-clock limit stops at a different roster on a busier machine (`stage3/cpsat_budget.py`). The wall clock is only a safety stop, and a solve it interrupts returns no candidate (`budget_exhausted`). Variables and constraints are created in sorted order, and `tests/test_cpsat_maintenance.py` solves the same fixture under different `PYTHONHASHSEED` values and requires identical output. A final `minimal_change` tier prefers the smallest roster difference from the baseline, so equally good plans resolve to the smallest patch.
 
 ## Consequences
 - New search logic goes behind the bounded CP-SAT boundary, not into a new bespoke loop.

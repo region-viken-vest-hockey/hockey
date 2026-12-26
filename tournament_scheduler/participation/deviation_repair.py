@@ -29,11 +29,11 @@ from tournament_scheduler.repair.capability import COVERAGE_BOUNDED_EXHAUSTED, C
 from typing import Any, Dict, Iterable, List, Mapping, Tuple
 
 from tournament_scheduler.repair.host_team_missing import RepairOption, candidate_fingerprint, search_dimension_tag
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.repair.neighborhood_diff import changed_tournaments
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.maintenance_problem import (
-    DEFAULT_SEARCH_BUDGET_SECONDS,
+    DEFAULT_SEARCH_WORK_BUDGET,
     DIMENSION_PARTICIPANTS,
     MaintenanceSolveResult,
     build_participant_maintenance_problem,
@@ -72,7 +72,7 @@ def enumerate_participation_deviation_repairs(
     run_id: str = "",
     allow_search: bool = False,
     scope: Mapping[str, Any] | None = None,
-    search_budget_seconds: float = DEFAULT_SEARCH_BUDGET_SECONDS,
+    search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET,
     seed: int = 0,
     dimensions: Iterable[str] = ("participants",),
 ) -> Dict[str, Any]:
@@ -122,7 +122,7 @@ def enumerate_participation_deviation_repairs(
                 candidate,
                 problem,
                 age_groups=[age_group],
-                search_budget_seconds=search_budget_seconds,
+                search_work_budget=search_work_budget,
                 seed=seed,
             )
             solves[age_group] = solve_maintenance_problem(maintenance, candidate, problem)
@@ -158,16 +158,18 @@ def enumerate_participation_deviation_repairs(
         changed = changed_tournaments(
             candidate, outcome, [str(t.get("id")) for t in candidate.get("tournaments", []) or []]
         )
-        # Bind both the exact maintenance request and its produced candidate.
-        # Apply re-runs the bounded solve, but a wall-clock-bound solver is not
-        # guaranteed to reproduce the same incumbent: a different result must
-        # therefore get a different id and be rejected as stale.
+        # The id binds the baseline and the exact candidate produced from it. The
+        # planning problem is left out: the apply boundary rebuilds it from canonical
+        # state with other advisory evidence, and verifies the candidate again.
+        # Apply re-runs the solve and must reproduce exactly this result: a
+        # different one (another solver version, say) gets a different id and is
+        # rejected as stale.
         result_fingerprint = str(solved.candidate_fingerprint)
         option_id = (
             f"{fingerprint[:12]}:{PARTICIPATION_FINDING_PREFIX}:"
             f"{deviation.get('club')}:{deviation.get('team')}:{deviation.get('age_group')}:{deviation.get('scope')}:"
             f"search:{int(seed)}:{search_dimension_tag(_SEARCH_DIMENSIONS)}:"
-            f"{solved.problem_fingerprint}:{result_fingerprint}"
+            f"{result_fingerprint}"
         )
         options.append(
             RepairOption(
@@ -178,7 +180,7 @@ def enumerate_participation_deviation_repairs(
                 arguments={
                     "engine": "cp_sat",
                     "seed": int(seed),
-                    "search_budget_seconds": float(search_budget_seconds),
+                    "search_work_budget": float(search_work_budget),
                     "dimensions": list(_SEARCH_DIMENSIONS),
                     "unserved_dimensions": unserved,
                     "maintenance_problem_fingerprint": solved.problem_fingerprint,
@@ -217,7 +219,7 @@ def apply_participation_deviation_repair_option(
     run_id: str = "",
     scope: Mapping[str, Any] | None = None,
     dimensions: Iterable[str] = ("participants",),
-    search_budget_seconds: float | None = None,
+    search_work_budget: float | None = None,
     seed: int | None = None,
 ) -> Dict[str, Any]:
     before = candidate_fingerprint(candidate)
@@ -228,7 +230,7 @@ def apply_participation_deviation_repair_option(
             "before_fingerprint": before,
             "expected_fingerprint": expected_fingerprint,
         }
-    replay_budget = DEFAULT_SEARCH_BUDGET_SECONDS if search_budget_seconds is None else float(search_budget_seconds)
+    replay_budget = DEFAULT_SEARCH_WORK_BUDGET if search_work_budget is None else float(search_work_budget)
     replay_seed = 0 if seed is None else int(seed)
     repair_set = enumerate_participation_deviation_repairs(
         candidate,
@@ -237,7 +239,7 @@ def apply_participation_deviation_repair_option(
         allow_search=True,
         scope=scope,
         dimensions=dimensions,
-        search_budget_seconds=replay_budget,
+        search_work_budget=replay_budget,
         seed=replay_seed,
     )
     option = next((entry for entry in repair_set["options"] if entry["option_id"] == option_id), None)

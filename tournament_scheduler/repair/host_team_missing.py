@@ -39,8 +39,8 @@ from tournament_scheduler.planning.contract import (
     _parse_date,
     candidate_content_fingerprint,
     external_calendar_conflict,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 TeamIdentity = Tuple[str, str, str]
 

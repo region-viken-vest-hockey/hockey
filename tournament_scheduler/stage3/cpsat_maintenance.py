@@ -104,7 +104,7 @@ def solve_maintenance_problem(
             "excluded_tournament_ids": dict(maintenance.excluded_tournament_ids),
             "fixed_reasons": dict(maintenance.fixed_reasons),
             "objective_tiers": list(maintenance.objective_tiers),
-            "search_budget_seconds": maintenance.search_budget_seconds,
+            "search_work_budget": maintenance.search_work_budget,
             "seed": maintenance.seed,
             **kwargs.pop("diagnostics", {}),
         }
@@ -124,7 +124,7 @@ def solve_maintenance_problem(
         solved = optimize_candidate_cp_sat(
             sub_candidate,
             sub_problem,
-            solve_budget_seconds=maintenance.search_budget_seconds,
+            work_budget=maintenance.search_work_budget,
             seed=maintenance.seed,
             decompose_by_half=True,
             lexicographic=True,

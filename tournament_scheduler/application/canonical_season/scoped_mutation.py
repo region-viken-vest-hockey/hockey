@@ -382,11 +382,12 @@ def _reproduce_operation(
     elif operation == OPERATION_BOUNDED_REPAIR:
         # Imported lazily: ``season.maintenance`` imports this module for its own
         # apply path, so a module-level import would be circular.
+        from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
         from tournament_scheduler.season.maintenance import apply_repair_to_plan
 
         reproduction = apply_repair_to_plan(
             plan,
-            problem,
+            protect_completed_tournaments(problem, plan, parameters.get("as_of")),
             str(parameters.get("option_id") or ""),
             finding_id=parameters.get("finding_id"),
             dimensions=parameters.get("dimensions") or (),
@@ -718,6 +719,7 @@ def authorize_bounded_repair(
     dimensions: Iterable[str] | None = None,
     allow_manual_placement: bool = False,
     allow_host_confirmation: bool = False,
+    as_of: str | None = None,
 ) -> ScopedMutationAuthorization:
     """Authorize the exact, reproduced result of one bounded repair option."""
 
@@ -732,6 +734,7 @@ def authorize_bounded_repair(
             "dimensions": sorted(str(item) for item in (dimensions or ())),
             "allow_manual_placement": bool(allow_manual_placement),
             "allow_host_confirmation": bool(allow_host_confirmation),
+            "as_of": as_of,
         },
         description="bounded repair",
     )

@@ -238,7 +238,7 @@ def _check_games(
 
 def _reclassify_accepted_booking_floor(
     problem: Mapping[str, Any] | None,
-    candidate: dict[str, Any],
+    candidate: Mapping[str, Any],
     violations: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Reclassify governing-floor violations for source-confirmed bookings.
@@ -310,7 +310,7 @@ def verify_final_candidate(
 
 
 def verify_canonical_candidate(
-    candidate: dict[str, Any],
+    candidate: Mapping[str, Any],
     problem: Mapping[str, Any] | None = None,
     *,
     base_verifier: Any | None = None,

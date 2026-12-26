@@ -13,6 +13,7 @@ and it verifies after the dry-run that the canonical revision is unchanged.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Callable, Mapping, Sequence
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
@@ -161,6 +162,7 @@ def _repair(
     placement_exceptions: Sequence[Mapping[str, Any]] | None = None,
     accept_regressions: Any = (),
     regression_reason: str | None = None,
+    as_of: str | None = None,
     **_context: Any,
 ) -> dict[str, Any]:
     # The repair option is re-derived from the canonical plan by the repair
@@ -173,6 +175,7 @@ def _repair(
         load_maintenance_context,
     )
 
+    as_of = as_of or date.today().isoformat()
     options: dict[str, Any] = {}
     if dimensions:
         options["dimensions"] = tuple(dimensions)
@@ -187,6 +190,7 @@ def _repair(
             placement_exceptions=placement_exceptions,
             accept_regressions=accept_regressions,
             regression_reason=regression_reason,
+            as_of=as_of,
             **options,
         )
     except SeasonMaintenanceError as exc:
@@ -194,7 +198,9 @@ def _repair(
     # Reproduce the candidate the writer would build, so rejected repairs also
     # report which teams they would move. Gates are not re-run here.
     # The same maintenance context the writer loads, so the candidate matches.
-    schedule, decisions, plan, problem = load_maintenance_context(season, root=str(service.store.root))
+    schedule, decisions, plan, problem = load_maintenance_context(
+        season, root=str(service.store.root), as_of=as_of
+    )
     recovered = search_dimensions_from_option_id(option_id)
     candidate: Any = None
     try:

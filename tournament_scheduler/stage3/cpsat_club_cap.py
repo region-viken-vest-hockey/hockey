@@ -33,6 +33,8 @@ def build_club_excess_terms(model: Any, x: dict, slots, teams_by_age_group: dict
     club_excess_terms: list = []
     club_excess_serial = 0
     for slot in slots:
+        if slot.pinned:
+            continue
         eligible = teams_by_age_group.get(slot.age_group, [])
         clubs_in_slot: "dict[str, list[Any]]" = defaultdict(list)
         for identity in eligible:

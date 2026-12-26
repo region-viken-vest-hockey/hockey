@@ -15,6 +15,7 @@ SEASON_MODULES = {
     "banned_dates",
     "baseline_overlay",
     "change_protections",
+    "completed_tournaments",
     "exception_policy",
     "finding_resolution",
     "findings",
