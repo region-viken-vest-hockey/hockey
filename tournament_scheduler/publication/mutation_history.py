@@ -43,7 +43,7 @@ from tournament_scheduler.publication.projection_guard import (
 
 from tournament_scheduler.publication.mutation_history_cancellation import (
     apply_batch_cancel_restore,
-    apply_batch_replacements,
+    apply_batch_roster_changes,
 )
 from tournament_scheduler.publication.baseline import (
     PARTICIPANT_SEPARATOR,
@@ -277,31 +277,13 @@ def replay_recorded_mutations(
                     raise PublishedMutationHistoryError("batch move history is missing tournament id or new placement")
                 _set_placement(projection, tournament_id, new_placement)
                 applied.append({"event": "batch_move", "tournament_id": tournament_id})
-            for swap in details.get("swaps") or []:
-                if not isinstance(swap, Mapping):
-                    raise PublishedMutationHistoryError("batch swap history entry is not an object")
-                _apply_swap(projection, swap)
-                applied.append({"event": "batch_swap"})
             apply_batch_cancel_restore(
                 projection, details, applied, error=PublishedMutationHistoryError
             )
-            apply_batch_replacements(projection, details, applied, _replace_participant, _participant_key, PublishedMutationHistoryError)
-            for removal in details.get("removals") or []:
-                if not isinstance(removal, Mapping):
-                    raise PublishedMutationHistoryError("batch removal history entry is not an object")
-                tournament_id = str(removal.get("tournament_id") or "")
-                removed_team = removal.get("removed_team")
-                if not tournament_id or not isinstance(removed_team, Mapping):
-                    raise PublishedMutationHistoryError(
-                        "batch removal history is missing tournament id or removed team"
-                    )
-                entry = projection.get(tournament_id)
-                if entry is not None:
-                    age_group = str(entry.get("age_group") or "")
-                    _remove_participant_key(
-                        entry, _participant_key(removed_team, age_group)
-                    )
-                    applied.append({"event": "batch_removal", "tournament_id": tournament_id})
+            apply_batch_roster_changes(
+                projection, details, applied, swap=_apply_swap, replace=_replace_participant,
+                participant_key=_participant_key, error=PublishedMutationHistoryError,
+            )
         elif kind in {"confirm_calendar_booking", "set_manual_booking_assertion"}:
             alignment = details.get("interval_alignment")
             if not isinstance(alignment, Mapping):
