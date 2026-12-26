@@ -171,6 +171,23 @@ rvv-miniputt sources set-ice-time --club Skien --file skien.csv --from 2026-09-0
 - The files are stored in `ice_time/`. The setting `ice_time_dir` in `Innstillinger` names another directory; pass the same one with `--ice-time-dir`.
 - Two saved lists that disagree about the same rink and day are reported as a contradiction for a person to settle.
 
+#### Clubs and rinks of another region
+
+The program knows the clubs and rinks of Region Viken Vest. Another region names its own in a CSV file, and sets `RVV_CLUBS_FILE` to the path of that file before every command:
+
+```csv
+club,arena,aliases,former_arenas,other_arenas,latitude,longitude
+Nord,Nordhallen,Nord IK;Nord Ishockey,Gamlehallen,,60.39,5.32
+Nord Vest,Vesthallen,,,Vest Arena,60.47,5.20
+```
+
+- `club` and `arena` are required. The other columns are optional. A list uses `;` between the names.
+- The file replaces all built-in clubs, with their calendar rules and fixed ice times. Do not set it when you work with a Viken Vest season.
+- An arena belongs to one club. `former_arenas` are old names of the same rink. No tournament is planned in `other_arenas`.
+- Coordinates are only used for travel distances. Without them the distance counts as 0.
+- One problem refuses the whole file, and the command stops. It never falls back to the built-in clubs.
+- Enter the ice times by hand (see above), or use a calendar feed (iCal).
+
 ### `Datopreferanser`
 
 Columns:

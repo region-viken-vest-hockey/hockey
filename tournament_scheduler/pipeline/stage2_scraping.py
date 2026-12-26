@@ -46,7 +46,7 @@ from .scraper_constants import (
 from .scraper_bookup import _run_bookup_scraper
 from .scraper_brp_exigo import _run_brp_exigo_scraper
 from .scraper_credentialed import _try_credentialed_scrape
-from .fixed_allocation_source import run_fixed_allocation_source
+from .fixed_allocation_source import has_fixed_allocation, run_fixed_allocation_source
 from .manual_ice_time_source import DEFAULT_ICE_TIME_DIR, run_manual_ice_time_source
 from .scraper_event_helpers import _events_to_dicts, _group_events_by_club, _group_club_calendar_status
 from .source_integrity import (
@@ -530,6 +530,10 @@ def _scrape_source(
     # -- short-circuit before any strategy lookup, credential check, or
     # empty-calendar/LLM-fallback logic, none of which apply here.
     if scraper_type == SOURCE_FIXED_ALLOCATION:
+        if not has_fixed_allocation(name):
+            result["blocked"] = True
+            result["block_reason"] = f"No fixed ice times are known for {name}. Use the source type manual_ice_time."
+            return result
         events = run_fixed_allocation_source(name, start_date, end_date)
         result["events"] = _events_to_dicts(
             events,

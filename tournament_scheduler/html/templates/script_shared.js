@@ -18,7 +18,7 @@ const ALL_CLUBS = $ALL_CLUBS_JSON$;
 
 // Shared helpers
 function getClubFromTeam(team) {
-  const clubs = ["Jar","Frisk Asker","Sandefjord","Jutul","Holmen","Skien","Ringerike","Kongsberg","Tonsberg","Tønsberg"];
+  const clubs = $CLUB_NAMES_JSON$;
   for (const c of clubs) {
     if (team === c || team.startsWith(c + ' ')) return c;
   }
