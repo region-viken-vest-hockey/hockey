@@ -19,9 +19,13 @@ from tournament_scheduler.application.canonical_season.store_facade import (
     load_schedule,
     set_manual_booking_assertion,
 )
-from tournament_scheduler.booking.calendar_bookings import MANUAL_BOOKING_ASSERTIONS_KEY
+from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.booking.calendar_bookings import MANUAL_BOOKING_ASSERTIONS_KEY, iter_events
+from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tests.test_calendar_interval_adoption_e2e import _planned_problem, _tournament_row
 from tests.test_booking_assessment import _promote, _tournament
+from tests.test_calendar_conflict_resolution import OTHER, OWN, SEASON, _reconciled, _tournaments
+from tests.test_calendar_conflict_resolution import sealed as sealed  # noqa: F811 - shared fixture
 
 
 def _proposal(minutes: int):
@@ -81,27 +85,6 @@ def test_derived_end_does_not_pin_the_effective_interval_after_the_proposal_chan
     assert "end" not in record["stated_interval"]
 
 
-def test_start_only_statement_on_a_sealed_season_is_refused_as_unexplained_delta(tmp_path):
-    """A start-only move records no canonical mutation, so a sealed season must refuse it (#869)."""
-    from tests.test_published_season_sealing import _REPAIRABLE_EXISTING_ID, _write_sealed_repairable_season
-    from tournament_scheduler.application.canonical_season.store_facade import SeasonStateError
-
-    root = tmp_path / "season"
-    _write_sealed_repairable_season(root)
-
-    with pytest.raises(SeasonStateError, match="sealed-season state would not reconcile"):
-        set_manual_booking_assertion(
-            season="2026-2027",
-            root=root,
-            tournament_id=_REPAIRABLE_EXISTING_ID,
-            booking_status="booked",
-            actor="booker",
-            reference="email:sorby",
-            stated_date="2026-10-03",
-            stated_start="13:00",
-        )
-
-
 def test_start_only_statement_refreshes_the_canonical_schedule_fingerprint(tmp_path):
     from tournament_scheduler.season.state import schedule_fingerprint
 
@@ -111,3 +94,42 @@ def test_start_only_statement_refreshes_the_canonical_schedule_fingerprint(tmp_p
 
     decisions = load_decisions("2026-2027", root=root)
     assert decisions["schedule_fingerprint"] == schedule_fingerprint(load_schedule("2026-2027", root=root)["plan"])
+
+
+@pytest.mark.parametrize("stated", [
+    {"stated_date": "2026-10-25", "stated_start": "10:15"},
+    {"stated_date": "2026-10-24", "stated_start": "10:15"},
+])
+def test_a_start_only_booking_is_saved_on_a_published_season_like_its_preview(sealed, capsys, stated):
+    service = CanonicalSeasonService(root=sealed)
+    booking = {"season": SEASON, "tournament_id": OTHER, "booking_status": "booked", "reference": "club mail", **stated}
+
+    service.set_manual_booking_assertion(**booking, dry_run=True)
+    service.set_manual_booking_assertion(**booking)
+
+    after = _tournaments(sealed)[OTHER]
+    assert (after["date"], after["start_time"]) == (stated["stated_date"], "10:15")
+    # The recorded history explains the change, so the published season still reconciles.
+    assert _reconciled(sealed, capsys)
+
+
+@pytest.mark.parametrize("command", ["manual", "calendar"])
+def test_a_preview_refuses_what_the_published_season_would_refuse(sealed, monkeypatch, command):
+    service = CanonicalSeasonService(root=sealed)
+
+    def refuse(_snapshot, *, action):
+        raise SeasonStateError(f"{action} would not reconcile")
+
+    monkeypatch.setattr(service, "_assert_published_sealed_reconciliation", refuse)
+    with pytest.raises(SeasonStateError, match="would not reconcile"):
+        if command == "manual":
+            service.set_manual_booking_assertion(
+                season=SEASON, tournament_id=OTHER, booking_status="booked", reference="club mail",
+                stated_date="2026-10-25", stated_start="10:15", dry_run=True,
+            )
+        else:
+            problem = service.load(SEASON).schedule["verification_context"]["problem"]
+            event = next(e for e in iter_events(problem) if e["date"] == "2026-10-11" and e["start"] == "10:00")
+            service.confirm_calendar_booking(
+                season=SEASON, event_fingerprint=event["fingerprint"], tournament_id=OWN, dry_run=True
+            )

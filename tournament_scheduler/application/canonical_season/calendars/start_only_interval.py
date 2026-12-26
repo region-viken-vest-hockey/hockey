@@ -5,7 +5,8 @@ is then the source's explicit authority. The end and duration stay
 proposal-derived, so this moves only the date and start. It records no ice-time
 override and no accepted source interval, which would pin the derived duration
 as source evidence and stop it following the proposal. The derived window is
-returned separately, for feasibility classification only.
+returned separately, for feasibility classification, and the history event keeps
+it so that a published season can explain the moved date and start on replay.
 """
 
 from __future__ import annotations
