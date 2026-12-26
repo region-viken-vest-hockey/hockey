@@ -24,6 +24,7 @@ from tournament_scheduler.planning.verification import verify_canonical_candidat
 
 from .move_gates import MoveDiagnostics, evaluate_move_gates
 from .move_lock import locked_move_details
+from .played_lock import with_played_lock
 from .placement_authorization import record_placement_exceptions, refusal_messages
 from .single_operation_gate import refuse_on_verification
 from .shared import (
@@ -125,6 +126,7 @@ def move_tournament(
         if resolved_problem
         else verify_canonical_candidate(plan, baseline_verification=before_verification)
     )
+    result = with_played_lock(result, schedule.get("plan") or {}, plan)
     refusal = refuse_on_verification(
         result, dry_run, season, schedule, "canonical mutation", "move_preview",
         {"tournament_id": tournament_id, **lock_details}

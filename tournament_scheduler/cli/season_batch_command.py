@@ -59,6 +59,7 @@ def _cmd_season_batch(args: argparse.Namespace) -> int:
         accept_reviewed_consequences=args.accept_reviewed_consequences,
         expected_revision=args.expected_revision,
         expected_token=args.reviewed_token,
+        played_correction=args.played_correction,
     )
 
     if args.json:

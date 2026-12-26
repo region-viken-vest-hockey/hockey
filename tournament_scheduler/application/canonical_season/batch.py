@@ -51,6 +51,13 @@ from .removal_policy import (
     require_registered_removal_target,
 )
 from .batch_add import addition_batch_consequences, apply_batch_addition
+from .batch_new_tournament import (
+    ADD_TOURNAMENT,
+    apply_new_tournament,
+    new_tournament_ids,
+    new_tournament_memberships,
+    new_tournament_protections,
+)
 from .batch_operations import (
     _batch_operation_tournament_ids,
     _normalize_batch_operation,
@@ -59,6 +66,7 @@ from .batch_replace import (
     apply_batch_replacement,
     replacement_batch_consequences,
 )
+from .played_lock import CORRECTION_HINT, OPERATOR_CORRECTION, played_changes
 from .roster import _apply_swap_to_plan
 from .withdrawal import _apply_remove_participant_to_plan
 
@@ -91,6 +99,7 @@ def batch_maintenance(
     expected_revision: str | None = None,
     expected_token: str | None = None,
     include_booked_fairness: bool = True,
+    played_correction: str | None = None,
 ) -> dict[str, Any]:
     """Compose several canonical mutations against one in-memory candidate.
 
@@ -122,7 +131,14 @@ def batch_maintenance(
 
     ``include_booked_fairness=False`` leaves out the booked-participation report. It
     is the slowest part and no gate reads it, so a search over many scenarios skips it.
+
+    A tournament that has been played is locked. ``played_correction`` is the reason an
+    operator gives for correcting what was recorded about one; every other gate still applies.
     """
+
+    correction = str(played_correction or "").strip()
+    if played_correction is not None and not correction:
+        raise SeasonStateError("Refusing canonical batch: a correction of a played tournament needs a reason")
 
     if not operations:
         raise SeasonStateError("Refusing canonical batch: at least one operation is required")
@@ -214,7 +230,8 @@ def batch_maintenance(
         for tournament in before_plan.get("tournaments", []) or []
         if tournament.get("id")
     }
-    unknown_scope_ids = sorted(scope_ids - set(before_tournaments))
+    created_ids = new_tournament_ids(normalized_operations, plan=before_plan, decisions=decisions)
+    unknown_scope_ids = sorted(scope_ids - set(before_tournaments) - created_ids)
     if unknown_scope_ids:
         raise SeasonStateError(
             "Refusing canonical batch: scope names unknown tournament ids: "
@@ -232,6 +249,7 @@ def batch_maintenance(
     applied_removals: list[dict[str, Any]] = []
     applied_replacements: list[dict[str, Any]] = []
     applied_additions: list[dict[str, Any]] = []
+    new_tournaments: list[dict[str, Any]] = []
     # A durable withdrawal is one decision per team identity; the affected
     # tournament ids are provenance, not the scope of the eligibility
     # reduction. Collect every reconciled removal and build one record each.
@@ -345,6 +363,8 @@ def batch_maintenance(
             applied_additions.append(
                 apply_batch_addition(candidate_plan, operation, problem=resolved_problem)
             )
+        elif op == ADD_TOURNAMENT:
+            new_tournaments.append(apply_new_tournament(candidate_plan, operation, problem=resolved_problem))
         else:  # pragma: no cover - normalization already rejects unknown operators
             raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
@@ -465,6 +485,13 @@ def batch_maintenance(
                 )
             )
 
+    new_protections.extend(
+        new_tournament_protections(
+            candidate_plan, created_ids, request_id=resolved_request_id, actor=resolved_actor, note=note,
+            created_at=now, source_revision=before_canonical_revision,
+        )
+    )
+
     from tournament_scheduler.season.baseline_overlay import (
         build_canonical_baseline,
         change_cost,
@@ -486,6 +513,7 @@ def batch_maintenance(
             candidate_plan, baseline_verification=before_verification
         )
     )
+    played_tournament_changes = played_changes(before_plan, candidate_plan)
     operational_acceptability = evaluate_scoped_placement(
         before_plan,
         before_verification,
@@ -497,6 +525,7 @@ def batch_maintenance(
         decisions=decisions,
         actor=actor,
         request_id=resolved_request_id,
+        created=created_ids,
     )
     lock_violations = verify_canonical_locks(baseline, candidate_plan)
     # The commit also checks what this batch adds, so a preview must do the same.
@@ -577,7 +606,9 @@ def batch_maintenance(
     # removed team where the removal judges it, and is judged as brought in everywhere else.
     removed_keys = {"|".join(identity) for identity in removed_identities}
     substitution_consequences = replacement_batch_consequences(
-        before_plan, candidate_plan, [*applied_replacements, *applied_additions], problem=resolved_problem
+        before_plan, candidate_plan,
+        [*applied_replacements, *applied_additions, *new_tournament_memberships(new_tournaments)],
+        problem=resolved_problem,
     )
     for key, consequence in substitution_consequences.items():
         if key not in removed_keys:
@@ -693,6 +724,10 @@ def batch_maintenance(
         )
     if lock_violations:
         refusal_reasons.append("final candidate violates an approval/lock")
+    if played_tournament_changes and not correction:
+        refusal_reasons.append(
+            "; ".join(item["message"] for item in played_tournament_changes) + f"; {CORRECTION_HINT}"
+        )
     if existing_protection_violations:
         refusal_reasons.append(
             "final candidate would undo an accepted change protection"
@@ -746,6 +781,7 @@ def batch_maintenance(
         "removals": applied_removals,
         "replacements": applied_replacements,
         "additions": applied_additions,
+        "new_tournaments": new_tournaments,
         "removed_team_consequences": removed_team_consequences,
         "before_schedule_revision": before_fingerprint,
         "before_canonical_revision": before_canonical_revision,
@@ -755,6 +791,8 @@ def batch_maintenance(
         "operational_acceptability": operational_acceptability,
         "operational_acceptable": bool(operational_acceptability.get("ok")),
         "lock_violations": lock_violations,
+        "played_tournament_changes": played_tournament_changes,
+        "played_correction": correction,
         "change_protection_violations": existing_protection_violations,
         "change_protection_acceptable": not existing_protection_violations,
         "guest_reservation_integrity": {
@@ -788,6 +826,7 @@ def batch_maintenance(
             "hosting_responsibility_acceptable": not hosting_transfers,
             "request_constraints_acceptable": bool(constraint_comparison["acceptable"]),
             "consequences_acceptable": bool(consequence_acceptable),
+            "played_tournaments_unchanged": bool(correction) or not played_tournament_changes,
             "scope_respected": not (referenced_outside_scope or changed_outside_scope),
         },
         "blockers": list(refusal_reasons),
@@ -803,6 +842,7 @@ def batch_maintenance(
         "accept_regressions": list(accept_regressions or []),
         "accept_regression_reason": str(accept_regression_reason or ""),
         "accept_reviewed_consequences": str(accept_reviewed_consequences or ""),
+        **({"played_correction": correction} if correction else {}),
     }
     reviewed_token = reviewed_scenario_token(
         season=season,
@@ -874,6 +914,7 @@ def batch_maintenance(
             "removals": applied_removals,
             "replacements": applied_replacements,
             "additions": applied_additions,
+            "new_tournaments": new_tournaments,
             "protections_added": [
                 str(protection.get("id") or "") for protection in new_protections
             ],
@@ -881,13 +922,16 @@ def batch_maintenance(
             "operational_acceptable": bool(operational_acceptability.get("ok")),
             "accepted_regressions": regression_acceptance["accepted_regressions"],
             "reviewed_token": reviewed_token,
+            **({"played_correction": correction} if correction else {}),
             **exception_details,
         },
     )
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated_decisions)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="batch")
     try:
-        committed = service._commit(updated_snapshot, expected_revision=before_canonical_revision)
+        committed = service._commit(
+            updated_snapshot, expected_revision=before_canonical_revision, played_may_change=OPERATOR_CORRECTION if correction else (),
+        )
     except CanonicalRevisionConflictError as exc:
         raise SeasonStateError(
             "Refusing canonical batch: the canonical revision changed while the batch was being "

@@ -37,6 +37,7 @@ from .association_retention import retain_repeat_association
 from .booking_approval import confirmed_booking_approval, resolve_participants_lock
 from .manual_supersession import record_calendar_association, supersession_attested
 from ..ice_time import _minimum_override_minutes, _record_override_decision
+from ..played_lock import CONFIRMED_START, require_played_unchanged
 from ..shared import (
     _operator_identity,
     _now_iso,
@@ -317,6 +318,7 @@ def confirm_calendar_booking(
         now=checked_at,
         problem=base_problem,
     )
+    require_played_unchanged(plan, updated_schedule["plan"], CONFIRMED_START)
     updated_problem = _resolve_plan_problem(updated_schedule, base_problem, updated)
     assoc = new_association_record(
         event=event,
@@ -462,7 +464,7 @@ def confirm_calendar_booking(
         return result_preview
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="confirm_calendar_booking")
-    committed = service._commit(updated_snapshot)
+    committed = service._commit(updated_snapshot, played_may_change=CONFIRMED_START)
     return {
         "season": season,
         "dry_run": False,

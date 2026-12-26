@@ -10,6 +10,8 @@ PLACEMENT_DIR = PACKAGE_ROOT / "placement"
 
 PLACEMENT_MODULES = {
     "calendar_conflicts",
+    "extra_tournaments",
+    "extra_tournaments_cpsat",
     "findings",
     "infeasibility",
     "normalization",

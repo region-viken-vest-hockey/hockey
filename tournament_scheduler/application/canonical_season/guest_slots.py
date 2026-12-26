@@ -27,8 +27,8 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
 )
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
-from tournament_scheduler.planning.verification import verify_canonical_candidate
 
+from .single_operation_gate import verify_single_operation_candidate
 from .shared import (
     _operator_identity,
     _now_iso,
@@ -323,18 +323,7 @@ def reserve_guest_slot(
     # season (unrelated to this guest-slot mutation) is reclassified as a
     # follow-up warning here too, instead of this narrower call refusing on
     # debt every other canonical command already treats as accepted.
-    before_verification = (
-        verify_canonical_candidate(dict(schedule["plan"]), resolved_problem)
-        if resolved_problem
-        else verify_canonical_candidate(dict(schedule["plan"]))
-    )
-    result = (
-        verify_canonical_candidate(
-            plan, resolved_problem, baseline_verification=before_verification
-        )
-        if resolved_problem
-        else verify_canonical_candidate(plan, baseline_verification=before_verification)
-    )
+    result = verify_single_operation_candidate(schedule["plan"], plan, resolved_problem)
     if not result.get("ok", True):
         messages = "; ".join(
             str(v.get("message") or v.get("code")) for v in result.get("violations", [])
@@ -462,18 +451,7 @@ def fill_guest_slot(
     # season (unrelated to this guest-slot mutation) is reclassified as a
     # follow-up warning here too, instead of this narrower call refusing on
     # debt every other canonical command already treats as accepted.
-    before_verification = (
-        verify_canonical_candidate(dict(schedule["plan"]), resolved_problem)
-        if resolved_problem
-        else verify_canonical_candidate(dict(schedule["plan"]))
-    )
-    result = (
-        verify_canonical_candidate(
-            plan, resolved_problem, baseline_verification=before_verification
-        )
-        if resolved_problem
-        else verify_canonical_candidate(plan, baseline_verification=before_verification)
-    )
+    result = verify_single_operation_candidate(schedule["plan"], plan, resolved_problem)
     if not result.get("ok", True):
         messages = "; ".join(
             str(v.get("message") or v.get("code")) for v in result.get("violations", [])
@@ -609,18 +587,7 @@ def release_guest_slot(
     # season (unrelated to this guest-slot mutation) is reclassified as a
     # follow-up warning here too, instead of this narrower call refusing on
     # debt every other canonical command already treats as accepted.
-    before_verification = (
-        verify_canonical_candidate(dict(schedule["plan"]), resolved_problem)
-        if resolved_problem
-        else verify_canonical_candidate(dict(schedule["plan"]))
-    )
-    result = (
-        verify_canonical_candidate(
-            plan, resolved_problem, baseline_verification=before_verification
-        )
-        if resolved_problem
-        else verify_canonical_candidate(plan, baseline_verification=before_verification)
-    )
+    result = verify_single_operation_candidate(schedule["plan"], plan, resolved_problem)
     if not result.get("ok", True):
         messages = "; ".join(
             str(v.get("message") or v.get("code")) for v in result.get("violations", [])
