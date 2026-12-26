@@ -15,6 +15,7 @@ LOOKUPS = {
     "booking_status": {"season": SEASON},
     "move_candidates": {"season": SEASON, "tournament_ids": [TID]},
     "replacement_candidates": {"season": SEASON, "tournament_id": TID, "replace_team_label": TEAM},
+    "shortage_candidates": {"season": SEASON, "age_group": "U10"},
     "request_preview": {"season": SEASON, "type": "team_unavailable", "date_from": "2026-09-12",
                         "teams": [{"club": "A", "label": TEAM}]},
 }

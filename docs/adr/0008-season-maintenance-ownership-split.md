@@ -79,6 +79,7 @@ A rule that is not encoded for pruning can only make a returned candidate fail v
 | Family | Search | Status |
 |---|---|---|
 | `participation_deviation` | participants | CP-SAT (`participation/deviation_repair.py`) |
+| `season shortage-candidates` | direct open place or single replacement | stays deterministic by design: it orders single changes and the canonical batch dry-run judges them; rotations through several teams stay with `participation_deviation` |
 | `intra_club_distribution` coupled widening | sibling substitution | CP-SAT, sibling-scoped (`repair/sibling_search.py`); direct single substitutions stay deterministic |
 | `home_representation` tier 2 (coupled pairs, 3+ sibling cycles) | sibling substitution | CP-SAT, sibling-scoped with a home-balance tier that holds each sibling's appearance count; tier-1 rotations and the greedy plan stay deterministic |
 | `search_neighborhood`, participant-fixable findings (`host_team_missing`, `club_hard_max_exceeded`, `duplicate_participation_same_date`) | participants | CP-SAT first (`repair/search_neighborhood_cpsat.py`), repairing a baseline that already breaks the rule; the local search runs only to widen into host/date/slot when that was requested and CP-SAT found nothing, or when a finding needs placement |

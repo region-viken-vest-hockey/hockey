@@ -1,7 +1,8 @@
-"""Replay of batch cancellation/restoration/replacement history onto a published projection."""
+"""Replay of batch cancellation, restoration and roster history onto a published projection."""
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any, Mapping
 
 
@@ -34,23 +35,62 @@ def apply_batch_cancel_restore(
             applied.append({"event": event, "tournament_id": tournament_id})
 
 
-def apply_batch_replacements(
+#: Batch operation -> the list that holds one record for each such operation, in order.
+_ROSTER_RECORDS = {
+    "swap_participants": "swaps",
+    "replace_participant": "replacements",
+    "add_participant": "additions",
+    "remove_participant": "removals",
+}
+
+
+def _roster_records_in_order(details: Mapping[str, Any]) -> list[tuple[str, Any]]:
+    """Every roster record of a batch in the order it was applied.
+
+    History without a matching operation list is replayed one kind at a time.
+    """
+
+    records = {name: list(details.get(name) or []) for name in _ROSTER_RECORDS.values()}
+    order = [
+        _ROSTER_RECORDS[str(operation.get("op"))]
+        for operation in details.get("operations") or []
+        if isinstance(operation, Mapping) and str(operation.get("op")) in _ROSTER_RECORDS
+    ]
+    if Counter(order) != Counter({name: len(items) for name, items in records.items() if items}):
+        order = [name for name, items in records.items() for _ in items]
+    remaining = {name: iter(items) for name, items in records.items()}
+    return [(name, next(remaining[name])) for name in order]
+
+
+def apply_batch_roster_changes(
     projection: dict[str, dict[str, Any]],
     details: Mapping[str, Any],
     applied: list[dict[str, Any]],
+    *,
+    swap: Any,
     replace: Any,
     participant_key: Any,
     error: type[Exception] = _BatchHistoryError,
 ) -> None:
-    """Apply a batch's participant replacements, one tournament at a time."""
+    """Apply a batch's swaps, replacements, additions and removals in recorded order."""
 
-    for record in details.get("replacements") or []:
+    for name, record in _roster_records_in_order(details):
+        kind = name[:-1]
         if not isinstance(record, Mapping):
-            raise error("batch replacement history entry is not an object")
+            raise error(f"batch {kind} history entry is not an object")
+        if name == "swaps":
+            swap(projection, record)
+            applied.append({"event": "batch_swap"})
+            continue
         tournament_id = str(record.get("tournament_id") or "")
-        age_group = str(record.get("age_group") or "")
-        removed_team, added_team = record.get("removed_team"), record.get("added_team")
-        if not (tournament_id and age_group and isinstance(removed_team, Mapping) and isinstance(added_team, Mapping)):
-            raise error("batch replacement history is missing tournament id, age group or teams")
-        replace(projection.get(tournament_id), participant_key(removed_team, age_group), participant_key(added_team, age_group))
-        applied.append({"event": "batch_replacement", "tournament_id": tournament_id})
+        teams = [record.get(field) for field in ("removed_team", "added_team")]
+        needed = {"replacements": teams, "additions": teams[1:], "removals": teams[:1]}[name]
+        if not tournament_id or not all(isinstance(team, Mapping) for team in needed):
+            raise error(f"batch {kind} history is missing tournament id or team")
+        entry = projection.get(tournament_id)
+        if entry is None and name == "removals":
+            continue
+        age_group = str(record.get("age_group") or (entry or {}).get("age_group") or "")
+        removed, added = (participant_key(team, age_group) if isinstance(team, Mapping) else "" for team in teams)
+        replace(entry, removed, added)
+        applied.append({"event": f"batch_{kind}", "tournament_id": tournament_id})

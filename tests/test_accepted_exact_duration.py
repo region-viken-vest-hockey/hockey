@@ -200,8 +200,9 @@ def test_accepted_booked_duration_is_exported_end_to_end(tmp_path, monkeypatch, 
     ics = Path(exported["output_files"]["ical"]).read_text()
     dtstart = next(line for line in ics.splitlines() if line.startswith("DTSTART:"))
     dtend = next(line for line in ics.splitlines() if line.startswith("DTEND:"))
-    assert dtstart == f"DTSTART:20270306T{START.replace(':', '')}00Z"
-    assert dtend == f"DTEND:20270306T{_end(START, booked).replace(':', '')}00Z"
+    # The rink times are Norwegian winter time, one hour ahead of UTC.
+    assert dtstart == f"DTSTART:20270306T{_end(START, -60).replace(':', '')}00Z"
+    assert dtend == f"DTEND:20270306T{_end(START, booked - 60).replace(':', '')}00Z"
     assert active_overrides(load_decisions("2026-2027", root=root)) == {"rvv-0900": booked}
 
 
