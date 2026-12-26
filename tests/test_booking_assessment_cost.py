@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from tournament_scheduler.booking import assessment_candidates, calendar_evidence, interval_facts
+from tournament_scheduler.booking import (
+    assessment_candidates, booking_status_report as status_report, calendar_evidence, interval_facts,
+)
 
 TOURNAMENT = {"id": "t1", "date": "2026-10-10", "start_time": "10:00", "age_group": "U10",
               "host_club": "Skien", "arena": "Skien ishall"}
@@ -33,3 +35,24 @@ def test_a_club_fingerprint_needs_no_fingerprint_per_event(monkeypatch):
     expected = calendar_evidence.club_calendar_fingerprint(PROBLEM, "Skien")
     monkeypatch.setattr(calendar_evidence, "event_fingerprint", None)
     assert calendar_evidence.club_calendar_fingerprint(PROBLEM, "Skien") == expected
+
+
+def test_one_host_clubs_status_is_assessed_alone_and_equals_its_part_of_the_season(monkeypatch):
+    other = {**TOURNAMENT, "id": "t2", "host_club": "Jar", "arena": "Jarhallen"}
+    plan = {"tournaments": [TOURNAMENT, other]}
+    decisions = {"schedule_fingerprint": "f", "tournaments": {}}
+    whole = {row["tournament_id"]: row for row in status_report.booking_status_report(
+        plan=plan, decisions=decisions, problem=PROBLEM)["tournaments"]}
+
+    assessed = []
+    original = status_report.booking_assessment
+
+    def record(**kwargs):
+        assessed.append(kwargs["clubs"])
+        return original(**kwargs)
+
+    monkeypatch.setattr(status_report, "booking_assessment", record)
+    report = status_report.booking_status_report(
+        plan=plan, decisions=decisions, problem=PROBLEM, host_club="skien ")
+    assert assessed == [{"Skien"}]
+    assert report["tournaments"] == [whole["t1"]]

@@ -7,6 +7,7 @@ It never writes; applying a candidate stays with ``season move``.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 
 from ..application.canonical_season.move_search import search_tournament_moves
 from ..application.canonical_season_service import CanonicalSeasonService
@@ -21,6 +22,7 @@ def _cmd_season_move_candidates(args: argparse.Namespace) -> int:
             CanonicalSeasonService(root=args.root),
             season=args.season,
             tournament_ids=list(args.tournament_ids),
+            as_of=args.as_of or date.today(),
         )
     except (ValueError, SeasonStateError) as exc:
         _console.print(f"[red]✗[/red] {exc}")

@@ -7,7 +7,8 @@ from typing import Any, Mapping
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.baseline_overlay import approval_fingerprint
 
-from .shared import _parse_iso_date_for_move, _placement_snapshot, _validate_start_time_for_move
+from .move_target import resolve_arena, resolve_host_club, resolve_start_time
+from .shared import _parse_iso_date_for_move, _placement_snapshot
 
 
 class MoveConstructionRefused(SeasonStateError):
@@ -33,9 +34,9 @@ def construct_move_candidate(
 
     Single owner of placement-move mutation semantics, shared by the direct
     ``move_tournament`` boundary and atomic batch maintenance. It validates the
-    target (known, not cancelled), the planning window and the before/after
-    planning half, resolves an arena to its owning club, and writes only the
-    placement fields the caller actually changed. Lock, protection, constraint,
+    target (known, not cancelled), the arena and host club, the planning window
+    and the before/after planning half, resolves an arena to its owning club, and
+    writes only the placement fields the caller actually changed. Lock, protection, constraint,
     hard-verification and operational gates stay at the caller's boundary.
     """
 
@@ -45,7 +46,7 @@ def construct_move_candidate(
         )
     try:
         target_date = _parse_iso_date_for_move(date, "date") if date is not None else None
-        _validate_start_time_for_move(start_time)
+        start_time = resolve_start_time(start_time)
     except SeasonStateError as exc:
         raise MoveConstructionRefused(str(exc)) from exc
 
@@ -55,6 +56,12 @@ def construct_move_candidate(
         raise MoveConstructionRefused(f"Unknown tournament id in canonical schedule: {tournament_id}")
     if target.get("cancelled"):
         raise MoveConstructionRefused(f"Tournament {tournament_id} is cancelled and cannot be moved")
+
+    try:
+        arena = resolve_arena(arena, plan) if arena is not None else None
+        host_club = resolve_host_club(host_club, plan, problem) if host_club is not None else None
+    except SeasonStateError as exc:
+        raise MoveConstructionRefused(f"Cannot move {tournament_id}: {exc}") from exc
 
     original_placement = _placement_snapshot(target)
     original_fingerprint = approval_fingerprint(target)

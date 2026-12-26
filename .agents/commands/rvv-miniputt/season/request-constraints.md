@@ -28,6 +28,8 @@ scripts/rvv-miniputt season ban-date \
 
 `season ban-date` is a **policy/decision-only write**. It is deliberately allowed even when tournaments are already scheduled on that date, exactly like `season add-constraint`: the ban is persisted, the command reports the currently affected tournament ids, and the canonical-state revision advances so every stale maintenance/search/batch option is invalidated. Policy mutation and schedule repair stay separate operations.
 
+A date or date range entirely outside the season is refused, for `ban-date` and `add-constraint` alike, because it could never affect a tournament. Check the year with the person who asked.
+
 ```text
 New banned date already contains tournaments
     -> record the ban first (`season ban-date`)

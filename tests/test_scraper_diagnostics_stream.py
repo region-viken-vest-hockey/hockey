@@ -10,6 +10,8 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 
+import pytest
+
 from tournament_scheduler.data_sources import ical_scraper
 from tournament_scheduler.utils.calendar_cache import CalendarCache
 
@@ -25,14 +27,14 @@ def test_ical_scraper_http_failure_writes_diagnostic_to_stderr_not_stdout(tmp_pa
         cache=CalendarCache(work_dir=str(tmp_path)),
     )
 
-    events = scraper.scrape_calendar(
-        url="",
-        calendar_name="Test Arena",
-        start_date=datetime(2026, 1, 1),
-        end_date=datetime(2026, 2, 1),
-    )
+    with pytest.raises(ical_scraper.ICalFeedError, match="HTTP 503"):
+        scraper.scrape_calendar(
+            url="",
+            calendar_name="Test Arena",
+            start_date=datetime(2026, 1, 1),
+            end_date=datetime(2026, 2, 1),
+        )
 
     captured = capsys.readouterr()
-    assert events == []
     assert captured.out == ""
     assert "HTTP 503" in captured.err

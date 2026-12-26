@@ -521,7 +521,7 @@ def test_cli_json_text_and_argument_errors(tmp_path: Path, capsys):
     from tournament_scheduler.cli.rvv_cli import main
     root = _seed(tmp_path)
     before = _tree_bytes(root)
-    args = ["season", "slot-candidates", "--season", SEASON, "--root", str(root), "--tournament-id", "u10-a"]
+    args = ["season", "slot-candidates", "--season", SEASON, "--root", str(root), "--tournament-id", "u10-a", "--as-of", "2026-10-02"]
     assert main([*args, "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["feasible_slots"] and payload["enumeration"]["exhaustive"] is False
@@ -537,8 +537,35 @@ def test_cli_json_text_and_argument_errors(tmp_path: Path, capsys):
 def test_human_output_groups_reasons_and_shows_freshness_warnings(tmp_path: Path, capsys):
     from tournament_scheduler.cli.rvv_cli import main
     root = _seed(tmp_path)
-    assert main(["season", "slot-candidates", "--season", SEASON, "--root", str(root), "--tournament-id", "u10-a"]) == 0
+    assert main(["season", "slot-candidates", "--season", SEASON, "--root", str(root), "--tournament-id", "u10-a", "--as-of", "2026-10-02"]) == 0
     text = capsys.readouterr().out
     assert "age unknown" in text  # freshness warning
     assert "duplicate_participation_same_date:" in text  # grouped by reason with counts
     assert text.count("duplicate_participation_same_date") == 1
+
+
+# --- played days and the cost of a rejected slot ------------------------------------------------
+
+
+def test_played_days_are_never_offered(tmp_path: Path):
+    root = _seed(tmp_path)
+    everything = {w["date"] for w in _search(root)["windows"]}
+    cutoff = date(2026, 10, 10)
+    assert min(everything) < cutoff.isoformat()
+    assert {w["date"] for w in _search(root, as_of=cutoff)["windows"]} == {
+        day for day in everything if day >= cutoff.isoformat()
+    }
+
+
+def test_current_booking_state_is_computed_once_and_only_when_a_slot_is_feasible(tmp_path: Path, monkeypatch):
+    calls = []
+    original = slot_search.booking_states
+    monkeypatch.setattr(slot_search, "booking_states", lambda *args: calls.append(1) or original(*args))
+    root = _seed(tmp_path)
+    assert len(_search(root)["feasible_slots"]) > 1
+    assert len(calls) == 1
+
+    calls.clear()
+    _edit(root, problem_update=lambda p: p["club_calendar_status"].update(Alfa="untrusted"))
+    assert not _search(root)["feasible_slots"]
+    assert calls == []

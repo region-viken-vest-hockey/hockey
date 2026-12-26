@@ -167,7 +167,7 @@ def test_move_mutates_schedule_when_unlocked_and_rejects_locked_moves(tmp_path: 
     work_dir = tmp_path / ".pipeline"
     root = tmp_path / "season"
     state = PipelineState(work_dir)
-    _stage_plan(state)
+    _stage_plan(state, _two_tournament_candidate())
     promote_from_stage3(work_dir=work_dir, root=root, actor="tester")
 
     moved = move_tournament(
@@ -230,7 +230,7 @@ def test_move_changes_only_intended_fields(tmp_path: Path) -> None:
     work_dir = tmp_path / ".pipeline"
     root = tmp_path / "season"
     state = PipelineState(work_dir)
-    _stage_plan(state)
+    _stage_plan(state, _two_tournament_candidate())
     promote_from_stage3(work_dir=work_dir, root=root, actor="tester")
     original = load_schedule("2026-2027", root=root)["plan"]["tournaments"][0]
 

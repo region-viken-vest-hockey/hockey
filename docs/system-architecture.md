@@ -588,6 +588,8 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
   `--window-start` / `--window-end` bound the daily horizon (default 08:00–20:00;
   these are search bounds, not inferred arena opening hours). It evaluates the
   gap start and original start when it fits, not every possible start minute.
+  Days before `--as-of` (default today) have been played and are not evaluated;
+  `season move-candidates` applies the same cutoff.
   Repeat `--host 'Club=Arena'` to include other hosts without silently transferring
   responsibility. Evidence is host-scoped, not arena-specific; conflicting
   requests for one host and arenas belonging to a different known club are
@@ -595,7 +597,7 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
   with unevaluated combinations disclosed; even an empty result does not prove
   that no alternative exists. Feasible slots are ranked by same host, distance from original
   date, then distance from original start, with deterministic ties, and carry
-  affected-team/tournament consequences. Locked tournaments are evaluated in
+  affected-team/tournament consequences (rejected slots do not). Locked tournaments are evaluated in
   memory and labelled as requiring unapproval before application. Calendar gaps
   alone never imply availability: `booking.calendar_date_support.date_support`
   delegates trust/coverage to `assessment_sources` and
