@@ -9,6 +9,20 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 PLANNING_DIR = PACKAGE_ROOT / "planning"
 
 PLANNING_MODULES = {
+    "calendar_interpretations",
+    "calendar_windows",
+    "candidate_facts",
+    "candidate_findings",
+    "candidate_hosting_evidence",
+    "candidate_ice_checks",
+    "candidate_identity",
+    "candidate_participation_checks",
+    "candidate_roster_checks",
+    "candidate_scoring",
+    "candidate_tournament_checks",
+    "candidate_verification",
+    "opponent_scoring",
+    "problem_builder",
     "club_share",
     "booking_comparison",
     "club_profile_contract",
@@ -30,6 +44,20 @@ PLANNING_MODULES = {
 }
 
 FLAT_PLANNING_MODULES = {
+    "calendar_interpretations",
+    "calendar_windows",
+    "candidate_facts",
+    "candidate_findings",
+    "candidate_hosting_evidence",
+    "candidate_ice_checks",
+    "candidate_identity",
+    "candidate_participation_checks",
+    "candidate_roster_checks",
+    "candidate_scoring",
+    "candidate_tournament_checks",
+    "candidate_verification",
+    "opponent_scoring",
+    "problem_builder",
     "date_policy",
     "effective_start_date",
     "final_verification",
