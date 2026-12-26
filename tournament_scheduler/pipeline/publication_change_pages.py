@@ -24,6 +24,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from .club_messages import club_messages, render_section
 from .publication_changes_view import render_html
 
 CHANGES_DIRECTORY = "changes"
@@ -90,6 +91,7 @@ def retained_change_records(season_root: Path) -> dict[str, dict[str, Any]]:
 
 
 def _render(record: Mapping[str, Any], published_at: str) -> str | None:
+    from ..publication.club_changes import changes_by_club
     from ..publication.public_changes import public_publication_changes
     from .activity_publication import public_text_findings
 
@@ -102,7 +104,9 @@ def _render(record: Mapping[str, Any], published_at: str) -> str | None:
     )
     if changes is None:
         return None
-    page = render_html(changes, published_at=published_at)
+    clubs = changes_by_club(changes, before=record["before"], after=record["after"])
+    section = render_section(club_messages(clubs, published_at=published_at))
+    page = render_html(changes, published_at=published_at, club_section=section)
     if findings := public_text_findings(page):
         logger.warning("Endringsside for %s hoppet over: ikke-offentlig innhold (%s)", published_at, ", ".join(findings))
         return None

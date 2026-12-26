@@ -10,6 +10,7 @@ PUBLICATION_DIR = PACKAGE_ROOT / "publication"
 
 PUBLICATION_MODULES = {
     "baseline",
+    "club_changes",
     "decision_snapshot",
     "evidence",
     "export_lifecycle",
