@@ -1,7 +1,9 @@
 """Tests for ICalExporter.export_tournament_summary()."""
 
 from datetime import date
+from zoneinfo import ZoneInfo
 
+import pytest
 from icalendar import Calendar
 
 from tournament_scheduler.ical.ical_exporter import ICalExporter
@@ -91,3 +93,26 @@ def test_no_kamper_section_when_no_games(tmp_path):
     vevent = list(calendar.walk("vevent"))[0]
     description = str(vevent.get("description", ""))
     assert "Kamper:" not in description
+
+
+@pytest.mark.parametrize("export", ["export", "export_tournament_summary"])
+@pytest.mark.parametrize("cancelled", [False, True])
+@pytest.mark.parametrize(
+    ("day", "expected_utc"),
+    [
+        (date(2026, 10, 10), "20261010T100000Z"),  # summer time, UTC+2
+        (date(2027, 1, 9), "20270109T110000Z"),  # winter time, UTC+1
+    ],
+)
+def test_start_time_is_norwegian_local_time(tmp_path, export, cancelled, day, expected_utc):
+    """A 12:00 tournament must show as 12:00 in a Norwegian calendar app."""
+    home, away = Team("ClubA", "A", "U10"), Team("ClubB", "B", "U10")
+    tournament = Tournament(
+        day, "Arena1", "U10", games=[Game(home, away, 1, 1)], start_time="12:00", cancelled=cancelled
+    )
+    path = tmp_path / "plan.ics"
+    getattr(ICalExporter(), export)(SeasonPlan([tournament]), path)
+
+    [event] = Calendar.from_ical(path.read_bytes()).walk("vevent")
+    assert event["dtstart"].to_ical().decode() == expected_utc
+    assert event.decoded("dtstart").astimezone(ZoneInfo("Europe/Oslo")).strftime("%H:%M") == "12:00"
