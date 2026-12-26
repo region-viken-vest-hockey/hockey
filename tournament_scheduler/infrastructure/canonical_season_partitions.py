@@ -50,6 +50,7 @@ DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
         frozenset(
             {
                 "calendar_booking_associations",
+                "calendar_event_verdicts",
                 "club_booking_source_assertions",
                 "manual_booking_assertions",
                 "rejected_booking_evidence",

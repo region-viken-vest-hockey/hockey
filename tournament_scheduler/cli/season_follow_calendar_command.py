@@ -11,6 +11,8 @@ _REASONS = {
     "club_says_not_booked_or_statements_conflict": "the club said it is not booked, or its statements conflict",
     "several_calendar_events_could_be_this_tournament": "several calendar events could be this tournament",
     "calendar_lists_this_age_group_at_another_time_the_same_day": "the calendar lists it at another time the same day",
+    "club_moved_this_calendar_event_to_another_date": "the club moved its calendar event to another date",
+    "club_renamed_this_calendar_event": "the club renamed its calendar event to something else",
     "another_calendar_event_overlaps": "another calendar event overlaps it",
     "too_little_time_before_the_next_calendar_event": "too little time for the games before the next calendar event",
     "calendar_time_refused": "the calendar time breaks another rule",
@@ -44,7 +46,10 @@ def _name(row: Mapping[str, Any]) -> str:
 
 
 def _events(row: Mapping[str, Any]) -> str:
-    return "; ".join(f"'{event['title']}' {event['start']}-{event['end']}" for event in row["calendar_events"])
+    return "; ".join(
+        f"'{event['title']}' {'' if event['date'] == row['date'] else event['date'] + ' '}{event['start']}-{event['end']}"
+        for event in row["calendar_events"]
+    )
 
 
 def _cmd_season_follow_calendar(args: argparse.Namespace) -> int:

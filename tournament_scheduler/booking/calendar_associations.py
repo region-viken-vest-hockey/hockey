@@ -13,6 +13,7 @@ from tournament_scheduler.booking.booking_vocabulary import (
     IDENTITY_DRIFT_ASSOCIATION_REASONS,
 )
 from tournament_scheduler.booking.calendar_evidence import iter_events
+from tournament_scheduler.booking.calendar_source_ids import association_source_id
 from tournament_scheduler.planning.completion import is_completed
 from tournament_scheduler.booking.interval_facts import (
     event_covers_tournament_interval,
@@ -160,6 +161,7 @@ def new_association_record(
         "end": str(event.get("end") or ""),
         "title": str(event.get("calendar_event") or event.get("title") or ""),
         "availability": str(event.get("availability") or ""),
+        **association_source_id(event, iter_events(problem)),
         "tournament_facts": tournament_booking_facts(tournament),
         "tournament_interval": tournament_occupancy_interval_facts(tournament, problem),
         "source_revision": source_revision,

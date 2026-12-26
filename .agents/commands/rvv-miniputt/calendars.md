@@ -26,7 +26,9 @@ is progress only: the refresh result decides whether a source can be trusted.
 
 A real refresh then makes the plan follow the new evidence (`season follow-calendar`)
 and prints each adjusted time and each case left for review; see
-`season/calendar-conflicts.md`. The dry run does not include that step.
+`season/calendar-conflicts.md`. The dry run does not include that step. Then judge the
+events that no rule could read (`season judge-calendar-events`); see
+`booking-missing-events.md`.
 
 Review the dry-run evidence, verification and reconciliation consequences before
 committing. The scoped operation preserves other clubs' canonical evidence and
