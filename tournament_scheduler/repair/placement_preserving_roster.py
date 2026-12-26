@@ -50,7 +50,8 @@ from tournament_scheduler.repair.host_team_missing import (
     candidate_fingerprint,
 )
 from tournament_scheduler.participation.targets import resolve_season_target
-from tournament_scheduler.planning.contract import _parse_date, verify_candidate
+from tournament_scheduler.planning.contract import _parse_date
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 # The family owns participant-only repairs for these hard findings. Anything
 # else (a missing host team, a bad date, an arena conflict) belongs to another
@@ -92,9 +93,7 @@ def enumerate_placement_preserving_roster_repairs(
     fingerprint = candidate_fingerprint(candidate)
     pinned = {
         str(item)
-        for item in (problem.get("manual_adjustments") or {}).get(
-            "pinned_tournament_ids", []
-        )
+        for item in (problem.get("manual_adjustments") or {}).get("pinned_tournament_ids", [])
     }
     active_codes = {
         str(violation.get("code"))

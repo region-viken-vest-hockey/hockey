@@ -18,7 +18,7 @@ from tournament_scheduler.placement.infeasibility import coverage_from_proof
 from tournament_scheduler.placement.infeasibility import proof_is_current
 from tournament_scheduler.placement.infeasibility import proofs_by_obligation
 from tournament_scheduler.placement.infeasibility import stale_coverage_from_proof
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.rules.catalog import annotate_findings
 from tournament_scheduler.repair.coverage import cheap_search_coverage
 from tournament_scheduler.repair.unplaced_placement import obligation_search_coverage

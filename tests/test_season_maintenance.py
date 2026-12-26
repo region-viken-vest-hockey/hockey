@@ -1662,6 +1662,8 @@ def test_repair_options_cli_reports_the_pareto_surface(tmp_path: Path, capsys) -
             "hosting_balance:U10:Sorby",
             "--root",
             str(root),
+            "--as-of",
+            "2026-09-01",
             "--json",
         ]
     )

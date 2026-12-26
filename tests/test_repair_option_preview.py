@@ -24,6 +24,8 @@ from tests.test_unplaced_placement_repair import (
     _write_season,
 )
 
+# Every fixture tournament is still ahead on this day.
+AS_OF = "2026-09-01"
 FINDING = "unplaced_placement:U10:2026-10-10:1"
 
 
@@ -57,6 +59,7 @@ def test_repair_preview_matches_dry_run_and_writes_nothing(tmp_path: Path) -> No
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id=option_id,
@@ -91,6 +94,7 @@ def test_repair_preview_unknown_option_is_blocked_without_writing(tmp_path: Path
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id="not-a-real-option",
@@ -113,6 +117,7 @@ def test_repair_preview_unknown_finding_is_blocked_without_writing(tmp_path: Pat
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id=option_id,
@@ -133,6 +138,7 @@ def test_repair_preview_bound_to_a_stale_revision_is_not_evaluated(tmp_path: Pat
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision="0" * 64,
         option_id=option_id,
@@ -168,6 +174,8 @@ def test_season_preview_cli_reports_repair_verdict_without_writing(tmp_path: Pat
             FINDING,
             "--expected-revision",
             report["revision"],
+            "--as-of",
+            AS_OF,
             "--json",
         ]
     )
@@ -198,6 +206,7 @@ def test_repair_preview_reports_writer_authorization_refusal_as_blocked(tmp_path
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id=option_id,
@@ -218,6 +227,7 @@ def test_repair_preview_predicts_the_writer_outcome(tmp_path: Path) -> None:
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id=option_id,
@@ -241,6 +251,7 @@ def test_repair_preview_lists_each_affected_team_with_its_planned_change(tmp_pat
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
         operation="repair",
+        as_of=AS_OF,
         season=YEAR,
         expected_revision=report["revision"],
         option_id=option_id,

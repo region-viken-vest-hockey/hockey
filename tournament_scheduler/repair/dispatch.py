@@ -398,5 +398,6 @@ def _option_is_applicable(option: Mapping[str, Any]) -> bool:
     return (
         option.get("request_constraint_acceptable") is True
         and option.get("operational_acceptable") is True
+        and option.get("change_protection_acceptable") is not False
         and (option.get("effects") or {}).get("consequence_acceptable") is not False
     )

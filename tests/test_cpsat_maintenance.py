@@ -414,18 +414,18 @@ def test_apply_replays_the_previewed_custom_search_budget():
         problem,
         allow_search=True,
         scope=_starved_scope(),
-        search_budget_seconds=2.5,
+        search_work_budget=2.5,
     )
     option = repair["options"][0]
 
-    assert option["arguments"]["search_budget_seconds"] == 2.5
+    assert option["arguments"]["search_work_budget"] == 2.5
     applied = apply_participation_deviation_repair_option(
         candidate,
         problem,
         option_id=option["option_id"],
         expected_fingerprint=repair["candidate_fingerprint"],
         scope=_starved_scope(),
-        search_budget_seconds=option["arguments"]["search_budget_seconds"],
+        search_work_budget=option["arguments"]["search_work_budget"],
     )
 
     assert applied["ok"] is True

@@ -36,8 +36,8 @@ from tournament_scheduler.planning.contract import (
     _parse_date,
     _team_identity,
     external_calendar_conflict,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 # Stable finding identity for the batch relocation, surfaced by
 # ``season.maintenance`` so the operation is reachable through the ordinary

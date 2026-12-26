@@ -21,7 +21,7 @@ from tournament_scheduler.planning.contract import _team_identity
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.cpsat_scope import team_key
 from tournament_scheduler.stage3.maintenance_problem import (
-    DEFAULT_SEARCH_BUDGET_SECONDS,
+    DEFAULT_SEARCH_WORK_BUDGET,
     build_participant_maintenance_problem,
 )
 
@@ -76,7 +76,7 @@ def solve_sibling_swaps(
     tournament_ids: Iterable[str],
     balance_home: bool = False,
     seed: int = 0,
-    search_budget_seconds: float = DEFAULT_SEARCH_BUDGET_SECONDS,
+    search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET,
 ) -> SiblingSearch:
     """Search sibling substitutions for *club*'s teams in *age_group*.
 
@@ -89,7 +89,7 @@ def solve_sibling_swaps(
         problem,
         age_groups=[age_group],
         tournament_ids=tournament_ids,
-        search_budget_seconds=search_budget_seconds,
+        search_work_budget=search_work_budget,
         seed=seed,
         movable_teams=_sibling_keys(candidate, problem, club, age_group),
         home_balance={"club": club, "age_group": age_group} if balance_home else None,

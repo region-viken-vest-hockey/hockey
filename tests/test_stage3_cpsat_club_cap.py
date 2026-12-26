@@ -18,6 +18,7 @@ ortools = pytest.importorskip(
 class _Slot:
     index: int
     age_group: str
+    pinned: bool = False
 
 
 def test_solver_never_assigns_4_plus_teams_from_one_club():

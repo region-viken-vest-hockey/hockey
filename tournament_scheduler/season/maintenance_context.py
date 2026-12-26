@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
 from tournament_scheduler.participation.targets import search_evidence_from_acceptances
+from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
 from tournament_scheduler.season.request_constraints import host_sibling_preference_evidence
 from tournament_scheduler.season.state import active_participation_acceptances
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
@@ -25,6 +26,7 @@ def load_maintenance_context(
     season: str,
     *,
     root: str | Path = DEFAULT_SEASON_ROOT,
+    as_of: str | None = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     """Load the full maintenance context for a promoted season.
 
@@ -40,13 +42,15 @@ def load_maintenance_context(
     Args:
         season: The season identifier
         root: The root directory for season data (default: DEFAULT_SEASON_ROOT)
+        as_of: Reference day of a repair; tournaments dated before it are locked as played
 
     Returns:
         Tuple of (schedule, decisions, plan, problem) dictionaries
     """
     schedule = load_schedule(season, root=root)
     decisions = load_decisions(season, root=root)
-    return maintenance_context_from_state(schedule, decisions)
+    schedule, decisions, plan, problem = maintenance_context_from_state(schedule, decisions)
+    return schedule, decisions, plan, protect_completed_tournaments(problem, plan, as_of)
 
 
 def maintenance_context_from_state(

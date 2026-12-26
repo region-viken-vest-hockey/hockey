@@ -61,7 +61,7 @@ from tournament_scheduler.participation.targets import (
     evaluate_participation,
 )
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.participation.team_schedule_quality import (
     TeamIdentity,
     compare_changed_team_schedule_consequence,
