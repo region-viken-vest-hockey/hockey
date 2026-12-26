@@ -88,6 +88,10 @@
     {
       "name": "change_preview",
       "description": "Preview one or several changes together: move, swap, replace or remove a team, cancel or restore. Never writes to canonical state."
+    },
+    {
+      "name": "request_preview",
+      "description": "Show which tournaments a new request would affect: a team that cannot play, days between tournaments, or two teams that must not meet. Never records the request."
     }
   ],
   "tools_generated": false,

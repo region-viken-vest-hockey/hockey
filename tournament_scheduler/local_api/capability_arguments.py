@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-_TYPES: dict[str, type] = {"string": str, "boolean": bool, "array": list, "object": dict}
+_TYPES: dict[str, type] = {"string": str, "boolean": bool, "array": list, "object": dict, "integer": int}
 
 
 def argument_problems(schema: Mapping[str, Any], arguments: Mapping[str, Any]) -> list[str]:
@@ -15,7 +15,7 @@ def argument_problems(schema: Mapping[str, Any], arguments: Mapping[str, Any]) -
         spec, value = properties.get(name), arguments[name]
         if spec is None:
             problems.append(f"{name} is not an argument of this capability")
-        elif not isinstance(value, _TYPES[spec["type"]]):
+        elif not isinstance(value, _TYPES[spec["type"]]) or (spec["type"] == "integer" and isinstance(value, bool)):
             problems.append(f"{name} must be of type {spec['type']}")
         elif "enum" in spec and value not in spec["enum"]:
             problems.append(f"{name} must be one of: {', '.join(spec['enum'])}")

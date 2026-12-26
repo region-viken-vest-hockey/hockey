@@ -77,6 +77,20 @@ class ChangePreviewInput(SeasonInput):
     changes: Annotated[list[ChangeInput], Field(min_length=1, max_length=MAX_CHANGES)]
 
 
+class TeamInput(ToolInput):
+    club: Text
+    label: Text
+    age_group: Text | None = None
+
+
+class RequestPreviewInput(SeasonInput):
+    type: Literal["team_unavailable", "minimum_gap", "opponent_avoidance"]
+    teams: Annotated[list[TeamInput], Field(min_length=1, max_length=2)]
+    date_from: Day | None = None
+    date_to: Day | None = None
+    min_days: Annotated[int, Field(ge=1, le=365)] | None = None
+
+
 INPUTS = {
     "season_summary": SeasonInput,
     "tournament_inspection": TournamentInput,
@@ -87,6 +101,7 @@ INPUTS = {
     "move_candidates": MoveCandidatesInput,
     "replacement_candidates": ReplacementCandidatesInput,
     "change_preview": ChangePreviewInput,
+    "request_preview": RequestPreviewInput,
 }
 DESCRIPTIONS = {
     "season_summary": "Inspect canonical season revision, lifecycle and tournaments.",
@@ -100,4 +115,6 @@ DESCRIPTIONS = {
     "change_preview": "Preview up to 10 changes together: move, swap_participants (tournament_a, team_a, tournament_b, "
                       "team_b), replace_participant (tournament_id, remove_team, add_team), remove_participant, cancel, "
                       "restore. Never writes.",
+    "request_preview": "Show which tournaments a new request would affect: team_unavailable (one team, dates), "
+                       "minimum_gap (one team, min_days), opponent_avoidance (two teams, dates). Never records it.",
 }
