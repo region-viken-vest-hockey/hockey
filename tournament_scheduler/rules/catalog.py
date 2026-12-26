@@ -496,6 +496,18 @@ _HARD: tuple[RuleEntry, ...] = (
         waivable=False,
     ),
     RuleEntry(
+        id="completed_dates_closed_to_repair",
+        classification=HARD_CONSTRAINT,
+        meaning="A repair must not add or move a tournament to a day before its explicit reference day.",
+        canonical_owner="tournament_scheduler.season.completed_tournaments",
+        input_source="explicit as-of reference day of the repair command",
+        verifier_owner="tournament_scheduler.planning.contract.verify_candidate",
+        evidence_projection=("verify_candidate.violations",),
+        tests=("tests/test_completed_tournament_protection.py",),
+        verifier_codes=("completed_date_used",),
+        waivable=False,
+    ),
+    RuleEntry(
         id="accepted_change_protection",
         classification=HARD_CONSTRAINT,
         meaning=(

@@ -14,15 +14,13 @@ from copy import deepcopy
 from datetime import date
 from itertools import combinations
 from time import perf_counter
-from types import SimpleNamespace
 from typing import Any, Dict, Optional
 
 from tournament_scheduler.hosting.representation import clubs_represent_same_club as _clubs_represent_same_club
 from tournament_scheduler.models import Team
 from tournament_scheduler.participation.targets import resolve_hard_max
-from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape, shape_violation
-from tournament_scheduler.planning.participant_roster_sizing import fixed_cohort_shape_for
 from tournament_scheduler.planning.contract import CANDIDATE_SCHEMA_VERSION
+from tournament_scheduler.stage3.cpsat_budget import SolveBudget, stopped_by_wall_clock
 from tournament_scheduler.stage3.cpsat_club_cap import build_club_excess_terms
 from tournament_scheduler.stage3.cpsat_participation import PARTICIPATION_OVERSHOOT_PENALTY, add_participation_terms
 from tournament_scheduler.stage3.cpsat_diagnostics import raise_host_not_represented
@@ -32,9 +30,13 @@ from tournament_scheduler.stage3.cpsat_errors import (
 )
 from tournament_scheduler.stage3.cpsat_lexicographic import solve_lexicographic
 from tournament_scheduler.stage3.cpsat_parity import with_participation_verification
+from tournament_scheduler.stage3.cpsat_rosters import (
+    add_one_tournament_per_date,
+    add_roster_constraints,
+    shape_refusal,
+)
 from tournament_scheduler.stage3.cpsat_scope import (
     change_cost_terms,
-    fix_immovable_teams,
     home_balance_terms,
     movable_team_keys,
     repairs_baseline_conflicts,
@@ -65,7 +67,7 @@ def _solve_slot_group(
     teams_by_age_group: "dict[str, list[TeamIdentity]]",
     team_index: "dict[TeamIdentity, int]",
     *,
-    solve_budget_seconds: float,
+    budget: SolveBudget,
     seed: int,
     feasibility_only: bool,
     half_label: str,
@@ -95,63 +97,23 @@ def _solve_slot_group(
     movable = movable_team_keys(problem)
 
     for slot in slots:
-        # Effective-shape rule: judge the fixed skeleton's roster size against the
-        # shape the *complete registered pool* for this age group actually
-        # supports, not an unconditional even/exact-4 rule -- an
-        # input-constrained shape (the whole pool is too small) is legal,
-        # only an avoidable one (the pool could support a bigger no-bye
-        # shape) is infeasible.
-        registered_team_count = len(teams_by_age_group.get(slot.age_group, []))
-        rounds_per_tournament = (problem or {}).get("rounds_per_tournament") or {}
-        parallel_games_capacity = (problem or {}).get("parallel_games") or {}
-        shape = compute_effective_tournament_shape(
-            slot.age_group,
-            registered_team_count,
-            configured_rounds=rounds_per_tournament.get(slot.age_group),
-            parallel_game_capacity=parallel_games_capacity.get(slot.age_group),
-        )
-        if shape_violation(shape, slot.roster_size, 0):
+        # Judged against the shape that the available pool supports, exactly as
+        # the verifier does (see cpsat_rosters).
+        eligible = teams_by_age_group.get(slot.age_group, [])
+        refusal = shape_refusal(slot, len(eligible), problem)
+        if refusal is not None:
             raise CpSatNoCandidate(
                 "INFEASIBLE_NO_BYE_ROSTER_SIZE",
                 perf_counter() - started,
                 baseline_candidate_fingerprint=baseline_fingerprint,
                 problem_fingerprint=problem_fingerprint,
-                diagnostics={
-                    "reason": "bye_team_not_allowed",
-                    "tournament_id": slot.tournament_id,
-                    "age_group": slot.age_group,
-                    "roster_size": slot.roster_size,
-                    "required_team_count": shape.effective_team_count,
-                },
+                diagnostics=refusal,
             )
-        eligible = teams_by_age_group.get(slot.age_group, [])
         for identity in eligible:
             x[(slot.index, identity)] = model.NewBoolVar(f"x_t{slot.index}_team{team_index[identity]}")
-        model.Add(sum(x[(slot.index, identity)] for identity in eligible) == slot.roster_size)
+        add_roster_constraints(model, x, slot, eligible, problem, movable)
 
-        fixed_cohort_shape = None
-        if problem is not None:
-            roster_view = SimpleNamespace(by_age_group=lambda group: teams_by_age_group.get(group, []))
-            planner_view = SimpleNamespace(
-                roster=roster_view,
-                rounds_per_tournament_for_age_group=rounds_per_tournament,
-                parallel_games_for_age_group=parallel_games_capacity,
-            )
-            fixed_cohort_shape = fixed_cohort_shape_for(planner_view, slot.age_group)
-
-        if fixed_cohort_shape is not None:
-            # Membership is not an optimization dimension for full-pool
-            # shapes: every registered identity must appear in every slot.
-            for identity in eligible:
-                model.Add(x[(slot.index, identity)] == 1)
-        elif slot.pinned:
-            baseline_set = set(slot.baseline_team_ids)
-            for identity in eligible:
-                model.Add(x[(slot.index, identity)] == int(identity in baseline_set))
-        elif movable is not None:
-            fix_immovable_teams(model, x, slot, eligible, movable)
-
-        if slot.host_club:
+        if slot.host_club and not slot.pinned:
             host_vars = [x[(slot.index, i)] for i in eligible if _clubs_represent_same_club(i[0], slot.host_club)]
             if host_vars:
                 model.Add(sum(host_vars) >= 1)
@@ -165,7 +127,7 @@ def _solve_slot_group(
                     feasibility_only=feasibility_only,
                     team_count=len(team_map),
                     slot_count=len(slots),
-                    solve_budget_seconds=solve_budget_seconds,
+                    solve_budget_seconds=budget.seconds,
                     seed=seed,
                     started=started,
                     tournament_id=slot.tournament_id,
@@ -234,7 +196,7 @@ def _solve_slot_group(
             "mode": "feasibility_only" if feasibility_only else "quality",
             "team_count": len(team_map),
             "slot_count": len(slots),
-            "solve_budget_seconds": float(solve_budget_seconds),
+            "solve_budget_seconds": budget.seconds,
             "seed": int(seed),
             "status": "BASELINE_CONSTRAINT_CONFLICT",
             "runtime_seconds": round(perf_counter() - started, 6),
@@ -253,13 +215,8 @@ def _solve_slot_group(
     # registered team CP-SAT newly assigns into a half (zero baseline
     # appearances) is still bound by this hard rule instead of relying on
     # the independent verifier to catch it after the fact.
-    for identity in eligible_identities:
-        for (age_group, _on_date), slot_indexes in slots_by_age_date.items():
-            if age_group != identity[2] or len(slot_indexes) < 2:
-                continue
-            vars_on_date = [x[(slot_index, identity)] for slot_index in slot_indexes if (slot_index, identity) in x]
-            if len(vars_on_date) > 1:
-                model.Add(sum(vars_on_date) <= 1)
+    slot_by_index = {slot.index: slot for slot in slots}
+    add_one_tournament_per_date(model, x, slot_by_index, slots_by_age_date, eligible_identities)
 
     pair_serial = 0
     objective_terms: "list[Any]" = []
@@ -337,7 +294,6 @@ def _solve_slot_group(
         # protected-metric regression.
         gap_under_7_terms: "list[Any]" = []
         gap_under_14_terms: "list[Any]" = []
-        slot_by_index = {slot.index: slot for slot in slots}
         for identity in eligible_identities:
             indexes = sorted(
                 slot_indexes_by_age_group.get(identity[2], []),
@@ -396,10 +352,10 @@ def _solve_slot_group(
             model.AddHint(x[(slot.index, identity)], 1 if identity in baseline_set else 0)
 
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = max(0.1, float(solve_budget_seconds))
+    budget.limit(solver)
     solver.parameters.random_seed = int(seed)
     # One worker favors reproducibility for a fixed model/seed/OR-Tools
-    # version. The experiment is bounded by wall-clock budget, not optimality.
+    # version. The search is bounded by its budget, not by optimality.
     solver.parameters.num_search_workers = 1
     if feasibility_only:
         # Stop the instant any feasible solution (the hinted baseline, in
@@ -416,10 +372,12 @@ def _solve_slot_group(
             objective_tiers,
             tier_values,
             tier_diagnostics,
-            float(solve_budget_seconds),
+            budget,
         )
     else:
         status_code = solver.Solve(model)
+        if budget.work is not None and status_code == cp_model.FEASIBLE and stopped_by_wall_clock(solver):
+            status_code = cp_model.UNKNOWN
     runtime_seconds = perf_counter() - started
     status_name = solver.StatusName(status_code)
 
@@ -434,7 +392,8 @@ def _solve_slot_group(
         "pair_var_count": pair_serial,
         "constraint_count": len(model.Proto().constraints),
         "hint_count": len(x),
-        "solve_budget_seconds": float(solve_budget_seconds),
+        "solve_budget_seconds": budget.seconds,
+        "work_budget": budget.work,
         "seed": int(seed),
         "status": status_name,
         "runtime_seconds": round(runtime_seconds, 6),
@@ -459,6 +418,8 @@ def _solve_slot_group(
     tournaments_by_index = {slot.index: candidate["tournaments"][slot.index] for slot in slots}
     patches: "dict[int, dict[str, Any]]" = {}
     for slot in slots:
+        if slot.pinned:
+            continue
         eligible = teams_by_age_group.get(slot.age_group, [])
         selected = [identity for identity in eligible if solver.Value(x[(slot.index, identity)])]
         selected.sort(
@@ -469,7 +430,7 @@ def _solve_slot_group(
                 identity[2],
             )
         )
-        teams = [_team_dict(identity, team_map) for identity in selected]
+        teams = [_team_dict(identity, team_map) for identity in selected] + [dict(guest) for guest in slot.guests]
         model_teams = [
             Team(
                 club=team["club"],
@@ -496,6 +457,7 @@ def optimize_candidate_cp_sat(
     problem: Optional[Dict[str, Any]],
     *,
     solve_budget_seconds: float = 30.0,
+    work_budget: Optional[float] = None,
     seed: int = 0,
     feasibility_only: bool = False,
     decompose_by_half: bool = False,
@@ -552,6 +514,9 @@ def optimize_candidate_cp_sat(
     could cost ~30s wall-clock (two halves each solving for the full 15s) --
     callers configuring a budget now get the total they asked for regardless
     of how many groups end up being solved.
+
+    *work_budget*, when given, replaces it with a total amount of solver work, so
+    the answer does not depend on machine load (see :mod:`cpsat_budget`).
     """
     try:
         from ortools.sat.python import cp_model  # noqa: F401 -- availability probe
@@ -617,7 +582,9 @@ def optimize_candidate_cp_sat(
     else:
         groups = [("combined", slots)]
 
-    per_group_budget_seconds = float(solve_budget_seconds) / max(1, len(groups))
+    # A half with nothing to assign cannot change and needs no budget.
+    groups = [group for group in groups if not all(slot.pinned for slot in group[1])] or groups[:1]
+    per_group_budget = SolveBudget.of(solve_budget_seconds, work_budget).share(len(groups))
 
     all_patches: "dict[int, dict[str, Any]]" = {}
     half_diagnostics: "list[Dict[str, Any]]" = []
@@ -629,7 +596,7 @@ def optimize_candidate_cp_sat(
             team_map,
             teams_by_age_group,
             team_index,
-            solve_budget_seconds=per_group_budget_seconds,
+            budget=per_group_budget,
             seed=seed,
             feasibility_only=feasibility_only,
             half_label=half_label,
@@ -661,6 +628,7 @@ def optimize_candidate_cp_sat(
         "status": overall_status,
         "runtime_seconds": round(runtime_seconds, 6),
         "solve_budget_seconds": float(solve_budget_seconds),
+        "work_budget": work_budget,
         "fixed_skeleton": True,
         "objective_value": total_objective,
         "best_objective_bound": total_bound,

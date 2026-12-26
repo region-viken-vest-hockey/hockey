@@ -30,7 +30,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 from .baseline_overlay import build_canonical_baseline
 from .audit_owners import _audit_owner_evidence
-from ..planning.contract import score_candidate, verify_candidate
+from ..planning.contract import score_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.scoring.quality_objectives import (
     with_unresolved_obligations_count,
 )
@@ -308,9 +309,13 @@ def repair_options(
     root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     allow_search: bool = False,
+    as_of: str | None = None,
 ) -> Dict[str, Any]:
-    """Enumerate deterministic repair options for one selected finding."""
-    schedule, decisions, plan, problem = load_context(season, root=root)
+    """Enumerate deterministic repair options for one selected finding.
+
+    Tournaments dated before *as_of* are locked as played; ``None`` locks none.
+    """
+    schedule, decisions, plan, problem = load_context(season, root=root, as_of=as_of)
     revision = canonical_state_revision(schedule, decisions)
     findings = construct_findings(plan, problem, verify_candidate(plan, problem), decisions=decisions)
     finding = _require_finding(findings, finding_id, age_group=age_group)
@@ -329,6 +334,7 @@ def repair_options(
     )
     return {
         "season": season,
+        "as_of": as_of,
         "revision": revision,
         "candidate_fingerprint": _plan_fingerprint(plan),
         "finding": finding,
@@ -349,10 +355,11 @@ def search(
     root: str | Path = DEFAULT_SEASON_ROOT,
     age_group: str | None = None,
     dimensions: Iterable[str] = ("participants", "host"),
+    as_of: str | None = None,
 ) -> Dict[str, Any]:
     """Run the bounded finding-directed search and return verified non-dominated options."""
     resolved_dimensions = tuple(sorted({str(d) for d in dimensions}))
-    schedule, decisions, plan, problem = load_context(season, root=root)
+    schedule, decisions, plan, problem = load_context(season, root=root, as_of=as_of)
     revision = canonical_state_revision(schedule, decisions)
     findings = construct_findings(plan, problem, verify_candidate(plan, problem), decisions=decisions)
     finding = _require_finding(findings, finding_id, age_group=age_group)
@@ -371,6 +378,7 @@ def search(
     )
     return {
         "season": season,
+        "as_of": as_of,
         "revision": revision,
         "candidate_fingerprint": _plan_fingerprint(plan),
         "finding": finding,
@@ -523,40 +531,6 @@ def repair_options_for_plan(
 # ---------------------------------------------------------------------------
 # Findings
 # ---------------------------------------------------------------------------
-
-
-def _findings(
-    plan: Mapping[str, Any],
-    problem: Mapping[str, Any],
-    verification: Mapping[str, Any],
-    *,
-    decisions: Optional[Mapping[str, Any]] = None,
-) -> List[Dict[str, Any]]:
-    findings: List[Dict[str, Any]] = []
-    findings.extend(_hard_findings(plan, verification))
-    findings.extend(_hosting_findings(problem, plan))
-    findings.extend(_participation_findings(verification, problem))
-    findings.extend(_manual_findings(plan, verification))
-    findings.extend(_unplaced_findings(plan, problem, decisions=decisions))
-    findings.extend(_movable_capacity_findings(problem, plan))
-    findings.extend(_shape_findings(verification))
-    findings.extend(_booking_feasibility_findings(verification))
-    findings.extend(_spacing_findings(problem, plan))
-    findings.extend(_home_representation_findings(problem, plan))
-    findings.extend(_intra_club_distribution_findings(verification))
-    findings.sort(key=lambda entry: (entry["category"], entry["finding_id"]))
-    # Attach the stable catalog rule ID to every finding whose code is a
-    # registered semantic, so the controller payload carries identity instead
-    # of prose categories alone.
-    annotate_findings(findings)
-    annotate_resolutions(findings)
-    # Every finding carries a coverage view so a controller never has to infer
-    # "untried dimensions remain" from the absence of options. The unplaced
-    # provider already attached its authoritative per-obligation coverage; the
-    # other families get the conservative cheap view here.
-    for finding in findings:
-        finding.setdefault("search_coverage", cheap_search_coverage(finding))
-    return findings
 
 
 def _escalation(options: List[Dict[str, Any]], rejected: List[Dict[str, Any]], finding: Mapping[str, Any]) -> Dict[str, Any]:

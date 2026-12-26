@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from .as_of import add_as_of
 from .common import add_placement_exception_flags, add_regression_acceptance_flags, add_reviewed_consequence_flag
 
 
@@ -44,6 +45,7 @@ def add_season_preview_parser(season_sub: argparse._SubParsersAction) -> None:
     add_placement_exception_flags(season_preview)
     add_regression_acceptance_flags(season_preview)
     add_reviewed_consequence_flag(season_preview)
+    add_as_of(season_preview, "tournaments before it are played and a repair never changes them (repair)")
     season_preview.add_argument(
         "--reconcile-withdrawal",
         action="store_true",

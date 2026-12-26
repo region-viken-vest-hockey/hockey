@@ -63,8 +63,8 @@ from tournament_scheduler.planning.contract import (
     _team_identity,
     apply_calendar_interpretations,
     external_calendar_conflict,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 # The canonical marker SeasonPlanner writes when no verified slot was found for
 # the responsible host (see planning.season_planner.py and the manual-schedule export).

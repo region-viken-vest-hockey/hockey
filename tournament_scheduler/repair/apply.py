@@ -43,7 +43,7 @@ from tournament_scheduler.repair.capability import (
     COVERAGE_OPTION_AVAILABLE,
     COVERAGE_SEARCH_INCOMPLETE,
 )
-from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.repair.adoption_guard import RepairPassLedger
 from tournament_scheduler.repair.adoption_guard import adoption_history_summary
 from tournament_scheduler.repair.adoption_guard import evaluate_adoption
@@ -83,6 +83,7 @@ def apply_repair(
     placement_exceptions: Iterable[Mapping[str, Any]] | None = None,
     accept_regressions: Any = (),
     regression_reason: Optional[str] = None,
+    as_of: str | None = None,
 ) -> Dict[str, Any]:
     """Atomically apply one verified option to canonical state and return the delta.
 
@@ -94,6 +95,9 @@ def apply_repair(
     introduce fixed-busy/manual placement work or host-confirmation
     dependencies unless the operator named that exact placement exception.
     Exceptions recorded earlier are never applied to a repair candidate.
+
+    Tournaments dated before *as_of* are locked as played, as they were in the
+    search that offered the option.
     """
     resolved_dimensions = tuple(sorted({str(dimension) for dimension in dimensions}))
     # A bounded search result is reproduced from the dimensions that produced
@@ -105,7 +109,7 @@ def apply_repair(
     recovered_dimensions = search_dimensions_from_option_id(option_id)
     if recovered_dimensions is not None:
         resolved_dimensions = recovered_dimensions
-    schedule, decisions, plan, problem = load_maintenance_context(season, root=root)
+    schedule, decisions, plan, problem = load_maintenance_context(season, root=root, as_of=as_of)
     revision = canonical_state_revision(schedule, decisions)
     if expected_revision and expected_revision != revision:
         return _rejected_delta(
@@ -238,6 +242,7 @@ def apply_repair(
         option_id=option_id,
         finding_id=finding_id,
         dimensions=resolved_dimensions,
+        as_of=as_of,
         **reproduction_opt_ins(acceptability),
     )
     if dry_run:
@@ -455,7 +460,7 @@ def _apply_option(
             expected_fingerprint=fingerprint,
             scope=scope,
             dimensions=option_dimensions,
-            search_budget_seconds=arguments.get("search_budget_seconds"),
+            search_work_budget=arguments.get("search_work_budget"),
             seed=arguments.get("seed"),
         )
     if family == "search_neighborhood":

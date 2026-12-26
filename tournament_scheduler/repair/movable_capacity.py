@@ -41,8 +41,8 @@ from tournament_scheduler.planning.contract import (
     _parse_date,
     external_calendar_conflict,
     movable_calendar_opportunity,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 
 _MAX_DATES_PER_FINDING = 24
 _MAX_REPLACEMENTS = 2

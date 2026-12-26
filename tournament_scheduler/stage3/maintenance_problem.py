@@ -59,7 +59,9 @@ OBJECTIVE_TIERS: Tuple[str, ...] = (
     "sibling_and_spacing",
 )
 
-DEFAULT_SEARCH_BUDGET_SECONDS = 15.0
+# Solver work, not seconds (see cpsat_budget): the same question must stop at the
+# same point on a busy machine and an idle one. One unit takes some seconds.
+DEFAULT_SEARCH_WORK_BUDGET = 3.0
 
 TeamId = Tuple[str, str, str]
 
@@ -102,7 +104,7 @@ class MaintenanceProblem:
     excluded_tournament_ids: Mapping[str, str]
     hard_constraints: Tuple[str, ...] = PARTICIPANT_HARD_CONSTRAINTS
     objective_tiers: Tuple[str, ...] = OBJECTIVE_TIERS
-    search_budget_seconds: float = DEFAULT_SEARCH_BUDGET_SECONDS
+    search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET
     seed: int = 0
     revision: Optional[str] = None
     schema_version: int = MAINTENANCE_PROBLEM_SCHEMA_VERSION
@@ -128,7 +130,7 @@ class MaintenanceProblem:
             "excluded_tournament_ids": dict(sorted(self.excluded_tournament_ids.items())),
             "hard_constraints": list(self.hard_constraints),
             "objective_tiers": list(self.objective_tiers),
-            "search_budget_seconds": float(self.search_budget_seconds),
+            "search_work_budget": float(self.search_work_budget),
             "seed": int(self.seed),
             "movable_teams": None if self.movable_teams is None else list(self.movable_teams),
             "home_balance": dict(self.home_balance) if self.home_balance else None,
@@ -196,7 +198,7 @@ def build_participant_maintenance_problem(
     age_groups: Iterable[str],
     tournament_ids: Optional[Iterable[str]] = None,
     revision: Optional[str] = None,
-    search_budget_seconds: float = DEFAULT_SEARCH_BUDGET_SECONDS,
+    search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET,
     seed: int = 0,
     movable_teams: Optional[Iterable[str]] = None,
     home_balance: Optional[Mapping[str, str]] = None,
@@ -252,7 +254,7 @@ def build_participant_maintenance_problem(
         fixed_reasons=fixed_reasons,
         eligible_values={group: tuple(_team_key(i) for i in pool.get(group, [])) for group in groups},
         excluded_tournament_ids=excluded,
-        search_budget_seconds=float(search_budget_seconds),
+        search_work_budget=float(search_work_budget),
         seed=int(seed),
         revision=revision,
         movable_teams=None if movable_teams is None else tuple(sorted(str(t) for t in movable_teams)),

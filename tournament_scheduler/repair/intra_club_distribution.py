@@ -66,8 +66,8 @@ from tournament_scheduler.planning.contract import (
     _parse_date,
     _participation_search_evidence,
     score_candidate,
-    verify_candidate,
 )
+from tournament_scheduler.planning.verification import verify_canonical_candidate as verify_candidate
 from tournament_scheduler.repair.sibling_search import search_rejection, solve_sibling_swaps
 from tournament_scheduler.scoring.quality_objectives import compare_quality_scores, with_unresolved_obligations_count
 from tournament_scheduler.participation.team_schedule_quality import compare_changed_team_schedule_consequence
