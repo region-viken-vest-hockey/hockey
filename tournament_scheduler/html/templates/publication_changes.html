@@ -29,9 +29,9 @@ $STYLES$
 .change-nowrap { white-space: nowrap; }
 @media (max-width: 480px) { .change-rows > div { grid-template-columns: 82px 1fr; } }
 .club-message { padding: 12px 14px; background: var(--bg); border: 1px solid var(--border-dim); border-radius: var(--radius-sm); }
-.club-message summary { cursor: pointer; font-size: 15px; font-weight: 600; }
-.club-message pre { margin: 10px 0; font: inherit; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-secondary); }
-.club-message-copy { padding: 6px 12px; font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.club-message summary { cursor: pointer; padding: 4px 0; font-size: 17px; font-weight: 600; }
+.club-message pre { margin: 10px 0; font: inherit; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.club-message-copy { min-height: 48px; padding: 10px 20px; font: inherit; font-size: 16px; color: var(--accent); background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
 .change-back { margin-top: 18px; font-size: 14px; }
 .change-back a { color: var(--accent); }
 </style>
@@ -71,9 +71,17 @@ $STYLES$
 })();
 document.querySelectorAll('.club-message-copy').forEach(function(button) {
   button.addEventListener('click', function() {
-    navigator.clipboard.writeText(button.previousElementSibling.textContent).then(function() {
-      button.textContent = 'Kopiert';
-    });
+    var text = button.previousElementSibling;
+    function copied() { button.textContent = 'Teksten er kopiert'; }
+    function selectText() {
+      window.getSelection().selectAllChildren(text);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      if (ok) copied();
+      else button.textContent = 'Teksten er merket. Kopier den selv.';
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(text.textContent).then(copied, selectText);
+    else selectText();
   });
 });
 </script>

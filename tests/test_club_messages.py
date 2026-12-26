@@ -30,11 +30,14 @@ def test_called_off_tournament_tells_the_host_and_every_playing_club(after, word
 
     assert set(messages) == {"Frisk Asker", "Jar", "Skien"}
     assert messages["Jar"] == (
-        "Endringer i sesongplanen for Jar, publisert 20. desember 2026 kl. 23:32:\n\n"
-        f"- {word}: U10, Askerhallen, lørdag 16. januar 2027 kl. 10:00–12:00. "
-        "Gjaldt: Jar Rød. Slett den i Spond."
+        "Endringer i sesongplanen for Jar, publisert 20. desember 2026 kl. 23:32\n\n"
+        f"{word} – spilles ikke\n"
+        "Gjør dette: Slett turneringen i Spond.\n"
+        "U10 i Askerhallen\n"
+        "Lørdag 16. januar 2027 kl. 10:00–12:00\n"
+        "Deres lag: Jar Rød"
     )
-    assert "Dere var vertskap. Slett den i Spond." in messages["Frisk Asker"]
+    assert messages["Frisk Asker"].endswith("Dere skulle vært vertskap.")
 
 
 def test_cancellation_names_the_slot_people_already_have():
@@ -46,26 +49,72 @@ def test_cancellation_names_the_slot_people_already_have():
 def test_move_shows_new_and_old_date_time_and_arena():
     text = _messages(_entry(), _entry(date="2027-01-17", start_time="11:00", end_time="13:00", arena="Skien ishall"))["Skien"]
 
-    assert "Ny dato: søndag 17. januar 2027 (var lørdag 16. januar 2027)." in text
-    assert "Ny tid: 11:00–13:00 (var 10:00–12:00)." in text
-    assert "Ny arena: Skien ishall (var Askerhallen)." in text
+    assert (
+        "ENDRET\nGjør dette: Rett turneringen i Spond.\nU10 i Skien ishall\nSøndag 17. januar 2027 kl. 11:00–13:00\n"
+        "Gammel dato: lørdag 16. januar 2027\nGammel tid: kl. 10:00–12:00\nGammel arena: Askerhallen\n"
+    ) in text
 
 
-def test_replaced_team_tells_the_club_that_left_and_the_club_that_joined():
-    messages = _messages(_entry(), _entry(participants=["Holmen\x1fHolmen Blå\x1fU10", "Skien\x1fSkien\x1fU10"]))
+JAR, SKIEN, HOLMEN = "Jar\x1fJar Rød\x1fU10", "Skien\x1fSkien\x1fU10", "Holmen\x1fHolmen Blå\x1fU10"
 
-    assert "Deltar ikke lenger fra dere: Jar Rød." in messages["Jar"]
-    assert "Nye lag fra dere: Holmen Blå." in messages["Holmen"]
-    assert "Andre deltakende lag er endret." in messages["Skien"]
+
+def test_club_whose_last_team_left_is_told_to_delete_the_slot_it_had():
+    after = _entry(participants=[HOLMEN, SKIEN], date="2027-01-17", start_time="11:00", end_time="13:00", arena="Skien ishall")
+    text = _messages(_entry(), after)["Jar"]
+
+    assert "DERE SKAL IKKE SPILLE DENNE TURNERINGEN LENGER\nGjør dette: Slett turneringen i Spond.\n" in text
+    assert "U10 i Askerhallen\nLørdag 16. januar 2027 kl. 10:00–12:00\nDeres lag: Jar Rød" in text
+    assert "Skien ishall" not in text and "17. januar" not in text
+
+
+def test_joining_club_sees_a_new_tournament_and_the_others_see_a_changed_one():
+    messages = _messages(_entry(), _entry(participants=[HOLMEN, SKIEN]))
+
+    assert "NY TURNERING\nGjør dette: Legg turneringen inn i Spond.\n" in messages["Holmen"]
+    assert "Gammel" not in messages["Holmen"]
+    assert "Et annet lag i turneringen er byttet ut, lagt til eller tatt ut." in messages["Skien"]
+
+
+def test_club_that_swaps_its_own_team_sees_both_names():
+    text = _messages(_entry(), _entry(participants=["Jar\x1fJar Blå\x1fU10", SKIEN]))["Jar"]
+
+    assert "ENDRET" in text
+    assert "Nye lag fra dere: Jar Blå\nSkal ikke spille lenger: Jar Rød\nDeres lag: Jar Blå" in text
+
+
+def test_host_change_tells_old_and_new_host_the_truth():
+    messages = _messages(_entry(host_club="Jar"), _entry(host_club="Holmen"))
+
+    assert "ENDRET" in messages["Jar"] and "Dere er ikke vertskap lenger." in messages["Jar"]
+    assert "NY TURNERING" in messages["Holmen"] and "Dere er vertskap." in messages["Holmen"]
+    assert "vertskap" not in messages["Skien"]
+
+    # An old host without a team left has nothing to do with the tournament.
+    text = _messages(_entry(), _entry(host_club="Skien"))["Frisk Asker"]
+    assert "Slett turneringen i Spond." in text and "Dere er vertskap" not in text
+
+
+def test_restored_tournament_tells_only_the_clubs_that_play_now():
+    messages = _messages(_entry(cancelled=True), _entry(participants=[HOLMEN, SKIEN]))
+
+    assert "Jar" not in messages
+    assert "SPILLES LIKEVEL" in messages["Skien"]
+    assert "NY TURNERING" in messages["Holmen"]
+
+
+def test_cancelled_tournament_does_not_reach_a_club_that_was_never_in_it():
+    messages = _messages(_entry(), _entry(cancelled=True, participants=[HOLMEN, SKIEN]))
+
+    assert "Holmen" not in messages and "AVLYST" in messages["Jar"]
 
 
 def test_restored_and_added_tournaments_ask_for_an_update_not_a_deletion():
-    for messages, word in (
-        (_messages(_entry(cancelled=True), _entry()), "SPILLES LIKEVEL"),
-        (_messages(None, _entry()), "NY"),
+    for messages, title, action in (
+        (_messages(_entry(cancelled=True), _entry()), "SPILLES LIKEVEL – var avlyst", "Sjekk at turneringen ligger i Spond."),
+        (_messages(None, _entry()), "NY TURNERING", "Legg turneringen inn i Spond."),
     ):
-        assert f"- {word}: U10" in messages["Jar"]
-        assert messages["Jar"].endswith("Lag: Jar Rød. Oppdater Spond.")
+        assert f"\n\n{title}\nGjør dette: {action}\nU10 i Askerhallen\n" in messages["Jar"]
+        assert messages["Jar"].endswith("Deres lag: Jar Rød")
 
 
 @pytest.mark.parametrize(
@@ -88,7 +137,8 @@ def test_nothing_to_act_on_sends_no_message(before, after):
 
 def test_private_text_and_markup_never_reach_the_section():
     messages = _messages(
-        _entry(), _entry(cancelled=True, cancellation_reason="Ring Kari", participants=["Jar\x1f<b>Lag\x1fU10"])
+        _entry(participants=["Jar\x1f<b>Lag\x1fU10"]),
+        _entry(cancelled=True, cancellation_reason="Ring Kari", participants=["Jar\x1f<b>Lag\x1fU10"]),
     )
     section = render_section(messages)
 
@@ -112,5 +162,5 @@ def test_the_change_page_carries_the_messages():
         PUBLISHED_AT,
     )
 
-    assert page is not None and "Melding til hver klubb (3)" in page
-    assert "Slett den i Spond." in page
+    assert page is not None and "Hva betyr dette for din klubb?" in page
+    assert "Slett turneringen i Spond." in page
