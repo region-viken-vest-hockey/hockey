@@ -19,6 +19,8 @@ needs -- they are kept as internal developer/test surfaces only:
   tools: inspect/validate a candidate or the normalized planning problem
   outside a full pipeline run. No canonical-workflow equivalent needed --
   ``/run`` does this verification/scoring internally already.
+- ``plan benchmark`` -- compares plans from different planners on the same frozen
+  facts; an experiment for a coming season, never an input to the promoted one.
 - ``plan optimize``, ``plan ab``, ``plan ab-participants`` -- thin wrappers
   around the same engine boundary/A-B comparison the interactive loop uses;
   kept for reproducible, no-pipeline-required debugging of one engine's
@@ -45,6 +47,9 @@ from datetime import date
 from typing import Any, Dict, Mapping, Optional
 
 from rich.console import Console
+
+from .plan_benchmark_command import cmd_plan_benchmark
+from .plan_problem_command import cmd_plan_problem
 
 _console = Console()
 
@@ -119,7 +124,9 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     if args.plan_command == "score":
         return _cmd_plan_score(args)
     if args.plan_command == "problem":
-        return _cmd_plan_problem(args)
+        return cmd_plan_problem(args)
+    if args.plan_command == "benchmark":
+        return cmd_plan_benchmark(args)
     if args.plan_command == "optimize":
         return _cmd_plan_optimize(args)
     if args.plan_command == "ab":
@@ -131,7 +138,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     if args.plan_command == "decide":
         return _cmd_plan_decide(args)
     _console.print(
-        "[yellow]Bruk: rvv-miniputt plan verify|score|problem|optimize|ab|ab-participants|"
+        "[yellow]Bruk: rvv-miniputt plan verify|score|problem|benchmark|optimize|ab|ab-participants|"
         "decision-context|decide[/yellow]"
     )
     return 1
@@ -861,46 +868,4 @@ def _cmd_plan_decide(args: argparse.Namespace) -> int:
 
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
-    return 0
-
-
-def _cmd_plan_problem(args: argparse.Namespace) -> int:
-    from ..season.waivers import load_active_waivers
-    from ..planning.contract import build_planning_problem
-    from ..pipeline.state import PipelineState, StageName
-
-    state = PipelineState(args.work_dir)
-    config = state.read_stage(StageName.CONFIG)
-    if not config:
-        _console.print("[red]✗[/red] Fant ingen Stage 1-konfigurasjon i arbeidsmappen. Kjør Stage 1 først.")
-        return 1
-    scraping_result = state.read_stage(StageName.SCRAPING)
-
-    start_date = date.fromisoformat(args.start_date) if args.start_date else None
-    end_date = date.fromisoformat(args.end_date) if args.end_date else None
-    if start_date is None or end_date is None:
-        planning_checkpoint = state.read_stage(StageName.PLANNING) or {}
-        plan_dict = planning_checkpoint.get("plan", {})
-        if start_date is None and plan_dict.get("start_date"):
-            start_date = date.fromisoformat(plan_dict["start_date"])
-        if end_date is None and plan_dict.get("end_date"):
-            end_date = date.fromisoformat(plan_dict["end_date"])
-    if start_date is None or end_date is None:
-        _console.print(
-            "[red]✗[/red] Kunne ikke bestemme planleggingsvinduet — oppgi --start-date/--end-date "
-            "eller kjør Stage 3 først."
-        )
-        return 1
-
-    problem = build_planning_problem(
-        config, scraping_result, start_date, end_date, waivers=load_active_waivers(state.work_dir)
-    )
-    payload = json.dumps(problem, indent=2, ensure_ascii=False)
-
-    if args.output:
-        with open(args.output, "w", encoding="utf-8") as fh:
-            fh.write(payload)
-        _console.print(f"[green]✓[/green] Skrev planning_problem.json til {args.output}")
-    else:
-        print(payload)
     return 0
