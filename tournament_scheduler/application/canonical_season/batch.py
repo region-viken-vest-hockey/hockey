@@ -14,7 +14,6 @@ from tournament_scheduler.season.change_protections import (
     append_change_protections,
     build_move_protections,
     build_net_roster_protections,
-    build_participant_replacement_protections,
     protection_violations,
 )
 from tournament_scheduler.season.request_constraints import (
@@ -51,7 +50,7 @@ from .removal_policy import (
     require_no_avoidable_underfill,
     require_registered_removal_target,
 )
-from .batch_add import addition_batch_consequences, addition_protections, apply_batch_addition
+from .batch_add import addition_batch_consequences, apply_batch_addition
 from .batch_operations import (
     _batch_operation_tournament_ids,
     _normalize_batch_operation,
@@ -414,62 +413,30 @@ def batch_maintenance(
     )
 
     # Roster protections, like placement protections below, are derived from
-    # the original -> final membership, so chained swaps protect only their
+    # the original -> final membership, so chained operations protect only their
     # net result (no transient or undone assignment is protected).
-    if applied_swaps:
+    for source_event, tournament_ids in (
+        ("participant_swap", scope_ids if applied_swaps else set()),
+        ("participant_removal", {str(item["tournament_id"]) for item in applied_removals}),
+        ("participant_replacement", {str(item["tournament_id"]) for item in applied_replacements}),
+        ("participant_addition", {str(item["tournament_id"]) for item in applied_additions}),
+    ):
+        known = {protection["id"] for protection in new_protections}
         new_protections.extend(
-            build_net_roster_protections(
+            protection
+            for protection in build_net_roster_protections(
                 before_plan=before_plan,
                 after_plan=candidate_plan,
-                tournament_ids=scope_ids,
+                tournament_ids=tournament_ids,
                 request_id=resolved_request_id,
                 actor=resolved_actor,
                 note=note,
                 created_at=now,
                 source_revision=before_canonical_revision,
+                source_event=source_event,
             )
+            if protection["id"] not in known
         )
-    if applied_removals:
-        new_protections.extend(
-            build_net_roster_protections(
-                before_plan=before_plan,
-                after_plan=candidate_plan,
-                tournament_ids=[
-                    str(removal["tournament_id"]) for removal in applied_removals
-                ],
-                request_id=resolved_request_id,
-                actor=resolved_actor,
-                note=note,
-                created_at=now,
-                source_revision=before_canonical_revision,
-                source_event="participant_removal",
-            )
-        )
-
-    for replacement in applied_replacements:
-        new_protections.extend(
-            build_participant_replacement_protections(
-                removed_team=replacement["removed_team"],
-                added_team=replacement["added_team"],
-                tournament_id=replacement["tournament_id"],
-                request_id=resolved_request_id,
-                actor=resolved_actor,
-                note=note,
-                created_at=now,
-                source_revision=before_canonical_revision,
-            )
-        )
-
-    new_protections.extend(
-        addition_protections(
-            applied_additions,
-            request_id=resolved_request_id,
-            actor=resolved_actor,
-            note=note,
-            created_at=now,
-            source_revision=before_canonical_revision,
-        )
-    )
 
     # Placement protections are derived from the final pre-batch -> final
     # difference, so a repeated move of one tournament protects the result.
@@ -532,7 +499,10 @@ def batch_maintenance(
         request_id=resolved_request_id,
     )
     lock_violations = verify_canonical_locks(baseline, candidate_plan)
-    existing_protection_violations = protection_violations(candidate_plan, decisions)
+    # The commit also checks what this batch adds, so a preview must do the same.
+    protected_decisions = dict(decisions)
+    append_change_protections(protected_decisions, new_protections)
+    existing_protection_violations = protection_violations(candidate_plan, protected_decisions)
     constraint_comparison = compare_request_constraint_violations(
         before_plan, candidate_plan, decisions
     )
@@ -602,6 +572,14 @@ def batch_maintenance(
         )
         for removal in applied_removals
     ]
+    # A team that a replacement or addition brings in is judged for that role, whichever other
+    # operation touches the same tournament. A team the batch also removes is judged below.
+    removed_keys = {"|".join(identity) for identity in removed_identities}
+    for key, consequence in replacement_batch_consequences(
+        before_plan, candidate_plan, [*applied_replacements, *applied_additions], problem=resolved_problem
+    ).items():
+        if key not in removed_keys:
+            team_consequences.setdefault(key, consequence)
     removed_team_consequences: dict[str, Any] = {}
     if applied_removals:
         # The withdrawn team's own shortfall is the operator's deliberate
@@ -617,10 +595,6 @@ def batch_maintenance(
         )
         for key, consequence in removal_retained.items():
             team_consequences.setdefault(key, consequence)
-    for key, consequence in replacement_batch_consequences(
-        before_plan, candidate_plan, applied_replacements, problem=resolved_problem
-    ).items():
-        team_consequences.setdefault(key, consequence)
     for key, consequence in addition_batch_consequences(
         before_plan, candidate_plan, applied_additions, problem=candidate_problem
     ).items():

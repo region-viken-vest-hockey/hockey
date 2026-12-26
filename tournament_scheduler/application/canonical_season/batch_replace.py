@@ -54,6 +54,8 @@ def replacement_batch_consequences(
 ) -> dict[str, Any]:
     """Before -> final consequence per displaced and added team, once each.
 
+    A plain addition is a record without a removed team.
+
     A team displaced in one tournament and added in another is analysed once
     against the net result, so chained replacements are judged on their final
     state, not on transient intermediate rosters.
@@ -66,7 +68,8 @@ def replacement_batch_consequences(
     roles: dict[tuple[str, str, str], list[str]] = {}
     for replacement in replacements:
         for key, role in (("removed_identity", "removed_team"), ("added_identity", "added_team")):
-            roles.setdefault(tuple(replacement[key]), []).append(role)
+            if key in replacement:
+                roles.setdefault(tuple(replacement[key]), []).append(role)
     consequences: dict[str, Any] = {}
     for identity, identity_roles in sorted(roles.items()):
         analysis = dict(compare_team_schedule_consequence(before_plan, candidate_plan, identity, problem=problem))

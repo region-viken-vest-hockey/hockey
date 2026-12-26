@@ -104,6 +104,21 @@ def test_a_refusal_names_the_rules(tmp_path):
     assert "team_unavailable" in " ".join(row["refused_because"])
 
 
+def test_a_refused_change_is_tried_again_after_another_one_is_accepted(tmp_path, monkeypatch):
+    def refuse_e_until_f_is_in(*args, operations, **options):
+        report = batch_maintenance(*args, operations=operations, **options)
+        added = {operation.get("add_team") for operation in operations}
+        if "E1" in added and "F1" not in added:
+            report["verdict"]["applicable"] = False
+            report["lock_violations"] = [{"code": "simulated_rule"}]
+        return report
+
+    monkeypatch.setattr(shortage_search, "batch_maintenance", refuse_e_until_f_is_in)
+    result = _search(make_season(tmp_path, "E", "F"))
+    assert [change["add_team"] for change in result["changes"]] == ["F1", "E1"]
+    assert result["counts"] == {"solved": 2}
+
+
 def test_a_limit_is_never_reported_as_no_solution(tmp_path, monkeypatch):
     service = make_season(tmp_path, "E", "F")
     full = _search(service, max_changes=1)
@@ -130,6 +145,13 @@ def test_the_default_changes_nothing_that_has_been_played(tmp_path):
 
 def test_one_proposal_fits_in_one_change_preview():
     assert DEFAULT_MAX_CHANGES <= MAX_CHANGES
+
+
+def test_batch_help_names_every_roster_operation(capsys):
+    with pytest.raises(SystemExit):
+        main(["season", "batch", "--help"])
+    text = capsys.readouterr().out
+    assert "add_participant" in text and "replace_participant" in text
 
 
 def test_cli_prints_the_result_without_writing(tmp_path, capsys):

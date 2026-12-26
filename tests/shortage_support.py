@@ -14,13 +14,14 @@ SEASON = "2026-2027"
 FIRST, SECOND, THIRD = "u10-a-20260912", "u10-b-20260920", "u10-c-20261018"
 
 
-def make_season(tmp_path: Path, *waiting: str) -> CanonicalSeasonService:
-    """``waiting`` clubs have one registered team each, and that team has no tournament."""
+def make_season(tmp_path: Path, *waiting: str | dict) -> CanonicalSeasonService:
+    """``waiting`` clubs (or full team records) have one registered team each, without a tournament."""
     candidate = _candidate()
     problem = build_problem_from_candidate(candidate)
     problem["parallel_games"] = {"U10": 2}
     problem["participation_targets_by_age_group"] = {"U10": {"before_christmas": 1, "after_christmas": 0}}
-    problem["teams"].extend({"club": club, "label": f"{club}1", "age_group": "U10"} for club in waiting)
+    problem["teams"].extend(
+        item if isinstance(item, dict) else {"club": item, "label": f"{item}1", "age_group": "U10"} for item in waiting)
     _, root = _promote(tmp_path, candidate=candidate, problem=problem)
     return CanonicalSeasonService(root=root)
 

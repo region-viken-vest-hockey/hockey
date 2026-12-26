@@ -55,14 +55,26 @@ class _Search:
         self.steps: list[dict[str, Any]] = []
         self.checks = 0
         self._touched: set[tuple[str, Any]] = set()
+        #: Refusals of the proposal as it is now. An accepted change can make a refused one possible.
         self._refused: dict[tuple[Any, ...], list[str]] = {}
+        self._checked: Counter[ShortageKey] = Counter()
+
+    def solve_all(self, wanted: list[tuple[AgeGroupRosters, ShortageKey]]) -> dict[ShortageKey, dict[str, Any]]:
+        """Go through the open shortages until a whole pass adds no change."""
+        outcomes: dict[ShortageKey, dict[str, Any]] = {}
+        size = -1
+        while size != len(self.operations):
+            size = len(self.operations)
+            for rosters, key in wanted:
+                if outcomes.get(key) != {}:
+                    outcomes[key] = self.solve(rosters, key)
+        return outcomes
 
     def solve(self, rosters: AgeGroupRosters, key: ShortageKey) -> dict[str, Any]:
         """Add accepted changes until the shortage is gone; report why when it is not."""
-        refusals: Counter[str] = Counter()
-        checked = 0
         while key in (now := rosters.shortages()):
             accepted, reason = None, ""
+            refusals: Counter[str] = Counter()
             candidates = [c for c in rosters.changes_for(key) if not c.touched & self._touched]
             if not candidates:
                 return {"reason": _no_candidate_reason(rosters, key), "refused_because": {}}
@@ -70,10 +82,10 @@ class _Search:
                 return {"reason": "change_limit", "refused_because": {}}
             for change in candidates:
                 if change.order not in self._refused:
-                    if checked >= MAX_CHECKS_PER_SHORTAGE or self.checks >= MAX_CHECKS:
+                    if self._checked[key] >= MAX_CHECKS_PER_SHORTAGE or self.checks >= MAX_CHECKS:
                         reason = "search_limit"
                         break
-                    checked += 1
+                    self._checked[key] += 1
                     self._refused[change.order] = self._check(change)
                 if not self._refused[change.order]:
                     accepted = change
@@ -88,6 +100,7 @@ class _Search:
         rosters.apply(change)
         self.operations.append(change.operation)
         self._touched |= change.touched
+        self._refused.clear()
         after = rosters.shortages()
         self.steps.append({
             "change": dict(change.operation),
@@ -147,16 +160,24 @@ def search_shortage_changes(
     changeable, locked = _changeable(plan, decisions, cutoff, skipped)
 
     search = _Search(PinnedSeasonService(snapshot), season, revision, max_changes)
-    rows: list[dict[str, Any]] = []
-    for group in sorted({str(team.get("age_group") or "") for team in problem["teams"]}):
-        if age_group and group != age_group:
-            continue
-        rosters = AgeGroupRosters(plan, problem, group, changeable)
-        before = rosters.shortages()
-        wanted = [key for key, row in before.items() if not is_settled(row) and club in (None, key[0])]
-        outcomes = {key: search.solve(rosters, key) for key in sorted(wanted, key=lambda k: (-before[k]["missing"], k))}
-        remaining = rosters.shortages()
-        rows.extend(_row(rosters, key, before[key], remaining.get(key), outcomes[key]) for key in sorted(outcomes))
+    groups = {
+        group: AgeGroupRosters(plan, problem, group, changeable)
+        for group in sorted({str(team.get("age_group") or "") for team in problem["teams"]})
+        if not age_group or group == age_group
+    }
+    before = {group: rosters.shortages() for group, rosters in groups.items()}
+    wanted = [
+        (groups[group], key)
+        for group, ledger in before.items()
+        for key in sorted(ledger, key=lambda k: (-ledger[k]["missing"], k))
+        if not is_settled(ledger[key]) and club in (None, key[0])
+    ]
+    outcomes = search.solve_all(wanted)
+    remaining = {group: rosters.shortages() for group, rosters in groups.items()}
+    rows = [
+        _row(groups[key[1]], key, before[key[1]][key], remaining[key[1]].get(key), outcome)
+        for key, outcome in sorted(outcomes.items(), key=lambda item: (item[0][1], item[0]))
+    ]
     assert_unchanged(service, season, snapshot, token)
     return {
         "season": season,
