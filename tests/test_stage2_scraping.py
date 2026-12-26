@@ -1295,7 +1295,7 @@ class TestCredentialedFallbackGate:
 
         The existing tests use 'Teamup' which has no credential_env_vars and therefore
         short-circuits at line 40 inside _try_credentialed_scrape.  This test uses a
-        source for which get_strategy returns a strategy that requires credentials and
+        source whose strategy requires credentials and
         has initial_navigation steps, confirming the credentialed path is actually
         exercised (not just the outer dispatch).
         """
@@ -1303,7 +1303,6 @@ class TestCredentialedFallbackGate:
 
         fake_strategy = ScraperStrategy(
             engine=CalendarEngine.OUTLOOK_IFRAME,
-            url="https://private-calendar.example.com",
             credential_env_vars=["CALENDAR_USER", "CALENDAR_PASSWORD"],
             initial_navigation=[{"cmd": "type", "selector": "#email", "text": "${CALENDAR_USER}"}],
         )
@@ -1320,8 +1319,8 @@ class TestCredentialedFallbackGate:
             "tournament_scheduler.pipeline.stage2_scraping._run_ical_scraper",
             return_value=[],
         ), patch(
-            "tournament_scheduler.pipeline.scraper_credentialed.get_strategy",
-            return_value=fake_strategy,
+            "tournament_scheduler.pipeline.source_capability.STRATEGIES",
+            {"Private calendar": fake_strategy},
         ), patch(
             "tournament_scheduler.pipeline.scraper_credentialed._run_credentialed_browser",
             return_value=([], ""),

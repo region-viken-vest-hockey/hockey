@@ -51,6 +51,7 @@ DECISIONS_PARTITIONS: tuple[DecisionsPartition, ...] = (
                 "club_booking_source_assertions",
                 "manual_booking_assertions",
                 "rejected_booking_evidence",
+                "reviewed_calendar_events",
                 "tournament_booking_evidence",
             }
         ),

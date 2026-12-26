@@ -36,6 +36,7 @@ from .capability_result import CapabilityResult
 from .escalation import Question, infer_escalation_type, raise_question
 from .operator_action import ActionRegistry, ApprovalRequiredError, DEFAULT_REGISTRY
 from .run_manifest import RunManifest
+from .source_capability import resolve_source_capability
 from .source_health import compute_source_health
 
 # ---------------------------------------------------------------------------
@@ -91,16 +92,8 @@ def decide_action_for_source(
 
 
 def _credential_env_vars(source_name: str) -> list[str]:
-    """Best-effort lookup of the env vars a blocked source's strategy needs."""
-    try:
-        from ..clubs.registry import club_for_source_name
-        from .scraper_strategies import get_strategy, requires_credentials
-    except ImportError:
-        return []
-    strategy = get_strategy(club_for_source_name(source_name) or source_name)
-    if strategy is not None and requires_credentials(strategy):
-        return list(strategy.credential_env_vars)
-    return []
+    """Return the env vars a blocked source's strategy needs."""
+    return resolve_source_capability(source_name).credential_env_vars
 
 
 def _escalate_unresolved_source(work_dir: str, health: CapabilityResult) -> None:

@@ -15,11 +15,12 @@ a month-by-month calendar grid with:
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from tournament_scheduler.clubs.registry import CLUB_REGISTRY, CalendarSourceKind, club_for_source_name
+from tournament_scheduler.clubs.registry import club_for_source_name
 from tournament_scheduler.html.data_computation import timestamp_string
 from tournament_scheduler.html.templates import CALENDAR_VIEWER
 from tournament_scheduler.models_calendar import minute_duration_from_hours
@@ -68,6 +69,8 @@ def _timestamp_string(iso_str: str) -> str:
 
 
 # Inline SVG icons (16x16 viewBox, currentColor stroke, 1.5px stroke-width)
+_TEAMUP_FEED = re.compile(r"https?://ics\.teamup\.com/feed/(?P<key>[^/]+)/[^/]*\.ics")
+
 _ICON_CALENDAR = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="7" x2="14" y2="7"/><line x1="5" y1="1" x2="5" y2="5"/><line x1="11" y1="1" x2="11" y2="5"/></svg>'
 _ICON_CLIPBOARD = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5h5a1 1 0 011 1v1h-7v-1a1 1 0 011-1z"/><rect x="3" y="3.5" width="10" height="11" rx="1.5"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="6" y1="10" x2="10" y2="10"/></svg>'
 _ICON_USERS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r="2.5"/><path d="M1.5 14v-1.5a4 4 0 014-4h1a4 4 0 014 4V14"/><circle cx="12" cy="5" r="1.5"/><path d="M12 11.5a3 3 0 012.5 2.5"/></svg>'
@@ -116,23 +119,15 @@ def _escape_html(text: str) -> str:
 def _source_urls(source_name: str, entry: dict[str, Any]) -> tuple[str, str]:
     """Return ``(human_calendar_url, machine_feed_url)`` for one source.
 
-    The cache's ``url`` is the URL actually used by Stage 2. For an iCal
-    source that is intentionally machine-readable, the registry may also
-    expose a separate human calendar page for visual cross-checking. Event
-    links should always prefer that human page; the source overview shows the
-    raw iCal URL separately so operators can inspect both representations.
+    The cache's ``url`` is the URL Stage 2 actually used. A Teamup feed has a page for
+    people at the same calendar key; event links prefer it, and the overview shows the
+    raw feed separately so operators can inspect both.
     """
     raw_url = str(entry.get("url", "") or "").strip()
-    club_name = club_for_source_name(source_name)
-    registry_entry = CLUB_REGISTRY.get(club_name) if club_name else None
-    if registry_entry is None:
+    feed = _TEAMUP_FEED.fullmatch(raw_url)
+    if feed is None or club_for_source_name(source_name) is None:
         return raw_url, ""
-
-    human_url = str(registry_entry.human_url or raw_url or "").strip()
-    machine_url = ""
-    if registry_entry.kind is CalendarSourceKind.ICAL and raw_url and raw_url != human_url:
-        machine_url = raw_url
-    return human_url, machine_url
+    return f"https://teamup.com/{feed['key']}", raw_url
 
 
 def _month_name(m: int, locale: str = "nb") -> str:

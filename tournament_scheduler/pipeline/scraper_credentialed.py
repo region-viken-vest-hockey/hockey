@@ -18,7 +18,7 @@ from ..data_sources.calendar_scraper import OutlookCalendarScraper
 from ..models import CalendarEvent
 from ..utils.calendar_cache import CalendarCache
 from .scraper_outlook import _parse_date_param_calendar, _parse_outlook_calendar
-from .scraper_strategies import get_strategy, requires_credentials
+from .source_capability import resolve_source_capability
 
 
 def _try_credentialed_scrape(
@@ -33,8 +33,9 @@ def _try_credentialed_scrape(
     BookUp never uses this function. The strategy must declare both
     ``credential_env_vars`` and non-interactive ``initial_navigation`` steps.
     """
-    strategy = get_strategy(name)
-    if not strategy or not requires_credentials(strategy):
+    capability = resolve_source_capability(name)
+    strategy = capability.strategy
+    if not strategy or not capability.requires_credentials:
         return [], ""
 
     missing = [var for var in strategy.credential_env_vars if not os.environ.get(var)]

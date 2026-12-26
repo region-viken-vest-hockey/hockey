@@ -22,17 +22,34 @@ def _cmd_review(args: argparse.Namespace) -> int:
     )
 
 
+def _configured_url(input_path: str, source_name: str) -> str:
+    """Return the workbook URL for *source_name*: the exact row first, then the club's row."""
+    from ..clubs.registry import club_for_source_name
+    from ..pipeline.input_workbook import WorkbookInputError, load_workbook_config
+
+    try:
+        sources = load_workbook_config(input_path).get("sources") or []
+    except WorkbookInputError:
+        return ""
+    club = club_for_source_name(source_name)
+    rows = [row for row in sources if row.get("name") == source_name] or [
+        row for row in sources if club and club_for_source_name(str(row.get("name") or "")) == club
+    ]
+    return str(rows[0].get("url") or "") if rows else ""
+
+
 def _cmd_scrape_llm(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt scrape-llm`` — browser-tool capability guidance."""
-    from ..clubs.registry import club_for_source_name
-    from ..pipeline.scraper_strategies import STRATEGIES, get_strategy, needs_llm_agent
+    from ..pipeline.scraper_strategies import STRATEGIES
+    from ..pipeline.source_capability import resolve_source_capability
 
     requested_club = args.club.strip()
-    club_name = club_for_source_name(requested_club) or requested_club
+    capability = resolve_source_capability(requested_club)
+    strategy = capability.strategy
+    club_name = requested_club if requested_club in STRATEGIES else capability.club or requested_club
     if club_name != requested_club:
         _console.print(f"[dim]Alias resolved:[/dim] {requested_club} → {club_name}")
 
-    strategy = get_strategy(club_name)
     if strategy is None:
         _console.print(f"[red]✗[/red] Ukjent klubb: '{requested_club}'")
         _console.print("\n[bold]Kjente skrapestrategier:[/bold]")
@@ -41,12 +58,13 @@ def _cmd_scrape_llm(args: argparse.Namespace) -> int:
         return 1
 
     _console.print(f"[bold]LLM-guidet recovery:[/bold] {club_name}")
-    _console.print(f"  URL: [dim]{strategy.url}[/dim]")
+    url = _configured_url(args.input, requested_club)
+    _console.print(f"  URL: [dim]{url or f'ikke oppgitt i {args.input}'}[/dim]")
     _console.print(f"  Engine: [dim]{strategy.engine.value}[/dim]")
     if strategy.note:
         _console.print(f"  [dim]{strategy.note}[/dim]")
 
-    if not needs_llm_agent(strategy):
+    if not capability.needs_llm_agent:
         _console.print("\n[yellow]![/yellow] Denne kilden har allerede en deterministisk skraper.")
         _console.print(
             f"  Bruk [bold]rvv-miniputt scrape --club \"{requested_club}\"[/bold] i stedet."
@@ -77,7 +95,6 @@ def _cmd_scrape_llm(args: argparse.Namespace) -> int:
         _console.print(
             f"  Oppstartssekvens: {len(strategy.initial_navigation)} steg før agent-løkken."
         )
-    _console.print(
-        f"  For strategi-JSON: [bold]python3 -m tournament_scheduler.pipeline.scraper_strategies --name \"{club_name}\"[/bold]"
-    )
+    _console.print("  Strategi:")
+    _console.print_json(data=capability.recovery_strategy(url))
     return 1

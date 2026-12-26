@@ -18,9 +18,11 @@ from tournament_scheduler.booking.calendar_completeness import (
     DISPOSITIONS,
     MATCHED,
     NOT_CHECKABLE,
+    NOT_RVV,
     UNMATCHED,
     completeness_decisions,
 )
+from tournament_scheduler.booking.reviewed_calendar_events import reviewed_events_by_fingerprint
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.pipeline.source_integrity import (
     INTEGRITY_COMPLETE,
@@ -43,6 +45,7 @@ STATUS_INCOMPLETE = "INCOMPLETE"
 STATUS_NOT_CHECKABLE = "NOT_CHECKABLE"
 _EXIT_CODES = {STATUS_COMPLETE: 0, STATUS_INCOMPLETE: 1, STATUS_NOT_CHECKABLE: 2}
 _DATE_WINDOW_DAYS = 7
+REASON_REVIEWED = "reviewed_as_unrelated"
 
 
 def calendar_completeness_audit(
@@ -83,23 +86,45 @@ def calendar_completeness_audit(
         fingerprint = str(event.get("fingerprint") or event_fingerprint(event))
         events.setdefault(fingerprint, event)
         occurrences[fingerprint] += 1
-    outcome = completeness_decisions(
-        assessment=assessment,
-        events=events,
-        problem=problem,
-        plan=plan,
-        decisions=decisions,
-        date_window_days=_DATE_WINDOW_DAYS,
-    )
+    def decide(considered: Mapping[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        return completeness_decisions(
+            assessment=assessment,
+            events=considered,
+            problem=problem,
+            plan=plan,
+            decisions=decisions,
+            date_window_days=_DATE_WINDOW_DAYS,
+        )
+
+    outcome = decide(events)
+    # A review never overrides a match. Without the ruled-out events, a sibling that
+    # competed with one of them for a tournament can be matched.
+    reviews = {
+        fingerprint: review
+        for fingerprint, review in reviewed_events_by_fingerprint(decisions).items()
+        if fingerprint in events and outcome[fingerprint]["disposition"] != MATCHED
+    }
+    if reviews:
+        outcome = {
+            **decide({key: event for key, event in events.items() if key not in reviews}),
+            **{
+                key: {**outcome[key], "disposition": NOT_RVV, "reason": REASON_REVIEWED, "tournament_ids": [],
+                      "cancelled_tournament_ids": []}
+                for key in reviews
+            },
+        }
 
     now = datetime.now(timezone.utc)
     sources = completeness_source_reports(assessment["sources"], problem, context, plan, as_of=reference_day, now=now)
     facts = {str(row.get("id") or ""): row for row in plan.get("tournaments") or []}
     booking = {row["tournament_id"]: row["classification"] for row in assessment["tournaments"]}
     rows = [
-        _event_row(
-            fingerprint, event, outcome[fingerprint], facts, booking, occurrences[fingerprint], reference_day
-        )
+        {
+            **_event_row(
+                fingerprint, event, outcome[fingerprint], facts, booking, occurrences[fingerprint], reference_day
+            ),
+            "review": reviews.get(fingerprint),
+        }
         for fingerprint, event in events.items()
     ]
     rows.sort(key=lambda row: (row["club"], row["date"], row["start"], row["end"], row["event_fingerprint"]))
@@ -114,7 +139,7 @@ def calendar_completeness_audit(
         "events": rows,
         "limitations": [
             "events_before_as_of_are_reported_but_do_not_affect_the_verdict",
-            "no_store_exists_for_operator_reviewed_unrelated_events",
+            "a_review_covers_only_the_exact_event_that_was_reviewed",
             "calendar_absence_is_never_cancellation_evidence",
         ],
     }
@@ -261,6 +286,7 @@ def _verdict(rows: list[dict[str, Any]], sources: list[dict[str, Any]]) -> dict[
 
 __all__ = [
     "CALENDAR_COMPLETENESS_SCHEMA_VERSION",
+    "REASON_REVIEWED",
     "STATUS_COMPLETE",
     "STATUS_INCOMPLETE",
     "STATUS_NOT_CHECKABLE",

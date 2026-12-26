@@ -57,7 +57,7 @@ def _scrape(raw_events, *, start=datetime(2026, 9, 1), end=datetime(2026, 9, 30)
         "tournament_scheduler.pipeline.scraper_styledcalendar.requests.get",
         return_value=_make_api_response(raw_events),
     ):
-        return _run_styledcalendar_scraper("Jutul", start, end)
+        return _run_styledcalendar_scraper("https://baerumishall.no/kalender/", "Jutul", start, end)
 
 
 class TestStyledCalendarScraper:
@@ -139,7 +139,7 @@ class TestStyledCalendarScraper:
             side_effect=ConnectionError("boom"),
         ):
             events, raw_html = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 9, 1), datetime(2026, 9, 30),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 9, 1), datetime(2026, 9, 30),
             )
 
         assert events == []
@@ -248,7 +248,7 @@ class TestStyledCalendarCoverage:
             return_value=response,
         ):
             events, _ = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
             )
 
         assert events == []
@@ -267,7 +267,7 @@ class TestStyledCalendarCoverage:
             return_value=response,
         ):
             events, _ = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
             )
 
         assert events == []
@@ -286,7 +286,7 @@ class TestStyledCalendarCoverage:
             return_value=response,
         ):
             events, _ = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
             )
 
         assert events == []
@@ -305,7 +305,7 @@ class TestStyledCalendarCoverage:
             return_value=response,
         ):
             events, _ = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
             )
 
         assert events.coverage["status"] == INTEGRITY_PARTIAL
@@ -389,7 +389,7 @@ class TestStyledCalendarCoverage:
             _FakeRecurringIcalEvents(),
         ):
             events, _ = _run_styledcalendar_scraper(
-                "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
+                "https://baerumishall.no/kalender/", "Jutul", datetime(2026, 10, 9), datetime(2027, 3, 28),
             )
 
         assert events == []

@@ -170,8 +170,6 @@ class TournamentScheduler:
             # docstring above already promises this falls back to None like
             # any other "no known calendar source" club, not a crash.
             return None
-        if not host_entry.is_known:
-            return None
         if club_calendar_status and club_calendar_status.get(host_entry.club, "unknown") != "known":
             try:
                 preferred_minutes = _time_to_minutes(parse_time(preferred_start))

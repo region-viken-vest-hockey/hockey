@@ -30,6 +30,7 @@ from tournament_scheduler.booking.calendar_bookings import (
     CLUB_BOOKING_SOURCE_ASSERTIONS_KEY,
     MANUAL_BOOKING_ASSERTIONS_KEY,
 )
+from tournament_scheduler.booking.reviewed_calendar_events import REVIEWED_CALENDAR_EVENTS_KEY
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 from tournament_scheduler.placement.infeasibility import PROOF_KEY as PLACEMENT_INFEASIBILITY_PROOFS_KEY
 from tournament_scheduler.publication.baseline import SEASON_LIFECYCLE_KEY
@@ -101,6 +102,10 @@ def compute_canonical_state_revision(
     placement_exceptions = decisions.get(PLACEMENT_EXCEPTIONS_KEY)
     if placement_exceptions:
         payload["placement_exceptions"] = placement_exceptions
+    # And for calendar events a person has ruled out.
+    reviewed_calendar_events = decisions.get(REVIEWED_CALENDAR_EVENTS_KEY)
+    if reviewed_calendar_events:
+        payload["reviewed_calendar_events"] = reviewed_calendar_events
     return stable_payload_sha256(payload)
 
 

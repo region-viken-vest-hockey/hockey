@@ -5,8 +5,9 @@ from __future__ import annotations
 import copy
 from typing import Any, Mapping
 
-from tournament_scheduler.clubs.registry import CLUB_REGISTRY, club_for_source_name
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
+from tournament_scheduler.pipeline.scraper_strategies import get_deterministic_scraper_type
+from tournament_scheduler.pipeline.source_capability import resolve_source_capability
 
 
 _SOURCE_POLICY_SCHEMA_VERSION = 1
@@ -21,18 +22,18 @@ def _source_policy_entry(source: Mapping[str, Any]) -> dict[str, Any]:
     """
 
     name = str(source.get("name") or "").strip()
-    club = club_for_source_name(name)
-    registry = CLUB_REGISTRY.get(club) if club else None
+    capability = resolve_source_capability(name)
+    registry = capability.club_entry
     entry: dict[str, Any] = {
         "name": name,
         "type": str(source.get("type") or "").strip().lower(),
         "url": str(source.get("url") or "").strip(),
-        "club": club,
+        "club": capability.club,
     }
     if registry is not None:
         entry.update(
             {
-                "parser": registry.kind.value,
+                "parser": capability.source_family,
                 "trusted_for_auto_placement": bool(registry.trusted_for_auto_placement),
                 "club_controlled_calendar": bool(registry.club_controlled_calendar),
                 "location_filter": registry.location_filter,
@@ -47,22 +48,14 @@ def _source_policy_entry(source: Mapping[str, Any]) -> dict[str, Any]:
                 ],
             }
         )
-    # The broad registry kind above does not describe Stage 2's actual
-    # deterministic dispatch; snapshot the effective code-owned strategy so a
+    # ``parser`` above is only the broad family; snapshot the effective engine so a
     # change to the strategy table is visible as source-policy drift too.
-    from tournament_scheduler.pipeline.scraper_strategies import (
-        get_deterministic_scraper_type,
-        get_strategy,
-        needs_llm_agent,
-        requires_credentials,
-    )
-
-    strategy = get_strategy(club) if club else None
+    strategy = capability.strategy
     if strategy is not None:
         entry["engine"] = strategy.engine.value
         entry["deterministic_scraper"] = get_deterministic_scraper_type(strategy)
-        entry["requires_credentials"] = requires_credentials(strategy)
-        entry["needs_llm_agent"] = needs_llm_agent(strategy)
+        entry["requires_credentials"] = capability.requires_credentials
+        entry["needs_llm_agent"] = capability.needs_llm_agent
     return entry
 
 def _source_policy_snapshot(config: Mapping[str, Any]) -> dict[str, Any]:

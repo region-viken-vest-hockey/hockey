@@ -29,6 +29,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from tournament_scheduler.pipeline.source_capability import resolve_source_capability
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -37,9 +39,6 @@ FIDELITY_REPORT_DIR = "compare"
 
 # Day-of-week names for reporting
 _DAY_NAMES_NB = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"]
-
-# Sources that cannot be compared deterministically (require a browser-capable harness)
-_NON_DETERMINISTIC_ENGINES = {"bookup_spa", "forumbooking"}
 
 
 # ---------------------------------------------------------------------------
@@ -55,16 +54,11 @@ def _source_fidelity(
     week_end: str,
     events: list[dict[str, Any]],
     error: str = "",
-    agent_required: bool = False,
 ) -> dict[str, Any]:
     """Build a fidelity result dict for one source."""
 
     # ---- Fidelity checks ----
     warnings: list[str] = []
-
-    if agent_required:
-        warnings.append("Krever browser-aktivert harness for autentisert skraping — "
-                        "kjør rvv-miniputt run for full kalenderdata")
 
     if error:
         warnings.append(f"Skraper-feil: {error}")
@@ -167,18 +161,6 @@ def _load_sources(input_path: str, work_dir: str) -> list[dict[str, Any]]:
     return cfg.get("sources", [])
 
 
-def _lookup_strategy(club_name: str) -> dict[str, Any] | None:
-    """Return strategy dict for a club name."""
-    from tournament_scheduler.pipeline.scraper_strategies import (
-        get_strategy,
-        strategy_to_dict,
-    )
-    s = get_strategy(club_name)
-    if s is None:
-        return None
-    return strategy_to_dict(s)
-
-
 # ---------------------------------------------------------------------------
 # Scraping helpers
 # ---------------------------------------------------------------------------
@@ -193,18 +175,7 @@ def _scrape_deterministic(
     from tournament_scheduler.pipeline.stage2_scraping import (
         _scrape_source,
     )
-    from tournament_scheduler.pipeline.scraper_strategies import (
-        get_strategy,
-    )
 
-    name = source_cfg.get("name", "?")
-    strategy = get_strategy(name)
-    engine = strategy.engine.value if strategy else None
-
-    if engine in _NON_DETERMINISTIC_ENGINES:
-        return [], "agent_required"
-
-    # Use the stage2 helper (handles Outlook, StyledCalendar, ical)
     try:
         result = _scrape_source(
             source_cfg,
@@ -331,13 +302,12 @@ def run_compare(
         url = src_cfg.get("url", "")
         source_type = src_cfg.get("type", "outlook")
 
-        strategy = _lookup_strategy(name)
-        engine = strategy.get("engine", "") if strategy else ""
+        strategy = resolve_source_capability(name).strategy
+        engine = strategy.engine.value if strategy else ""
 
         print(f"  Skraper {name} ...", file=sys.stderr)
 
         events, error = _scrape_deterministic(src_cfg, start, end_dt)
-        agent_required = error == "agent_required"
 
         fidelity = _source_fidelity(
             name=name,
@@ -347,8 +317,7 @@ def run_compare(
             week_start=week_start,
             week_end=week_end,
             events=events,
-            error=error if not agent_required else "",
-            agent_required=agent_required,
+            error=error,
         )
         results.append(fidelity)
 

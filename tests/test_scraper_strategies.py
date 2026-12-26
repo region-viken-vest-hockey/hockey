@@ -12,7 +12,7 @@ from tournament_scheduler.pipeline.scraper_strategies import (
 
 def _strategy(engine: CalendarEngine) -> ScraperStrategy:
     """Build a minimal ScraperStrategy with the given engine for testing."""
-    return ScraperStrategy(engine=engine, url="https://example.com")
+    return ScraperStrategy(engine=engine)
 
 
 @pytest.mark.parametrize(

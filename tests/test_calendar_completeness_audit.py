@@ -386,7 +386,7 @@ def test_json_contract_and_human_verdict(tmp_path, monkeypatch, capsys):
         "matched_to_plan", "ambiguous", "unmatched_calendar_event", "not_rvv_tournament", "not_checkable",
     }
     assert {"event_fingerprint", "club", "date", "start", "end", "title", "disposition", "reason", "signal",
-            "tournament_ids", "cancelled_tournament_ids", "tournaments", "occurrences", "completed"} == set(
+            "tournament_ids", "cancelled_tournament_ids", "tournaments", "occurrences", "completed", "review"} == set(
         report["events"][0]
     )
     assert main(["season", "audit-calendar-completeness", "--season", SEASON, "--root", str(root),
@@ -401,3 +401,89 @@ def test_missing_season_is_not_checkable_and_machine_readable(tmp_path, capsys):
     code, report = _cli(tmp_path / "missing", capsys)
     assert (code, report["status"], report["complete"]) == (2, "NOT_CHECKABLE", False)
     assert "not found" in report["error"]
+
+
+# --- reviewed events -----------------------------------------------------------------
+
+
+def _review(event, reason="Privat cup"):
+    return {"event_fingerprint": _fingerprint(event), "reason": reason, "actor": "t"}
+
+
+def test_reviewed_event_no_longer_fails_the_audit_until_it_changes():
+    event = _event("U12 Turnering", start="13:00", end="14:40")
+    decisions = {"reviewed_calendar_events": [_review(event)]}
+
+    report = _audit([_tournament("t1")], [_event("U10 Turnering"), event], decisions=decisions)
+    row = _row(report, "U12 Turnering")
+    assert (row["disposition"], row["reason"], row["review"]["reason"]) == (
+        "not_rvv_tournament", "reviewed_as_unrelated", "Privat cup",
+    )
+    assert report["status"] == "COMPLETE"
+
+    moved = {**event, "start": "13:30"}
+    report = _audit([_tournament("t1")], [_event("U10 Turnering"), moved], decisions=decisions)
+    assert _row(report, "U12 Turnering")["disposition"] == "unmatched_calendar_event"
+
+
+def test_ruling_out_one_of_two_claimants_matches_the_other():
+    other = _event("Serierunde U10", start="11:00", end="13:00")
+    report = _audit([_tournament("t1")], [_event("U10 Turnering"), other],
+                    decisions={"reviewed_calendar_events": [_review(other)]})
+    assert _row(report, "U10 Turnering")["disposition"] == "matched_to_plan"
+    assert report["status"] == "COMPLETE"
+
+
+def test_review_never_hides_a_matched_event():
+    event = _event("U10 Turnering")
+    report = _audit([_tournament("t1")], [event], decisions={"reviewed_calendar_events": [_review(event)]})
+    row = _row(report, "U10 Turnering")
+    assert (row["disposition"], row["review"]) == ("matched_to_plan", None)
+
+
+def _review_cli(root: Path, capsys, event: str, *extra: str) -> tuple[int, str]:
+    capsys.readouterr()
+    code = main(["season", "review-calendar-event", "--season", SEASON, "--root", str(root), "--event", event,
+                 "--reason", "Klubbens egen cup", "--actor", "tester", *extra])
+    captured = capsys.readouterr()
+    return code, captured.out + captured.err
+
+
+def test_review_command_records_repeats_and_withdraws(tmp_path, monkeypatch, capsys):
+    root = _promoted_season(tmp_path)
+    _stub_scrape(monkeypatch, [("U10 Turnering", "10:00"), ("Serieturnering U12", "14:00")])
+    refresh_calendars(season=SEASON, root=root, actor="tester")
+    plan = load_schedule(SEASON, root=root)["plan"]
+    _, report = _cli(root, capsys)
+    unmatched = _row(report, "Serieturnering U12")["event_fingerprint"][:12]
+
+    before = _files(root)
+    assert _review_cli(root, capsys, unmatched, "--dry-run")[0] == 0
+    assert _files(root) == before
+
+    assert _review_cli(root, capsys, unmatched)[0] == 0
+    assert _cli(root, capsys)[0] == 0
+    assert load_schedule(SEASON, root=root)["plan"] == plan
+    assert main(["season", "audit-calendar-completeness", "--season", SEASON, "--root", str(root),
+                 "--as-of", AS_OF.isoformat()]) == 0
+    assert "Klubbens egen cup (tester)" in capsys.readouterr().out
+
+    code, output = _review_cli(root, capsys, unmatched)
+    assert code == 0 and json.loads(output)["changed"] is False
+
+    assert _review_cli(root, capsys, unmatched, "--withdraw")[0] == 0
+    assert _cli(root, capsys)[0] == 1
+
+
+def test_review_command_refuses_matched_unknown_and_vague_events(tmp_path, monkeypatch, capsys):
+    root = _promoted_season(tmp_path)
+    _stub_scrape(monkeypatch, [("U10 Turnering", "10:00")])
+    refresh_calendars(season=SEASON, root=root, actor="tester")
+    _, report = _cli(root, capsys)
+    matched = _row(report, "U10 Turnering")["event_fingerprint"]
+    before = _files(root)
+
+    for event, message in ((matched, "matched to t1"), ("0" * 12, "refresh-calendars"), ("abc", "at least 12")):
+        code, output = _review_cli(root, capsys, event)
+        assert code != 0 and message in output
+    assert _files(root) == before

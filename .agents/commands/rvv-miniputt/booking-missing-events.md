@@ -28,10 +28,16 @@ Every event has one disposition and a reason:
 - `matched_to_plan`: an accepted association, or the only tournament in that slot. `tournament_ids` names it. This is not a booking confirmation.
 - `ambiguous`: plausible plan tournaments exist, but ownership is unproven, for example a moved date, two events for one tournament, or an accepted booking whose event was retitled. Resolve it through the booking workflow.
 - `unmatched_calendar_event`: looks like a tournament and nothing active accounts for it. `corresponds_only_to_cancelled_tournament` means the ice is still in the calendar for a cancelled tournament.
-- `not_rvv_tournament`: ruled out by a stated rule, not by a person. Glance at the competition titles that the text output lists by name.
+- `not_rvv_tournament`: ruled out by a stated rule, or by a recorded review (`reviewed_as_unrelated`). Glance at the competition titles that the text output lists by name.
 - `not_checkable`: the source is unusable, or a tournament-length weekend booking has no label.
 
-Events before `--as-of` (default today) are listed and counted separately and do not affect the verdict. Ask the club about an unmatched event; do not create, move or cancel a tournament from this audit alone. There is no store for "reviewed, unrelated" decisions on single events: a recurring club title can get a reviewed classification rule in the club registry, and a one-off stays reported until its date passes. An age-group session shorter than the age group's tournament time, or on a weekday, is read as training unless its title names a tournament.
+Events before `--as-of` (default today) are listed and counted separately and do not affect the verdict. Ask the club about an unmatched event; do not create, move or cancel a tournament from this audit alone. When the operator or the club says that an event is unrelated, record it with the fingerprint the audit prints, so it is not reported again:
+
+```bash
+scripts/rvv-miniputt season review-calendar-event --season <season> --event <fingerprint> --reason "<why>" --actor "<who>" --dry-run
+```
+
+Run it again without `--dry-run` to store it. It changes no tournament. It covers only that exact event: when the club changes the time, date or title, the audit reports it again. `--withdraw` undoes it. An event matched to a tournament cannot be ruled out, and an event seen only with `--refresh` must first be stored with `season refresh-calendars`. A recurring club title is better handled with a reviewed classification rule in the club registry. An age-group session shorter than the age group's tournament time, or on a weekday, is read as training unless its title names a tournament.
 
 ## Explicit complete-host-calendar reconciliation
 
