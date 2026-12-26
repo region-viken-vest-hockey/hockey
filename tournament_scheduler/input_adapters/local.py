@@ -7,7 +7,8 @@ CSV bundle (a directory): ``settings.csv`` (``felt,verdi``) and ``teams.csv``
 (``tournament_id,venue_id,starts_at,ends_at,trust``). A JSON file carries the
 same keys as the legacy raw config plus ``allocations``/``bookings`` lists of
 objects. A missing optional file means "nothing supplied"; a present but
-malformed one is a typed diagnostic with file, row and column.
+malformed one is a typed diagnostic with file, row and column. An unknown CSV
+file, an unknown column and a repeated age group are refused, never ignored.
 
 Allocations and bookings are *operator-supplied* facts and need an accountable
 ``actor``. Nothing supplied is never free capacity.
@@ -47,6 +48,9 @@ _FACT_COLUMNS = {
     "bookings": ("tournament_id", "venue_id", "starts_at", "ends_at"),
 }
 
+_FACT_OPTIONAL = {"allocations": ("kind",), "bookings": ("trust",)}
+_FILES = ("settings.csv", "teams.csv", "age_groups.csv", "sources.csv", "allocations.csv", "bookings.csv")
+
 Rows = list[tuple[int, Mapping[str, Any]]]
 
 
@@ -72,8 +76,16 @@ def _settings(rows: Rows, name: str, found: list[InputDiagnostic]) -> dict[str, 
     return raw
 
 
-def _age_groups(rows: Rows) -> dict[str, Any]:
+def _age_groups(rows: Rows, name: str, found: list[InputDiagnostic]) -> dict[str, Any]:
     cells = [r for _, r in rows if r.get("age_group")]
+    seen: set[str] = set()
+    for n, row in rows:
+        group = row["age_group"]
+        if not group:
+            found.append(InputDiagnostic(Code.MISSING_FIELD, f"{name}#{n}.age_group", "age group is blank"))
+        elif group in seen:
+            found.append(InputDiagnostic(Code.DUPLICATE, f"{name}#{n}.age_group", f"age group {group!r} is repeated"))
+        seen.add(group)
     raw: dict[str, Any] = {"age_groups": [r["age_group"] for r in cells]}
     for column in _AGE_COLUMNS:
         values = {r["age_group"]: _scalar(r[column]) for r in cells if r.get(column)}
@@ -131,16 +143,19 @@ class LocalBundleAdapter:
 
     def _load_csv(self, found: list[InputDiagnostic]) -> tuple[dict[str, Any], Rows, Rows, bytes]:
         loc = self._location
+        for path in sorted(loc.iterdir()):
+            if path.suffix.lower() == ".csv" and path.name not in _FILES:
+                found.append(InputDiagnostic(Code.UNSUPPORTED_FORMAT, path.name, f"unknown file; expected {', '.join(_FILES)}"))
         settings = read_table(loc / "settings.csv", ("felt", "verdi"), found, optional_file=False)
-        teams = read_table(loc / "teams.csv", ("club", "label", "age_group"), found, optional_file=False)
-        ages = read_table(loc / "age_groups.csv", ("age_group",), found, optional_file=True)
-        sources = read_table(loc / "sources.csv", ("name",), found, optional_file=True)
+        teams = read_table(loc / "teams.csv", ("club", "label", "age_group"), found, optional_file=False, optional=("target_tournament_count",))
+        ages = read_table(loc / "age_groups.csv", ("age_group",), found, optional_file=True, optional=(*_AGE_COLUMNS, *(column for column, _ in _TARGET_COLUMNS)))
+        sources = read_table(loc / "sources.csv", ("name",), found, optional_file=True, optional=("type", "url"))
         facts = {
-            key: read_table(loc / f"{key}.csv", cols, found, optional_file=True) or []
+            key: read_table(loc / f"{key}.csv", cols, found, optional_file=True, optional=_FACT_OPTIONAL[key]) or []
             for key, cols in _FACT_COLUMNS.items()
         }
         raw: dict[str, Any] = _settings(settings or [], "settings.csv", found)
-        raw.update(_age_groups(ages or []))
+        raw.update(_age_groups(ages or [], "age_groups.csv", found))
         if not raw["age_groups"]:
             del raw["age_groups"]
         raw["teams"] = [_team(r) for _, r in teams or []]

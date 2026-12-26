@@ -315,19 +315,18 @@ def validate_config(raw: dict[str, Any], input_path: Path) -> list[str]:
 
 
 def _load_workbook_config(path: str | os.PathLike[str]) -> dict[str, Any]:
-    """Load an Excel workbook and return it as the canonical raw config dict.
-
-    Validates that the file exists and has an Excel extension (.xlsx or .xlsm),
-    then delegates to load_workbook_config for parsing.
-    """
+    """Load an Excel workbook, or a directory of CSV files, as the canonical raw config dict."""
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(
             f"Finner ikke konfigurasjonsfilen '{p}'. Sjekk at stien er riktig."
         )
+    if p.is_dir():
+        from .season_directory import load_directory_config
+        return load_directory_config(p)
     if p.suffix.lower() not in {".xlsx", ".xlsm"}:
         raise ValueError(
-            f"Konfigurasjonsfilen '{p}' må være en Excel-arbeidsbok (.xlsx). "
+            f"Konfigurasjonsfilen '{p}' må være en Excel-arbeidsbok (.xlsx) eller en mappe med CSV-filer. "
             "JSON input er ikke lenger støttet som pipeline-standard."
         )
     return load_workbook_config(p)

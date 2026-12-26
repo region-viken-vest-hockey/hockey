@@ -84,12 +84,12 @@ def _manifest_set_active(work_dir: str, capability: str) -> None:
 def _manifest_start_run(work_dir: str, input_path: str, objective: str | None = None) -> None:
     """Best-effort start of a new run manifest at the top of ``rvv-miniputt run``."""
     try:
-        from ...pipeline.fingerprints import file_sha256
+        from ...pipeline.fingerprints import input_sha256
         from ...pipeline.run_manifest import RunManifest
 
         input_fingerprint: dict[str, Any] = {"path": input_path}
         try:
-            input_fingerprint["sha256"] = file_sha256(input_path)
+            input_fingerprint["sha256"] = input_sha256(input_path)
         except OSError:
             pass
         RunManifest(work_dir).start_run(

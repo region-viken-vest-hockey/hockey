@@ -20,6 +20,14 @@ def file_sha256(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def input_sha256(path: str | Path) -> str:
+    """Return the digest of a season input: a workbook, or a directory of CSV files."""
+    directory = Path(path)
+    if not directory.is_dir():
+        return file_sha256(directory)
+    return stable_payload_sha256({file.name: file_sha256(file) for file in sorted(directory.glob("*.csv"))})
+
+
 def stable_payload_sha256(payload: Any) -> str:
     """Return a deterministic SHA-256 digest for a JSON-serialisable payload."""
     encoded = json.dumps(
@@ -58,7 +66,7 @@ def build_stage1_fingerprints(
         "input_fingerprint": {
             "algorithm": "sha256",
             "path": str(resolved),
-            "sha256": file_sha256(resolved),
+            "sha256": input_sha256(resolved),
         },
         "effective_config_fingerprint": {
             "algorithm": "sha256",

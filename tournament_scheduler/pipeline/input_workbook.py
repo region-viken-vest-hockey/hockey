@@ -51,6 +51,9 @@ def read_public_teams(path: str | Path) -> list[dict[str, Any]]:
     """
     assert_public_sheet("Lag")
     workbook_path = Path(path)
+    if workbook_path.is_dir():
+        from .season_directory import load_directory_config
+        return load_directory_config(workbook_path)["teams"]
     try:
         wb = openpyxl.load_workbook(workbook_path, data_only=True, read_only=True)
     except Exception as exc:  # pragma: no cover - openpyxl gives varied exceptions

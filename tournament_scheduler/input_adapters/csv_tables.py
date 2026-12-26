@@ -1,7 +1,7 @@
 """Strict CSV table reading with located, typed diagnostics.
 
 A *missing* optional file is fine (nothing supplied). A *present* file must be
-readable, have its required headers, and every row must have exactly the header's
+readable, have its required headers and no unknown ones, and every row must have exactly the header's
 field count; anything else is reported with file, row and column, never skipped.
 """
 
@@ -15,7 +15,8 @@ from tournament_scheduler.application.ports.season_input import DiagnosticCode a
 
 
 def read_table(
-    path: Path, required: tuple[str, ...], found: list[InputDiagnostic], *, optional_file: bool
+    path: Path, required: tuple[str, ...], found: list[InputDiagnostic], *, optional_file: bool,
+    optional: tuple[str, ...] = (),
 ) -> list[tuple[int, Mapping[str, Any]]] | None:
     """Return ``(row_number, cells)`` pairs, or ``None`` when absent/unusable.
 
@@ -46,6 +47,13 @@ def read_table(
     if repeated:
         found.append(InputDiagnostic(Code.DUPLICATE, f"{name}#header", f"repeated column(s): {', '.join(repeated)}"))
         return None
+    known = (*required, *optional)
+    unknown = [c for c in columns if c and c not in known]
+    if unknown:
+        found.append(InputDiagnostic(
+            Code.INVALID_VALUE, f"{name}#header", f"unknown column(s): {', '.join(unknown)}; expected {', '.join(known)}"
+        ))
+        return None
     rows: list[tuple[int, Mapping[str, Any]]] = []
     ok = True
     for n, cells in enumerate(body, start=1):
@@ -53,6 +61,10 @@ def read_table(
             continue
         if len(cells) != len(columns):
             found.append(InputDiagnostic(Code.INVALID_VALUE, f"{name}#{n}", f"expected {len(columns)} field(s), found {len(cells)}"))
+            ok = False
+            continue
+        if any(v.strip() for c, v in zip(columns, cells) if not c):
+            found.append(InputDiagnostic(Code.INVALID_VALUE, f"{name}#{n}", "value in a column without a name"))
             ok = False
             continue
         rows.append((n, {c: v.strip() for c, v in zip(columns, cells) if c}))

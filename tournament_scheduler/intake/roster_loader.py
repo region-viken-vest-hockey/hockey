@@ -52,7 +52,7 @@ class RosterConfigError(ValueError):
     """
 
 
-def _is_supported_age_group(age_group: str) -> bool:
+def is_supported_age_group(age_group: str) -> bool:
     match = re.fullmatch(r"(?:JU|U)(\d{1,2})", age_group.strip())
     if not match:
         return False
@@ -140,7 +140,7 @@ class RosterLoader:
                         "Aldersgruppe må være en ikke-tom tekststreng."
                     )
 
-                if not _is_supported_age_group(age_group):
+                if not is_supported_age_group(age_group):
                     raise RosterConfigError(
                         f"Ukjent aldersgruppe '{age_group}' for klubb '{club}'. "
                         "Bruk en støttet RVV-aldersgruppe (for eksempel U7–U12 eller JU8/JU10–JU13)."

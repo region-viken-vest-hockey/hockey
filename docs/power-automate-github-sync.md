@@ -169,12 +169,19 @@ Før dataene når SharePoint-listen, bør Power Automate validere:
 Godkjente svar går til en privat SharePoint-liste. Avviste svar varsles
 manuelt.
 
+### SharePoint eier listen
+
+`source-state.json` ved siden av CSV-en sier hvem som eier listen. Så lenge
+SharePoint eier den, erstatter synkroniseringen den som før. Eies den av en
+fil, avvises synkroniseringen før noe skrives. Se
+[Where the registered-team list comes from](rvv-miniputt-input-formats.md#where-the-registered-team-list-comes-from).
+
 ### Hva skjer etter commit
 
 GitHub Actions-workflowen `.github/workflows/registration-publish.yml` trigges
 automatisk og:
 
-1. Validerer CSV-en.
+1. Kontrollerer at CSV-en stemmer med den registrerte kilden, og validerer den.
 2. Synkroniserer lagdataene inn i `Lag`-arket i sesongarbeidsboken.
 3. Committer oppdatert arbeidsbok med `[skip ci]` for å unngå rekursive
    workflow-kjøringer.
@@ -223,8 +230,12 @@ utover den innebygde koblingen.
   eller ``git push``. Workflowen trigges automatisk av path-endringen.
 - **Alternativt:** opprett en ny ``sharepoint-sync: activities``-issue manuelt
   med gyldig ``content_json``.
-- **Påmeldte lag:** Eksporter SharePoint-listen til CSV manuelt, og last opp
-  til `inputs/registrations/registered-teams.csv`.
+- **Påmeldte lag:** Ikke rediger `registered-teams.csv` for hånd; kontrollen
+  avviser det. Eksporter SharePoint-listen til CSV og la filen overta:
+  `registrations import <fil> --supplied-by "<rolle>" --take-over --dry-run`,
+  og deretter `--apply --reviewed-token <token>`. Commit både CSV-en og
+  `source-state.json`. Når Power Automate virker igjen, gir
+  `registrations set-source sharepoint` listen tilbake.
 
 ### Hvis import-workflowen feiler
 

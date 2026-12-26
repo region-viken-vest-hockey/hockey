@@ -1,4 +1,4 @@
-name: "Påmeldinger: SharePoint snapshot-integritet"
+name: "Påmeldinger: snapshot-integritet"
 
 on:
   pull_request:
@@ -6,6 +6,7 @@ on:
       - "inputs/registrations/registered-teams.csv"
       - "inputs/registrations/source-state.json"
       - "scripts/check-registration-snapshot.py"
+      - "tournament_scheduler/intake/registration_source.py"
       - ".github/workflows/sharepoint-registrations-import.yml"
       - ".github/workflows/registration-snapshot-integrity.yml"
   push:
