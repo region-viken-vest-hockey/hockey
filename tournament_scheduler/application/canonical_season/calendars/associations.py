@@ -460,10 +460,10 @@ def confirm_calendar_booking(
         "participants_lock": participants_lock,
         "booking_feasibility_warnings": booking_feasibility_warnings,
     }
-    if dry_run:
-        return result_preview
     updated_snapshot = snapshot.with_schedule(updated_schedule).with_decisions(updated)
     service._assert_published_sealed_reconciliation(updated_snapshot, action="confirm_calendar_booking")
+    if dry_run:
+        return result_preview
     committed = service._commit(updated_snapshot, played_may_change=CONFIRMED_START)
     return {
         "season": season,
