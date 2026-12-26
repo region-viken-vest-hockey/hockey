@@ -9,6 +9,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 PLANNING_DIR = PACKAGE_ROOT / "planning"
 
 PLANNING_MODULES = {
+    "arena_day_sequence",
+    "booking_comparison",
     "calendar_interpretations",
     "calendar_windows",
     "candidate_facts",
@@ -21,25 +23,39 @@ PLANNING_MODULES = {
     "candidate_scoring",
     "candidate_tournament_checks",
     "candidate_verification",
-    "opponent_scoring",
-    "problem_builder",
-    "club_share",
-    "booking_comparison",
     "club_profile_contract",
+    "club_share",
     "completion",
-    "contract",
     "config_contract",
+    "contract",
     "contract_distribution",
     "date_policy",
+    "date_schedule_builders",
+    "date_schedule_scoring",
+    "date_schedule_search",
     "derived_state",
     "half",
+    "opponent_scoring",
     "participant_roster_sizing",
     "participant_selection",
+    "participation_shortfalls",
+    "penalty_hints",
+    "plan_findings",
+    "plan_metrics",
+    "planner_counters",
+    "planner_results",
     "planner_warnings",
+    "planning_run",
+    "problem_builder",
     "readiness",
     "roster_size",
+    "season_build",
     "season_planner",
+    "season_targets",
     "start_date",
+    "tournament_building",
+    "tournament_placement",
+    "unplaced_obligations",
     "verification",
 }
 
@@ -104,3 +120,14 @@ def test_planning_package_does_not_depend_on_cli_or_infrastructure():
         if forbidden:
             offenders[path.name] = forbidden
     assert offenders == {}
+
+def test_planner_steps_do_not_import_the_planner_that_binds_them():
+    """`SeasonPlanner` binds its steps; a step only names it for type checking."""
+    offenders = set()
+    for path in PLANNING_DIR.glob("*.py"):
+        if path.stem == "season_planner":
+            continue
+        for node in ast.parse(path.read_text(encoding="utf-8")).body:
+            if isinstance(node, ast.ImportFrom) and node.module == f"{PACKAGE_ROOT.name}.planning.season_planner":
+                offenders.add(path.name)
+    assert offenders == set()
