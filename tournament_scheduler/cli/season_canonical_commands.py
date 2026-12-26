@@ -438,17 +438,15 @@ def _cmd_season_calendar_booking_findings(args: argparse.Namespace) -> int:
 def _cmd_season_booking_assessment(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season booking-assessment`` — read-only calendar booking assessment."""
     from ..application.canonical_season.store_facade import calendar_booking_assessment
+    from ..booking.assessment_export import normalize_booking_reconciliation
 
-    _emit_json(
-        calendar_booking_assessment(
-            season=args.season,
-            club=args.club,
-            root=args.root,
-            date_window_days=args.date_window_days,
-            # Past tournaments are not booking work: CLI supplies the day (#1042).
-            as_of=args.as_of or date.today(),
-        )
+    # Past tournaments are not booking work: CLI supplies the day (#1042).
+    assessment = calendar_booking_assessment(
+        season=args.season, club=args.club, root=args.root, date_window_days=args.date_window_days,
+        as_of=args.as_of or date.today(),
     )
+    # The raw matrix repeats every event for every tournament of its club.
+    _emit_json(normalize_booking_reconciliation(assessment))
     return 0
 
 

@@ -684,6 +684,7 @@ def test_assessment_is_read_only(tmp_path):
 
 
 def test_booking_assessment_cli_is_read_only_and_structured(tmp_path, capsys):
+    from tournament_scheduler.booking.assessment_export import BOOKING_RECONCILIATION_EXPORT_SCHEMA_VERSION
     from tournament_scheduler.cli.rvv_cli import main
 
     root = _promote(tmp_path, [_tournament("t1", date_str="2026-09-12")])
@@ -706,6 +707,8 @@ def test_booking_assessment_cli_is_read_only_and_structured(tmp_path, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["canonical_state_revision"]
     assert payload["counts"]["unresolved_tournaments"] == 1
+    # Each event is listed once, not repeated for every tournament of its club.
+    assert payload["schema_version"] == BOOKING_RECONCILIATION_EXPORT_SCHEMA_VERSION
     assert load_decisions("2026-2027", root=root)["decisions"]["t1"]["status"] == "pending_review"
 
 

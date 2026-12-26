@@ -8,7 +8,7 @@ per-source results to RVV club names.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Mapping
 
 from ..clubs.registry import club_for_source_name
 from ..models import CalendarEvent
@@ -197,3 +197,14 @@ def _group_club_calendar_status(
         if registry_entry is not None and not registry_entry.trusted_for_auto_placement:
             status[club_name] = "untrusted"
     return status
+
+
+def unread_reason(coverage: Any) -> str:
+    """Return why a scrape without events proves nothing, or ``""`` when it covered a known period.
+
+    A read that failed or stopped early reports exceptions and no ``observed_start``.
+    """
+
+    if not isinstance(coverage, Mapping) or coverage.get("observed_start"):
+        return ""
+    return next((str(item) for item in coverage.get("exceptions") or [] if item), "")

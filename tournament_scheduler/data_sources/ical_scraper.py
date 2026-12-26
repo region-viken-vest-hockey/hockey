@@ -15,6 +15,10 @@ from rich.console import Console
 console = Console(stderr=True)
 
 
+class ICalFeedError(RuntimeError):
+    """The feed could not be read, so nothing is known about the calendar."""
+
+
 class ICalScraper(CalendarScraper):
     """Scrapes Google Calendar using public iCal feeds."""
 
@@ -65,7 +69,10 @@ class ICalScraper(CalendarScraper):
                 filter is active.
 
         Returns:
-            List of CalendarEvent objects
+            List of CalendarEvent objects; empty only when the feed was read and has none
+
+        Raises:
+            ICalFeedError: The feed could not be fetched or parsed.
         """
         events = []
 
@@ -81,8 +88,7 @@ class ICalScraper(CalendarScraper):
             response = requests.get(ical_url, timeout=15)
 
             if response.status_code != 200:
-                console.print(f"  [red]✗[/red] Kunne ikke hente iCal feed: HTTP {response.status_code}", style="red")
-                return events
+                raise ICalFeedError(f"iCal-feeden svarte HTTP {response.status_code}")
 
             # Parse iCal data
             cal = iCalendar.from_ical(response.content)
@@ -171,6 +177,4 @@ class ICalScraper(CalendarScraper):
 
         except Exception as e:
             console.print(f"  [red]✗[/red] Kunne ikke skrape {calendar_name}: {e}", style="red")
-            import traceback
-            traceback.print_exc()
-            return []
+            raise ICalFeedError(f"Kunne ikke lese kalenderen til {calendar_name}: {e}") from e

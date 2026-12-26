@@ -54,10 +54,17 @@ class ReplacementCandidatesInput(TournamentInput):
     legal_only: bool = True
 
 
+class ShortageCandidatesInput(SeasonInput):
+    club: Text | None = None
+    age_group: Text | None = None
+    skip_tournament_ids: Annotated[list[TournamentId], Field(min_length=1, max_length=50)] | None = None
+
+
 class ChangeInput(ToolInput):
     """One change. Which fields belong to which ``op`` is checked by the application."""
 
-    op: Literal["move", "swap_participants", "replace_participant", "remove_participant", "cancel", "restore"]
+    op: Literal["move", "swap_participants", "add_participant", "replace_participant", "remove_participant", "cancel",
+                "restore"]
     tournament_id: TournamentId | None = None
     date: Day | None = None
     start_time: Text | None = None
@@ -107,6 +114,7 @@ INPUTS = {
     "booking_status": BookingStatusInput,
     "move_candidates": MoveCandidatesInput,
     "replacement_candidates": ReplacementCandidatesInput,
+    "shortage_candidates": ShortageCandidatesInput,
     "change_preview": ChangePreviewInput,
     "request_preview": RequestPreviewInput,
     "change_history": ChangeHistoryInput,
@@ -120,9 +128,12 @@ DESCRIPTIONS = {
     "booking_status": "Show which tournaments have booked ice, for one host club or the season.",
     "move_candidates": "Find dates with verified free ice at the same host, with consequences; never moves.",
     "replacement_candidates": "Find the best teams to take one team's place in a tournament; never changes a roster.",
+    "shortage_candidates": "Find roster changes that give teams the tournaments they are missing, checked together against "
+                           "every rule and ready for change_preview, and why each remaining shortage is not solved. "
+                           "Never writes.",
     "change_preview": "Preview up to 10 changes together: move, swap_participants (tournament_a, team_a, tournament_b, "
-                      "team_b), replace_participant (tournament_id, remove_team, add_team), remove_participant, cancel, "
-                      "restore. Never writes.",
+                      "team_b), add_participant (tournament_id, add_team), replace_participant (tournament_id, "
+                      "remove_team, add_team), remove_participant, cancel, restore. Never writes.",
     "request_preview": "Show which tournaments a new request would affect: team_unavailable (one team, dates), "
                        "minimum_gap (one team, min_days), opponent_avoidance (two teams, dates). Never records it.",
     "change_history": "Show what was changed, when, by whom and why, for a team, a tournament or the season; "

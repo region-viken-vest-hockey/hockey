@@ -19,6 +19,7 @@ from tests.test_published_season_sealing import (
 )
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.pipeline.activity_publication import public_text_findings
+from tournament_scheduler.pipeline.club_messages import expire_section
 from tournament_scheduler.pipeline.pages_publish import publish, rollback_to_run
 from tournament_scheduler.pipeline.publication_change_pages import change_page_slug
 from tournament_scheduler.pipeline.publication_changes_view import render_html
@@ -220,7 +221,8 @@ def _publish_season(repo: Path, publication_id: str, *, seal: bool = True) -> st
     bundle = repo / "bundle"
     _write_export_bundle(bundle, content=f"<h1>{publication_id}</h1>")
     result = publish(
-        export_dir=str(bundle), run_id=f"run-{publication_id}", repo_dir=str(repo), push=False, pending_changes=pending
+        export_dir=str(bundle), run_id=f"run-{publication_id}", repo_dir=str(repo), push=False, pending_changes=pending,
+        bundle_fingerprint=f"bundle-{publication_id}",
     )
     assert result.status == "ok", result.summary
     evidence = dict(item.split("=", 1) for item in result.evidence)
@@ -262,23 +264,29 @@ def test_newest_publication_shows_its_own_changes_and_matches_the_retained_evide
 
     _move(season_repo, "rvv-2", "12:00")
     third = _publish_season(season_repo, "2026-10-05T0908")
-    assert _show(season_repo, second) == pushed
-    assert ">12:00–14:00</strong>" in _show(season_repo, third)
+    # Only the messages to clubs expire. The facts are the same as when they were pushed.
+    assert "gammel publisering" not in pushed
+    assert _show(season_repo, second) == expire_section(pushed) != pushed
+    newest = _show(season_repo, third)
+    assert ">12:00–14:00</strong>" in newest and "gammel publisering" not in newest
 
 
 def test_activity_publish_and_rollback_keep_change_pages_and_link_only_existing_ones(season_repo: Path):
     first = _publish_season(season_repo, "2026-09-21T0908")
     page = _show(season_repo, first)
+    assert "gammel publisering" not in page
     bundle = season_repo / "activities-bundle"
     _write_export_bundle(bundle, content="<h1>activities</h1>")
     assert publish(
         export_dir=str(bundle), run_id="activities-1", repo_dir=str(season_repo), push=False,
         publication_scope="activities",
     ).status == "ok"
+    # An activity publish does not touch the season, so the messages still hold.
+    assert _show(season_repo, first) == page
     assert rollback_to_run(run_id="run-2026-09-21T0908", repo_dir=str(season_repo), push=False).status == "ok"
 
     history = _show(season_repo, "history/index.html")
-    assert _show(season_repo, first) == page
+    assert _show(season_repo, first) == expire_section(page) != page
     assert history.count("Vis endringer") == 1
     assert "Gjelder ikke sesongplanen" in history and "Ingen detaljer lagret" in history
 

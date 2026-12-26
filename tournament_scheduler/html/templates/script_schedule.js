@@ -64,9 +64,9 @@ function tournamentHasClub(t, club) {
   const clubSel = document.getElementById('filterClub');
   if (!arenaSel || !clubSel) return;
 
-  const arenas = [...new Set(TOURNAMENTS.map(t => t.a))].sort();
+  const arenas = [...new Set(TOURNAMENTS.concat(CANCELLED_NOTICES).map(t => t.a))].sort();
   const clubs = new Set();
-  TOURNAMENTS.forEach(t => {
+  TOURNAMENTS.concat(CANCELLED_NOTICES).forEach(t => {
     if (t.h) clubs.add(t.h);
     tournamentTeams(t).forEach(function(team) { if (team.c) clubs.add(team.c); });
   });
@@ -141,15 +141,24 @@ function render() {
 
   var html = '';
   var visible = 0;
+  var cancelledShown = 0;
 
-  for (var i = 0; i < TOURNAMENTS.length; i++) {
-    var t = TOURNAMENTS[i];
+  var notices = cancelledNoticesFrom(upcomingFilter && upcomingFilter.checked ? localIsoDate() : '');
+  var entries = TOURNAMENTS.concat(notices).sort(compareTournaments);
+  for (var i = 0; i < entries.length; i++) {
+    var t = entries[i];
     if (age && t.g !== age) continue;
     if (arena && t.a !== arena) continue;
     if (!tournamentHasClub(t, club)) continue;
     if (search) {
-      var haystack = (t.a + ' ' + t.h + ' ' + t.g + ' ' + t.m.map(function(m) { return m[0] + ' ' + m[1]; }).join(' ')).toLowerCase();
+      var haystack = (t.a + ' ' + t.h + ' ' + t.g + ' ' + t.m.map(function(m) { return m[0] + ' ' + m[1]; }).concat(tournamentTeams(t).map(function(team) { return team.l; })).join(' ')).toLowerCase();
       if (haystack.indexOf(search) === -1) continue;
+    }
+    if (t.notice) {
+      if (approval) continue;
+      cancelledShown++;
+      html += cancelledNoticeHtml(t);
+      continue;
     }
     if (approval === 'approved' && t.ap !== 'approved') continue;
     if (approval === 'stale' && t.ap !== 'stale_approval') continue;
@@ -218,6 +227,7 @@ function render() {
 
   if (totalTournaments) totalTournaments.textContent = TOURNAMENTS.length;
   if (visibleCount) visibleCount.textContent = visible;
+  showCancelledCount(cancelledShown);
   if (totalCount) totalCount.textContent = TOURNAMENTS.length;
 
   if (TOURNAMENTS.length && monthRange) {

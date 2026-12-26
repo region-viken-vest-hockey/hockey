@@ -11,8 +11,9 @@ Covers:
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
+import pytest
 
-from tournament_scheduler.data_sources.ical_scraper import ICalScraper
+from tournament_scheduler.data_sources.ical_scraper import ICalFeedError, ICalScraper
 from tournament_scheduler.utils.calendar_cache import CalendarCache
 
 
@@ -108,21 +109,21 @@ class TestScrapeCalendarParsing:
         assert "Trening A-lag" in names
         assert len(events) == 2
 
-    def test_returns_empty_list_on_non_200_response(self):
+    def test_a_non_200_response_is_a_failure_not_an_empty_calendar(self):
         scraper, cache = self._scraper_with_empty_cache()
 
         with patch(
             "tournament_scheduler.data_sources.ical_scraper.requests.get",
             return_value=_make_response(b"", status_code=404),
-        ):
-            events = scraper.scrape_calendar(
+        ), pytest.raises(ICalFeedError, match="HTTP 404"):
+            scraper.scrape_calendar(
                 "https://example.com/feed.ics",
                 "test calendar",
                 datetime(2026, 6, 1),
                 datetime(2026, 6, 30),
             )
 
-        assert events == []
+        cache.set.assert_not_called()
 
     def test_returns_cached_events_without_fetching(self):
         cache = MagicMock(spec=CalendarCache)
@@ -161,21 +162,21 @@ class TestScrapeCalendarParsing:
         cached_events_arg = cache.set.call_args[0][-1]
         assert cached_events_arg == events
 
-    def test_handles_fetch_exceptions_gracefully(self):
+    def test_a_failed_download_is_a_failure_not_an_empty_calendar(self):
         scraper, cache = self._scraper_with_empty_cache()
 
         with patch(
             "tournament_scheduler.data_sources.ical_scraper.requests.get",
             side_effect=RuntimeError("network exploded"),
-        ):
-            events = scraper.scrape_calendar(
+        ), pytest.raises(ICalFeedError, match="network exploded"):
+            scraper.scrape_calendar(
                 "https://example.com/feed.ics",
                 "test calendar",
                 datetime(2026, 6, 1),
                 datetime(2026, 6, 30),
             )
 
-        assert events == []
+        cache.set.assert_not_called()
 
 
 # iCal fixture with events at two different venues, modelling the Frisk Asker

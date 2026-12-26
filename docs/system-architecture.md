@@ -269,7 +269,7 @@ Because consecutive hard violations of the same rule block every single-tourname
 
 A typed request constraint is a durable maintenance requirement checked on every schedule-changing canonical commit (see the durable-request-constraints row in the implementation map). Acceptability is a baseline question, not simply "does the candidate satisfy every constraint?": `request_constraints.compare_constraint_violations` compares the promoted plan and the candidate, keys each violation by its constraint identity plus the exact entities/facts it covers, and classifies it as introduced, worsened, unchanged, improved or resolved. A candidate is refused exactly when it introduces a new violation or worsens an existing one; an unchanged pre-existing violation remains visible, actionable debt and never vetoes an unrelated `move`/`swap`/`apply`/repair/guest change. Because the identity includes the constrained tournament/date/pairing, a candidate that touches the constrained scope is re-evaluated rather than grandfathered: moving a violating tournament onto another unavailable date, adding a conflicting pairing or shrinking a minimum gap is rejected. Direct mutation, dry-run, repair adoption, bounded search and the batch boundary all use this one comparison; explicitly releasing the constraint is the only way to remove its debt, and hand-editing canonical JSON is prohibited.
 
-`CanonicalSeasonService.batch_maintenance` (CLI `season batch`) remains the atomic owner for coupled repairs: an explicit declared scope plus `move`/`swap_participants`/`cancel` operations are applied to one in-memory candidate using the same mutation helpers (`_apply_move_to_plan`, `_apply_swap_to_plan`) the ordinary commands use, out-of-scope tournaments are frozen, and the complete authoritative gate set runs once on the final candidate (the baseline-aware request-constraint comparison, the independent hard verifier, operational acceptability, locks, existing change protections, guest-reservation integrity, hosting responsibility and per-team consequences). It refuses the whole batch, naming the out-of-scope operation or changed id, if any gate fails or a tournament outside scope changed, and otherwise commits exactly once with a `batch_maintenance` history record keyed by the operator's stable request-id.
+`CanonicalSeasonService.batch_maintenance` (CLI `season batch`) remains the atomic owner for coupled repairs: an explicit declared scope plus `move`/`swap_participants`/`add_participant`/`replace_participant`/`remove_participant`/`cancel`/`restore` operations are applied to one in-memory candidate using the same mutation helpers (`_apply_move_to_plan`, `_apply_swap_to_plan`) the ordinary commands use, out-of-scope tournaments are frozen, and the complete authoritative gate set runs once on the final candidate (the baseline-aware request-constraint comparison, the independent hard verifier, operational acceptability, locks, existing change protections, guest-reservation integrity, hosting responsibility and per-team consequences). It refuses the whole batch, naming the out-of-scope operation or changed id, if any gate fails or a tournament outside scope changed, and otherwise commits exactly once with a `batch_maintenance` history record keyed by the operator's stable request-id.
 
 ### Global operator banned dates are one canonical policy record
 
@@ -580,6 +580,7 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
 - approved placement/participant locks are hard-preserve constraints;
 - unapproved schedule changes receive weighted change-cost pressure to minimize churn;
 - `season move` handles targeted changes;
+- `season shortage-candidates --season <season> [--club <club>] [--age-group <group>] [--after <date>] [--json]`
 - `season slot-candidates --season <season> --tournament-id <id> [--json]`
   is the read-only rules-first alternative-slot projection (`canonical_season.slot_search`).
   It reports every weekend calendar gap in the promoted problem's date range,
@@ -589,6 +590,8 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
   `--window-start` / `--window-end` bound the daily horizon (default 08:00–20:00;
   these are search bounds, not inferred arena opening hours). It evaluates the
   gap start and original start when it fits, not every possible start minute.
+  Days before `--as-of` (default today) have been played and are not evaluated;
+  `season move-candidates` applies the same cutoff.
   Repeat `--host 'Club=Arena'` to include other hosts without silently transferring
   responsibility. Evidence is host-scoped, not arena-specific; conflicting
   requests for one host and arenas belonging to a different known club are
@@ -596,7 +599,7 @@ Once a verified schedule is promoted, normal planning becomes baseline-aware:
   with unevaluated combinations disclosed; even an empty result does not prove
   that no alternative exists. Feasible slots are ranked by same host, distance from original
   date, then distance from original start, with deterministic ties, and carry
-  affected-team/tournament consequences. Locked tournaments are evaluated in
+  affected-team/tournament consequences (rejected slots do not). Locked tournaments are evaluated in
   memory and labelled as requiring unapproval before application. Calendar gaps
   alone never imply availability: `booking.calendar_date_support.date_support`
   delegates trust/coverage to `assessment_sources` and

@@ -12,6 +12,7 @@ from typing import Any, Callable
 from tournament_scheduler.application.canonical_season.change_history import change_history
 from tournament_scheduler.application.canonical_season.move_search import search_tournament_moves
 from tournament_scheduler.application.canonical_season.request_preview import preview_request
+from tournament_scheduler.application.canonical_season.shortage_search import search_shortage_changes
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 
@@ -59,13 +60,20 @@ class SeasonLookups:
             self._service, season=season, team=team, tournament_id=tournament_id, open_only=open_only, limit=limit))
 
     def move_candidates(self, season: str, tournament_ids: list[str]) -> dict[str, Any]:
-        return self._read(lambda: search_tournament_moves(self._service, season=season, tournament_ids=tournament_ids))
+        return self._read(lambda: search_tournament_moves(
+            self._service, season=season, tournament_ids=tournament_ids, as_of=_date.today()))
 
     def replacement_candidates(self, season: str, tournament_id: str, replace_team_label: str,
                                legal_only: bool = True) -> dict[str, Any]:
         return self._read(lambda: self._service.replacement_candidates(
             season=season, tournament_id=tournament_id, replace_team_label=replace_team_label, legal_only=legal_only,
             limit=MAX_REPLACEMENTS))
+
+    def shortage_candidates(self, season: str, club: str | None = None, age_group: str | None = None,
+                            skip_tournament_ids: list[str] | None = None) -> dict[str, Any]:
+        return self._read(lambda: search_shortage_changes(
+            self._service, season=season, club=club, age_group=age_group,
+            skip_tournament_ids=skip_tournament_ids or ()))
 
     def request_preview(self, season: str, type: str, teams: list[dict[str, Any]], date_from: str | None = None,
                         date_to: str | None = None, min_days: int | None = None) -> dict[str, Any]:

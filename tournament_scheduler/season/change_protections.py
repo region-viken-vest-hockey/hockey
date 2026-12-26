@@ -340,7 +340,7 @@ def append_change_protections(
     decisions: dict[str, Any],
     protections: list[dict[str, Any]],
 ) -> None:
-    records = decisions.setdefault(CHANGE_PROTECTIONS_KEY, [])
+    records = decisions[CHANGE_PROTECTIONS_KEY] = list(decisions.get(CHANGE_PROTECTIONS_KEY) or [])
     existing_ids = {
         str(record.get("id") or "")
         for record in records

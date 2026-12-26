@@ -60,7 +60,7 @@ class CapabilityProfile:
 
     kind: ProfileKind
     capabilities: tuple[CapabilityDescriptor, ...]
-    version: int = 5
+    version: int = 6
 
     def get(self, name: str) -> CapabilityDescriptor | None:
         for cap in self.capabilities:
@@ -181,10 +181,25 @@ READ_ONLY_PROFILE = CapabilityProfile(
             },
         ),
         CapabilityDescriptor(
+            name=Capability.SHORTAGE_CANDIDATES.value,
+            kind="search",
+            description="Find roster changes that give teams the tournaments they are missing, checked together "
+                        "against every rule and ready for change_preview, and say why each remaining shortage "
+                        "is not solved, without changing the season",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT, "club": _TEXT, "age_group": _TEXT,
+                    "skip_tournament_ids": {"type": "array", "items": _TEXT, "minItems": 1, "maxItems": 50},
+                },
+                "required": ["season"],
+            },
+        ),
+        CapabilityDescriptor(
             name=Capability.CHANGE_PREVIEW.value,
             kind="preview",
-            description="Preview one or several changes together (move, swap, replace or remove a team, cancel, "
-                        "restore), without changing the season",
+            description="Preview one or several changes together (move, swap, add, replace or remove a team, "
+                        "cancel, restore), without changing the season",
             parameters={
                 "type": "object",
                 "properties": {

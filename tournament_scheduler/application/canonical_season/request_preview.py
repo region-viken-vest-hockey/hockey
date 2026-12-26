@@ -21,6 +21,8 @@ from tournament_scheduler.season.request_constraints import (
 )
 from tournament_scheduler.season.state import canonical_state_revision
 
+from .season_window import require_within_season
+
 #: Requests that a plan either satisfies or breaks. A preference has no such answer.
 PREVIEWABLE_TYPES = (TEAM_UNAVAILABLE, MINIMUM_GAP, OPPONENT_AVOIDANCE)
 _MEANING = ("type", "teams", "date_from", "date_to", "min_days")
@@ -47,6 +49,7 @@ def preview_request(
              "date_from": date_from, "date_to": date_to, "min_days": min_days}, plan)
     except RequestConstraintError as exc:
         raise SeasonStateError(str(exc)) from exc
+    require_within_season(snapshot.schedule, request["date_from"], request["date_to"], "request")
     meaning = {field: request[field] for field in _MEANING}
     violations = constraint_violations(plan, request)
     placements = {str(t.get("id")): t for t in plan.get("tournaments") or []}

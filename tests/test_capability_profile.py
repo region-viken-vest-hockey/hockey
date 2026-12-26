@@ -51,6 +51,7 @@ class TestCapabilityProfileStructure:
             Capability.BOOKING_STATUS.value,
             Capability.MOVE_CANDIDATES.value,
             Capability.REPLACEMENT_CANDIDATES.value,
+            Capability.SHORTAGE_CANDIDATES.value,
             Capability.CHANGE_PREVIEW.value,
             Capability.REQUEST_PREVIEW.value,
             Capability.CHANGE_HISTORY.value,
@@ -670,7 +671,7 @@ class TestDiscovery:
 
         discovery = runner.discover()
         assert discovery["profile_kind"] == "read_only"
-        assert discovery["profile_version"] == 5
+        assert discovery["profile_version"] == 6
         assert len(discovery["capabilities"]) == len(READ_ONLY_PROFILE.capabilities)
 
         for cap in discovery["capabilities"]:
