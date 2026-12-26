@@ -87,7 +87,7 @@ class SeasonUseCases:
             "season_scope": "sealed" if summary["sealed"] else "current",
             "mode": "writable" if writable else "read_only",
             "provider_configured": provider_configured,
-            "operations": ["move_tournament"] if writable else [],
+            "operations": ["move_tournament", "change_set"] if writable else [],
         }
 
     def tournament(self, season: str, tournament_id: str) -> dict[str, Any]:

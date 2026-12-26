@@ -45,7 +45,7 @@ from .shared import (
 from .booked_fairness import impacted_booked_fairness
 from .move_construction import construct_move_candidate
 from .placement_authorization import evaluate_scoped_placement, record_placement_exceptions, refusal_messages
-from .reviewed_scenario import reviewed_scenario_token
+from .reviewed_scenario import ReviewedScenarioChangedError, reviewed_scenario_token
 from .removal_policy import (
     evaluate_removal_consequences,
     require_no_avoidable_underfill,
@@ -820,7 +820,7 @@ def batch_maintenance(
         changed_ids=changed_ids,
     )
     if not dry_run and expected_token is not None and str(expected_token) != reviewed_token:
-        raise SeasonStateError(
+        raise ReviewedScenarioChangedError(
             "Refusing canonical batch: the reviewed scenario no longer matches the preview "
             "(operations, scope, request id, gate inputs or candidate differ); preview again"
         )

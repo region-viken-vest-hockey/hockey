@@ -48,7 +48,7 @@ def test_reads_expose_revision_authority_and_capabilities(env):
     _, _, _, c, _ = env
     caps = c.result("GET", "/api/v1/capabilities")
     assert caps["operator"] == "op" and caps["writable"] is True and caps["season_scope"] == "current"
-    assert caps["revision"] == revision(c) and caps["operations"] == ["move_tournament"]
+    assert caps["revision"] == revision(c) and caps["operations"] == ["move_tournament", "change_set"]
     ready = c.result("GET", "/api/v1/readiness")
     assert ready["status"] == "READY" and ready["backend"] == "local" and ready["canonical_revision"]
     assert c.result("GET", f"/api/v1/seasons/{SEASON}/tournaments/{TID}")["tournament"]["id"] == TID

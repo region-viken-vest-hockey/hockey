@@ -15,6 +15,7 @@ from typing import Any, Callable, Mapping
 from tournament_scheduler.application.ports.readiness import ReadinessStatus
 
 from .contracts import ApiError, ErrorCode, Gesture, OperatorIntent, Outcome, Phase
+from .intent_commands import IntentCommands
 from .jobs import JobCancelled, JobContext, JobManager
 from .proposals import ProposalBook
 from .readiness import ReadinessCheck
@@ -65,6 +66,7 @@ class OperateService:
         # One boundary serializes evidence changes with canonical commits (shared with IceTimeEvidence).
         self.commit_gate = commit_gate or threading.RLock()
         self.proposals = ProposalBook()
+        self.commands = IntentCommands(uses)
         self._sessions: dict[str, OperateSession] = {}
         self._lock = threading.Lock()
 
@@ -221,7 +223,7 @@ class OperateService:
         ctx.report("previewing", 0.5)
         s.phase = Phase.PREVIEWING
         with self.commit_gate:  # preview, evidence capture and registration see one evidence revision
-            preview = self.uses.preview_move(intent)
+            preview = self.commands.preview(intent)
             proposal = self.proposals.register(
                 intent, preview["revision"], self.evidence_revision(), preview, s.operator, s.session_id,
                 job_id=ctx.job_id, still_active=ctx.try_commit)
@@ -256,7 +258,7 @@ class OperateService:
                 if claimed.evidence_revision != self.evidence_revision():
                     raise ApiError(409, ErrorCode.STALE_REVISION, "ice-time evidence changed since the preview")
                 committing = True  # from here a write may have happened
-                result = self.uses.apply_move(claimed.intent, expected_revision=claimed.revision, actor=actor)
+                result = self.commands.apply(claimed, actor)
         except BaseException as exc:
             s.phase = Phase.FAILED
             self._settle_failed_apply(s, claimed, exc, committing)

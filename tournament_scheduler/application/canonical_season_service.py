@@ -553,8 +553,10 @@ class CanonicalSeasonService:
         accept_regressions: list[Any] | None = None,
         accept_regression_reason: str | None = None,
         accept_reviewed_consequences: str | None = None,
+        expected_revision: str | None = None,
+        expected_token: str | None = None,
     ) -> dict[str, Any]:
-        return _batch.batch_maintenance(self, season=season, operations=operations, scope=scope, problem=problem, actor=actor, note=note, dry_run=dry_run, request_id=request_id, placement_exceptions=placement_exceptions, accept_regressions=accept_regressions, accept_regression_reason=accept_regression_reason, accept_reviewed_consequences=accept_reviewed_consequences)
+        return _batch.batch_maintenance(self, season=season, operations=operations, scope=scope, problem=problem, actor=actor, note=note, dry_run=dry_run, request_id=request_id, placement_exceptions=placement_exceptions, accept_regressions=accept_regressions, accept_regression_reason=accept_regression_reason, accept_reviewed_consequences=accept_reviewed_consequences, expected_revision=expected_revision, expected_token=expected_token)
 
     def rename_teams(
         self,
