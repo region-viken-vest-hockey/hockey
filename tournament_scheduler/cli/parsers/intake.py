@@ -66,6 +66,10 @@ def add_intake_parsers(sub: argparse._SubParsersAction) -> None:
         help="Club/source name (e.g. 'Holmen', 'Jar', 'Sandefjord')",
     )
     scrape_llm.add_argument(
+        "--input", default="input.xlsx",
+        help="Workbook whose Kilder sheet holds the source URL (default: input.xlsx)",
+    )
+    scrape_llm.add_argument(
         "--work-dir", default=".pipeline",
         help="Pipeline work directory (default: .pipeline)",
     )

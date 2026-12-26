@@ -3806,9 +3806,7 @@ class TestSlotAwareScheduling:
         from tournament_scheduler.clubs.registry import CLUB_REGISTRY
 
         events_by_club = {}
-        for club, entry in CLUB_REGISTRY.items():
-            if not entry.is_known:
-                continue
+        for club in CLUB_REGISTRY:
             if club == "Holmen":
                 events_by_club[club] = []
                 continue
@@ -3853,9 +3851,7 @@ class TestSlotAwareScheduling:
         from tournament_scheduler.clubs.registry import CLUB_REGISTRY
 
         events_by_club = {}
-        for club, entry in CLUB_REGISTRY.items():
-            if not entry.is_known:
-                continue
+        for club in CLUB_REGISTRY:
             events = []
             for d in tournament_dates:
                 events.append(CalendarEvent(

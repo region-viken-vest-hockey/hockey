@@ -30,6 +30,7 @@ BOOKING_MODULES = {
     "booking_cancellation",
     "calendar_observations",
     "rejected_booking_evidence",
+    "reviewed_calendar_events",
     "booking_facts",
     "booking_status_report",
     "evidence_freshness",

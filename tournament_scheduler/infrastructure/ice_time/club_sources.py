@@ -59,19 +59,13 @@ class ClubSourceBinding:
 
 def _provider(source_cfg: Mapping[str, Any]) -> str:
     """Same routing as Stage 2 ``_scrape_source`` dispatch, read-only."""
-    from tournament_scheduler.pipeline.scraper_constants import _BROWSER_SOURCE_TYPES, _ICAL_SOURCE_TYPES
-    from tournament_scheduler.pipeline.scraper_strategies import get_deterministic_scraper_type, get_strategy
+    from tournament_scheduler.pipeline.scraper_constants import _BROWSER_SOURCE_TYPES
+    from tournament_scheduler.pipeline.source_capability import resolve_source_capability
 
     name, stype = source_cfg.get("name", ""), str(source_cfg.get("type", "outlook")).lower()
-    if stype in _ICAL_SOURCE_TYPES:
-        return "ical"
-    strategy = get_strategy(name)
-    if strategy is not None:
-        if get_deterministic_scraper_type(strategy) == "bookup":
-            return "bookup"
-        if stype in _BROWSER_SOURCE_TYPES:
-            return "outlook"
-        raise ValueError(f"source {name!r} is not an Outlook/BookUp/iCal source")
+    scraper = resolve_source_capability(name).scraper_type(stype)
+    if scraper in ("ical", "bookup"):
+        return scraper
     if stype in _BROWSER_SOURCE_TYPES:
         return "outlook"
     raise ValueError(f"source {name!r} is not an Outlook/BookUp/iCal source")

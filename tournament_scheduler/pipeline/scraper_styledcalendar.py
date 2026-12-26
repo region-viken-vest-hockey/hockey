@@ -48,9 +48,9 @@ from .source_integrity import (
     INTEGRITY_PARTIAL,
     with_coverage,
 )
+from .styledcalendar_widget import StyledCalendarPayloadError, styled_calendar_id
 
 _EVENTS_API_URL = "https://embed.styledcalendar.com/api/get-styled-calendar-events-data/"
-_STYLED_CALENDAR_ID = "rYk5U1FtYNByMIMz2AoR"
 
 # Provenance marker: this coverage record can only come from the
 # strategy-specific StyledCalendar API scraper below, never from a generic
@@ -58,11 +58,8 @@ _STYLED_CALENDAR_ID = "rYk5U1FtYNByMIMz2AoR"
 _STYLEDCALENDAR_STRATEGY = "styledcalendar"
 
 
-class StyledCalendarPayloadError(RuntimeError):
-    """The StyledCalendar API response cannot be trusted as a complete event set."""
-
-
 def _run_styledcalendar_scraper(
+    url: str,
     name: str,
     start_date: datetime,
     end_date: datetime,
@@ -92,7 +89,7 @@ def _run_styledcalendar_scraper(
     try:
         response = requests.get(
             _EVENTS_API_URL,
-            params={"styledCalendarId": _STYLED_CALENDAR_ID},
+            params={"styledCalendarId": styled_calendar_id(url)},
             timeout=30,
         )
         response.raise_for_status()

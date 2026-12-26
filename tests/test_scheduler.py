@@ -74,8 +74,7 @@ class TestFindArenaSlotForDate:
 
         events_by_club = {
             club: _busy_all_day()
-            for club, entry in CLUB_REGISTRY.items()
-            if entry.is_known
+            for club in CLUB_REGISTRY
         }
 
         result = scheduler.find_arena_slot_for_date(

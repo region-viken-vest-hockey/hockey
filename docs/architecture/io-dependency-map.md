@@ -7,7 +7,7 @@ Method: import/AST and path-literal search over `tournament_scheduler/`, `script
 ## Enforced facts
 
 - The domain packages (`rules`, `planning`, `participation`, `placement`, `repair`, `season`, `booking`, `hosting`, `scoring`, `stage3`, `shape`, `models*.py`) import no subprocess, HTTP, browser, CLI or Git-adapter module and never call `Path.cwd()`/`os.getcwd()`.
-- The application layer has exactly one reviewed edge into an I/O adapter (`calendars/source_policy.py` -> `pipeline.scraper_strategies`). It also never calls `cwd`.
+- The application layer has exactly one reviewed edge into an I/O adapter (`calendars/source_policy.py` -> the code-owned source facts in `pipeline.scraper_strategies` and `pipeline.source_capability`). It also never calls `cwd`.
 - Default roots such as `DEFAULT_SEASON_ROOT = "season"` and the `RVV_CANONICAL_SEASON_ROOT` / `RVV_MINIPUTT_DATA_DIR` overrides already make the data location injectable. `distribution.prepare_working_root` still changes the process cwd so that relative `export/` and `.pipeline/` resolve; that is a transport convenience, not a contract.
 
 ## 1. Input facts and configuration

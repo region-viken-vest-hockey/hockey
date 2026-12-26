@@ -95,7 +95,12 @@ def render_calendar_completeness(report: Mapping[str, Any]) -> str:
         lines += [f"  {club}: {count} events from a source that is not usable as evidence" for club, count in unreadable.items()]
         for row in unidentified:
             lines += _event_lines(row)
-    ruled_out = [row for row in active if row["disposition"] == NOT_RVV]
+    reviewed = [row for row in active if row["review"]]
+    if reviewed:
+        lines += ["", "RULED OUT BY REVIEW"]
+        for row in reviewed:
+            lines += [_event_lines(row)[0], f"    {row['review']['reason']} ({row['review']['actor']})"]
+    ruled_out = [row for row in active if row["disposition"] == NOT_RVV and not row["review"]]
     if ruled_out:
         lines += ["", "NOT AN RVV TOURNAMENT (by rule, not by operator review; every title is in --json)"]
         reasons = Counter(row["reason"] for row in ruled_out)
@@ -133,3 +138,23 @@ def _cmd_season_audit_calendar_completeness(args: argparse.Namespace) -> int:
     else:
         print(render_calendar_completeness(report))
     return int(report["exit_code"])
+
+
+def _cmd_season_review_calendar_event(args: argparse.Namespace) -> int:
+    """Handle ``rvv-miniputt season review-calendar-event``."""
+
+    from ..application.canonical_season.calendars.event_reviews import review_calendar_event
+    from ..application.canonical_season_service import CanonicalSeasonService
+
+    result = review_calendar_event(
+        CanonicalSeasonService(root=args.root),
+        season=args.season,
+        event_fingerprint=args.event,
+        reason=args.reason,
+        actor=args.actor,
+        withdraw=args.withdraw,
+        expected_revision=args.expected_revision,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+    return 0

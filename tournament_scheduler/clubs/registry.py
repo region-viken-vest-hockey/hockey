@@ -1,46 +1,18 @@
 """Central registry of Region Viken Vest (RVV) clubs and their calendar sources.
 
-This module maps each of the nine RVV clubs (https://www.rvvhockey.no/) to the
-right calendar data-source construction so the rest of the pipeline (season
-planner, conflict checkers, etc.) can simply look a club up by name instead of
-re-deriving URLs / scraper types inline.
+Each entry records code-owned facts: the home arena, club identity aliases, trust and
+event-classification rules. It holds no calendar URL. The operator owns those in
+``input.xlsx`` (sheet ``Kilder``), and ``pipeline.scraper_strategies`` owns how each
+booking system is read. Start from a source name with
+``pipeline.source_capability.resolve_source_capability``.
 
-Each entry records:
-  - the club's home arena name (used by the season planner to verify that
-    every arena gets at least one tournament)
-  - the kind of calendar source ("outlook" for Outlook/Playwright-based ice
-    halls via `IceHallCalendar` + `CalendarScraper`, "ical" for generic iCal
-    feeds via `ICalScraper`, or "unknown" where no source URL/ID is known yet)
-  - the URL (for "outlook"/generic feeds) or calendar_id (for "ical")
-  - a `skip` flag for clubs that cannot yet be scraped, so the rest of the
-    pipeline can simply filter them out and continue working for the clubs
-    with known sources.
-
-Known/working deterministic sources today include Ringerike/Frisk Asker
-(Teamup iCal), Kongsberg (Outlook iframe), Holmen (Sportello GraphQL), Jar
-(Forumbooking weekly HTML), Skien (BRP/Exigo daily Next.js payload), and Jutul
-(StyledCalendar widget).
-
-Tønsberg uses BookUp's public JavaScript-rendered availability calendar. Stage 2
-reads interval evidence deterministically with Playwright; no account,
-credential, MFA, or session handoff is required. The bounded live refresh does
-not click every interval for contract tenancy details, so the source is not
-trusted as automatic external-blocker or negative-booking proof.
-
-Sandefjord Penguins is *not* a BookUp/credentialed source for the RVV
-Miniputt pipeline (issue #261): the club has a known, fixed weekly ice-time
-allocation instead of a bookable calendar, modelled deterministically in
-`tournament_scheduler.booking.sandefjord_allocation` and fed into Stage 2 as a
-`"fixed_allocation"` source (`pipeline.fixed_allocation_source`). The entry
-below keeps `source`/`kind=OUTLOOK` only so `is_known` stays true for the
-legacy registry consumers that still inspect `CalendarDataSource`; the
-Stage 1-4 pipeline uses the fixed-allocation source instead.
+Sandefjord Penguins has a fixed weekly ice-time allocation instead of a calendar; see
+``booking.sandefjord_allocation``.
 """
 
 import logging
 import unicodedata
 from dataclasses import dataclass, field
-from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
 from tournament_scheduler.booking.calendar_availability import (
@@ -51,33 +23,12 @@ from tournament_scheduler.booking.calendar_availability import (
 logger = logging.getLogger(__name__)
 
 
-class CalendarSourceKind(Enum):
-    """The kind of calendar data source a club uses."""
-
-    # Outlook/Playwright-based webkalender, consumed via IceHallCalendar(url, CalendarScraper())
-    OUTLOOK = "outlook"
-    # Generic iCal feed (Google Calendar, Forumbooking, Teamup, etc.), consumed via ICalScraper(calendar_id)
-    ICAL = "ical"
-    # No known calendar source yet — registry entry exists as a documented placeholder
-    UNKNOWN = "unknown"
-
-
 @dataclass(frozen=True)
 class ClubCalendarSource:
-    """Registry entry describing how to build a calendar data source for a club."""
+    """Code-owned facts about one club and its calendar."""
 
     club: str
     arena: str
-    kind: CalendarSourceKind
-    # Machine-readable source used by the scraper. For ICAL sources this can
-    # be a Google Calendar ID or direct iCal feed URL.
-    source: Optional[str] = None
-    # Human-readable calendar page used for operator audit/cross-checking.
-    # When omitted, callers should fall back to ``source``.
-    human_url: Optional[str] = None
-    # True when no usable source is known yet — pipeline should skip this club
-    # rather than fail, and surface a TODO so the source can be added later.
-    skip: bool = False
     note: Optional[str] = None
     # When set, the iCal scraper will discard any event whose LOCATION field
     # does not contain this string (case-insensitive substring match). Useful
@@ -147,11 +98,6 @@ class ClubCalendarSource:
     # `arena` before any schedulable output. Never emit a legacy alias.
     legacy_arena_aliases: Tuple[str, ...] = field(default_factory=tuple)
 
-    @property
-    def is_known(self) -> bool:
-        """Whether this club has a usable, known calendar source today."""
-        return not self.skip and self.source is not None
-
 
 # The nine RVV clubs. Order follows the PROJECT.md / plan listing.
 CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
@@ -162,20 +108,11 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
         # normalization input so historical calendars/schedules resolve to
         # Ringerike, but canonical schedulable output is always Schjongshallen.
         legacy_arena_aliases=("Ringerikshallen",),
-        kind=CalendarSourceKind.ICAL,
-        # The public calendar page is the operator-audit view; Teamup exposes
-        # the actual machine-readable iCal export at ics.teamup.com using the
-        # same calendar key.
-        source="https://ics.teamup.com/feed/ksr8bg1tpn5s3npskw/0.ics",
-        human_url="https://teamup.com/ksr8bg1tpn5s3npskw",
         note="Teamup iCal export feed with explicit human calendar URL for audit/cross-checking.",
     ),
     "Tønsberg": ClubCalendarSource(
         club="Tønsberg",
         arena="Tonsberghallen",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://www.bookup.no/utleie/Index/860#___/view:item/id:860/part:/r:8/mod:book",
-        skip=False,
         note=(
             "BookUp SPA -- the public 'Se tilgjengelighet' view returns exact "
             "per-slot interval evidence without login. Bounded live refresh does "
@@ -189,10 +126,6 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
         club="Frisk Asker",
         # RVV can book Askerhallen only.
         arena="Askerhallen",
-        kind=CalendarSourceKind.ICAL,
-        source="https://ics.teamup.com/feed/ksdwpwxysmxwnuftoy/0.ics",
-        human_url="https://teamup.com/ksdwpwxysmxwnuftoy",
-        skip=False,
         note=(
             "This Teamup feed ('Frisk Asker Istider Askerhallen') is Askerhallen-"
             "only, so no inclusion location filter is applied: every valid "
@@ -210,17 +143,7 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
     "Sandefjord Penguins": ClubCalendarSource(
         club="Sandefjord Penguins",
         arena="Bugården ishall",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://www.bookup.no/Utleie/#Bug%C3%A5rdshallen___/view:item/id:4497/part:/place:3907:SANDEFJORD/q:sandefjord/r:31/mod:book",
-        skip=False,
-        note=(
-            "Issue #261: the RVV Miniputt pipeline no longer scrapes this "
-            "BookUp URL -- Sandefjord Penguins has a known, fixed weekend "
-            "ice-time allocation instead (see booking/sandefjord_allocation.py), fed "
-            "into Stage 2 via a 'fixed_allocation' source. The BookUp URL is "
-            "kept only so legacy, non-pipeline CLI commands still see this "
-            "club as 'known'."
-        ),
+        note="Fixed weekend ice-time allocation (booking/sandefjord_allocation.py); nothing is scraped.",
         # Sandefjord's generated allocation events are deterministic repo
         # knowledge, not ambiguous scraped titles: encoding them as an
         # explicit ``fixed_busy`` rule keeps them out of the unclassified
@@ -242,30 +165,20 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
     "Jar": ClubCalendarSource(
         club="Jar",
         arena="Jar Isforum",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://www.forumbooking.no/schema.aspx?obj=2&schema=Jarhallen%20(ishall)&kalender=true&safarifix=true",
-        skip=False,
         note=(
-            "Forumbooking HTML schema viewer -- currently scraped via "
-            "Playwright (iframe-based). Maps to 368 events."
+            "Forumbooking HTML schema viewer, scraped week by week with Playwright."
         ),
     ),
     "Holmen": ClubCalendarSource(
         club="Holmen",
         arena="Holmen ishall",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://kalender.sportello.no/booking/11055",
-        skip=False,
         note=(
-            "Sportello booking widget -- scraped deterministically via the public GraphQL API. "
-            "Maps to 176 events."
+            "Sportello booking widget -- scraped deterministically via the public GraphQL API."
         ),
     ),
     "Skien": ClubCalendarSource(
         club="Skien",
         arena="Skien ishall",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://skienfritidspark.brp.exigo.no/ishallen",
         note=(
             "brp.exigo.no Next.js app with ?date=YYYY-MM-DD parameter -- "
             "scraped via date-parameter approach."
@@ -274,19 +187,11 @@ CLUB_REGISTRY: Dict[str, ClubCalendarSource] = {
     "Jutul": ClubCalendarSource(
         club="Jutul",
         arena="Baerum ishall",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://baerumishall.no/kalender/",
-        skip=False,
-        note=(
-            "StyledCalendar JS widget -- needs a browser-capable harness. "
-            "Currently blocked in deterministic scraping (0 events)."
-        ),
+        note="StyledCalendar widget, read from its public JSON API.",
     ),
     "Kongsberg": ClubCalendarSource(
         club="Kongsberg",
         arena="Kongsberghallen",
-        kind=CalendarSourceKind.OUTLOOK,
-        source="https://kongsberghallen.no/webkalender/ishall/",
         note="Outlook/Playwright-based webkalender (existing integration). Also has a ball hall calendar.",
         # Kongsberg's "Åpen ishall" (open ice) entries are not
         # external bookings -- the club controls the slot and may move or
@@ -333,6 +238,18 @@ def club_for_source_name(source_name: str) -> Optional[str]:
         if lowered.startswith(club_name.lower()):
             return club_name
     return None
+
+
+def arena_for_source_name(source_name: str) -> Optional[str]:
+    """Return the arena a calendar source describes, or ``None`` when its name does not say.
+
+    A source named exactly as its club, or as the club's ice hall ("Skien ishall"),
+    describes the club's schedulable arena. Any other hall of the same club, such as
+    "Kongsberg ballhall", is not evidence about that arena.
+    """
+    normalized = _normalize(source_name)
+    club = _NORMALIZED_LOOKUP.get(normalized) or _NORMALIZED_LOOKUP.get(normalized.removesuffix(" ishall"))
+    return CLUB_REGISTRY[club].arena if club else canonical_arena_name(source_name)
 
 
 def canonical_arena_name(arena_name: str) -> Optional[str]:
@@ -398,41 +315,6 @@ def club_for_arena(arena_name: str) -> Optional[str]:
         if lowered in (alias.strip().lower() for alias in entry.legacy_arena_aliases):
             return club_name
     return None
-
-
-def arenas_for_date_search(host_club: str) -> List[ClubCalendarSource]:
-    """Return arena candidates for a date/slot search, host first.
-
-    Returns the *host_club*'s own :class:`ClubCalendarSource` entry first
-    (if it has a known calendar source), followed by every other club with a
-    known calendar source as fallback hosts -- in :data:`CLUB_REGISTRY`
-    iteration order.
-
-    This preserves the existing single-arena-per-club model (each registry
-    entry still has exactly one ``arena``); it simply orders the known
-    entries so a slot-finder can try the preferred host first and fall back
-    to other clubs' arenas/calendars for the same date if needed.
-
-    Clubs without a usable calendar source (``skip=True`` or ``source is
-    None``) are omitted entirely, including the host itself if it has no
-    known source.
-
-    Raises ``KeyError`` (via :func:`get_club`) if *host_club* is not in
-    :data:`CLUB_REGISTRY`.
-    """
-    host_entry = get_club(host_club)
-
-    candidates: List[ClubCalendarSource] = []
-    if host_entry.is_known:
-        candidates.append(host_entry)
-
-    for club_name, entry in CLUB_REGISTRY.items():
-        if club_name == host_club:
-            continue
-        if entry.is_known:
-            candidates.append(entry)
-
-    return candidates
 
 
 # Known name variants per canonical RVV club (issue #272). This is the single
@@ -537,38 +419,3 @@ def get_club(name: str) -> ClubCalendarSource:
         raise KeyError(
             f"Unknown club '{name}'. Known clubs: {', '.join(sorted(CLUB_REGISTRY))}"
         )
-
-
-def known_clubs() -> List[ClubCalendarSource]:
-    """Return registry entries for clubs with a usable, known calendar source."""
-    return [entry for entry in CLUB_REGISTRY.values() if entry.is_known]
-
-
-def missing_clubs() -> List[ClubCalendarSource]:
-    """Return registry entries for clubs that are missing a calendar source (skip=True)."""
-    return [entry for entry in CLUB_REGISTRY.values() if entry.skip]
-
-
-def build_data_source(entry: ClubCalendarSource, cache=None):
-    """Construct the appropriate CalendarDataSource for a registry entry.
-
-    Thin wrapper around the registry-driven
-    `data_sources.calendar_source_factory.build_calendar_source`, kept here for
-    backward compatibility with existing callers/tests that import
-    `build_data_source` from `clubs.registry`.
-
-    For OUTLOOK sources this builds an `IceHallCalendar` backed by a shared
-    `OutlookCalendarScraper` (Playwright-based webkalender).
-    For ICAL sources this builds an `IceHallCalendar` backed by an `ICalScraper`
-    constructed from the entry's `source` (calendar_id or feed URL), matching
-    the existing Skien integration pattern.
-
-    Args:
-        entry: The club's `ClubCalendarSource` registry entry.
-        cache: Optional shared `CalendarCache` to back the underlying scraper.
-
-    Returns None for UNKNOWN/skip entries.
-    """
-    from tournament_scheduler.data_sources.calendar_source_factory import build_calendar_source
-
-    return build_calendar_source(entry, cache)

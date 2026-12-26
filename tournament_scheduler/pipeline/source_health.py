@@ -24,6 +24,8 @@ from ..booking.evidence_freshness import evidence_freshness
 from .source_health_scope import configured_sources, not_evaluated_result
 from .cache_manager import ScrapedDataCache, cache_source_identity_matches
 from .capability_result import CapabilityResult
+from .scraper_strategies import get_deterministic_scraper_type
+from .source_capability import resolve_source_capability
 from .source_integrity import (
     INTEGRITY_COMPLETE,
     duplicate_ratio,
@@ -53,20 +55,13 @@ def _format_age(seconds: float | None) -> str:
 
 
 def _strategy_label(source_name: str) -> str | None:
-    """Best-effort human label for the scraper strategy backing *source_name*."""
-    try:
-        from ..clubs.registry import club_for_source_name
-        from .scraper_strategies import get_deterministic_scraper_type, get_strategy, needs_llm_agent
-    except ImportError:
+    """Human label for how *source_name* is read, or None for an unknown source."""
+    capability = resolve_source_capability(source_name)
+    if capability.strategy is None:
         return None
-
-    club = club_for_source_name(source_name) or source_name
-    strategy = get_strategy(club)
-    if strategy is None:
-        return None
-    if needs_llm_agent(strategy):
+    if capability.needs_llm_agent:
         return "llm_agent"
-    return get_deterministic_scraper_type(strategy) or strategy.engine.value
+    return get_deterministic_scraper_type(capability.strategy) or capability.strategy.engine.value
 
 
 def compute_source_health(work_dir: str = ".pipeline") -> list[CapabilityResult]:
@@ -165,13 +160,10 @@ def _source_health_result(
         status = "blocked"
         requires_human = True
         problems.append(str(source.get("block_reason") or "Kilde blokkert uten oppgitt grunn."))
-        from ..clubs.registry import club_for_source_name
-        from .scraper_strategies import get_strategy, requires_credentials
-
-        strategy = get_strategy(club_for_source_name(name) or name)
-        if strategy is not None and requires_credentials(strategy):
+        capability = resolve_source_capability(name)
+        if capability.requires_credentials:
             suggested_actions.append(
-                f"Sett legitimasjon via miljøvariabler: {', '.join(strategy.credential_env_vars)}"
+                f"Sett legitimasjon via miljøvariabler: {', '.join(capability.credential_env_vars)}"
             )
         if llm_fallback:
             suggested_actions.append(f"Kjør 'rvv-miniputt scrape-llm --club \"{name}\"' i en browser-aktivert Pi-/Claude-/Codex-session.")

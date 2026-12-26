@@ -5,15 +5,16 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from .scraper_strategies import get_strategy, requires_credentials
+from .source_capability import resolve_source_capability
 from .state import PipelineState, StageName
 
 
 def _recovery_hint_for_source(source_name: str) -> str:
     """Return a Norwegian hint that explains how to recover from a blocked source."""
     try:
-        strategy = get_strategy(source_name)
-        if strategy and requires_credentials(strategy):
+        capability = resolve_source_capability(source_name)
+        strategy = capability.strategy
+        if strategy and capability.requires_credentials:
             engine = strategy.engine.value.replace("_", " ")
             vars_list = ", ".join(strategy.credential_env_vars)
             missing = [var for var in strategy.credential_env_vars if not os.environ.get(var)]

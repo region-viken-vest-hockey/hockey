@@ -51,6 +51,9 @@ END:VCALENDAR
 """
 
 
+FRISK_FEED_URL = "https://ics.teamup.com/feed/ksdwpwxysmxwnuftoy/0.ics"
+
+
 def _response(content: bytes):
     response = MagicMock()
     response.status_code = 200
@@ -77,14 +80,14 @@ def test_teamup_sources_expose_human_and_machine_urls():
 def test_calendar_cache_roundtrip_keeps_location_and_all_day(tmp_path):
     frisk = CLUB_REGISTRY["Frisk Asker"]
     cache = CalendarCache(cache_dir=str(tmp_path / "ical-cache"), ttl_minutes=60)
-    scraper = ICalScraper(frisk.source or "", cache=cache)
+    scraper = ICalScraper(FRISK_FEED_URL, cache=cache)
 
     with patch(
         "tournament_scheduler.data_sources.ical_scraper.requests.get",
         return_value=_response(FRISK_LOCATION_LABEL_FEED),
     ):
         first = scraper.scrape_calendar(
-            frisk.source or "",
+            FRISK_FEED_URL,
             "Frisk Asker",
             datetime(2026, 9, 1),
             datetime(2026, 9, 30),
@@ -94,7 +97,7 @@ def test_calendar_cache_roundtrip_keeps_location_and_all_day(tmp_path):
     # A second call must come exclusively from CalendarCache.
     with patch("tournament_scheduler.data_sources.ical_scraper.requests.get") as get:
         second = scraper.scrape_calendar(
-            frisk.source or "",
+            FRISK_FEED_URL,
             "Frisk Asker",
             datetime(2026, 9, 1),
             datetime(2026, 9, 30),

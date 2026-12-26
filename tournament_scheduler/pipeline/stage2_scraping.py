@@ -36,15 +36,13 @@ from .cache_manager import ScrapedDataCache
 from ..utils.calendar_cache import CalendarCache
 
 from .not_started import NOT_STARTED_MESSAGE
-from .scraper_strategies import get_strategy, requires_credentials, needs_llm_agent, get_deterministic_scraper_type
+from .source_capability import SCRAPER_BROWSER, resolve_source_capability
 from .state import PipelineState, StageName, StageStatus
 from .stage2_event_expectations import _apply_event_count_expectations
 from .stage2_progress import Stage2ProgressTracker
 from .scraper_constants import (
-    SOURCE_OUTLOOK, SOURCE_FIXED_ALLOCATION,
-    _BROWSER_SOURCE_TYPES, _ICAL_SOURCE_TYPES,
+    SOURCE_ICAL, SOURCE_OUTLOOK, SOURCE_FIXED_ALLOCATION,
 )
-from .scraper_constants import SOURCE_ICAL  # noqa: F401 -- re-exported for tests
 from .scraper_bookup import _run_bookup_scraper
 from .scraper_brp_exigo import _run_brp_exigo_scraper
 from .scraper_credentialed import _try_credentialed_scrape
@@ -66,23 +64,6 @@ from .scraper_sportello import _run_sportello_scraper
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
-
-
-def _source_identity_arena(source_cfg: dict[str, Any]) -> str | None:
-    """Return the configured physical arena for this exact source, if known."""
-    explicit = source_cfg.get("arena")
-    if explicit:
-        return str(explicit)
-    name = str(source_cfg.get("name") or "")
-    url = str(source_cfg.get("url") or "").strip()
-    club_name = club_for_source_name(name)
-    entry = CLUB_REGISTRY.get(club_name) if club_name else None
-    if entry is None or not url:
-        return None
-    configured_urls = {candidate for candidate in (entry.source, entry.human_url) if candidate}
-    if url in configured_urls:
-        return entry.arena
-    return None
 
 
 def _make_source_result(
@@ -498,15 +479,15 @@ def _scrape_source(
 ) -> dict[str, Any]:
     """Scrape a single source deterministically.
 
-    Dispatch is driven by the :class:`~scraper_strategies.CalendarEngine`
-    declared in ``STRATEGIES`` via :func:`~scraper_strategies.get_deterministic_scraper_type`:
+    ``source_capability`` decides the scraper from the source's name and type; the
+    workbook row supplies the URL:
 
     * ``"styledcalendar"`` (e.g. Bærum/Jutul) — calls ``_run_styledcalendar_scraper``
     * ``"sportello"``     (e.g. Holmen) — calls ``_run_sportello_scraper``
-    * ``"bookup"``         (e.g. Tønsberg, Sandefjord) — calls ``_run_bookup_scraper``
+    * ``"bookup"``         (e.g. Tønsberg) — calls ``_run_bookup_scraper``
     * ``"forumbooking"``   (e.g. Jar) — calls ``_run_forumbooking_scraper``
     * ``"brp_exigo"``      (e.g. Skien) — calls ``_run_brp_exigo_scraper``
-    * sources not in ``STRATEGIES`` fall back to ``source_type``-based routing:
+    * other sources are routed by ``source_type``:
 
       * ``outlook`` / ``html`` — Playwright Outlook-iframe scraper
       * ``ical`` / ``google``  — HTTP iCal scraper
@@ -523,6 +504,9 @@ def _scrape_source(
     name = source_cfg.get("name", "ukjent kilde")
     url = source_cfg.get("url", "")
     source_type = source_cfg.get("type", SOURCE_OUTLOOK).lower()
+    capability = resolve_source_capability(name)
+    source_arena = str(source_cfg["arena"]) if source_cfg.get("arena") else capability.arena
+    scraper_type = capability.scraper_type(source_type)
 
     result: dict[str, Any] = _make_source_result(
         name=name,
@@ -538,12 +522,12 @@ def _scrape_source(
     # A fixed-allocation source's availability is already known (issue #261)
     # -- short-circuit before any strategy lookup, credential check, or
     # empty-calendar/LLM-fallback logic, none of which apply here.
-    if source_type == SOURCE_FIXED_ALLOCATION:
+    if scraper_type == SOURCE_FIXED_ALLOCATION:
         events = run_fixed_allocation_source(name, start_date, end_date)
         result["events"] = _events_to_dicts(
             events,
-            club_name=club_for_source_name(name),
-            source_arena=_source_identity_arena(source_cfg),
+            club_name=capability.club,
+            source_arena=source_cfg.get("arena"),
         )
         result["event_count"] = len(events)
         return result
@@ -555,17 +539,10 @@ def _scrape_source(
     credentialed_required: bool = False
 
     try:
-        # Dispatch is driven by the CalendarEngine declared in scraper_strategies.
-        # get_deterministic_scraper_type() returns a string token for sources
-        # registered in STRATEGIES, or None for sources that only appear in
-        # the generic _BROWSER_SOURCE_TYPES / _ICAL_SOURCE_TYPES fallbacks.
-        _strategy = None if source_type in _ICAL_SOURCE_TYPES else get_strategy(name)
-        _scraper_type = get_deterministic_scraper_type(_strategy) if _strategy is not None else None
-
         # A future non-BookUp source may explicitly declare credentials. In that
         # case the credentialed adapter is attempted before public scraping.
         # Current BookUp sources are public and never enter this branch.
-        credentialed_required = _strategy is not None and requires_credentials(_strategy)
+        credentialed_required = scraper_type != SOURCE_ICAL and capability.requires_credentials
         if credentialed_required:
             events, _cred_error = _try_credentialed_scrape(
                 name, url, start_date, end_date, calendar_cache
@@ -584,22 +561,21 @@ def _scrape_source(
             pass
         elif credentialed_required:
             pass
-        elif _scraper_type == "styledcalendar":
-            events, _ = _run_styledcalendar_scraper(name, start_date, end_date)
-        elif _scraper_type == "sportello":
+        elif scraper_type == "styledcalendar":
+            events, _ = _run_styledcalendar_scraper(url, name, start_date, end_date)
+        elif scraper_type == "sportello":
             events, _ = _run_sportello_scraper(url, name, start_date, end_date)
-        elif _scraper_type == "bookup":
+        elif scraper_type == "bookup":
             events, _ = _run_bookup_scraper(url, name, start_date, end_date)
-        elif _scraper_type == "forumbooking":
+        elif scraper_type == "forumbooking":
             events, _ = _run_forumbooking_scraper(url, name, start_date, end_date)
-        elif _scraper_type == "brp_exigo":
+        elif scraper_type == "brp_exigo":
             events, _ = _run_brp_exigo_scraper(url, name, start_date, end_date)
-        elif source_type in _BROWSER_SOURCE_TYPES:
+        elif scraper_type == SCRAPER_BROWSER:
             events, _ = _run_outlook_scraper(url, name, start_date, end_date, calendar_cache)
-        elif source_type in _ICAL_SOURCE_TYPES:
+        elif scraper_type == SOURCE_ICAL:
             # Look up any per-source location filter registered in CLUB_REGISTRY
-            _club_name = club_for_source_name(name)
-            _club_entry = CLUB_REGISTRY.get(_club_name) if _club_name else None
+            _club_entry = capability.club_entry
             _location_filter = _club_entry.location_filter if _club_entry else None
             _location_exclude_substring = _club_entry.location_exclude_substring if _club_entry else None
             events = _run_ical_scraper(
@@ -636,7 +612,6 @@ def _scrape_source(
 
     # --- If still no events, assess LLM fallback viability ---
     if not events:
-        strategy = get_strategy(name)
         if deterministic_raised:
             block_reason = (
                 f"Kilde '{name}' feilet under skraping -- "
@@ -650,17 +625,10 @@ def _scrape_source(
             # Mark for browser/LLM recovery when the source is either known to
             # need the LLM agent or it requires a login that deterministic
             # scraping could not complete (for example MFA/manual approval).
-            if strategy and (needs_llm_agent(strategy) or credentialed_required):
+            if capability.needs_llm_agent or credentialed_required:
                 result["llm_fallback"] = True
-                result["llm_strategy"] = {
-                    "engine": strategy.engine.value,
-                    "url": strategy.url,
-                    "initial_navigation": strategy.initial_navigation,
-                    "credential_env_vars": strategy.credential_env_vars,
-                    "month_selector": strategy.month_selector,
-                    "event_pattern": strategy.event_pattern,
-                }
-        elif strategy and needs_llm_agent(strategy):
+                result["llm_strategy"] = capability.recovery_strategy(url)
+        elif capability.needs_llm_agent:
             block_reason = (
                 f"Kilde '{name}' returnerte 0 hendelser -- "
                 "den browserstyrte recovery-veien må brukes for denne kalenderen."
@@ -670,14 +638,7 @@ def _scrape_source(
             result["block_reason"] = f"{block_reason} {recovery_hint}".strip()
             result["recovery_hint"] = recovery_hint
             result["llm_fallback"] = True
-            result["llm_strategy"] = {
-                "engine": strategy.engine.value,
-                "url": strategy.url,
-                "initial_navigation": strategy.initial_navigation,
-                "credential_env_vars": strategy.credential_env_vars,
-                "month_selector": strategy.month_selector,
-                "event_pattern": strategy.event_pattern,
-            }
+            result["llm_strategy"] = capability.recovery_strategy(url)
         else:
             result["empty_calendar"] = True
             result["empty_reason"] = (
@@ -690,8 +651,8 @@ def _scrape_source(
         result["coverage"] = coverage
     result["events"] = _events_to_dicts(
         events,
-        club_name=club_for_source_name(name),
-        source_arena=_source_identity_arena(source_cfg),
+        club_name=capability.club,
+        source_arena=source_arena,
     )
     result["event_count"] = len(events)
     return result
