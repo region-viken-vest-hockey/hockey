@@ -11,7 +11,11 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Mapping, Any
 
+from tournament_scheduler.application.canonical_season.move_search import MAX_SCOPE_TOURNAMENTS
+
 from .tools import Capability
+
+_TEXT = {"type": "string"}
 
 
 class ProfileKind(str, Enum):
@@ -43,7 +47,7 @@ class CapabilityProfile:
 
     kind: ProfileKind
     capabilities: tuple[CapabilityDescriptor, ...]
-    version: int = 1
+    version: int = 2
 
     def get(self, name: str) -> CapabilityDescriptor | None:
         for cap in self.capabilities:
@@ -68,7 +72,7 @@ class CapabilityProfile:
 
 
 # The canonical read-only profile for issue966 bounded slice.
-# Four capabilities from ToolRegistry, all read-only.
+# Capabilities from ToolRegistry, all read-only.
 READ_ONLY_PROFILE = CapabilityProfile(
     kind=ProfileKind.READ_ONLY,
     capabilities=(
@@ -116,6 +120,52 @@ READ_ONLY_PROFILE = CapabilityProfile(
             requires_readiness=True,
             requires_provider=False,
             requires_writable=True,
+        ),
+        CapabilityDescriptor(
+            name=Capability.CONSTRAINTS.value,
+            kind="inspect",
+            description="Show the accepted requests and rules that apply to a team, a tournament or a date",
+            parameters={
+                "type": "object",
+                "properties": {"season": _TEXT, "team": _TEXT, "tournament_id": _TEXT, "date": _TEXT},
+                "required": ["season"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.BOOKING_STATUS.value,
+            kind="inspect",
+            description="Show which tournaments have booked ice, for one host club or the whole season",
+            parameters={
+                "type": "object", "properties": {"season": _TEXT, "host_club": _TEXT}, "required": ["season"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.MOVE_CANDIDATES.value,
+            kind="search",
+            description="Find dates with verified free ice at the same host, each with its consequences, without moving",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT,
+                    "tournament_ids": {
+                        "type": "array", "items": _TEXT, "minItems": 1, "maxItems": MAX_SCOPE_TOURNAMENTS,
+                    },
+                },
+                "required": ["season", "tournament_ids"],
+            },
+        ),
+        CapabilityDescriptor(
+            name=Capability.REPLACEMENT_CANDIDATES.value,
+            kind="search",
+            description="Find the best teams to take one team's place in a tournament, without changing the roster",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "season": _TEXT, "tournament_id": _TEXT, "replace_team_label": _TEXT,
+                    "legal_only": {"type": "boolean"},
+                },
+                "required": ["season", "tournament_id", "replace_team_label"],
+            },
         ),
     ),
 )

@@ -13,7 +13,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Mapping, Protocol
 
-from .contracts import OperatorIntent
+from .capability_arguments import argument_problems
+from .contracts import ApiError, OperatorIntent
 from .tools import Capability, ToolRegistry, ToolRefused
 from .readiness import ReadinessCheck, ReadinessReport, ReadinessStatus
 from .capability_profile import CapabilityProfile
@@ -27,7 +28,24 @@ class UnsupportedReason(str, Enum):
     PROVIDER_NOT_CONFIGURED = "provider_not_configured"
     SEASON_SEALED = "season_sealed"
     OPERATOR_NOT_AUTHORIZED = "operator_not_authorized"
+    INVALID_ARGUMENTS = "invalid_arguments"
+    REFUSED = "refused"
     INTERNAL = "internal"
+
+
+#: What the operator or the host can do about each reason.
+NEXT_STEPS = {
+    UnsupportedReason.NOT_IN_PROFILE: "Use one of the listed capabilities. Changes are made by a person in the season tools.",
+    UnsupportedReason.READINESS_NOT_VERIFIED: "Fix what the readiness report names, then ask again.",
+    UnsupportedReason.PROVIDER_NOT_CONFIGURED: "Send a structured request, or connect an assistant first.",
+    UnsupportedReason.SEASON_SEALED: "The season is published and sealed. Look for options with move_candidates or "
+                                     "replacement_candidates; a person makes the change in the season tools.",
+    UnsupportedReason.OPERATOR_NOT_AUTHORIZED: "Ask an operator with access to this season.",
+    UnsupportedReason.INVALID_ARGUMENTS: "Correct the named arguments and ask again.",
+    UnsupportedReason.REFUSED: "Read the detail: the season itself refused the request. Reload the season summary "
+                               "if the detail says that it has changed.",
+    UnsupportedReason.INTERNAL: "Report this as a fault; asking again will probably not help.",
+}
 
 
 @dataclass(frozen=True)
@@ -92,6 +110,15 @@ class ReadinessFirstExecutor:
                 detail=f"Capability {capability!r} is not in the read-only profile",
             )
 
+        problems = argument_problems(descriptor.parameters, arguments)
+        if problems:
+            return CapabilityInvocationResult(
+                capability=capability,
+                success=False,
+                error=UnsupportedReason.INVALID_ARGUMENTS,
+                detail="; ".join(problems),
+            )
+
         # 2. Readiness-first: check readiness if required
         readiness: ReadinessReport | None = None
         if descriptor.requires_readiness:
@@ -138,6 +165,14 @@ class ReadinessFirstExecutor:
                 capability=capability,
                 success=True,
                 result=result,
+                readiness=readiness,
+            )
+        except ApiError as exc:  # a typed answer from the application, not a fault
+            return CapabilityInvocationResult(
+                capability=capability,
+                success=False,
+                error=UnsupportedReason.REFUSED,
+                detail=f"{exc.code.value}: {exc.message}",
                 readiness=readiness,
             )
         except ToolRefused as exc:
@@ -226,4 +261,5 @@ def unsupported_to_error(reason: UnsupportedReason, detail: str) -> dict[str, An
         "reason": reason.value,
         "detail": detail,
         "actionable": reason != UnsupportedReason.INTERNAL,
+        "next_step": NEXT_STEPS[reason],
     }

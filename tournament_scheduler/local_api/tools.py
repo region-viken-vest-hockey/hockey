@@ -16,6 +16,7 @@ from typing import Any, Callable, Mapping, Protocol
 
 from .contracts import OperatorIntent
 from .ice_time_view import IceTimeEvidence
+from .lookups import SeasonLookups
 from .usecases import SeasonUseCases
 
 
@@ -28,21 +29,32 @@ class Capability(str, Enum):
     TOURNAMENT_INSPECTION = "tournament_inspection"
     ICE_TIME_SOURCES = "ice_time_sources"
     MOVE_PREVIEW = "move_preview"
+    CONSTRAINTS = "constraints"
+    BOOKING_STATUS = "booking_status"
+    MOVE_CANDIDATES = "move_candidates"
+    REPLACEMENT_CANDIDATES = "replacement_candidates"
 
 
 KINDS = {Capability.SEASON_SUMMARY: "inspect", Capability.TOURNAMENT_INSPECTION: "inspect",
-         Capability.ICE_TIME_SOURCES: "search", Capability.MOVE_PREVIEW: "preview"}
+         Capability.ICE_TIME_SOURCES: "search", Capability.MOVE_PREVIEW: "preview",
+         Capability.CONSTRAINTS: "inspect", Capability.BOOKING_STATUS: "inspect",
+         Capability.MOVE_CANDIDATES: "search", Capability.REPLACEMENT_CANDIDATES: "search"}
 
 
 class ToolRegistry:
     def __init__(self, uses: SeasonUseCases, ice: IceTimeEvidence) -> None:
         if not isinstance(uses, SeasonUseCases) or not isinstance(ice, IceTimeEvidence):
             raise ToolRefused("the registry is bound to the approved application services only")
+        lookups = SeasonLookups(uses.service)
         self._table: dict[Capability, Callable[..., Any]] = {
             Capability.SEASON_SUMMARY: uses.summary,
             Capability.TOURNAMENT_INSPECTION: uses.tournament,
             Capability.ICE_TIME_SOURCES: ice.list,
             Capability.MOVE_PREVIEW: uses.preview_move,
+            Capability.CONSTRAINTS: lookups.constraints,
+            Capability.BOOKING_STATUS: lookups.booking_status,
+            Capability.MOVE_CANDIDATES: lookups.move_candidates,
+            Capability.REPLACEMENT_CANDIDATES: lookups.replacement_candidates,
         }
 
     def names(self) -> list[str]:
