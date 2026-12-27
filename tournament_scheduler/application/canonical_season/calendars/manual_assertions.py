@@ -146,6 +146,7 @@ def set_manual_booking_assertion(
     resolved_actor = _operator_identity(actor)
     source_interval_alignment: dict[str, Any] | None = None
     override_record: dict[str, Any] | None = None
+    start_only_classification: dict[str, str] | None = None
     booking_feasibility_warnings: list[dict[str, Any]] = []
     if booking_status == "booked" and stated_interval:
         interval_date = str(stated_interval.get("date") or tournament.get("date") or "")
@@ -311,7 +312,7 @@ def set_manual_booking_assertion(
             "stated_interval": candidate["stated_interval"], "calendar_baseline": candidate["calendar_baseline"], "pinned": bool(candidate.get("pinned")),
             "supersedes": candidate.get("supersedes") or "",
             "reconfirms_stale_reasons": candidate.get("reconfirms_stale_reasons") or [],
-            "interval_alignment": source_interval_alignment,
+            "interval_alignment": source_interval_alignment, "start_only_interval": start_only_classification,
             "ice_time_override_id": (override_record or {}).get("id") or "",
             "booking_feasibility_warnings": booking_feasibility_warnings,
         },
@@ -334,11 +335,11 @@ def set_manual_booking_assertion(
         plan=plan,
         decisions=updated,
     )
-    if dry_run:
-        return result
     updated_snapshot = snapshot.with_schedule(schedule).with_decisions(updated)
     if schedule != snapshot.schedule:
         service._assert_published_sealed_reconciliation(updated_snapshot, action="set_manual_booking_assertion")
+    if dry_run:
+        return result
     committed = service._commit(updated_snapshot, played_may_change=CONFIRMED_START)
     committed_problem = _resolve_plan_problem(committed.schedule, problem, committed.decisions)
     result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)

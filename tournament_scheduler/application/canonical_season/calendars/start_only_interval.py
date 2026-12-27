@@ -5,7 +5,8 @@ is then the source's explicit authority. The end and duration stay
 proposal-derived, so this moves only the date and start. It records no ice-time
 override and no accepted source interval, which would pin the derived duration
 as source evidence and stop it following the proposal. The derived window is
-returned separately, for feasibility classification only.
+returned separately, for feasibility classification, and the history event keeps
+it so that a published season can explain the moved date and start on replay.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from __future__ import annotations
 import copy
 from typing import Any, Mapping
 
-from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
+from tournament_scheduler.booking.interval_facts import _parse_hhmm, tournament_occupancy_interval_facts
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.state import schedule_fingerprint
 
@@ -38,6 +39,12 @@ def start_only_alignment(
     target["date"] = interval_date
     target["start_time"] = start
     facts = tournament_occupancy_interval_facts(target, problem)
+    starts, ends = _parse_hhmm(facts["start_time"]), _parse_hhmm(facts["end_time"])
+    if starts is not None and ends is not None and ends <= starts:
+        raise SeasonStateError(
+            f"A start at {start} with {facts['duration_minutes']} minutes of ice time would end at "
+            f"{facts['end_time']} the next day; overnight intervals are not supported"
+        )
     derived = {"date": interval_date, "start": facts["start_time"], "end": facts["end_time"]}
     return updated, target, derived
 

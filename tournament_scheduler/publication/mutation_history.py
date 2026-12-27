@@ -261,6 +261,12 @@ def replay_recorded_mutations(
             )
         elif kind in {"confirm_calendar_booking", "set_manual_booking_assertion"}:
             alignment = details.get("interval_alignment")
+            if isinstance(stated := details.get("start_only_interval"), Mapping):
+                # The club stated only a start: the day and start moved, the duration did not.
+                placement = {"date": stated.get("date"), "start_time": stated.get("start")}
+                _set_placement(projection, str(event.get("tournament_id") or ""), placement)
+                applied.append({"event": kind, "tournament_id": event.get("tournament_id")})
+                continue
             if not isinstance(alignment, Mapping):
                 # Legacy assertions/confirmations were decision-only and did not
                 # mutate the published projection.
