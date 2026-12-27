@@ -279,7 +279,7 @@ class HtmlExporter:
             scrape_age_html = f'<div class="metrics-group"><span class="metrics-group-label">Data-alder</span><span class="metrics-group-value">{scrape_age}</span></div>'
 
         # Render components
-        rules = build_rules_model(plan)
+        rules = build_rules_model(plan, as_of=generated_at)
         for rule in rules:
             if rule.get("id") == "metric_travel_distance" and team_travel:
                 rule["detail_rows"] = {

@@ -6,11 +6,14 @@ per-team rows are not changed here; they stay in the rule's detail rows.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
+from tournament_scheduler.models import SeasonPlan
+from tournament_scheduler.participation.played_periods import split_played, with_last_tournament_date
 from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability, open_shortages
 from tournament_scheduler.participation.targets import AVOIDABLE, OPERATOR_ACCEPTED, PROVEN_INFEASIBLE
+from tournament_scheduler.planning.half import christmas_split_date
 
 
 # Above this many per-team shortfalls the headline groups them by club, age group
@@ -20,7 +23,21 @@ LISTED_SHORTFALL_LIMIT = 5
 _SCOPE_LABELS = {"before_christmas": " før jul", "after_christmas": " etter jul"}
 
 
-def participation_shortfall_status(rows: list[dict[str, Any]]) -> tuple[bool, str]:
+def split_plan_shortfalls(plan: SeasonPlan, as_of: str | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return the shortfalls that can still be helped, and those whose tournaments have all been played."""
+
+    rows = [dict(row) for row in plan.unresolved_participation_shortfalls or []]
+    split = christmas_split_date(plan.start_date, plan.end_date) if plan.start_date and plan.end_date else None
+    tournaments = [
+        {"date": t.date.isoformat() if t.date else "", "age_group": t.age_group, "cancelled": t.cancelled}
+        for t in plan.tournaments
+    ]
+    return split_played(with_last_tournament_date(rows, tournaments, split), as_of)
+
+
+def participation_shortfall_status(
+    rows: list[dict[str, Any]], played: Sequence[Mapping[str, Any]] = ()
+) -> tuple[bool, str]:
     """Return whether nothing remains to be done, and the headline."""
 
     shortages = club_shortages(rows)
@@ -31,6 +48,8 @@ def participation_shortfall_status(rows: list[dict[str, Any]]) -> tuple[bool, st
         sentences.append(f"{count} {_shortage_word(count)} kan ikke dekkes med de turneringene som finnes")
     if count := counts.get(OPERATOR_ACCEPTED):
         sentences.append(f"{count} {_shortage_word(count)} er godkjent av operatør")
+    if count := len(club_shortages(played)):
+        sentences.append(f"{count} {_shortage_word(count)} gjelder en periode der alle turneringene er spilt")
     return not unsettled, ". ".join(sentences)
 
 

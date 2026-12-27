@@ -42,7 +42,7 @@ from typing import Any
 from tournament_scheduler.models import SeasonPlan
 from tournament_scheduler.rules.catalog import catalog_id_for_rules_model_entry, rules_model_semantics
 from tournament_scheduler.rules.holiday_dates_rule import holiday_date_rule
-from tournament_scheduler.rules.shortfall_summary import participation_shortfall_status
+from tournament_scheduler.rules.shortfall_summary import participation_shortfall_status, split_plan_shortfalls
 from tournament_scheduler.rules.obligations import (
     external_conflict_rule as _external_conflict_rule,
     hosting_obligation_rule as _hosting_obligation_rule,
@@ -143,13 +143,13 @@ def _arena_collision_rule(plan: SeasonPlan) -> dict[str, Any]:
     }
 
 
-def _participation_shortfall_rule(plan: SeasonPlan) -> dict[str, Any]:
-    unresolved = list(plan.unresolved_participation_shortfalls or [])
+def _participation_shortfall_rule(plan: SeasonPlan, as_of: str | None = None) -> dict[str, Any]:
+    unresolved, played = split_plan_shortfalls(plan, as_of)
     # A multi-team club whose aggregate age-group pool is complete but whose
     # team labels are uneven is intra-club distribution, not a genuine missing
     # participation opportunity -- keep it visible but do not report it as an
     # unresolved shortfall.
-    settled, status = participation_shortfall_status(unresolved)
+    settled, status = participation_shortfall_status(unresolved, played)
     intra_club = [item for item in unresolved if not item.get("counts_as_unresolved_shortfall", True)]
     if intra_club:
         status += (
@@ -697,12 +697,13 @@ def _shared_host_decisions(plan: SeasonPlan) -> list[dict[str, Any]]:
     return decisions
 
 
-def build_rules_model(plan: SeasonPlan) -> list[dict[str, Any]]:
+def build_rules_model(plan: SeasonPlan, as_of: str | None = None) -> list[dict[str, Any]]:
     """Return the planner-independent canonical rules list for *plan*.
 
     Sourced only from public :class:`SeasonPlan` fields, never from
     `SeasonPlanner` private attributes, so the same function works
-    regardless of which engine produced the candidate.
+    regardless of which engine produced the candidate. ``as_of`` is the export
+    timestamp: shortfalls from periods that are over by then are only counted.
     """
     gate = plan.fairness_gate if isinstance(plan.fairness_gate, dict) else {}
     policy_gate = gate.get("policy_gate", {}) if isinstance(gate.get("policy_gate"), dict) else {}
@@ -739,7 +740,7 @@ def build_rules_model(plan: SeasonPlan) -> list[dict[str, Any]]:
     # Operational obligations.
     rules.append(_hosting_obligation_rule(plan))
     rules.append(_external_conflict_rule(plan))
-    rules.append(_participation_shortfall_rule(plan))
+    rules.append(_participation_shortfall_rule(plan, as_of))
     # A participation target is a strong goal, not a hard rule, so its
     # bounded-deviation evidence is a soft/quality row alongside shortfalls.
     rules.append(_participation_target_deviation_rule(plan))

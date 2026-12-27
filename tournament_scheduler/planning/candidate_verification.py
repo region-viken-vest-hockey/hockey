@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional
 
+from tournament_scheduler.participation.played_periods import with_last_tournament_date
 from tournament_scheduler.planning.candidate_facts import (
     SeasonFacts,
     read_season_facts,
@@ -100,7 +101,9 @@ def verify_candidate(
         **hosting_evidence(problem, tournaments),
         "manual_calendar_placements": placements_without_calendar_evidence(problem, tournaments),
         "manual_external_conflict_placements": ice_use.external_conflicts,
-        "manual_participation_placements": manual_participation_placements(participation, problem, duplicate_labels),
+        "manual_participation_placements": with_last_tournament_date(
+            manual_participation_placements(participation, problem, duplicate_labels), tournaments, split_date
+        ),
         "participation_deviations": participation.deviations,
         "participation_metrics": participation.metrics,
         # Club x age-group x scope player-pool aggregation (classification +
