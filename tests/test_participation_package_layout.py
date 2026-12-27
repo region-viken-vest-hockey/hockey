@@ -24,6 +24,7 @@ PARTICIPATION_MODULES = {
     "targets",
     "team_schedule_quality",
     "temporal_coverage",
+    "tournament_shape",
     "withdrawals",
     "withdrawn_targets",
 }

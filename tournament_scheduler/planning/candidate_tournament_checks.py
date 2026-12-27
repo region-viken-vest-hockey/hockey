@@ -9,14 +9,14 @@ from tournament_scheduler.hosting.representation import (
     host_eligible_teams as _host_eligible_teams,
     host_represented_in as _host_represented_in,
 )
+from tournament_scheduler.participation.tournament_shape import tournament_shape
 from tournament_scheduler.participation.withdrawals import (
-    withdrawn_team_count_for_tournament as _withdrawn_team_count_for_tournament,
     withdrawn_team_identities_for_tournament as _withdrawn_team_identities_for_tournament,
 )
 from tournament_scheduler.planning.candidate_facts import SeasonFacts
 from tournament_scheduler.planning.candidate_findings import Findings
 from tournament_scheduler.planning.candidate_identity import _display_label, _team_identity
-from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape, shape_violation
+from tournament_scheduler.shape.effective_shape import shape_violation
 from tournament_scheduler.shape.guest_slots import (
     capacity_places as _capacity_places,
     is_guest_team as _is_guest_team,
@@ -119,21 +119,14 @@ def _check_shape(
     too small, the shape is returned as evidence instead.
     """
     shape_age_group = str(t.get("age_group") or "")
-    # A recorded participation withdrawal reduces the *eligible* shape pool
-    # for the tournaments it scopes, without rewriting the registered
-    # roster (historical participations stay legal). This
-    # is what makes a genuine season/age-group withdrawal legal while a
-    # one-tournament absence without a record still fails closed.
-    shape_registered_count = max(
-        0,
-        facts.registered_count.get(shape_age_group, 0)
-        - _withdrawn_team_count_for_tournament(
-            facts.problem, str(t_id), shape_age_group, t.get("date")
-        ),
-    )
-    shape = compute_effective_tournament_shape(
+    # A recorded withdrawal or absence makes a smaller field legal without rewriting the
+    # registered roster. A team that is only taken out still fails closed.
+    shape = tournament_shape(
+        facts.problem,
+        str(t_id),
         shape_age_group,
-        shape_registered_count,
+        t.get("date"),
+        registered_count=facts.registered_count.get(shape_age_group, 0),
         configured_rounds=facts.of("rounds_per_tournament").get(shape_age_group),
         parallel_game_capacity=facts.of("parallel_games").get(shape_age_group),
     )

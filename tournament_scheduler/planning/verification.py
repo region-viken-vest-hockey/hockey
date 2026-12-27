@@ -13,11 +13,10 @@ from itertools import combinations
 from typing import Any, Mapping
 
 from tournament_scheduler.hosting.representation import constituent_clubs
-from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape
 from tournament_scheduler.shape.guest_slots import capacity_places, has_open_guest_slots
 from tournament_scheduler.shape.limited_rounds import minimum_same_club_games_for_limited_rounds
 from tournament_scheduler.models import Team
-from tournament_scheduler.participation.withdrawals import withdrawn_team_count_for_tournament
+from tournament_scheduler.participation.tournament_shape import tournament_shape
 from tournament_scheduler.season.exception_policy import (
     classify_candidate_violations,
     reclassify_accepted_exceptions,
@@ -80,22 +79,14 @@ def _check_games(
             for team in problem.get("teams", []) or []
             if isinstance(team, dict) and str(team.get("age_group") or "") == age_group
         )
-        # A recorded season/age-group withdrawal durably reduces the *eligible*
-        # shape pool without rewriting the registered roster. The generator and
-        # `planning.contract.verify_candidate` already derive the effective round
-        # count from that reduced pool; the final round-count check must use the
-        # same eligible-pool projection or a legitimate withdrawal is reported
-        # as a `configured_round_count_mismatch` at export/audit time.
-        registered_count = max(
-            0,
-            registered_count
-            - withdrawn_team_count_for_tournament(
-                problem, tid, age_group, tournament.get("date")
-            ),
-        )
-        shape = compute_effective_tournament_shape(
+        # The round count must follow the same withdrawals and absences as the field size, or a
+        # legitimate one is reported as a `configured_round_count_mismatch` at export/audit time.
+        shape = tournament_shape(
+            problem,
+            tid,
             age_group,
-            registered_count,
+            tournament.get("date"),
+            registered_count=registered_count,
             configured_rounds=configured_rounds,
             parallel_game_capacity=((problem.get("parallel_games") or {}).get(age_group)),
         )

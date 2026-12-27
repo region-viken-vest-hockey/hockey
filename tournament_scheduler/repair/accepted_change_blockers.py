@@ -50,7 +50,7 @@ class AcceptedChangeBlockers:
                 for record in active_change_protections(self._problem)
                 if str(record.get("id") or "") not in released
             ]
-            question = self._maintenance.keeping(self._candidate, {CHANGE_PROTECTIONS_KEY: kept})
+            question = self._maintenance.keeping(self._candidate, {**self._problem, CHANGE_PROTECTIONS_KEY: kept})
             solved = solve_maintenance_problem(question, self._candidate, self._problem)
             result = self._candidate if solved.status == "unchanged" else solved.candidate
             self._answers[released] = (

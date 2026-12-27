@@ -76,11 +76,14 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             raise SeasonStateError(
                 "A batch remove_participant operation requires tournament_id and remove_team"
             )
+        if raw.get("absent") is True and raw.get("reconcile_withdrawal"):
+            raise SeasonStateError("A team is absent from one tournament or has left the age group, not both")
         return {
             "op": "remove_participant",
             "tournament_id": tournament_id,
             "remove_team": remove_team,
             "reconcile_withdrawal": bool(raw.get("reconcile_withdrawal", False)),
+            **({"absent": True} if raw.get("absent") is True else {}),
         }
     if op in ("replace_participant", "replace-participant", "participant_replacement", "replace"):
         tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()

@@ -1,9 +1,7 @@
 """Cancel one tournament for good, in one step with one confirmation.
 
-The preview says what the cancellation does and returns a short code. The same call with that
-code writes it. Nothing else has to be released first: an approval, a lock or an earlier agreed
-change protects a tournament from being changed by mistake, not from the operator who cancels it
-by name. The change itself is one :func:`batch_maintenance` operation, so every other gate applies.
+Nothing else has to be released first: an approval, a lock or an earlier agreed change protects
+a tournament from being changed by mistake, not from the operator who cancels it by name.
 """
 
 from __future__ import annotations
@@ -13,11 +11,8 @@ from typing import Any, Mapping
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.change_protections import active_change_protections
 
-from .batch import batch_maintenance
-from .cancellation import held_back_ids
-from .plain_consequences import other_consequences
-
-_CODE_LENGTH = 8
+from .cancellation import held_back_ids, is_protected
+from .confirmed_step import confirmed_step, tournament_facts, tournament_in
 
 
 def cancel_tournament(
@@ -35,64 +30,29 @@ def cancel_tournament(
     if not (reason := reason.strip()):
         raise SeasonStateError("Say why the tournament is cancelled; clubs and parents see the reason")
     snapshot = service.load(season)
-    tournament = next(
-        (row for row in snapshot.schedule["plan"].get("tournaments") or [] if str(row.get("id")) == tournament_id), None
+    tournament = tournament_in(snapshot.schedule["plan"], tournament_id)
+    report, outcome = confirmed_step(
+        service,
+        season=season,
+        operation={"op": "cancel", "tournament_id": tournament_id, "reason": reason, "final": True},
+        reason=reason,
+        confirm=confirm,
+        actor=actor,
+        request_id=request_id or f"cancel-{tournament_id}",
     )
-    if tournament is None:
-        raise SeasonStateError(f"Unknown tournament {tournament_id}")
-    arguments: dict[str, Any] = {
-        "season": season,
-        "operations": [{"op": "cancel", "tournament_id": tournament_id, "reason": reason, "final": True}],
-        "scope": [tournament_id],
-        "request_id": request_id or f"cancel-{tournament_id}",
-        "actor": actor,
-        "note": reason,
-        "include_booked_fairness": False,
-    }
-    report = batch_maintenance(service, dry_run=True, **arguments)
-    if report["verdict"]["review"]["required"]:
-        # The operator accepts exactly what the preview shows: the teams and what else gets worse.
-        arguments["accept_reviewed_consequences"] = report["verdict"]["review"]["token"]
-        arguments["accept_regression_reason"] = reason
-        report = batch_maintenance(service, dry_run=True, **arguments)
-    token = str(report["reviewed_token"])
-    code = token.rpartition("-")[2][:_CODE_LENGTH]
-    record = snapshot.decisions["decisions"].get(tournament_id) or {}
-    result = {
-        "season": season,
-        "tournament": {
-            "id": tournament_id,
-            **{key: str(tournament.get(key) or "") for key in ("age_group", "date", "start_time", "arena", "host_club")},
-        },
-        "reason": reason,
-        "can_apply": not report["refused"],
-        "blocked_by": list(report["refusal_reasons"]),
+    return {
+        **outcome,
+        "tournament": tournament_facts(tournament),
         "teams": _teams(tournament, report["team_consequences"]),
-        "also_worse": other_consequences(report),
         "was_held_back": tournament_id in held_back_ids(snapshot.schedule["plan"], snapshot.decisions),
-        "approval_withdrawn": record.get("status") == "approved",
+        "approval_withdrawn": is_protected(snapshot.decisions["decisions"].get(tournament_id) or {}),
         "earlier_changes_set_aside": [
             {key: item.get(key) for key in ("id", "request_id", "kind", "field", "value", "note")}
             for item in active_change_protections(snapshot.decisions)
             if str(item.get("tournament_id") or "") == tournament_id
         ],
         "people_to_tell": report["cancellations"][0]["notifications_required"],
-        "confirm": None if report["refused"] else code,
-        "applied": False,
     }
-    if confirm is None:
-        return result
-    if report["refused"]:
-        raise SeasonStateError(f"Cannot cancel {tournament_id}: {'; '.join(report['refusal_reasons'])}")
-    if confirm.strip() != code:
-        raise SeasonStateError(
-            "The confirmation code does not match. The season, the tournament or the reason changed after the preview; "
-            "run it again without --confirm and read the new preview"
-        )
-    applied = batch_maintenance(
-        service, expected_revision=report["before_canonical_revision"], expected_token=token, **arguments
-    )
-    return {**result, "applied": True, "canonical_state_revision": applied["canonical_state_revision"]}
 
 
 def _teams(tournament: Mapping[str, Any], consequences: Mapping[str, Any]) -> list[dict[str, Any]]:

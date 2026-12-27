@@ -6,6 +6,8 @@ import argparse
 import json
 from typing import Any, Mapping
 
+from .confirmed_step_text import also_worse_lines
+
 
 def render_cancel_tournament(result: Mapping[str, Any]) -> str:
     """Render the preview with its confirmation code, or what is left to do after the cancellation."""
@@ -19,9 +21,7 @@ def render_cancel_tournament(result: Mapping[str, Any]) -> str:
         "  Teams that were to play:" if result["was_held_back"] else "  Teams that lose this tournament:",
         *(f"    {_team(team)}" for team in result["teams"]),
     ]
-    if result["also_worse"]:
-        lines.append("  This also gets worse for them:")
-        lines += [f"    {row['team']}: {row['text']}" for row in result["also_worse"]]
+    lines += also_worse_lines(result)
     if result["approval_withdrawn"]:
         lines.append("  The approval of the tournament is withdrawn.")
     if result["earlier_changes_set_aside"]:

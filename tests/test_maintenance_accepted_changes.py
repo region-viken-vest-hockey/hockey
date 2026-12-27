@@ -13,6 +13,7 @@ from tests.test_cpsat_maintenance import DATES, U11, _roster, _scenario, _starve
 from tournament_scheduler.participation.deviation_repair import enumerate_participation_deviation_repairs
 from tournament_scheduler.participation.withdrawals import (
     SCOPE_AGE_GROUP,
+    SCOPE_TOURNAMENT,
     WITHDRAWN_INELIGIBLE_FIELD,
     WITHDRAWN_TEAMS_FIELD,
 )
@@ -167,6 +168,20 @@ def test_impossible_accepted_changes_are_infeasible_and_named() -> None:
     maintenance, solved = _solve(candidate, problem)
     assert solved.status == "infeasible"
     assert len(_blocking(maintenance, solved, candidate, problem)) == 1
+
+
+def test_a_team_that_is_absent_does_not_have_to_play_after_an_accepted_change() -> None:
+    absent = {"club": "D", "label": "D 1", "age_group": U11, "scope": SCOPE_TOURNAMENT, "tournament_ids": ["t2"]}
+    candidate, problem = _scenario(
+        parallel_games={U11: 2}, **{WITHDRAWN_TEAMS_FIELD: [absent], WITHDRAWN_INELIGIBLE_FIELD: [absent]}
+    )
+    row = next(t for t in candidate["tournaments"] if t["id"] == "t2")
+    row["teams"] = [team for team in row["teams"] if team["club"] != "D"]
+    problem["change_protections"] = [_change("must_participate", tournament_id, "D") for tournament_id in ("t2", "t1")]
+    assert protection_violations(candidate, problem) == []
+    maintenance, solved = _solve(candidate, problem)
+    assert maintenance.required_teams == {"t1": (f"D:D 1:{U11}",)}
+    assert solved.status != "infeasible"
 
 
 def _two_siblings() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:

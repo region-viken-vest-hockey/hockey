@@ -372,7 +372,9 @@ def apply_candidate(
                 "Refusing canonical apply: it would change reserved guest slots on "
                 f"{changed}; use reserve/fill/release explicitly"
             )
-    accepted_change_violations = protection_violations(normalized_candidate, working_decisions)
+    accepted_change_violations = protection_violations(
+        normalized_candidate, working_decisions, _new_participation_withdrawals or ()
+    )
     if accepted_change_violations:
         messages = "; ".join(
             str(item.get("message")) for item in accepted_change_violations

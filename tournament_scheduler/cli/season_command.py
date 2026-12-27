@@ -53,6 +53,7 @@ def _cmd_season(args) -> int:
         _cmd_season_guest_release,
     )
     from .cancel_tournament_command import _cmd_season_cancel_tournament
+    from .team_absent_command import _cmd_season_team_absent
     from .retire_team_command import _cmd_season_retire_team
     from .season_lifecycle_command import (
         _cmd_season_inventory,
@@ -132,6 +133,9 @@ def _cmd_season(args) -> int:
 
         if args.season_command == "cancel-tournament":
             return _cmd_season_cancel_tournament(args)
+
+        if args.season_command == "team-absent":
+            return _cmd_season_team_absent(args)
 
         if args.season_command == "retire-team":
             return _cmd_season_retire_team(args)

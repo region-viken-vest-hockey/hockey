@@ -1,0 +1,43 @@
+"""The shape one tournament must have, given the teams that are away from it.
+
+A team that has left its age group makes the registered pool smaller. A team that is absent from
+one tournament leaves the pool as it is, but its place in that tournament may stay empty: nobody
+has to find another team for a child who is ill on Friday. The place may still be filled.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from tournament_scheduler.participation.withdrawals import teams_away_from_tournament
+from tournament_scheduler.shape.effective_shape import EffectiveTournamentShape, compute_effective_tournament_shape
+
+
+def tournament_shape(
+    problem: Mapping[str, Any] | None,
+    tournament_id: str,
+    age_group: str,
+    day: str | None,
+    *,
+    registered_count: int,
+    configured_rounds: int | None,
+    parallel_game_capacity: int | None,
+) -> EffectiveTournamentShape:
+    """The effective shape of *tournament_id*; ``registered_count`` is the whole registered pool."""
+
+    left, absent = teams_away_from_tournament(problem, tournament_id, age_group, day)
+
+    def shape(available: int) -> EffectiveTournamentShape:
+        return compute_effective_tournament_shape(
+            age_group,
+            max(0, available),
+            configured_rounds=configured_rounds,
+            parallel_game_capacity=parallel_game_capacity,
+        )
+
+    full = shape(registered_count - left)
+    return shape(full.effective_team_count - absent) if absent else full
+
+
+__all__ = ["tournament_shape"]

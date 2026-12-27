@@ -13,9 +13,9 @@ completed tournament) is never rewritten: withdrawal records are additive
 canonical decisions. A genuine season/age-group withdrawal is **durable and
 age-group scoped**: it reduces the eligible pool for the whole age group so a
 later maintenance, rebuild or newly materialized tournament cannot silently
-reintroduce the team. A one-tournament participant absence without such a
-record keeps the full registered pool and therefore fails closed if the smaller
-shape is not independently legal.
+reintroduce the team. An absence from one tournament is a record of its own scope:
+the team stays in the pool, and only its place in that tournament may stay empty.
+A removal without any record fails closed when it leaves an avoidable empty place.
 
 Identity mirrors canonical team identity ``(club, label, age_group)``. The
 verifier consumes the projection through :func:`project_into_problem`; no other
@@ -45,8 +45,7 @@ RELEASED = "released"
 #: Durable, season/age-group scoped withdrawal. The reduction applies to every
 #: current and future tournament in the age group.
 SCOPE_AGE_GROUP = "age_group"
-#: Legacy/explicit per-tournament scope. Kept readable so older records (or an
-#: intentionally single-tournament decision) still project correctly.
+#: The team is absent from the named tournaments only and stays in the age group.
 SCOPE_TOURNAMENT = "tournament"
 
 #: Problem field the verifier reads for the presence-reconciled shape pool.
@@ -157,8 +156,9 @@ def build_withdrawal_records(
     created_at: str,
     source_revision: str,
     effective_from: str = "",
+    scope: str = SCOPE_AGE_GROUP,
 ) -> list[dict[str, Any]]:
-    """Build one durable, age-group scoped withdrawal record for a withdrawal.
+    """Build one durable withdrawal record, or an absence with ``scope`` ``"tournament"``.
 
     The affected tournament ids are retained as provenance, not as the scope of
     the eligibility reduction: a genuine season/age-group withdrawal makes the
@@ -175,7 +175,7 @@ def build_withdrawal_records(
     record = {
         "kind": "participation_withdrawal",
         "status": ACTIVE,
-        "scope": SCOPE_AGE_GROUP,
+        "scope": scope,
         "team": {
             "club": str(team.get("club") or ""),
             "label": str(team.get("label") or ""),
@@ -194,7 +194,7 @@ def build_withdrawal_records(
     record["id"] = _record_id(
         team=record["team"],
         age_group=age_group,
-        scope=SCOPE_AGE_GROUP,
+        scope=scope,
         tournament_ids=resolved_ids,
         effective_from=str(effective_from or ""),
         request_id=str(request_id or ""),
@@ -626,19 +626,17 @@ def eligible_hosting_teams(
     ]
 
 
-def withdrawn_team_count_for_tournament(
-    problem: Mapping[str, Any] | None,
-    tournament_id: str,
-    age_group: str,
-    tournament_date: str | None = None,
-) -> int:
-    """Return how many distinct withdrawn teams reduce one tournament's shape pool."""
+def teams_away_from_tournament(
+    problem: Mapping[str, Any] | None, tournament_id: str, age_group: str, tournament_date: str | None = None
+) -> tuple[int, int]:
+    """How many teams have left the age group, and how many others are absent from this tournament."""
 
-    return len(
-        _scoped_identities(
-            withdrawn_entries(problem), tournament_id, age_group, tournament_date
-        )
+    entries = withdrawn_entries(problem)
+    left, absent = (
+        _scoped_identities([e for e in entries if e["scope"] == scope], tournament_id, age_group, tournament_date)
+        for scope in (SCOPE_AGE_GROUP, SCOPE_TOURNAMENT)
     )
+    return len(left), len(absent - left)
 
 
 def effective_from_for_tournaments(
@@ -688,8 +686,8 @@ __all__ = [
     "record_tournament_ids",
     "registered_team_identities",
     "team_identity",
+    "teams_away_from_tournament",
     "withdrawn_entries",
     "withdrawn_ineligible_entries",
-    "withdrawn_team_count_for_tournament",
     "withdrawn_team_identities_for_tournament",
 ]

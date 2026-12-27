@@ -7,8 +7,16 @@ manual maintenance until an operator explicitly releases/supersedes it.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
+from tournament_scheduler.participation.withdrawals import (
+    WITHDRAWN_INELIGIBLE_FIELD,
+    active_withdrawals,
+    project_into_problem,
+    team_identity,
+    withdrawn_ineligible_entries,
+    withdrawn_team_identities_for_tournament,
+)
 from tournament_scheduler.season.state import CHANGE_PROTECTIONS_KEY
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
@@ -17,14 +25,6 @@ RELEASED = "released"
 MUST_PARTICIPATE = "must_participate"
 MUST_NOT_PARTICIPATE = "must_not_participate"
 PLACEMENT_FIELD = "placement_field"
-
-
-def team_identity(team: Mapping[str, Any], fallback_age_group: str = "") -> tuple[str, str, str]:
-    return (
-        str(team.get("club") or ""),
-        str(team.get("label") or ""),
-        str(team.get("age_group") or fallback_age_group),
-    )
 
 
 def _protection_id(
@@ -38,11 +38,7 @@ def _protection_id(
     digest = stable_payload_sha256(
         {
             "kind": kind,
-            "team": {
-                "club": str(team.get("club") or ""),
-                "label": str(team.get("label") or ""),
-                "age_group": str(team.get("age_group") or ""),
-            },
+            "team": dict(zip(("club", "label", "age_group"), team_identity(team), strict=True)),
             "tournament_id": tournament_id,
             "request_id": request_id,
             "source_revision": source_revision,
@@ -77,11 +73,7 @@ def build_swap_protections(
             record = {
                 "kind": kind,
                 "status": ACTIVE,
-                "team": {
-                    "club": str(team.get("club") or ""),
-                    "label": str(team.get("label") or ""),
-                    "age_group": str(team.get("age_group") or ""),
-                },
+                "team": dict(zip(("club", "label", "age_group"), team_identity(team), strict=True)),
                 "tournament_id": tournament_id,
                 "request_id": request_id,
                 "created_at": created_at,
@@ -198,11 +190,7 @@ def build_participant_replacement_protections(
         record = {
             "kind": kind,
             "status": ACTIVE,
-            "team": {
-                "club": str(team.get("club") or ""),
-                "label": str(team.get("label") or ""),
-                "age_group": str(team.get("age_group") or ""),
-            },
+            "team": dict(zip(("club", "label", "age_group"), team_identity(team), strict=True)),
             "tournament_id": tournament_id,
             "request_id": request_id,
             "created_at": created_at,
@@ -278,14 +266,23 @@ def active_change_protections(decisions: Mapping[str, Any]) -> list[dict[str, An
 def protection_violations(
     plan: Mapping[str, Any],
     decisions: Mapping[str, Any],
+    new_withdrawals: Iterable[Mapping[str, Any]] = (),
 ) -> list[dict[str, Any]]:
-    """Return violations of active change protections. They rest while their tournament is cancelled."""
+    """Return violations of active change protections.
+
+    They rest while their tournament is cancelled, or while their team is withdrawn or absent.
+    """
 
     tournaments = {
         str(tournament.get("id") or ""): tournament
         for tournament in plan.get("tournaments", []) or []
         if tournament.get("id")
     }
+    # A planning problem carries the withdrawals in projected form, canonical decisions as records.
+    away = project_into_problem(
+        {WITHDRAWN_INELIGIBLE_FIELD: withdrawn_ineligible_entries(decisions)},
+        records=[*active_withdrawals(decisions), *new_withdrawals],
+    )
     violations: list[dict[str, Any]] = []
     for protection in active_change_protections(decisions):
         tournament_id = str(protection.get("tournament_id") or "")
@@ -313,6 +310,10 @@ def protection_violations(
             expected = None
             actual = None
             violated = kind == (MUST_NOT_PARTICIPATE if present else MUST_PARTICIPATE)
+            if violated and tournament is not None and not present:
+                violated = identity not in withdrawn_team_identities_for_tournament(
+                    away, tournament_id, identity[2], tournament.get("date")
+                )
         if violated:
             violations.append(
                 {

@@ -16,11 +16,11 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
+from tournament_scheduler.participation.tournament_shape import tournament_shape
 from tournament_scheduler.participation.withdrawals import (
-    withdrawn_team_count_for_tournament,
     withdrawn_team_identities_for_tournament,
 )
-from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape, shape_violation
+from tournament_scheduler.shape.effective_shape import shape_violation
 from tournament_scheduler.stage3.cpsat_scope import fix_accepted_memberships, fix_immovable_teams
 
 
@@ -34,12 +34,12 @@ def shape_refusal(
     """
     if slot.pinned:
         return None
-    withdrawn = withdrawn_team_count_for_tournament(
-        problem, slot.tournament_id, slot.age_group, slot.on_date.isoformat()
-    )
-    shape = compute_effective_tournament_shape(
+    shape = tournament_shape(
+        problem,
+        slot.tournament_id,
         slot.age_group,
-        max(0, registered_count - withdrawn),
+        slot.on_date.isoformat(),
+        registered_count=registered_count,
         configured_rounds=((problem or {}).get("rounds_per_tournament") or {}).get(slot.age_group),
         parallel_game_capacity=((problem or {}).get("parallel_games") or {}).get(slot.age_group),
     )

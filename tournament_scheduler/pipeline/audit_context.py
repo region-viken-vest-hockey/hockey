@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape, shape_violation
+from tournament_scheduler.shape.effective_shape import shape_violation
 from tournament_scheduler.shape.guest_slots import (
     active_guest_slot_count,
     guest_slot_records,
@@ -36,7 +36,7 @@ from tournament_scheduler.planning.derived_state import (
 from ..planning.contract import HARD_MAX_CLUB_TEAMS_PER_TOURNAMENT
 from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability, open_shortages
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
-from tournament_scheduler.participation.withdrawals import withdrawn_team_count_for_tournament
+from tournament_scheduler.participation.tournament_shape import tournament_shape
 from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
 from . import audit_evidence
 from .calendar_evidence import calendar_evidence_coverage, summarize_scraping_checkpoint
@@ -378,19 +378,12 @@ def _collect_plan_audit_facts(
         if utilisation_row["underfilled"]:
             underfilled_by_age[age_group] += 1
         if registered_count_by_age_group:
-            eligible_registered_count = max(
-                0,
-                registered_count_by_age_group.get(age_group, 0)
-                - withdrawn_team_count_for_tournament(
-                    shape_problem,
-                    str(tournament.get("id") or ""),
-                    age_group,
-                    str(tournament.get("date") or ""),
-                ),
-            )
-            shape = compute_effective_tournament_shape(
+            shape = tournament_shape(
+                shape_problem,
+                str(tournament.get("id") or ""),
                 age_group,
-                eligible_registered_count,
+                str(tournament.get("date") or ""),
+                registered_count=registered_count_by_age_group.get(age_group, 0),
                 configured_rounds=rounds_per_tournament.get(age_group),
                 parallel_game_capacity=configured_capacity // 2 if configured_capacity else None,
             )
