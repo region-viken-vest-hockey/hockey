@@ -23,7 +23,15 @@ def _blocking_reasons(classification: Mapping[str, Any]) -> list[str]:
         *classification["change_protections"]["violations"],
         *classification["request_constraints"]["regressions"],
     ]
-    return list(dict.fromkeys(str(row.get("message") or row.get("code")) for row in rows))
+    reasons = [
+        f"{tournament_id} is approved. Unapprove it first (season unapprove --tournament-id {tournament_id}) "
+        "and approve it again afterwards if it is still played"
+        for tournament_id in classification["approved_tournaments"]
+    ]
+    reasons += [str(row.get("message") or row.get("code")) for row in rows]
+    if classification["refusal"]:
+        reasons.append(classification["refusal"])
+    return list(dict.fromkeys(reasons))
 
 
 def _cmd_season_retire_team(args: argparse.Namespace) -> int:

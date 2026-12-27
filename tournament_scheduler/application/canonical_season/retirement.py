@@ -16,12 +16,13 @@ age-group-scoped withdrawal record.
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.season.baseline_overlay import (
     build_canonical_baseline,
     change_cost,
+    verify_canonical_locks,
 )
 from tournament_scheduler.season.state import (
     canonical_state_revision,
@@ -48,6 +49,13 @@ from tournament_scheduler.participation.withdrawals import (
 
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
 
+from .rehearsal import refusal_of
+from .retirement_proposals import (
+    RebalanceProposal,
+    as_proposals,
+    proposal_dict,
+    refuse_unrelated_proposals,
+)
 from .shared import (
     _now_iso,
     _operator_identity,
@@ -148,25 +156,6 @@ class AwayTournament:
     host_club: str
     teams: list[Mapping[str, Any]]
     before_fingerprint: str
-
-
-@dataclass
-class RebalanceProposal:
-    """A candidate team to fill a vacancy in an affected away tournament."""
-
-    tournament_id: str
-    vacancy_host_club: str
-    candidate_club: str
-    candidate_label: str
-    candidate_age_group: str
-    reason: str
-    # Metrics for comparing alternatives
-    fairness_before: Mapping[str, float] = field(default_factory=dict)
-    fairness_after: Mapping[str, float] = field(default_factory=dict)
-    spacing_ok: bool = True
-    travel_impact: float = 0.0
-    respects_locks: bool = True
-    respects_protections: bool = True
 
 
 @dataclass
@@ -567,34 +556,6 @@ def _apply_rebalance_proposals(
     return applied
 
 
-def _as_proposals(items: Sequence[Any] | None) -> list[RebalanceProposal]:
-    """Read proposals from a reviewed JSON file, or keep the ones already built."""
-    return [
-        item
-        if isinstance(item, RebalanceProposal)
-        else RebalanceProposal(
-            tournament_id=item["tournament_id"],
-            vacancy_host_club=item["vacancy_host_club"],
-            candidate_club=item["candidate_club"],
-            candidate_label=item["candidate_label"],
-            candidate_age_group=item["candidate_age_group"],
-            reason=item.get("reason", "retirement_vacancy_rebalance"),
-        )
-        for item in items or []
-    ]
-
-
-def _proposal_dict(proposal: RebalanceProposal) -> dict[str, str]:
-    return {
-        "tournament_id": proposal.tournament_id,
-        "vacancy_host_club": proposal.vacancy_host_club,
-        "candidate_club": proposal.candidate_club,
-        "candidate_label": proposal.candidate_label,
-        "candidate_age_group": proposal.candidate_age_group,
-        "reason": proposal.reason,
-    }
-
-
 def preview_retire_team(
     service,
     *,
@@ -681,10 +642,11 @@ def preview_retire_team(
         created_at=created_at,
         source_revision=before_canonical_revision,
         effective_from=effective_from_for_tournaments(
-            plan, [t.tournament_id for t in away]
+            plan, [t.tournament_id for t in [*hosted, *away]]
         ),
     )
 
+    baseline = build_canonical_baseline(schedule, decisions)
     def check(proposals: list[RebalanceProposal]) -> dict[str, Any]:
         candidate = copy.deepcopy(before_plan)
         cancelled, withdrawn, filled = _transform_plan_for_retirement(
@@ -711,6 +673,29 @@ def preview_retire_team(
         )
         undone = protection_violations(candidate, decisions)
         constraints = compare_request_constraint_violations(before_plan, candidate, decisions)
+        ok = bool(
+            result.get("ok", True) and not transfers and not undone and constraints["acceptable"]
+        )
+        locked = verify_canonical_locks(baseline, candidate)
+        refusal = (
+            refusal_of(
+                apply_retire_team,
+                service,
+                season=season,
+                club=club,
+                team_label=team_label,
+                age_group=age_group,
+                effective_from=effective_from,
+                request_id=resolved_request_id,
+                actor=actor,
+                note=note,
+                accept_rebalance=bool(proposals),
+                rebalance_proposals=[proposal_dict(p) for p in proposals],
+                host_club=host_club,
+            )
+            if ok and not locked
+            else None
+        )
         return {
             "plan": candidate,
             "cancelled": cancelled,
@@ -720,22 +705,19 @@ def preview_retire_team(
             "transfers": transfers,
             "undone": undone,
             "constraints": constraints,
-            "ok": bool(
-                result.get("ok", True)
-                and not transfers
-                and not undone
-                and constraints["acceptable"]
-            ),
+            "locked": sorted({str(item["tournament_id"]) for item in locked}),
+            "refusal": refusal,
+            "ok": ok and not locked and refusal is None,
         }
 
-    checked = check(_as_proposals(rebalance_proposals) if accept_rebalance else [])
-    with_rebalance = checked["ok"] or bool(
-        not accept_rebalance and suggested and check(suggested)["ok"]
-    )
+    accepted = as_proposals(rebalance_proposals) if accept_rebalance else []
+    refuse_unrelated_proposals(accepted, [t.tournament_id for t in away])
+    checked = check(accepted)
+    filled = checked if checked["ok"] or accept_rebalance or not suggested else check(suggested)
     result, transfers = checked["result"], checked["transfers"]
     existing_protection_violations = checked["undone"]
     constraint_comparison = checked["constraints"]
-    cost = change_cost(build_canonical_baseline(schedule, decisions), checked["plan"])
+    cost = change_cost(baseline, checked["plan"])
 
     return {
         "season": season,
@@ -759,7 +741,7 @@ def preview_retire_team(
                 "remove_from": checked["withdrawn"],
             },
             "rebalance": {
-                "proposals": [_proposal_dict(p) for p in suggested],
+                "proposals": [proposal_dict(p) for p in suggested],
                 "accepted": checked["filled"],
                 "unresolved_vacancies": unresolved,
             },
@@ -779,8 +761,10 @@ def preview_retire_team(
                 "regressions": constraint_comparison["regressions"],
                 "acceptable": constraint_comparison["acceptable"],
             },
+            "approved_tournaments": checked["locked"],
             "can_apply": checked["ok"],
-            "can_apply_with_rebalance": with_rebalance,
+            "can_apply_with_rebalance": filled["ok"],
+            "refusal": checked["refusal"] or filled["refusal"],
         },
     }
 
@@ -836,7 +820,8 @@ def apply_retire_team(
     _compute_before_fingerprints(hosted, decisions)
     _compute_before_fingerprints(away, decisions)
 
-    rebalance_proposal_objects = _as_proposals(rebalance_proposals)
+    rebalance_proposal_objects = as_proposals(rebalance_proposals)
+    refuse_unrelated_proposals(rebalance_proposal_objects, [t.tournament_id for t in away])
 
     # Build withdrawal record
     resolved_request_id = str(request_id or "").strip()
@@ -876,7 +861,7 @@ def apply_retire_team(
         created_at=created_at,
         source_revision=before_canonical_revision,
         effective_from=effective_from_for_tournaments(
-            plan, [t.tournament_id for t in away]
+            plan, [t.tournament_id for t in [*hosted, *away]]
         ),
     )
 
@@ -946,7 +931,7 @@ def apply_retire_team(
         withdrawn_away_tournament_ids=[t["tournament_id"] for t in withdrawn_away],
         rebalance_applied=rebalance_applied,
         rebalance_proposals=(
-            [_proposal_dict(p) for p in rebalance_proposal_objects] if accept_rebalance else []
+            [proposal_dict(p) for p in rebalance_proposal_objects] if accept_rebalance else []
         ),
         retiring_team_identity=identity,
         request_id=resolved_request_id,

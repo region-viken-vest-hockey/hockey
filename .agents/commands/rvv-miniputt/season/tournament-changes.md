@@ -106,7 +106,10 @@ Use `--dry-run` first. The preview exposes:
 - `classification.rebalance.unresolved_vacancies` — away tournaments with no viable rebalance
 - `classification.can_apply` — whether the retirement can be applied as-is (requires
   `verification.ok`, `hosting_responsibility.ok`, `change_protections.ok`,
-  `request_constraints.acceptable`)
+  `request_constraints.acceptable`, an empty `approved_tournaments` and no `refusal`). It is decided by
+  running the apply without saving, so a yes here is a yes there
+- `classification.approved_tournaments` — affected tournaments that must be unapproved first, and approved
+  again afterwards if they are still played
 - `classification.can_apply_with_rebalance` — whether it can be applied once the suggested teams take
   the empty places
 

@@ -581,5 +581,71 @@ def test_preview_says_no_when_the_accepted_proposals_leave_a_place_empty(tmp_pat
         _retire(service.apply_retire_team, accept_rebalance=True, rebalance_proposals=proposals[1:])
 
 
+def test_an_approved_tournament_is_named_before_the_apply_refuses_it(tmp_path: Path):
+    _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    proposals = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"]
+    service.approve_tournament(
+        season="2026-2027", tournament_id="rvv-011", actor="tester", participants_locked=True)
+
+    bare = _retire(service.preview_retire_team)["classification"]
+    assert (bare["approved_tournaments"], bare["can_apply_with_rebalance"]) == (["rvv-011"], False)
+    accepted = {"accept_rebalance": True, "rebalance_proposals": proposals}
+    assert _retire(service.preview_retire_team, **accepted)["classification"]["can_apply"] is False
+    with pytest.raises(SeasonStateError, match="rvv-011"):
+        _retire(service.apply_retire_team, **accepted)
+
+    service.unapprove_tournament(season="2026-2027", tournament_id="rvv-011", actor="tester")
+    assert _retire(service.preview_retire_team, **accepted)["classification"]["can_apply"] is True
+    assert _retire(service.apply_retire_team, **accepted)["revision"]
+
+
+def test_the_preview_passes_on_every_refusal_of_the_apply_and_writes_nothing(tmp_path: Path, monkeypatch):
+    folder = _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    before = {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+    assert _retire(service.preview_retire_team)["classification"]["can_apply_with_rebalance"] is True
+
+    def refuse(**_options):
+        raise SeasonStateError("A check that only the apply has")
+
+    monkeypatch.setattr(service, "apply_candidate", refuse)
+    refused = _retire(service.preview_retire_team)["classification"]
+    assert refused["can_apply_with_rebalance"] is False
+    assert refused["refusal"] == "A check that only the apply has"
+    assert {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()} == before
+
+
+def test_a_team_with_only_home_tournaments_left_keeps_the_ones_it_has_played(tmp_path: Path):
+    folder = _create_test_season_dir(tmp_path, "2026-2027")
+    path = folder / "schedule.json"
+    schedule = json.loads(path.read_text())
+    for tournament in schedule["plan"]["tournaments"]:
+        tournament["cancelled"] = tournament["id"] == "rvv-013"
+    path.write_text(json.dumps(schedule))
+    service = CanonicalSeasonService(root=tmp_path)
+
+    def retire(call):
+        return call(
+            season="2026-2027", club="Kongsberg/Tønsberg", team_label="Kongsberg/Tønsberg", age_group="Ju12",
+            request_id="retire", actor="tester", effective_from="2026-09-29")
+
+    preview = retire(service.preview_retire_team)["classification"]
+    assert (preview["can_apply"], preview["away_participation"]["remove_from"]) == (True, [])
+    retire(service.apply_retire_team)
+    [withdrawal] = service.load("2026-2027").decisions["participation_withdrawals"]
+    assert withdrawal["effective_from"] == "2026-09-29"
+
+
+def test_a_proposal_for_a_tournament_the_team_does_not_leave_is_refused(tmp_path: Path):
+    _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    proposals = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"]
+    proposals[0]["tournament_id"] = "rvv-0111"
+    for call in (service.preview_retire_team, service.apply_retire_team):
+        with pytest.raises(SeasonStateError, match="does not leave.*rvv-0111"):
+            _retire(call, accept_rebalance=True, rebalance_proposals=proposals)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
