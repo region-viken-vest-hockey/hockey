@@ -156,6 +156,26 @@ def test_booking_and_approval_shown_to_visitors_are_reported(published) -> None:
     assert "ikke bekreftet (krever oppfølging)" in table and "ikke godkjent ennå" in table
 
 
+def test_a_tournament_new_on_the_page_shows_its_booking_and_approval(published) -> None:
+    """Also one that is back after a cancellation, since cancelled tournaments are not on this page."""
+
+    _live_page(published, [{"id": "a"}])
+    _next_export(published, page=_page([
+        {"id": "a"}, {"id": "b", "obs": "not_booked", "bs": "x", "bac": "unmatched", "ap": "pending_review"},
+    ]))
+
+    changes = _changes(published.publish(dry_run=True))
+
+    assert [(row["id"], row["change"]) for row in changes["page_only"]] == [("b", "added")]
+    assert [(row["id"], row["change"], row["before"], row["after"]) for row in changes["states"]] == [
+        ("b", "booking", None, "not_booked"),
+        ("b", "calendar", None, "unmatched"),
+        ("b", "approval", None, "pending_review"),
+    ]
+    booking = next(line for line in render_changes(changes).splitlines() if "ikke bekreftet (ikke booket)" in line)
+    assert booking.split("Booking")[1].split() == ["–", "ikke", "bekreftet", "(ikke", "booket)"]
+
+
 def test_page_facts_that_the_season_data_does_not_explain_are_shown(published) -> None:
     team = {"c": "Jar", "l": "Jar Blå", "g": "U10"}
     _live_page(published, [{"id": "a", "ts": "12:00", "p": [team]}, {"id": "gone"}])

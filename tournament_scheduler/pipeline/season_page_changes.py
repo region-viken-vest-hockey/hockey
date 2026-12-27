@@ -61,7 +61,13 @@ def compare_season_pages(
 
     facts = [_row(tid, new[tid], "added") for tid in sorted(set(new) - set(old))]
     facts += [_row(tid, old[tid], "removed") for tid in sorted(set(old) - set(new))]
-    states: list[dict[str, Any]] = []
+    # A tournament that is new on the page, or back after a cancellation, may lack confirmed ice.
+    states = [
+        _row(tid, new[tid], change, None, new[tid][field])
+        for tid in sorted(set(new) - set(old))
+        for field, change in _STATES.items()
+        if new[tid].get(field) and not (field == "bs" and new[tid].get("obs"))
+    ]
     for tid in sorted(set(old) & set(new)):
         before, after = old[tid], new[tid]
         changed = {name for name in set(before) | set(after) if before.get(name) != after.get(name)}

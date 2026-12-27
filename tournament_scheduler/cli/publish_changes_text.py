@@ -127,10 +127,12 @@ def _before_after(row: Mapping[str, Any]) -> tuple[str, str]:
 
 
 def _state(change: str, value: Any) -> str:
+    if value is None:
+        return "nei" if change == "locked" else "–"
     if change == "booking":
         return "booket" if value == _BOOKED else f"ikke bekreftet ({_NOT_BOOKED.get(value, _text(value))})"
     labels = {"calendar": _CALENDAR, "approval": _APPROVALS}.get(change, {})
-    return "nei" if change == "locked" and not value else labels.get(value, _text(value))
+    return labels.get(value, _text(value))
 
 
 def _table(headings: Iterable[str], rows: list[list[str]]) -> list[str]:
