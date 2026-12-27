@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.booking.calendar_bookings import manual_assertion_records
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
@@ -614,6 +615,20 @@ def test_the_preview_passes_on_every_refusal_of_the_apply_and_writes_nothing(tmp
     assert refused["can_apply_with_rebalance"] is False
     assert refused["refusal"] == "A check that only the apply has"
     assert {path: path.read_bytes() for path in folder.rglob("*") if path.is_file()} == before
+
+
+def test_the_preview_refuses_a_start_date_that_reaches_played_tournaments(tmp_path: Path, monkeypatch):
+    _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    proposals = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"]
+    accepted = {"accept_rebalance": True, "rebalance_proposals": proposals}
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 9, 10))
+
+    preview = _retire(service.preview_retire_team, **accepted)["classification"]
+    assert preview["can_apply"] is False
+    with pytest.raises(SeasonStateError) as refusal:
+        _retire(service.apply_retire_team, **accepted)
+    assert all(item["message"] in str(refusal.value) for item in preview["verification"]["violations"])
 
 
 def test_a_team_with_only_home_tournaments_left_keeps_the_ones_it_has_played(tmp_path: Path):
