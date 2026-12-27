@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 
+from .registrations_source import add_registrations_source_parsers
+
 
 def add_intake_parsers(sub: argparse._SubParsersAction) -> None:
     # registrations — reviewed SharePoint List export -> controlled input.xlsx snapshot
     registrations = sub.add_parser(
         "registrations",
-        help="Validate or export reviewed SharePoint registrations into the Lag sheet of input.xlsx",
+        help="Import the team list from a file, or put reviewed SharePoint registrations into input.xlsx",
     )
     registrations_sub = registrations.add_subparsers(dest="registrations_command")
+    add_registrations_source_parsers(registrations_sub)
 
     registrations_validate = registrations_sub.add_parser(
         "validate",

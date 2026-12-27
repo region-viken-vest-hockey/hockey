@@ -73,9 +73,9 @@ def build_registered_teams_payload(
     source_fingerprint = hashlib.sha256(raw_bytes).hexdigest()
     reader = csv.DictReader(raw_bytes.decode("utf-8-sig").splitlines())
     raw_headers = list(reader.fieldnames or [])
-    header_by_canonical = {_canonical_header(header): header for header in raw_headers}
+    header_by_canonical = {canonical_header(header): header for header in raw_headers}
     included_columns = [header_by_canonical[column] for column in PUBLIC_COLUMNS if column in header_by_canonical]
-    excluded_columns = [header for header in raw_headers if _canonical_header(header) not in PUBLIC_COLUMNS]
+    excluded_columns = [header for header in raw_headers if canonical_header(header) not in PUBLIC_COLUMNS]
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -86,8 +86,8 @@ def build_registered_teams_payload(
     rows: list[dict[str, str]] = []
     seen: dict[tuple[str, ...], int] = {}
     if not missing_columns:
-        for index, raw_row in enumerate(reader, start=2):
-            row = {column: _normalize_value(raw_row.get(header_by_canonical[column], "")) for column in PUBLIC_COLUMNS}
+        for raw_row in reader:
+            index, row = reader.line_num, {column: normalize_value(raw_row.get(header_by_canonical[column], "")) for column in PUBLIC_COLUMNS}
             for column, value in row.items():
                 if not value:
                     errors.append(f"Rad {index}: '{column}' mangler verdi.")
@@ -332,7 +332,7 @@ def _load_configured_age_groups(config_path: str | Path | None) -> list[str]:
     groups = data.get("age_groups")
     if not isinstance(groups, list):
         return []
-    return [_normalize_value(group) for group in groups if _normalize_value(group)]
+    return [normalize_value(group) for group in groups if normalize_value(group)]
 
 
 def _format_generated_at(value: str) -> str:
@@ -353,16 +353,16 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def _normalize_value(value: object) -> str:
+def normalize_value(value: object) -> str:
     return _WHITESPACE_RE.sub(" ", str(value or "").strip())
 
 
-def _canonical_header(value: object) -> str:
-    return _normalize_value(value).casefold().replace(" ", "_").replace("-", "_")
+def canonical_header(value: object) -> str:
+    return normalize_value(value).casefold().replace(" ", "_").replace("-", "_")
 
 
 def _dedupe_key(value: str) -> str:
-    return _normalize_value(value).casefold()
+    return normalize_value(value).casefold()
 
 
 def _e(value: object) -> str:
