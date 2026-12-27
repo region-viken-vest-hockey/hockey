@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.participation.tournament_shape import MIN_TEAMS
 
 from .confirmed_step import confirmed_step, tournament_facts, tournament_in
 
@@ -41,14 +42,15 @@ def record_team_absence(
     )
     removed = report["removals"][0]["removed_team"]
     after = next(iter(report["removed_team_consequences"].values()), {}).get("after") or {}
+    playing = [str(row.get("label") or "") for row in tournament.get("teams") or [] if row.get("label") != removed["label"]]
+    if len(playing) < MIN_TEAMS:
+        outcome["blocked_by"] = ["There is no game to play without this team. Cancel the tournament instead"]
     return {
         **outcome,
         "tournament": tournament_facts(tournament),
         "team": removed,
         "tournaments_left": after.get("tournament_count"),
-        "teams_that_play": [
-            str(row.get("label") or "") for row in tournament.get("teams") or [] if row.get("label") != removed["label"]
-        ],
+        "teams_that_play": playing,
     }
 
 

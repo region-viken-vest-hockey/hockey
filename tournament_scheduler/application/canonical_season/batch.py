@@ -72,8 +72,7 @@ from .withdrawal import _apply_remove_participant_to_plan
 from tournament_scheduler.booking.calendar_bookings import (
     release_booking_authority_for_new_cancellations,
 )
-from .locked_roster_absence import carry_locks_past_absences
-from .replacement_refusals import PARTICIPANTS_LOCK_CODE
+from .attendance_approvals import absent_teams, open_team_lists, renew_approvals
 from .cancellation import _apply_cancel_to_plan, final_cancellation_ids, held_back_ids, withdraw_cancelled_approvals
 from .cancel_restore_consequences import (
     _cancelled_appearances,
@@ -395,8 +394,8 @@ def batch_maintenance(
     released_decisions = withdraw_cancelled_approvals(
         released_decisions, cancelled_for_good, now=now, actor=resolved_actor, reason=note
     )
-    released_decisions, roster_locks_renewed = carry_locks_past_absences(
-        released_decisions, before_plan, candidate_plan, applied_removals
+    released_decisions, approvals_renewed = renew_approvals(
+        released_decisions, before_plan, candidate_plan, absent_teams(applied_removals)
     )
 
     candidate_tournaments = {
@@ -482,8 +481,8 @@ def batch_maintenance(
 
     from tournament_scheduler.season.baseline_overlay import (
         build_canonical_baseline,
-        change_cost,
         verify_canonical_locks,
+        change_cost,
     )
 
     baseline = build_canonical_baseline(schedule, decisions)
@@ -515,9 +514,8 @@ def batch_maintenance(
         request_id=resolved_request_id,
     )
     lock_violations = [
-        item for item in verify_canonical_locks(baseline, candidate_plan)
+        item for item in verify_canonical_locks(open_team_lists(baseline, approvals_renewed), candidate_plan)
         if item["tournament_id"] not in cancelled_for_good
-        and not (item["code"] == PARTICIPANTS_LOCK_CODE and item["tournament_id"] in roster_locks_renewed)
     ]
     # The commit also checks what this batch adds, so a preview must do the same.
     protected_decisions = dict(decisions)

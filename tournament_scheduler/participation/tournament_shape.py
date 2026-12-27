@@ -3,6 +3,7 @@
 A team that has left its age group makes the registered pool smaller. A team that is absent from
 one tournament leaves the pool as it is, but its place in that tournament may stay empty: nobody
 has to find another team for a child who is ill on Friday. The place may still be filled.
+Two teams must be left, or there is no game to play.
 """
 
 from __future__ import annotations
@@ -12,6 +13,9 @@ from typing import Any
 
 from tournament_scheduler.participation.withdrawals import teams_away_from_tournament
 from tournament_scheduler.shape.effective_shape import EffectiveTournamentShape, compute_effective_tournament_shape
+
+#: With fewer teams there is no game to play, so the tournament has to be cancelled instead.
+MIN_TEAMS = 2
 
 
 def tournament_shape(
@@ -37,7 +41,9 @@ def tournament_shape(
         )
 
     full = shape(registered_count - left)
-    return shape(full.effective_team_count - absent) if absent else full
+    if not absent:
+        return full
+    return shape(max(full.effective_team_count - absent, min(full.effective_team_count, MIN_TEAMS)))
 
 
-__all__ = ["tournament_shape"]
+__all__ = ["MIN_TEAMS", "tournament_shape"]

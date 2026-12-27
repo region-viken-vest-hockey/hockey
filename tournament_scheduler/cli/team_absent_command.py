@@ -6,6 +6,7 @@ import argparse
 import json
 from typing import Any, Mapping
 
+from ..participation.tournament_shape import MIN_TEAMS
 from .confirmed_step_text import also_worse_lines
 
 
@@ -22,6 +23,8 @@ def render_team_absence(result: Mapping[str, Any]) -> str:
         f"  {team['label']} stays in {team['age_group']} with {result['tournaments_left']} tournaments this season.",
         *also_worse_lines(result),
     ]
+    if result["can_apply"] and len(result["teams_that_play"]) == MIN_TEAMS:
+        lines.append(f"  Only {MIN_TEAMS} teams are left. Think about cancelling it: season cancel-tournament")
     if not result["can_apply"]:
         return "\n".join([*lines, "It cannot be done now:", *(f"  - {reason}" for reason in result["blocked_by"])])
     if not result["applied"]:

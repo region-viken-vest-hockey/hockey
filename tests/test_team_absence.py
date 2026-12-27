@@ -6,14 +6,17 @@ import pytest
 
 from tests.shortage_support import FIRST, SEASON, THIRD, files, make_season
 from tournament_scheduler.application.canonical_season.approvals import approve_tournament
+from tournament_scheduler.application.canonical_season.attendance_approvals import renew_approvals
 from tournament_scheduler.application.canonical_season.batch import batch_maintenance
 from tournament_scheduler.application.canonical_season.shared import _resolve_plan_problem
 from tournament_scheduler.application.canonical_season.team_absence import record_team_absence
 from tournament_scheduler.application.canonical_season.withdrawal import release_participation_withdrawals
 from tournament_scheduler.cli.rvv_cli import main
-from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.infrastructure.canonical_season_store import CanonicalSeasonStore, SeasonStateError
 from tournament_scheduler.participation.tournament_shape import tournament_shape
+from tournament_scheduler.participation.withdrawals import team_identity
 from tournament_scheduler.planning.verification import verify_final_candidate
+from tournament_scheduler.season.state import canonical_state_revision
 
 
 def _absent(service, team="D2", confirm=None, tournament_id=THIRD):
@@ -126,3 +129,54 @@ def test_a_locked_team_list_allows_the_absence_and_stays_locked_for_the_others(s
 
 def _locked(report):
     return "canonical_participants_locked" in {item["code"] for item in report["lock_violations"]}
+
+
+def _forget_placement_fingerprint(service):
+    """An approval written before approvals recorded what they said about the placement."""
+    snapshot = service.load(SEASON)
+    decisions = snapshot.decisions
+    del decisions["decisions"][THIRD]["approved_placement_fingerprint"]
+    decisions["canonical_state_revision"] = canonical_state_revision(snapshot.schedule, decisions)
+    CanonicalSeasonStore(service.store.root).write(snapshot)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("locked", [False, True])
+def test_the_approval_lasts_through_the_absence_and_the_return(season, legacy, locked):
+    approve_tournament(season, season=SEASON, tournament_id=THIRD, actor="tester", participants_locked=locked)
+    if legacy:
+        _forget_placement_fingerprint(season)
+
+    def state():
+        record = season.load(SEASON).decisions["decisions"][THIRD]
+        return record["status"], record["placement_locked"], record["participants_locked"]
+
+    _absent(season, confirm=_absent(season)["confirm"])
+    assert state() == ("approved", True, locked)
+    release_participation_withdrawals(season, season=SEASON, request_id=f"absent-{THIRD}-d2", restore_participants=True,
+                                      actor="tester", note="Well again")
+    assert sorted(_teams(season)) == ["C1", "C2", "D1", "D2"]
+    assert state() == ("approved", True, locked)
+
+
+def test_an_approval_that_was_no_longer_valid_is_not_renewed(season):
+    snapshot = season.load(SEASON)
+    plan = snapshot.schedule["plan"]
+    row = next(t for t in plan["tournaments"] if t["id"] == THIRD)
+    smaller = {"tournaments": [{**row, "teams": [team for team in row["teams"] if team["label"] != "D2"]}]}
+    gone = {THIRD: {team_identity(next(team for team in row["teams"] if team["label"] == "D2"), "U10")}}
+    outdated = {"decisions": {THIRD: {"status": "approved", "participants_locked": True, "approved_fingerprint": "old"}}}
+    assert renew_approvals(outdated, plan, smaller, gone) == (outdated, set())
+
+
+def test_two_teams_must_be_left_to_play(season):
+    for team in ("D2", "D1"):
+        _absent(season, team, _absent(season, team)["confirm"])
+    assert _teams(season) == ["C1", "C2"]
+    before = files(season)
+    preview = _absent(season, "C2")
+    assert (preview["can_apply"], preview["confirm"]) == (False, None)
+    assert "Cancel the tournament instead" in preview["blocked_by"][0]
+    with pytest.raises(SeasonStateError):
+        _absent(season, "C2", "12345678")
+    assert files(season) == before

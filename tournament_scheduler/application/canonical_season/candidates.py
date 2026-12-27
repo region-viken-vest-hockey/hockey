@@ -42,6 +42,7 @@ from tournament_scheduler.publication.baseline import (
 )
 from tournament_scheduler.serialization.season_plan import SEASON_PLAN_SCHEMA_VERSION
 from tournament_scheduler.booking.calendar_bookings import release_booking_authority_for_new_cancellations
+from .attendance_approvals import open_team_lists, renew_approvals, returning_teams
 from .placement_authorization import record_placement_exceptions, require_acceptable_candidate
 from .scoped_mutation import (
     ScopedMutationAuthorization,
@@ -376,9 +377,7 @@ def apply_candidate(
         normalized_candidate, working_decisions, _new_participation_withdrawals or ()
     )
     if accepted_change_violations:
-        messages = "; ".join(
-            str(item.get("message")) for item in accepted_change_violations
-        )
+        messages = "; ".join(str(item.get("message")) for item in accepted_change_violations)
         raise SeasonStateError(
             "Refusing canonical apply: it would undo an accepted change: " + messages
         )
@@ -388,15 +387,16 @@ def apply_candidate(
         working_decisions,
     )
     if not constraint_comparison["acceptable"]:
-        messages = "; ".join(
-            str(item.get("message")) for item in constraint_comparison["regressions"]
-        )
+        messages = "; ".join(str(item.get("message")) for item in constraint_comparison["regressions"])
         raise SeasonStateError(
             "Refusing canonical apply: it violates an active request constraint: " + messages
         )
 
-    lock_violations = verify_canonical_locks(baseline, normalized_candidate)
-    if lock_violations:
+    working_decisions, approvals_renewed = renew_approvals(
+        working_decisions, schedule.get("plan") or {}, normalized_candidate,
+        returning_teams(decisions, _release_participation_withdrawal_ids),
+    )
+    if lock_violations := verify_canonical_locks(open_team_lists(baseline, approvals_renewed), normalized_candidate):
         messages = "; ".join(str(v.get("message")) for v in lock_violations)
         raise SeasonStateError(
             f"Refusing canonical apply: candidate violates canonical locks: {messages}"
@@ -407,6 +407,8 @@ def apply_candidate(
         if isinstance(scoped_validation, Mapping)
         else problem
     )
+    if approvals_renewed and verification_problem and (locks := verification_problem.get("canonical_baseline")):
+        verification_problem = {**verification_problem, "canonical_baseline": open_team_lists(locks, approvals_renewed)}
     before_plan = schedule.get("plan") or {}
     before_verification = (
         verify_canonical_candidate(

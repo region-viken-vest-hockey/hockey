@@ -11,7 +11,7 @@ scripts/rvv-miniputt season team-absent --season <season> --tournament-id <id> -
 scripts/rvv-miniputt season team-absent --season <season> --tournament-id <id> --team "<team>" --reason "<why>" --confirm <code>
 ```
 
-The first call writes nothing. It shows who plays and ends with a short code; repeat it with the code when the operator says yes. The games are drawn again; the date, time and rink stay. An approval stays too, also when it locks the team list. The empty place may still be filled later with `add_participant`. If the team can come after all, `season release-withdrawal --request-id absent-<id>-<team> --restore-participant` puts it back (`season withdrawals` lists the record). A host club still needs a team of its own in the tournament. In a batch, `"absent": true` on a `remove_participant` operation means the same.
+The first call writes nothing. It shows who plays and ends with a short code; repeat it with the code when the operator says yes. The games are drawn again; the date, time and rink stay. An approval stays too, also when it locks the team list. The empty place may still be filled later with `add_participant`. If the team can come after all, `season release-withdrawal --request-id absent-<id>-<team> --restore-participant` puts it back (`season withdrawals` lists the record). A host club still needs a team of its own in the tournament, and two teams must be left; otherwise cancel the tournament. In a batch, `"absent": true` on a `remove_participant` operation means the same.
 
 Never record an absence as a season withdrawal: that takes the team out of the whole age group.
 
