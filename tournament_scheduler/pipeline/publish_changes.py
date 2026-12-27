@@ -3,8 +3,8 @@
 The live side is the exact ``/latest/`` tree of the refreshed Pages branch and the new
 side is the sanitized bundle, so this is what visitors would see change. Tournament
 facts come from the canonical delta between the two export manifests, like in
-``season export-diff``; the data in the season page is used only when a manifest is
-missing. Nothing here publishes or writes to the season.
+``season export-diff``. The tournaments on the season page are compared as well, and what
+the manifests do not explain there is reported separately. Nothing here publishes or writes to the season.
 
 ``code`` identifies the comparison: it changes when the bundle, the live season or a
 reported difference changes, so a confirmation never covers anything that was not shown.
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import tempfile
 from pathlib import Path
 from typing import Any, Mapping
@@ -26,15 +25,11 @@ from tournament_scheduler.publication.export_lifecycle import publication_histor
 
 from . import pages_publish
 from .pages_git import PagesPublishError, git, git_bytes
+from .season_page_changes import compare_season_pages, read_season_page, unexplained
 
 CHANGES_KEY = "publish_changes"
 _POINTER = f"latest/{pages_publish.SEASON_POINTER_NAME}"
 _SEASON_PAGE = "season_plan.html"
-_PAGE_FIELD = re.compile(r"^TOURNAMENTS\[(?P<id>[^\]]+)\]\.(?P<field>\w+)$")
-_PAGE_FACTS = {
-    "d": "date", "ts": "start_time", "te": "end_time", "a": "arena", "h": "host_club", "g": "age_group",
-}
-_PAGE_BOOKING = "bac"
 
 
 class PublishChangesError(RuntimeError):
@@ -113,24 +108,6 @@ def _canonical_rows(data: Mapping[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def _page_rows(differences: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Tournament facts and booking states that differ in the data of the season page."""
-
-    facts: list[dict[str, Any]] = []
-    bookings: list[dict[str, Any]] = []
-    for item in differences:
-        match = _PAGE_FIELD.match(item["at"])
-        if match is None:
-            continue
-        before, after = (json.loads(item[side]) if item[side] is not None else None for side in ("before", "after"))
-        row = {"id": match["id"], "before": before, "after": after}
-        if match["field"] == _PAGE_BOOKING:
-            bookings.append(row)
-        elif match["field"] in _PAGE_FACTS:
-            facts.append(_row(match["id"], {}, _PAGE_FACTS[match["field"]], before=before, after=after))
-    return facts, bookings
-
-
 def _page_entry(rel: str, compared: Mapping[str, Any]) -> dict[str, Any]:
     name = rel.removeprefix("latest/")
     if compared["status"] != "changed":
@@ -149,11 +126,12 @@ def _page_entry(rel: str, compared: Mapping[str, Any]) -> dict[str, Any]:
 
 def _compare_pages(
     repo_root: str, commit: str, bundle_dir: Path, updated: list[str], *, data_clean: bool
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return one entry for each updated public file, and the differences in the season page data."""
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return one entry for each updated public file, and the fact and state rows of the season page."""
 
     entries: list[dict[str, Any]] = []
-    season_page: list[dict[str, Any]] = []
+    facts: list[dict[str, Any]] = []
+    states: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="rvv-live-") as scratch:
         for rel in updated:
             name = rel.removeprefix("latest/")
@@ -164,11 +142,11 @@ def _compare_pages(
             live = Path(scratch) / name
             live.parent.mkdir(parents=True, exist_ok=True)
             live.write_bytes(_live_bytes(repo_root, commit, rel) or b"")
-            compared = compare_artifact(live, source, name, tournament_data_clean=data_clean, sample_limit=None)
+            compared = compare_artifact(live, source, name, tournament_data_clean=data_clean)
             if name == _SEASON_PAGE:
-                season_page = ((compared.get("summary") or {}).get("data") or {}).get("samples", [])
+                facts, states = compare_season_pages(read_season_page(live), read_season_page(source))
             entries.append(_page_entry(rel, compared))
-    return entries, season_page
+    return entries, facts, states
 
 
 def build_publish_changes(
@@ -187,13 +165,13 @@ def build_publish_changes(
 
     data = _tournament_data(export_dir, repo_dir, pointer)
     pages: list[dict[str, Any]] = []
-    season_page: list[dict[str, Any]] = []
+    page_facts: list[dict[str, Any]] = []
+    page_states: list[dict[str, Any]] = []
     if commit:
-        pages, season_page = _compare_pages(
+        pages, page_facts, page_states = _compare_pages(
             repo_root, commit, Path(bundle_dir), updated, data_clean=data["status"] == "unchanged"
         )
-    page_facts, bookings = _page_rows(season_page)
-    determinable = data["status"] != "not_determinable"
+    canonical = _canonical_rows(data)
     for kind, change in (("add", "added"), ("remove", "removed")):
         pages += [{"path": rel.removeprefix("latest/"), "change": change} for rel in files[kind] if rel != _POINTER]
 
@@ -205,9 +183,10 @@ def build_publish_changes(
             "status": data["status"],
             "reason": data.get("reason"),
             "summary": data.get("summary"),
-            "rows": _canonical_rows(data) if determinable else page_facts,
+            "rows": canonical,
         },
-        "bookings": bookings,
+        "page_only": unexplained(page_facts, canonical),
+        "states": page_states,
         "pages": sorted(pages, key=lambda entry: entry["path"]),
     }
     identity = {"changes": changes, "bundle": bundle_fingerprint, "live": pointer}

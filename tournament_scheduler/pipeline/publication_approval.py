@@ -57,6 +57,16 @@ def decide_publication(
             )
         except PublishChangesError as exc:
             problem = f"Endringene mot publisert versjon kunne ikke vises: {exc}."
+    if problem:
+        # Nothing may be approved, asked about or published while the changes are unknown.
+        trace(status="blocked", detail="changes from the live publication could not be read")
+        return CapabilityResult.blocked(
+            f"Ikke publisert. {problem}",
+            capability=_CAPABILITY,
+            suggested_actions=["Rett feilen og kjør kommandoen på nytt"],
+            evidence=[f"bundle_fingerprint={bundle_fingerprint}", f"target_fingerprint={target_fingerprint}"],
+            artifacts=list(bundle_result.artifacts),
+        ), {}
     code = str(changes["code"]) if changes else ""
     details: dict[str, Any] = {CHANGES_KEY: changes} if changes else {}
     evidence = [f"bundle_fingerprint={bundle_fingerprint}", f"target_fingerprint={target_fingerprint}"]
@@ -96,7 +106,6 @@ def decide_publication(
             capability=_CAPABILITY,
             evidence=[*evidence, f"question_id={question.id}", *preview_evidence()],
             details=details,
-            problems=[problem] if problem else [],
             artifacts=artifacts,
         ), details
 
@@ -106,19 +115,16 @@ def decide_publication(
         if changes and confirm_changes == code:
             return None, details
         trace(status="blocked", question_id=question.id, detail="confirmation of the shown changes required")
-        if problem:
-            summary, actions = f"Ikke publisert. {problem}", ["Rett feilen og kjør kommandoen på nytt"]
-        else:
-            summary = (
-                f"Ikke publisert. Koden {confirm_changes} gjelder ikke lenger, fordi endringene ikke er de samme "
-                "som ble vist da."
-                if confirm_changes
-                else "Ikke publisert ennå. Se over endringene og bekreft dem."
-            )
-            actions = [
-                "Når endringene er bekreftet: kjør 'rvv-miniputt operator publish' med de samme valgene "
-                f"og --confirm-public --confirm {code}"
-            ]
+        summary = (
+            f"Ikke publisert. Koden {confirm_changes} gjelder ikke lenger, fordi endringene ikke er de samme "
+            "som ble vist da."
+            if confirm_changes
+            else "Ikke publisert ennå. Se over endringene og bekreft dem."
+        )
+        actions = [
+            "Når endringene er bekreftet: kjør 'rvv-miniputt operator publish' med de samme valgene "
+            f"og --confirm-public --confirm {code}"
+        ]
         return CapabilityResult.blocked(
             summary, capability=_CAPABILITY, suggested_actions=actions,
             evidence=evidence, details=details, artifacts=artifacts,
@@ -145,7 +151,6 @@ def decide_publication(
         f"mål {target_fingerprint[:12]}).",
         capability=_CAPABILITY,
         suggested_actions=list(question.alternatives),
-        problems=[problem] if problem else [],
         evidence=[
             *evidence,
             f"question_id={question.id}",

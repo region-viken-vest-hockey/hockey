@@ -122,11 +122,80 @@ def test_a_code_does_not_cover_a_season_published_in_between(published) -> None:
     assert changes["published_run_id"] == "run-other"
     # The export behind that run is unknown here, so equality is never claimed.
     assert changes["tournaments"]["status"] == "not_determinable"
-    assert changes["tournaments"]["rows"][0] == {
+    assert changes["page_only"][0] == {
         "id": "a", "date": None, "age_group": None, "host_club": None,
         "change": "start_time", "before": "11:00", "after": "12:00",
     }
     assert "KAN IKKE BEKREFTES" in render_changes(changes)
+
+
+def _live_page(space: Workspace, tournaments: list[dict]) -> None:
+    """Replace the season page of the live site, leaving its season identity alone."""
+
+    clone = space.repo.parent / "live-page"
+    _git(space.repo.parent, "clone", "-q", "-b", "gh-pages", str(space.remote), str(clone))
+    (clone / "latest" / "season_plan.html").write_text(_page(tournaments), encoding="utf-8")
+    _git(clone, "commit", "-qam", "live page")
+    _git(clone, "push", "-q", "origin", "gh-pages")
+
+
+def test_booking_and_approval_shown_to_visitors_are_reported(published) -> None:
+    _live_page(published, [{"id": "a", "obs": "booked", "bs": "x"}, {"id": "b", "ap": "approved"}, {"id": "c", "tr": "1"}])
+    _next_export(published, page=_page([
+        {"id": "a", "obs": "action_required", "bs": "y"}, {"id": "b", "ap": "pending_review"}, {"id": "c", "tr": "2"},
+    ]))
+
+    changes = _changes(published.publish(dry_run=True))
+
+    assert [(row["id"], row["change"]) for row in changes["states"]] == [
+        ("a", "booking"), ("b", "approval"), ("c", "details"),
+    ]
+    table = render_changes(changes)
+    assert "3 turneringer endret" in table
+    assert "Bare andre detaljer er endret for 1: c" in table
+    assert "ikke bekreftet (krever oppfølging)" in table and "ikke godkjent ennå" in table
+
+
+def test_page_facts_that_the_season_data_does_not_explain_are_shown(published) -> None:
+    team = {"c": "Jar", "l": "Jar Blå", "g": "U10"}
+    _live_page(published, [{"id": "a", "ts": "12:00", "p": [team]}, {"id": "gone"}])
+    _next_export(published, page=_page([{"id": "a", "ts": "17:00", "p": [{**team, "l": "Jar Rød"}]}]))
+
+    changes = _changes(published.publish(dry_run=True))
+
+    assert changes["tournaments"]["status"] == "unchanged"
+    assert [(row["id"], row["change"]) for row in changes["page_only"]] == [
+        ("gone", "removed"), ("a", "start_time"), ("a", "participants"),
+    ]
+    table = render_changes(changes)
+    assert "IKKE forklarer" in table and "17:00" in table
+    assert "-Jar Blå" in table and "+Jar Rød" in table
+
+
+def test_page_facts_that_the_season_data_explains_are_not_repeated(published) -> None:
+    old = next(iter(_effective_projection(published.season_root).items()))
+    _live_page(published, [{"id": old[0], "ts": old[1]["start_time"]}])
+    _next_export(published, page=_page([{"id": old[0], "ts": "18:00"}]), start_time="18:00")
+
+    changes = _changes(published.publish(dry_run=True))
+
+    assert [row["change"] for row in changes["tournaments"]["rows"]] == ["start_time"]
+    assert changes["page_only"] == []
+
+
+def test_guest_places_and_long_texts_say_what_changed() -> None:
+    known = {"id": "a", "date": None, "age_group": None, "host_club": None}
+    text = "Same explanation that is repeated in both of the two versions, "
+    rows = [
+        {**known, "change": "guest_slots", "before": [], "after": [{"id": "g", "status": "open"}]},
+        {**known, "change": "cancellation_reason", "before": text + "old end", "after": text + "new end"},
+    ]
+    table = render_changes({
+        "first_publication": False, "published_run_id": "r", "export": "e", "code": "c", "pages": [], "states": [],
+        "page_only": [], "tournaments": {"status": "changed", "summary": None, "rows": rows},
+    })
+    assert "ingen" in table and "ledig" in table
+    assert "old end" in table and "new end" in table
 
 
 def test_booking_state_and_removed_file_are_shown(published) -> None:
@@ -142,7 +211,8 @@ def test_booking_state_and_removed_file_are_shown(published) -> None:
     changes = _changes(published.publish(dry_run=True))
 
     assert changes["tournaments"]["status"] == "unchanged"
-    assert changes["bookings"] == [{"id": "a", "before": "associated", "after": "unmatched"}]
+    (state,) = changes["states"]
+    assert (state["change"], state["before"], state["after"]) == ("calendar", "associated", "unmatched")
     assert {"path": "season_changes.html", "change": "removed"} in changes["pages"]
     table = render_changes(changes)
     assert "ikke funnet i kalenderen" in table and "fjernes" in table
@@ -166,6 +236,14 @@ def test_unreadable_live_site_publishes_nothing(published) -> None:
 
     assert result.status == "blocked"
     assert "kunne ikke vises" in result.summary
+
+    # Neither a question nor an earlier answer may lead to a publication while the changes are unknown.
+    questions = RunManifest(published.work_dir).all_questions()
+    for overrides in ({"confirm_public": False}, {"dry_run": True}, {}):
+        stopped = published.publish(**overrides)
+        assert stopped.status == "blocked"
+        assert "kunne ikke vises" in stopped.summary
+    assert RunManifest(published.work_dir).all_questions() == questions
 
 
 def test_first_publication_must_be_confirmed_too(workspace) -> None:

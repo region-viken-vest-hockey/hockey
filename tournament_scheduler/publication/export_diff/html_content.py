@@ -74,8 +74,8 @@ def _flatten(value: Any, prefix: str, out: dict[str, str]) -> None:
         out[prefix] = json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
-def _take_data(script: str, out: dict[str, str]) -> str:
-    """Move every JSON-valued declaration of *script* into *out*; return the code that is left."""
+def _take_data(script: str, out: dict[str, str], values: dict[str, Any]) -> str:
+    """Move every JSON-valued declaration of *script* into *out* and *values*; return the code that is left."""
 
     decoder = json.JSONDecoder()
     code: list[str] = []
@@ -91,8 +91,9 @@ def _take_data(script: str, out: dict[str, str]) -> str:
         name = match.group(1)
         # The same name may be declared in several functions of one page.
         unique, number = name, 2
-        while any(key == unique or key.startswith((f"{unique}.", f"{unique}[")) for key in out):
+        while unique in values:
             unique, number = f"{name}#{number}", number + 1
+        values[unique] = value
         _flatten(value, unique, out)
         code.append(script[position : match.end()])
         position = end
@@ -105,6 +106,7 @@ class _Reader(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.data: dict[str, str] = {}
+        self.values: dict[str, Any] = {}
         self.appearance = hashlib.sha256()
         self._skip: str | None = None
         self._script: list[str] = []
@@ -122,7 +124,7 @@ class _Reader(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == self._skip:
             if tag == "script":
-                self._look(_take_data("".join(self._script), self.data))
+                self._look(_take_data("".join(self._script), self.data, self.values))
                 self._script = []
             self._skip = None
 
@@ -137,11 +139,22 @@ class _Reader(HTMLParser):
                 self.parts.append(text)
 
 
-def read_html(text: str) -> HtmlContent:
+def _read(text: str) -> _Reader:
     reader = _Reader()
     reader.feed(text)
     reader.close()
+    return reader
+
+
+def embedded_data(text: str) -> dict[str, Any]:
+    """The JSON values that the scripts of a page declare, by variable name."""
+
+    return _read(text).values
+
+
+def read_html(text: str) -> HtmlContent:
+    reader = _read(text)
     return HtmlContent(tuple(reader.parts), reader.data, reader.appearance.hexdigest())
 
 
-__all__ = ["HtmlContent", "read_html"]
+__all__ = ["HtmlContent", "embedded_data", "read_html"]
