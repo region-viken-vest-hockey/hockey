@@ -25,7 +25,13 @@ never decides on its own.
 
 from __future__ import annotations
 
-from tournament_scheduler.repair.capability import COVERAGE_BOUNDED_EXHAUSTED, COVERAGE_PROVEN_INFEASIBLE
+from tournament_scheduler.participation.deviation_outcome import (
+    deviation_classification,
+    deviation_improves,
+    deviation_index,
+    deviation_key,
+)
+from tournament_scheduler.repair.accepted_change_blockers import AcceptedChangeBlockers
 from typing import Any, Dict, Iterable, List, Mapping, Tuple
 
 from tournament_scheduler.repair.host_team_missing import RepairOption, candidate_fingerprint, search_dimension_tag
@@ -102,7 +108,7 @@ def enumerate_participation_deviation_repairs(
                 {
                     "finding_id": _finding_id(deviation),
                     "reason": "targeted_search_not_requested",
-                    **_classification(deviation),
+                    **deviation_classification(deviation),
                 }
             )
         return _result(
@@ -111,12 +117,13 @@ def enumerate_participation_deviation_repairs(
 
     requested = {str(dim) for dim in dimensions}
     unserved = sorted(requested - set(_SEARCH_DIMENSIONS))
-    before_index = _deviation_index(verification)
+    before_index = deviation_index(verification)
     solves: Dict[str, MaintenanceSolveResult] = {}
+    blockers: Dict[str, AcceptedChangeBlockers] = {}
     for deviation in targets:
         finding_id = _finding_id(deviation)
         age_group = str(deviation.get("age_group") or "")
-        key = _deviation_key(deviation)
+        key = deviation_key(deviation)
         if age_group not in solves:
             maintenance = build_participant_maintenance_problem(
                 candidate,
@@ -126,7 +133,12 @@ def enumerate_participation_deviation_repairs(
                 seed=seed,
             )
             solves[age_group] = solve_maintenance_problem(maintenance, candidate, problem)
+            blockers[age_group] = AcceptedChangeBlockers(maintenance, candidate, problem)
         solved = solves[age_group]
+
+        def improves(_result: Any, after: Mapping[str, Any], key: Tuple[str, str, str] = key) -> bool:
+            return deviation_improves(before_index.get(key), deviation_index(after).get(key))
+
         if not solved.has_candidate or solved.candidate is None:
             rejected.append(
                 {
@@ -134,7 +146,8 @@ def enumerate_participation_deviation_repairs(
                     "reason": f"maintenance_search_{solved.status}",
                     "maintenance_status": solved.status,
                     "solver_status": solved.diagnostics.get("solver_status"),
-                    **_classification(deviation),
+                    **deviation_classification(deviation),
+                    **blockers[age_group].refusal(solved.status, offers=improves),
                 }
             )
             continue
@@ -149,10 +162,15 @@ def enumerate_participation_deviation_repairs(
                 }
             )
             continue
-        after_index = _deviation_index(outcome_verification)
-        if not _improves(before_index.get(key), after_index.get(key)):
+        after_index = deviation_index(outcome_verification)
+        if not improves(outcome, outcome_verification):
             rejected.append(
-                {"finding_id": finding_id, "reason": "no_deviation_improvement", **_classification(deviation)}
+                {
+                    "finding_id": finding_id,
+                    "reason": "no_deviation_improvement",
+                    **deviation_classification(deviation),
+                    **blockers[age_group].refusal(solved.status, offers=improves),
+                }
             )
             continue
         changed = changed_tournaments(
@@ -265,46 +283,6 @@ def apply_participation_deviation_repair_option(
         "verification": verification,
         "effects": option.get("effects", {}),
     }
-
-
-def _classification(deviation: Mapping[str, Any]) -> Dict[str, Any]:
-    """Carry the deviation's own classification into a rejection entry.
-
-    A bounded search that finds no improvement is a statement about the search
-    budget, never proof of infeasibility: only a deviation the target model
-    already classified ``proven_infeasible`` reports ``proven_infeasible`` here.
-    """
-    avoidability = str(deviation.get("avoidability") or "")
-    payload: Dict[str, Any] = {
-        "avoidability": avoidability,
-        "proven_infeasible": avoidability == COVERAGE_PROVEN_INFEASIBLE,
-    }
-    if avoidability == COVERAGE_BOUNDED_EXHAUSTED:
-        payload["note"] = (
-            "bounded_search_exhausted is not proof of infeasibility; another targeted search may be requested"
-        )
-    return payload
-
-
-def _deviation_key(deviation: Mapping[str, Any]) -> Tuple[str, str, str]:
-    return (
-        str(deviation.get("team") or ""),
-        str(deviation.get("scope") or ""),
-        str(deviation.get("club") or ""),
-    )
-
-
-def _deviation_index(verification: Mapping[str, Any]) -> Dict[Tuple[str, str, str], Mapping[str, Any]]:
-    return {_deviation_key(deviation): deviation for deviation in verification.get("participation_deviations") or []}
-
-
-def _improves(before: Mapping[str, Any] | None, after: Mapping[str, Any] | None) -> bool:
-    if before is None:
-        return False
-    if after is None:
-        # The verifier no longer reports the deviation: it was resolved.
-        return True
-    return abs(int(after.get("deviation", 0))) < abs(int(before.get("deviation", 0)))
 
 
 def _effects(

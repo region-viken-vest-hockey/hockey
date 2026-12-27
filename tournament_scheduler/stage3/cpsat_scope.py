@@ -12,7 +12,9 @@ assignment. A bounded maintenance solve narrows it through
   appearance count at its baseline and add a tier that evens out how often
   each represents the club at its own hosted tournaments;
 * ``repair_baseline_conflicts`` -- the baseline may already double-book a team
-  on one date (that is the finding being repaired), so do not refuse it.
+  on one date (that is the finding being repaired), so do not refuse it;
+* ``required_teams`` / ``barred_teams`` -- per tournament, the teams that an
+  accepted change puts in or keeps out. They are fixed memberships.
 
 A final ``minimal_change`` tier prefers the smallest roster difference from the
 baseline, so a maintenance result is a reviewable patch and not a reshuffle.
@@ -47,6 +49,23 @@ def fix_immovable_teams(
     for identity in eligible:
         if team_key(identity) not in movable:
             model.Add(x[(slot.index, identity)] == int(identity in baseline))
+
+
+def fix_accepted_memberships(
+    model: Any, x: Mapping[Any, Any], slot: Any, eligible: Sequence[Any], problem: Optional[Mapping[str, Any]]
+) -> None:
+    """Keep the teams of accepted changes in, or out of, *slot*.
+
+    A required team that cannot be assigned at all makes the scope infeasible.
+    """
+    scope = (problem or {}).get("maintenance_scope") or {}
+    required = set((scope.get("required_teams") or {}).get(slot.tournament_id) or ())
+    barred = set((scope.get("barred_teams") or {}).get(slot.tournament_id) or ())
+    if required:
+        model.Add(sum(x[(slot.index, i)] for i in eligible if team_key(i) in required) == len(required))
+    for identity in eligible:
+        if team_key(identity) in barred:
+            model.Add(x[(slot.index, identity)] == 0)
 
 
 def home_balance_terms(
@@ -108,8 +127,14 @@ def scope_payload(
     movable_teams: Optional[Iterable[str]],
     home_balance: Optional[Mapping[str, str]],
     repair_baseline_conflicts: bool = False,
+    *,
+    required_teams: Optional[Mapping[str, Sequence[str]]] = None,
+    barred_teams: Optional[Mapping[str, Sequence[str]]] = None,
 ) -> Dict[str, Any]:
     payload: Dict[str, Any] = {}
+    for key, memberships in (("required_teams", required_teams), ("barred_teams", barred_teams)):
+        if memberships:
+            payload[key] = {tournament_id: list(teams) for tournament_id, teams in memberships.items()}
     if repair_baseline_conflicts:
         payload["repair_baseline_conflicts"] = True
     if movable_teams is not None:

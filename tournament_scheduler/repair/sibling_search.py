@@ -15,9 +15,10 @@ adopts a candidate.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from tournament_scheduler.planning.contract import _team_identity
+from tournament_scheduler.repair.accepted_change_blockers import AcceptedChangeBlockers
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.cpsat_scope import team_key
 from tournament_scheduler.stage3.maintenance_problem import (
@@ -33,6 +34,8 @@ class SiblingSearch:
     status: str
     swaps: Tuple[Dict[str, Any], ...] = ()
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
+    # Rejection fields that name the accepted changes in the way, when they are.
+    blocked: Mapping[str, Any] = field(default_factory=dict)
 
 
 def _sibling_keys(candidate: Mapping[str, Any], problem: Mapping[str, Any], club: str, age_group: str) -> List[str]:
@@ -74,6 +77,7 @@ def solve_sibling_swaps(
     club: str,
     age_group: str,
     tournament_ids: Iterable[str],
+    offers: Callable[[List[Dict[str, Any]]], bool],
     balance_home: bool = False,
     seed: int = 0,
     search_work_budget: float = DEFAULT_SEARCH_WORK_BUDGET,
@@ -82,7 +86,9 @@ def solve_sibling_swaps(
 
     Only the club's own sibling teams may enter or leave a roster, only within
     *tournament_ids*, and nothing but participants can change. ``balance_home``
-    adds the home-representation tier after participation counts.
+    adds the home-representation tier after participation counts. *offers* is the
+    provider's own gate for a swap plan; it decides whether accepted changes are
+    what keeps the provider from offering one.
     """
     maintenance = build_participant_maintenance_problem(
         candidate,
@@ -96,16 +102,25 @@ def solve_sibling_swaps(
     )
     solved = solve_maintenance_problem(maintenance, dict(candidate), dict(problem))
     diagnostics = {"maintenance_status": solved.status, "solver_status": solved.diagnostics.get("solver_status")}
-    if not solved.has_candidate:
-        return SiblingSearch(status=solved.status, diagnostics=diagnostics)
     swaps = _swaps_from_patches(candidate, solved.patches)
-    if not swaps:
-        return SiblingSearch(status="no_swaps", diagnostics=diagnostics)
-    return SiblingSearch(status="solved", swaps=tuple(swaps), diagnostics=diagnostics)
+    if swaps and offers(swaps):
+        return SiblingSearch(status="solved", swaps=tuple(swaps), diagnostics=diagnostics)
+
+    def offers_candidate(result: Mapping[str, Any], _verification: Mapping[str, Any]) -> bool:
+        rosters = [
+            {"tournament_id": str(t.get("id", i)), "teams": t.get("teams", [])}
+            for i, t in enumerate(result.get("tournaments", []) or [])
+        ]
+        plan = _swaps_from_patches(candidate, rosters)
+        return bool(plan) and offers(plan)
+
+    blocked = AcceptedChangeBlockers(maintenance, candidate, problem).refusal(solved.status, offers=offers_candidate)
+    status = "no_swaps" if solved.has_candidate and not swaps else solved.status
+    return SiblingSearch(status=status, swaps=tuple(swaps), diagnostics=diagnostics, blocked=blocked)
 
 
 def search_rejection(base: Mapping[str, Any], result: SiblingSearch) -> Optional[Dict[str, Any]]:
     """Rejection entry for a solve that produced no plan (None when it did)."""
     if result.status == "solved":
         return None
-    return {**base, "reason": f"maintenance_search_{result.status}", "cpsat": True, **result.diagnostics}
+    return {**base, "reason": f"maintenance_search_{result.status}", "cpsat": True, **result.diagnostics, **result.blocked}

@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 import pytest
 
-from tournament_scheduler.participation.deviation_repair import _classification
+from tournament_scheduler.participation.deviation_outcome import deviation_classification
 from tournament_scheduler.scoring.pareto import non_dominated_indices
 from tournament_scheduler.season.accepted_baseline import compare_findings_to_baseline
 from tournament_scheduler.planning.contract import build_planning_problem, verify_candidate
@@ -1273,12 +1273,12 @@ def test_participation_finding_exposes_avoidability(tmp_path: Path) -> None:
 
 
 def test_bounded_search_exhausted_is_not_proven_infeasible() -> None:
-    classification = _classification({"avoidability": "bounded_search_exhausted"})
+    classification = deviation_classification({"avoidability": "bounded_search_exhausted"})
 
     assert classification["proven_infeasible"] is False
     assert "not proof of infeasibility" in classification["note"]
 
-    proven = _classification({"avoidability": "proven_infeasible"})
+    proven = deviation_classification({"avoidability": "proven_infeasible"})
     assert proven["proven_infeasible"] is True
 
 

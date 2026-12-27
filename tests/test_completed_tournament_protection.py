@@ -18,9 +18,11 @@ from tournament_scheduler.application.canonical_season.consequence_preview impor
 from tournament_scheduler.application.canonical_season.store_facade import load_schedule
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.planning.contract import verify_candidate
+from tournament_scheduler.season import maintenance_context
 from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
-from tournament_scheduler.season.maintenance import apply_repair, repair_options
+from tournament_scheduler.season.maintenance import apply_repair, apply_repair_to_plan, repair_options
+from tournament_scheduler.season.maintenance_context import load_maintenance_context
 from tournament_scheduler.stage3.maintenance_problem import build_participant_maintenance_problem
 
 # t0 and t1 are over, t2 to t4 are still ahead.
@@ -114,7 +116,29 @@ def test_previewed_repair_is_applied_exactly_and_leaves_played_tournaments_alone
         assert rosters[tournament["id"]] == tournament["teams"]
 
 
-def test_repair_that_undoes_an_accepted_change_is_refused_before_it_is_offered(tmp_path: Path) -> None:
+def _context(root: Path) -> tuple[Any, ...]:
+    return load_maintenance_context(YEAR, root=root, as_of=AS_OF)
+
+
+def _protect(root: Path, changes: list[tuple[str, str, str]]) -> None:
+    """Record accepted changes as (kind, tournament id, club)."""
+    path = root / YEAR / "decisions.json"
+    decisions = json.loads(path.read_text(encoding="utf-8"))
+    decisions["change_protections"] = [
+        {
+            "id": f"change:{tournament_id}:{club}",
+            "kind": kind,
+            "status": "active",
+            "team": {"club": club, "label": f"{club} 1", "age_group": U11},
+            "tournament_id": tournament_id,
+            "request_id": "request-1",
+        }
+        for kind, tournament_id, club in changes
+    ]
+    path.write_text(json.dumps(decisions), encoding="utf-8")
+
+
+def test_repair_that_undoes_an_accepted_change_is_never_offered(tmp_path: Path) -> None:
     pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
     plan, problem = _scenario(ice_time_minutes={U11: 120})
     root = tmp_path / "season"
@@ -122,22 +146,43 @@ def test_repair_that_undoes_an_accepted_change_is_refused_before_it_is_offered(t
     offered = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
     assert offered["options"][0]["change_protection_acceptable"] is True
     assert offered["escalation"]["needed"] is False
+    undoing = offered["options"][0]["option_id"]
 
-    decisions_path = root / YEAR / "decisions.json"
-    decisions = json.loads(decisions_path.read_text(encoding="utf-8"))
-    decisions["change_protections"] = [
-        {
-            "id": f"change:{tournament['id']}:{team['label']}",
-            "kind": "must_participate",
-            "status": "active",
-            "team": {key: team[key] for key in ("club", "label", "age_group")},
-            "tournament_id": tournament["id"],
-            "request_id": "request-1",
-        }
-        for tournament in plan["tournaments"]
-        for team in tournament["teams"]
-    ]
-    decisions_path.write_text(json.dumps(decisions), encoding="utf-8")
+    every_member = [("must_participate", t["id"], team["club"]) for t in plan["tournaments"] for team in t["teams"]]
+    _protect(root, every_member)
+
+    report = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
+    assert report["options"] == []
+    (refusal,) = [entry for entry in report["rejected_candidates"] if entry.get("blocking_change_protections")]
+    assert refusal["reason"] == "blocked_by_accepted_changes"
+    named = {violation["protection_id"] for violation in refusal["blocking_change_protections"]}
+    assert named
+    assert named <= {f"change:{tournament_id}:{club}" for _kind, tournament_id, club in every_member}
+    # Played tournaments stand in nobody's way: no repair may change them at all.
+    assert not {name for name in named if name.startswith(("change:t0:", "change:t1:"))}
+    assert report["escalation"]["reason"] == "blocked_by_accepted_changes"
+    assert set(report["escalation"]["blocking_change_protection_ids"]) == named
+
+    # An option from before the change was accepted no longer exists.
+    for dry_run in (True, False):
+        result = apply_repair(
+            YEAR, undoing, report["revision"], root=root, finding_id=FINDING, as_of=AS_OF, dry_run=dry_run
+        )
+        assert result["ok"] is False
+        assert result["reason"] == "unknown_or_stale_option"
+    assert load_schedule(YEAR, root=root)["plan"] == plan
+
+
+def test_option_from_a_family_that_ignores_accepted_changes_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the roster search reads accepted changes; every other family is judged afterwards."""
+    pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
+    monkeypatch.setattr(maintenance_context, "project_accepted_changes_into_problem", lambda problem, _decisions: problem)
+    plan, problem = _scenario(ice_time_minutes={U11: 120})
+    root = tmp_path / "season"
+    _write_season(root, plan, problem)
+    _protect(root, [("must_participate", t["id"], team["club"]) for t in plan["tournaments"] for team in t["teams"]])
 
     report = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
     option = report["options"][0]
@@ -147,19 +192,47 @@ def test_repair_that_undoes_an_accepted_change_is_refused_before_it_is_offered(t
     assert report["pareto"]["change_protection_rejected_option_ids"] == [option["option_id"]]
     assert report["escalation"]["needed"] is True
 
+    arguments = {"finding_id": FINDING, "as_of": AS_OF}
     for dry_run in (True, False):
-        result = apply_repair(
-            YEAR,
-            option["option_id"],
-            report["revision"],
-            root=root,
-            finding_id=FINDING,
-            as_of=AS_OF,
-            dry_run=dry_run,
-        )
+        result = apply_repair(YEAR, option["option_id"], report["revision"], root=root, dry_run=dry_run, **arguments)
         assert result["ok"] is False
         assert result["reason"] == "change_protection_violation"
         assert result["change_protection_violations"]
+
+    preview = preview_canonical_operation(
+        CanonicalSeasonService(root=root),
+        operation="repair",
+        season=YEAR,
+        expected_revision=report["revision"],
+        option_id=option["option_id"],
+        **arguments,
+    )
+    assert preview["verdict"]["status"] == STATUS_BLOCKED
+    assert "change_protection_violation" in preview["verdict"]["blockers"]
+    assert load_schedule(YEAR, root=root)["plan"] == plan
+
+
+def test_search_offers_the_best_repair_that_keeps_an_accepted_change(tmp_path: Path) -> None:
+    pytest.importorskip("ortools", reason="OR-Tools is the optional cpsat extra")
+    plan, problem = _scenario(ice_time_minutes={U11: 120})
+    root = tmp_path / "season"
+    _write_season(root, plan, problem)
+    free = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)["options"][0]
+    changed = apply_repair_to_plan(plan, _context(root)[3], free["option_id"], finding_id=FINDING)["candidate"]
+    before = {t["id"]: {team["club"] for team in t["teams"]} for t in plan["tournaments"]}
+    removed = [
+        ("must_participate", t["id"], club)
+        for t in changed["tournaments"]
+        for club in sorted(before[t["id"]] - {team["club"] for team in t["teams"]})
+    ]
+    assert removed
+    _protect(root, removed[:1])
+
+    report = repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)
+    option = report["options"][0]
+    assert option["option_id"] != free["option_id"]
+    assert option["change_protection_acceptable"] is True
+    assert repair_options(YEAR, FINDING, root=root, allow_search=True, as_of=AS_OF)["options"] == report["options"]
 
     preview = preview_canonical_operation(
         CanonicalSeasonService(root=root),
@@ -170,6 +243,14 @@ def test_repair_that_undoes_an_accepted_change_is_refused_before_it_is_offered(t
         option_id=option["option_id"],
         finding_id=FINDING,
     )
-    assert preview["verdict"]["status"] == STATUS_BLOCKED
-    assert "change_protection_violation" in preview["verdict"]["blockers"]
-    assert load_schedule(YEAR, root=root)["plan"] == plan
+    assert preview["verdict"]["status"] != STATUS_BLOCKED, preview["verdict"]
+    applied = apply_repair(
+        YEAR, option["option_id"], report["revision"], root=root, finding_id=FINDING, as_of=AS_OF
+    )
+    assert applied["ok"] is True, applied
+    _kind, tournament_id, club = removed[0]
+    schedule = load_schedule(YEAR, root=root)
+    kept = next(t for t in schedule["plan"]["tournaments"] if t["id"] == tournament_id)
+    assert club in {team["club"] for team in kept["teams"]}
+    # The accepted changes stay in decisions; they are not copied into the season's planning facts.
+    assert "change_protections" not in schedule["verification_context"]["problem"]

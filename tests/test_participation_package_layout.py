@@ -10,6 +10,7 @@ PARTICIPATION_DIR = PACKAGE_ROOT / "participation"
 
 PARTICIPATION_MODULES = {
     "club_age_group_fairness",
+    "deviation_outcome",
     "deviation_repair",
     "fairness_model",
     "fairness_scoring",

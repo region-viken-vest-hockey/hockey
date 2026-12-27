@@ -6,6 +6,7 @@ The solver must judge a roster by the same facts as the independent verifier:
   team is never assigned to one of them;
 * an active guest reservation occupies a place, but a guest is never a candidate
   for another tournament;
+* a team that an accepted change put in, or took out of, a tournament stays so;
 * a pinned tournament (locked, operator-pinned, outside the scope or already
   played) is a fact. Its roster is copied and is not judged again, so one old
   irregular roster cannot make a whole age group unsolvable.
@@ -20,7 +21,7 @@ from tournament_scheduler.participation.withdrawals import (
     withdrawn_team_identities_for_tournament,
 )
 from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape, shape_violation
-from tournament_scheduler.stage3.cpsat_scope import fix_immovable_teams
+from tournament_scheduler.stage3.cpsat_scope import fix_accepted_memberships, fix_immovable_teams
 
 
 def shape_refusal(
@@ -79,6 +80,7 @@ def add_roster_constraints(
     for identity in eligible:
         if identity in withdrawn:
             model.Add(x[(slot.index, identity)] == 0)
+    fix_accepted_memberships(model, x, slot, eligible, problem)
     if movable is not None:
         fix_immovable_teams(model, x, slot, [i for i in eligible if i not in withdrawn], movable)
 

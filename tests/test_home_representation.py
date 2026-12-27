@@ -534,7 +534,7 @@ def test_cpsat_sibling_plan_rebalances_home_split_and_preserves_participation_co
         club="Ringerike",
         age_group="U10",
         tournament_ids=[t["id"] for t in plan["tournaments"]],
-        balance_home=True,
+        balance_home=True, offers=lambda _plan: True,
     )
     assert found.status == "solved", found.diagnostics
     swaps = list(found.swaps)

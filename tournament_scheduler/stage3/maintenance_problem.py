@@ -27,13 +27,17 @@ from __future__ import annotations
 import hashlib
 import json
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from tournament_scheduler.planning.contract import _parse_date, _team_identity, candidate_content_fingerprint
-from tournament_scheduler.stage3.maintenance_facts import participant_fixed_reasons, registered_pool
+from tournament_scheduler.stage3.maintenance_facts import (
+    accepted_memberships,
+    participant_fixed_reasons,
+    registered_pool,
+)
 
-MAINTENANCE_PROBLEM_SCHEMA_VERSION = 1
+MAINTENANCE_PROBLEM_SCHEMA_VERSION = 2
 
 DIMENSION_PARTICIPANTS = "participants"
 
@@ -45,6 +49,7 @@ PARTICIPANT_HARD_CONSTRAINTS: Tuple[str, ...] = (
     "host_club_represented",
     "no_duplicate_participation_on_one_date",
     "participant_locked_and_pinned_rosters_fixed",
+    "accepted_changes_kept",
     "participation_hard_max",
     "club_hard_max_per_tournament",
     "same_club_pairings_no_worse_than_baseline",
@@ -114,6 +119,18 @@ class MaintenanceProblem:
     movable_teams: Optional[Tuple[str, ...]] = None
     home_balance: Optional[Mapping[str, str]] = None
     repair_baseline_conflicts: bool = False
+    # Accepted changes: teams that must stay in, or stay out of, a mutable roster.
+    required_teams: Mapping[str, Tuple[str, ...]] = field(default_factory=dict)
+    barred_teams: Mapping[str, Tuple[str, ...]] = field(default_factory=dict)
+
+    @property
+    def keeps_accepted_changes(self) -> bool:
+        return bool(self.required_teams or self.barred_teams)
+
+    def keeping(self, candidate: Mapping[str, Any], accepted_changes: Mapping[str, Any]) -> "MaintenanceProblem":
+        """The same question with other *accepted_changes*, only to explain what they rule out."""
+        required, barred = accepted_memberships(candidate, accepted_changes, set(self.mutable_tournament_ids))
+        return replace(self, required_teams=required, barred_teams=barred)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -135,6 +152,8 @@ class MaintenanceProblem:
             "movable_teams": None if self.movable_teams is None else list(self.movable_teams),
             "home_balance": dict(self.home_balance) if self.home_balance else None,
             "repair_baseline_conflicts": bool(self.repair_baseline_conflicts),
+            "required_teams": {key: list(value) for key, value in sorted(self.required_teams.items())},
+            "barred_teams": {key: list(value) for key, value in sorted(self.barred_teams.items())},
         }
 
     def fingerprint(self) -> str:
@@ -244,6 +263,7 @@ def build_participant_maintenance_problem(
             mutable.append(tournament_id)
 
     pool = registered_pool(candidate, problem)
+    required, barred = accepted_memberships(candidate, problem, set(mutable))
     return MaintenanceProblem(
         baseline_fingerprint=candidate_content_fingerprint(candidate),
         problem_fingerprint=problem_content_fingerprint(problem),
@@ -260,6 +280,8 @@ def build_participant_maintenance_problem(
         movable_teams=None if movable_teams is None else tuple(sorted(str(t) for t in movable_teams)),
         home_balance=dict(home_balance) if home_balance else None,
         repair_baseline_conflicts=bool(repair_baseline_conflicts),
+        required_teams=required,
+        barred_teams=barred,
     )
 
 

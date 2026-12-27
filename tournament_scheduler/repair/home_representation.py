@@ -506,8 +506,15 @@ def _tier2_options(
         for t in candidate.get("tournaments", []) or []
         if not t.get("cancelled") and str(t.get("age_group") or "") == age_group
     ]
+
+    def offers(plan: List[Dict[str, Any]]) -> bool:
+        trial = _apply_swaps(candidate, problem, plan)
+        return trial is not None and _evaluate_move(
+            candidate, trial, problem, row, finding_id, fingerprint, plan, before_verification
+        )[0] is not None
+
     found = solve_sibling_swaps(
-        candidate, problem, club=club, age_group=age_group, tournament_ids=scope_ids, balance_home=True
+        candidate, problem, club=club, age_group=age_group, tournament_ids=scope_ids, offers=offers, balance_home=True
     )
     base = {"finding_id": finding_id, "club": club, "age_group": age_group, "coupled_plan": True}
     refusal = search_rejection(base, found)
@@ -516,13 +523,13 @@ def _tier2_options(
     swaps = list(found.swaps)
     trial = _apply_swaps(candidate, problem, swaps)
     if trial is None:
-        return [], [{**base, "reason": "invalid_or_stale_swap", "cpsat": True}]
+        return [], [{**base, "reason": "invalid_or_stale_swap", "cpsat": True, **found.blocked}]
     option, reason = _evaluate_move(
         candidate, trial, problem, row, finding_id, fingerprint, swaps, before_verification
     )
     if option is not None:
         return [option], []
-    return [], [{**reason, "coupled_plan": True, "cpsat": True}] if reason is not None else []
+    return [], [{**reason, "coupled_plan": True, "cpsat": True, **found.blocked}] if reason is not None else []
 
 
 # ---------------------------------------------------------------------------

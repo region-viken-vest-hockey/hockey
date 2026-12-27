@@ -9,6 +9,7 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 REPAIR_DIR = PACKAGE_ROOT / "repair"
 
 REPAIR_MODULES = {
+    "accepted_change_blockers",
     "adoption_guard",
     "adoption_regression_codes",
     "apply",

@@ -73,7 +73,11 @@ def _scoped_inputs(
     adjustments["pinned_tournament_ids"] = pinned
     sub_problem["manual_adjustments"] = adjustments
     sub_problem["maintenance_scope"] = scope_payload(
-        maintenance.movable_teams, maintenance.home_balance, maintenance.repair_baseline_conflicts
+        maintenance.movable_teams,
+        maintenance.home_balance,
+        maintenance.repair_baseline_conflicts,
+        required_teams=maintenance.required_teams,
+        barred_teams=maintenance.barred_teams,
     )
     return sub_candidate, sub_problem
 
