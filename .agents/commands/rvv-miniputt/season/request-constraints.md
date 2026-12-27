@@ -26,7 +26,7 @@ scripts/rvv-miniputt season close-rink --season <season> --arena "Tønsberghalle
   --date-from 2027-01-20 --date-to 2027-02-10 --reason "compressor repair" [--dry-run]
 ```
 
-It lists the planned tournaments that must be moved or cancelled, and moves none of them. Take them one at a time: `season move-candidates`, or `season cancel-tournament` when no other day works. From then on every move, search and new tournament stays out of the rink on those days. A whole day is closed; when only some hours are taken, let the club put the event in its calendar instead. If the rink opens after all, use `season release-constraint` with the id that the command shows.
+It lists the planned tournaments that must be moved or cancelled, and moves none of them. A closure that has begun counts from today. Take them one at a time: `season move-candidates`, or `season cancel-tournament` when no other day works. From then on every move, search and new tournament stays out of the rink on those days. A whole day is closed; when only some hours are taken, let the club put the event in its calendar instead. If the rink opens after all, use `season release-constraint` with the id that the command shows.
 
 A **banned date** is a global planning restriction: no tournament may be scheduled on it, regardless of host or participants. It reuses the existing `banned_dates` rule the planner, verifier, candidate-weekend enumeration, repair/search, optimizer and the `season batch` boundary all read -- there is no separate date-policy engine. Record it through:
 

@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from tests.shortage_support import FIRST, SEASON, SECOND, THIRD, files
 from tests.test_extra_tournament_candidates import EXTRA, _batch, _search, _season
+from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season.constraints import release_request_constraints
 from tournament_scheduler.application.canonical_season.request_preview import preview_request
 from tournament_scheduler.application.canonical_season.rink_closures import close_rink
+from tournament_scheduler.cli.close_rink_command import render_close_rink
 from tournament_scheduler.cli.rvv_cli import main
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 from tournament_scheduler.season.request_constraints import (
@@ -112,3 +116,31 @@ def test_the_command_says_what_to_do_next(season, capsys):
     assert main(command) == 0
     shown = capsys.readouterr().out
     assert "1 planned tournament(s) must be moved or cancelled" in shown and "release-constraint" in shown
+
+
+def test_a_closure_that_has_begun_counts_from_today(season, monkeypatch):
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 9, 15))
+    first_day = {t["id"]: t["date"] for t in season.load(SEASON).schedule["plan"]["tournaments"]}[FIRST]
+    assert first_day < "2026-09-15"
+    closed = _close(season, "Arena A", "2026-09-10", "2026-09-30")
+    assert (closed["request"]["date_from"], _hit(closed), closed["recorded"]) == ("2026-09-15", [], True)
+    snapshot = season.load(SEASON)
+    assert request_constraint_violations(snapshot.schedule["plan"], snapshot.decisions) == []
+    with pytest.raises(SeasonStateError, match="already past"):
+        _close(season, "Arena A", "2026-09-10", "2026-09-14")
+
+
+def test_the_same_closure_is_recorded_once_and_can_come_back_after_a_release(season):
+    first = _close(season, "Arena A", "2026-09-10", "2026-09-30")
+    before = files(season)
+    again = close_rink(season, season=SEASON, arena="Arena A", date_from="2026-09-11", date_to="2026-09-20", reason="Other")
+    assert (again["already_recorded"], again["recorded"], again["reason"]) == (True, False, WHY)
+    assert again["constraint_id"] == first["constraint_id"]
+    assert render_close_rink(again).startswith("Already recorded") and files(season) == before
+
+    release_request_constraints(season, season=SEASON, constraint_ids=[first["constraint_id"]], actor="t", note="Open")
+    back = _close(season, "Arena A", "2026-09-10", "2026-09-30")
+    assert back["recorded"] is True
+    snapshot = season.load(SEASON)
+    assert [v["constraint_id"] for v in request_constraint_violations(snapshot.schedule["plan"], snapshot.decisions)] == [
+        back["constraint_id"]]
