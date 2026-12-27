@@ -24,7 +24,7 @@ KAMPVEILEDER_CONVERT ?= $(ROOT_DIR)/scripts/convert-kampveileder.sh
 SEASON_REPUBLISH ?= $(ROOT_DIR)/scripts/season-republish.py
 SEASON ?= 2026-2027
 
-export ID ANSWER SCOPE SCOPE_KEY RUN_ID TAG CONFIRM_PUBLIC CONFIRM_CLEANUP CSV ARGS BACKEND RESULT_FILE RESUME_AFTER_AUDIT
+export ID ANSWER SCOPE SCOPE_KEY RUN_ID TAG CONFIRM_PUBLIC CONFIRM CONFIRM_CLEANUP CSV ARGS BACKEND RESULT_FILE RESUME_AFTER_AUDIT
 
 PUBLIC_TARGETS := help bootstrap handover operate-preflight install sync check test dependency-lock dependency-audit secret-scan rules-report rule-catalog kampveileder-markdown \
 	operator-run operator-run-force run status logs calendars calendars-refresh sources-status season-export season-presentation-export season-republish season-changes season-changes-markdown \
@@ -104,7 +104,8 @@ help:
 	@echo ""
 	@echo "GitHub Pages publication and recovery:"
 	@echo "  make publish-preview [ARGS='...']  Non-mutating sanitized publish preview"
-	@echo "  make publish CONFIRM_PUBLIC=1      Publish with CLI confirmation safeguards"
+	@echo "  make publish CONFIRM_PUBLIC=1 [CONFIRM=<code>]"
+	@echo "                                      Show what changes, then publish what was confirmed"
 	@echo "  make verify-publish                Verify latest published bundle"
 	@echo "  make publish-history               List publish/rollback history"
 	@echo "  make rollback RUN_ID=<id> CONFIRM_PUBLIC=1"
@@ -198,7 +199,7 @@ season-presentation-export:
 	@cd "$(ROOT_DIR)" && "$(RVV)" season export --season "$(SEASON)" --presentation-only $(ARGS)
 
 season-republish:
-	@cd "$(ROOT_DIR)" && RVV="$(RVV)" "$(PYTHON)" "$(SEASON_REPUBLISH)" --season "$(SEASON)" $(if $(filter 1,$(RESUME_AFTER_AUDIT)),--resume-after-audit,) $(if $(filter 1,$(CONFIRM_PUBLIC)),--confirm-public,)
+	@cd "$(ROOT_DIR)" && RVV="$(RVV)" "$(PYTHON)" "$(SEASON_REPUBLISH)" --season "$(SEASON)" $(if $(filter 1,$(RESUME_AFTER_AUDIT)),--resume-after-audit,) $(if $(filter 1,$(CONFIRM_PUBLIC)),--confirm-public,) $(if $(CONFIRM),--confirm "$(CONFIRM)",)
 
 season-changes:
 	@cd "$(ROOT_DIR)" && "$(RVV)" season changes --season "$(SEASON)" $(ARGS)
@@ -264,7 +265,7 @@ publish-preview:
 
 publish:
 	@if [ "$${CONFIRM_PUBLIC:-}" != "1" ]; then echo "ERROR: make publish requires CONFIRM_PUBLIC=1" >&2; exit 2; fi
-	@cd "$(ROOT_DIR)" && "$(RVV)" operator publish --confirm-public $(ARGS)
+	@cd "$(ROOT_DIR)" && "$(RVV)" operator publish --confirm-public $(if $(CONFIRM),--confirm "$(CONFIRM)",) $(ARGS)
 
 verify-publish:
 	@cd "$(ROOT_DIR)" && "$(RVV)" operator verify $(ARGS)

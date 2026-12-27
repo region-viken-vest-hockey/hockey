@@ -17,11 +17,12 @@ from tournament_scheduler.publication.evidence import (
     build_republish_delta,
 )
 
+from .artifacts import SAMPLE_LIMIT
 from .compare import ADDED, BOOKING_ARTIFACT, REMOVED, _collect_leaf_strings, compare_directories
 from .render import render_json, render_table
 from .resolve import ExportDiffError, resolve_export, side_descriptor
 
-EXPORT_DIFF_SCHEMA_VERSION = 2
+EXPORT_DIFF_SCHEMA_VERSION = 3
 FAIL_ON_CHOICES = ("tournament-data", "booking-evidence", "unexpected-artifacts")
 
 __all__ = [
@@ -32,10 +33,11 @@ __all__ = [
     "fail_on_triggered",
     "render_json",
     "render_table",
+    "tournament_data_delta",
 ]
 
 
-def _tournament_data(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, Any]:
+def tournament_data_delta(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, Any]:
     old = before.get("schedule_projection")
     new = after.get("schedule_projection")
     if isinstance(old, Mapping) and isinstance(new, Mapping):
@@ -62,8 +64,12 @@ def build_export_diff(
     to_ref: str,
     export_root: Path,
     pages_season_pointer: Callable[[], dict[str, Any] | None] | None = None,
+    sample_limit: int | None = SAMPLE_LIMIT,
 ) -> dict[str, Any]:
-    """Compare two exports of *season*; raises :class:`ExportDiffError` if not comparable."""
+    """Compare two exports of *season*; raises :class:`ExportDiffError` if not comparable.
+
+    ``sample_limit`` bounds the examples listed for each artifact; ``None`` lists every difference.
+    """
 
     from_dir, from_manifest = resolve_export(
         from_ref,
@@ -77,7 +83,7 @@ def build_export_diff(
         export_root=export_root,
         pages_season_pointer=pages_season_pointer,
     )
-    tournament = _tournament_data(from_manifest, to_manifest)
+    tournament = tournament_data_delta(from_manifest, to_manifest)
 
     # Collect all string values from both projections for per-artifact classification (P1-1).
     # The operational projection is keyed by tournament id; collect all leaf strings.
@@ -93,6 +99,7 @@ def build_export_diff(
         to_dir,
         tournament_data_clean=tournament["status"] == "unchanged",
         schedule_values=schedule_values,
+        sample_limit=sample_limit,
     )
     changed = [e for e in entries if e["status"] == "changed"]
     presence = [e for e in entries if e["status"] in (ADDED, REMOVED)]
@@ -117,6 +124,9 @@ def build_export_diff(
             "identical": sum(1 for e in entries if e["status"] == "identical"),
             "identical_except_metadata": sum(
                 1 for e in entries if e["status"] == "identical" and e.get("metadata_differs")
+            ),
+            "appearance_only": sum(
+                1 for e in entries if e["status"] == "identical" and e.get("appearance_differs")
             ),
             "changed_by_class": dict(sorted(classes.items())),
             "added": sum(1 for e in presence if e["status"] == ADDED),

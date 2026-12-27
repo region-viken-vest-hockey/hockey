@@ -288,10 +288,12 @@ def diff_latest(
     repo_dir: str = ".",
     branch: str = "gh-pages",
     publication_scope: str = "season",
+    compare_ref: str | None = None,
 ) -> dict[str, list[str]]:
     """Read-only preview of what publishing *bundle_dir* would change under ``/latest/``.
 
-    Compares against the *local* branch tip only (no fetch) via plain git
+    Compares against *compare_ref* ("" means nothing is published), or
+    without it against the *local* branch tip (no fetch), via plain git
     plumbing (``ls-tree``/``show``) — no worktree, no writes, safe to call
     before any approval exists. Returns ``{"add": [...], "update": [...],
     "remove": [...]}`` (paths relative to the branch root, e.g.
@@ -306,13 +308,12 @@ def diff_latest(
     except PagesPublishError:
         repo_root = None
 
-    compare_ref = None
-    if repo_root is not None:
+    if repo_root is not None and compare_ref is None:
         for candidate in (branch, f"origin/{branch}", "FETCH_HEAD"):
             if _commit_ref_exists(repo_root, candidate):
                 compare_ref = candidate
                 break
-    if repo_root is None or compare_ref is None:
+    if repo_root is None or not compare_ref:
         return {"add": sorted(f"latest/{name}" for name in bundle_contents), "update": [], "remove": []}
 
     tree_proc = _git(["ls-tree", "-r", "--name-only", compare_ref], cwd=repo_root)

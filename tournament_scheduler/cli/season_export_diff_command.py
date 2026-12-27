@@ -49,6 +49,7 @@ def _cmd_season_export_diff(args: argparse.Namespace) -> int:
         render_json,
         render_table,
     )
+    from ..publication.export_diff.artifacts import SAMPLE_LIMIT
     from ..publication.export_lifecycle import publication_history_root
 
     season_root = Path(args.root)
@@ -68,11 +69,12 @@ def _cmd_season_export_diff(args: argparse.Namespace) -> int:
             to_ref=args.to_ref,
             export_root=export_root,
             pages_season_pointer=_pages_pointer,
+            sample_limit=None if args.all_differences else SAMPLE_LIMIT,
         )
     except ExportDiffError as exc:
         _console.print(f"[red]✗[/red] {exc}", markup=True, highlight=False)
         return EXIT_REFUSED
-    text = render_json(report) if args.json else render_table(report)
+    text = render_json(report) if args.json else render_table(report, differences=args.all_differences)
     sys.stdout.buffer.write(text.encode("utf-8"))
     sys.stdout.buffer.flush()
     return EXIT_FAIL_ON if fail_on_triggered(report, args.fail_on) else 0

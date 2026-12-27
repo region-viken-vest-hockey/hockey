@@ -11,6 +11,11 @@ class PagesPublishError(RuntimeError):
     """A Git operation needed for Pages publication could not proceed."""
 
 
+def git_bytes(args: list[str], *, cwd: str) -> subprocess.CompletedProcess[bytes]:
+    """Run a read-only command whose output is file content, not text."""
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, timeout=GIT_TIMEOUT_SECONDS)
+
+
 def git(args: list[str], *, cwd: str) -> subprocess.CompletedProcess:
     """Validate the working directory independently of executable availability."""
     directory = Path(cwd)

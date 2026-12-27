@@ -129,6 +129,7 @@ def test_publication_is_separate_protected_and_fingerprint_bound():
         "run_id",
         "export_dir",
         "bundle_fingerprint",
+        "change_code",
         "confirm_public",
         "no_verify",
     ]:
@@ -140,6 +141,7 @@ def test_publication_is_separate_protected_and_fingerprint_bound():
     assert "--dry-run" in workflow.text
     assert "scripts/rvv-miniputt operator publish" in workflow.text
     assert "--confirm-public" in workflow.text
+    assert '--confirm "$CHANGE_CODE"' in workflow.text
     assert "PUBLISER" in workflow.text
     assert "public_bundle/pages_privacy_report.json" in workflow.text
 

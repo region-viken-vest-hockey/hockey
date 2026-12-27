@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from .publish_calendar_gate import apply_publish_calendar_gate, changes_only_routine_assets
 from .operator_action_audit import apply_publish_audit_gate as _apply_publish_audit_gate, register_audit_actions as _register_audit_actions
+from .publication_approval import decide_publication
 from .operator_verify_pages import _execute_verify_pages
 from .run_manifest import is_durable as _manifest_is_durable
 
@@ -522,6 +523,7 @@ def _execute_publish_pages(
     allow_findings: "frozenset[str] | set[str] | None" = None,
     routine_public_assets: bool = False,
     confirm_public: bool = False,
+    confirm_changes: str | None = None,
     dry_run: bool = False,
     verify: bool = True,
     verify_max_attempts: int | None = None,
@@ -544,7 +546,8 @@ def _execute_publish_pages(
     *branch* additionally requires one of:
 
     - ``confirm_public=True`` — an explicit, same-invocation confirmation
-      (the CLI's ``--confirm-public``), or
+      (the CLI's ``--confirm-public``). A command also passes ``confirm_changes``,
+      the code of the change table the operator confirmed, or
     - a previously *answered* ``external_publication`` escalation question
       whose id exactly matches this bundle's content and this exact
       target (repo/branch/remote/run_id) — see :func:`_is_publication_approved_answer`
@@ -613,7 +616,6 @@ def _execute_publish_pages(
 
     from . import pages_bundle, pages_publish, pages_verify
     from .capability_result import CapabilityResult
-    from .escalation import EscalationType, Question, raise_question
     from .run_manifest import RunManifest
     from .state import PipelineState, StageName
 
@@ -803,115 +805,29 @@ def _execute_publish_pages(
     target_fp = pages_publish.target_fingerprint(
         repo_dir=repo_dir, branch=branch, remote=remote, run_id=run_id
     )
-    question = Question(
-        type=EscalationType.EXTERNAL_PUBLICATION.value,
-        capability="pages_publish",
-        summary=(
-            f"Godkjenn offentlig publisering av kjøring {run_id} til '{branch}' "
-            f"(bunt {bundle_fp[:12]}, mål {target_fp[:12]})?"
-        ),
-    )
 
-    def _raise_preview_question() -> dict[str, list[str]]:
-        diff = pages_publish.diff_latest(
-            public_bundle_dir, repo_dir=repo_dir, branch=branch, publication_scope=bundle_publication_scope
-        )
-        urls = pages_publish.resolve_urls(repo_dir=repo_dir, remote=remote, run_id=run_id)
-        question.context = (
-            f"{bundle_result.summary} Endringer under /latest/: "
-            f"+{len(diff['add'])} ~{len(diff['update'])} -{len(diff['remove'])}."
-        )
-        question.alternatives = [
-            "Kjør 'rvv-miniputt operator publish --confirm-public' for å publisere denne bunten med en gang",
-            f"Svar 'godkjenn' på spørsmål {question.id} for en varig godkjenning",
-        ]
-        question.recommendation = "Se over filene i personvernrapporten og endringslisten før godkjenning."
-        if urls:
-            question.impact = f"Publiserer offentlig til {urls[0]} og {urls[1]}."
-        raise_question(work_dir, question)
-        return diff
-
-    if dry_run:
-        diff = _raise_preview_question()
+    def _trace_decision(**fields: Any) -> None:
         _emit_publication_trace(
             work_dir,
             run_id,
-            status="dry_run",
             export_dir=export_dir,
             export_fingerprint=export_checkpoint.get("export_fingerprint"),
             bundle_fingerprint=bundle_fp,
             target_fingerprint=target_fp,
-            question_id=question.id,
-            detail="preview only; nothing published",
+            **fields,
         )
-        return _with_collision_warning(CapabilityResult.ok(
-            f"Forhåndsvisning av publisering til '{branch}' — ingen publisering utført "
-            f"(+{len(diff['add'])} ~{len(diff['update'])} -{len(diff['remove'])} under /latest/).",
-            capability="pages_publish",
-            evidence=[
-                f"bundle_fingerprint={bundle_fp}",
-                f"target_fingerprint={target_fp}",
-                f"question_id={question.id}",
-                *binding_evidence(work_dir, export_dir),
-            ],
-            artifacts=list(bundle_result.artifacts),
-        ))
 
-    approved_now = confirm_public
-    if not approved_now:
-        existing = next(
-            (q for q in RunManifest(work_dir).all_questions() if q.get("id") == question.id), None
-        )
-        if existing is not None and existing.get("answered"):
-            if _is_publication_approved_answer(existing.get("answer") or ""):
-                approved_now = True
-            else:
-                _emit_publication_trace(
-                    work_dir,
-                    run_id,
-                    status="rejected",
-                    export_dir=export_dir,
-                    export_fingerprint=export_checkpoint.get("export_fingerprint"),
-                    bundle_fingerprint=bundle_fp,
-                    target_fingerprint=target_fp,
-                    question_id=question.id,
-                    detail=f"prior answer rejected: {existing.get('answer')!r}",
-                )
-                return _with_collision_warning(CapabilityResult.blocked(
-                    f"Publisering av denne bunten ble avvist tidligere (svar: {existing.get('answer')!r}).",
-                    capability="pages_publish",
-                    problems=["Godkjenning avvist for denne bunt-/mål-kombinasjonen."],
-                    evidence=[f"bundle_fingerprint={bundle_fp}", f"target_fingerprint={target_fp}"],
-                    artifacts=list(bundle_result.artifacts),
-                ))
-        else:
-            diff = _raise_preview_question()
-            _emit_publication_trace(
-                work_dir,
-                run_id,
-                status="blocked",
-                export_dir=export_dir,
-                export_fingerprint=export_checkpoint.get("export_fingerprint"),
-                bundle_fingerprint=bundle_fp,
-                target_fingerprint=target_fp,
-                question_id=question.id,
-                detail="explicit publication approval required",
-            )
-            return _with_collision_warning(CapabilityResult.blocked(
-                f"Publisering krever eksplisitt godkjenning for denne bunten (bunt {bundle_fp[:12]}, "
-                f"mål {target_fp[:12]}).",
-                capability="pages_publish",
-                suggested_actions=list(question.alternatives),
-                evidence=[
-                    f"bundle_fingerprint={bundle_fp}",
-                    f"target_fingerprint={target_fp}",
-                    f"question_id={question.id}",
-                    f"diff_add={len(diff['add'])}",
-                    f"diff_update={len(diff['update'])}",
-                    f"diff_remove={len(diff['remove'])}",
-                ],
-                artifacts=list(bundle_result.artifacts),
-            ))
+    stopped, change_details = decide_publication(
+        work_dir=work_dir, run_id=run_id, export_dir=export_dir, bundle_dir=public_bundle_dir,
+        bundle_result=bundle_result, bundle_fingerprint=bundle_fp, target_fingerprint=target_fp,
+        repo_dir=repo_dir, branch=branch, remote=remote, push=push, diff=routine_asset_diff,
+        urls=pages_publish.resolve_urls(repo_dir=repo_dir, remote=remote, run_id=run_id),
+        dry_run=dry_run, confirm_public=confirm_public, confirm_changes=confirm_changes,
+        season_content=not skip_season_audit, is_approved_answer=_is_publication_approved_answer,
+        preview_evidence=lambda: binding_evidence(work_dir, export_dir), trace=_trace_decision,
+    )
+    if stopped is not None:
+        return _with_collision_warning(stopped)
 
     publication_guard: dict[str, Any] | None = None
     verified_base: dict[str, Any] = {}
@@ -950,6 +866,7 @@ def _execute_publish_pages(
         + list(publish_result.evidence)
     )
     publish_result.artifacts = list(publish_result.artifacts) + list(bundle_result.artifacts)
+    publish_result.details = change_details
 
     pages_updated = publish_result.status in ("ok", "warning")
     if pages_updated:

@@ -90,6 +90,13 @@ def test_confirm_public_publishes_only_after_resume_preview_then_verifies(tmp_pa
     ]
 
 
+def test_the_confirmed_change_code_reaches_the_publish_command(tmp_path):
+    result, calls = _run(tmp_path, "--resume-after-audit", "--confirm-public", "--confirm", "ab12")
+
+    assert result.returncode == 0, result.stderr
+    assert calls[-2] == ["operator", "publish", "--confirm-public", "--confirm", "ab12"]
+
+
 def test_failure_stops_the_chain(tmp_path):
     result, calls = _run(tmp_path, "--resume-after-audit", "--confirm-public", fail_on="operator publish --dry-run")
 

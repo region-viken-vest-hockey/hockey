@@ -47,6 +47,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="On resume, actually publish after the repository preflight succeeds",
     )
+    parser.add_argument(
+        "--confirm",
+        metavar="CODE",
+        help="The code of the changes the operator confirmed, as printed by the publish preview",
+    )
     args = parser.parse_args(argv)
 
     rvv = os.environ.get("RVV", str(DEFAULT_RVV))
@@ -89,11 +94,13 @@ def main(argv: list[str] | None = None) -> int:
         if not args.confirm_public:
             print(
                 "Publish preview passed. Nothing was published. "
-                "Re-run with RESUME_AFTER_AUDIT=1 CONFIRM_PUBLIC=1 to publish."
+                "When the operator has confirmed the changes above, re-run with "
+                "RESUME_AFTER_AUDIT=1 CONFIRM_PUBLIC=1 CONFIRM=<code> to publish."
             )
             return 0
 
-        _run(rvv, "operator", "publish", "--confirm-public")
+        # Without a code this asks at the terminal, or shows the changes and stops.
+        _run(rvv, "operator", "publish", "--confirm-public", *(["--confirm", args.confirm] if args.confirm else []))
         _run(rvv, "operator", "verify")
         return 0
     except subprocess.CalledProcessError as exc:

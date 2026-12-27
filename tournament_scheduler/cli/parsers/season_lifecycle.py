@@ -141,13 +141,18 @@ def add_season_lifecycle_parsers(season_sub: argparse._SubParsersAction) -> None
     )
     season_export_diff.add_argument("--json", action="store_true", help="Print the stable JSON report")
     season_export_diff.add_argument(
+        "--all-differences",
+        action="store_true",
+        help="List every changed cell, value and line of each file, instead of counts and a few examples",
+    )
+    season_export_diff.add_argument(
         "--pages-ref",
-        default=None,
+        default="origin/gh-pages",
         dest="pages_ref",
         help=(
-            "Local git ref (e.g. 'origin/gh-pages') whose 'latest/_season_meta.json' "
-            "identifies the active publication run; required when --from published is used. "
-            "No fetch is performed."
+            "Local git ref whose 'latest/_season_meta.json' identifies the active publication run, "
+            "used by --from published (default: origin/gh-pages). No fetch is performed; "
+            "run 'git fetch origin gh-pages:refs/remotes/origin/gh-pages' first."
         ),
     )
 

@@ -19,6 +19,9 @@ on:
       bundle_fingerprint:
         description: "Eksakt bundle_fingerprint fra forhåndsvisningen som er godkjent"
         required: true
+      change_code:
+        description: "Bekreftelseskoden for de godkjente endringene (change_code i publish-preview.json)"
+        required: true
       confirm_public:
         description: "Skriv PUBLISER for å bekrefte offentlig publisering"
         required: true
@@ -154,6 +157,7 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
           EXPORT_DIR: ${{ inputs.export_dir }}
           NO_VERIFY: ${{ inputs.no_verify }}
+          CHANGE_CODE: ${{ inputs.change_code }}
         run: |
           verify_flag=""
           if [ "$NO_VERIFY" = "true" ]; then
@@ -165,6 +169,7 @@ jobs:
             --export-dir "$EXPORT_DIR" \
             --run-id "$RUN_ID" \
             --confirm-public \
+            --confirm "$CHANGE_CODE" \
             --extra-public-file season_plan_audit.json \
             --extra-public-file season_plan_hosting_audit.csv \
             --json \

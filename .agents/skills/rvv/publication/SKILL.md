@@ -20,4 +20,6 @@ Resolve the authoritative published baseline/history through repository commands
 
 The repository-owned deterministic preflight decides publication eligibility for the exact projection. Full-season planning debt and publication-scope eligibility are related evidence but not interchangeable gates. A failed/incomplete semantic audit remains evidence; do not rewrite it merely to enable publication.
 
+Every season publication shows the operator what changes from the live version and waits for their confirmation of exactly those changes. A request to publish that came before that table does not replace the confirmation, and an agent never gives it on the operator's behalf. The steps are in `publish.md`.
+
 Publication/rollback is an explicit operator-authorized external action. Report the resulting run/revision and verify deployment through the supported procedure.

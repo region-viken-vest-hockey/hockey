@@ -7,6 +7,14 @@ import argparse
 
 def add_publish_binding_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
+        "--confirm",
+        dest="confirm_changes",
+        default=None,
+        metavar="CODE",
+        help="The code printed with the table of changes. Use it with --confirm-public when no terminal is "
+        "available to answer the question; it is refused if the changes are no longer the ones that were shown",
+    )
+    parser.add_argument(
         "--expected-revision",
         default=None,
         metavar="REVISION",

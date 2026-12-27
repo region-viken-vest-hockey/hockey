@@ -149,8 +149,8 @@ def add_operator_gate_parsers(operator_sub: argparse._SubParsersAction) -> None:
     op_publish.add_argument(
         "--confirm-public",
         action="store_true",
-        help="Explicitly authorize publishing this exact bundle to this exact target right now "
-        "(issue #19) — without this (or a prior durable 'godkjenn' answer for this exact bundle "
+        help="Authorize publishing this exact bundle to this exact target. Shows what changes from the "
+        "published version and asks for confirmation, or requires --confirm — without this (or a prior durable 'godkjenn' answer for this exact bundle "
         "and target), publishing only previews and raises an approval question",
     )
     op_publish.add_argument(

@@ -225,6 +225,9 @@ class TestMakefileOperatorInterface:
         assert _run_make("publish", f"RVV={fake}", "CONFIRM_PUBLIC=1", env=env).returncode == 0
         assert _read_calls(log_path)[-1] == ["operator", "publish", "--confirm-public"]
 
+        assert _run_make("publish", f"RVV={fake}", "CONFIRM_PUBLIC=1", "CONFIRM=ab12", env=env).returncode == 0
+        assert _read_calls(log_path)[-1] == ["operator", "publish", "--confirm-public", "--confirm", "ab12"]
+
         assert _run_make("rollback", f"RVV={fake}", "RUN_ID=run-2026", "CONFIRM_PUBLIC=1", env=env).returncode == 0
         assert _read_calls(log_path)[-1] == ["operator", "rollback", "run-2026", "--confirm-public"]
 

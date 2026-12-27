@@ -915,6 +915,10 @@ def test_audit_evidence_reads_categories_from_the_catalog() -> None:
 # A new entry must be justified here; a new secondary code table otherwise fails.
 _SANCTIONED_CODE_TABLES: dict[tuple[str, str], str] = {
     (
+        "tournament_scheduler/cli/publish_changes_text.py",
+        "_APPROVALS",
+    ): "approval status labels; the stale_approval status shares its spelling with a finding code",
+    (
         "tournament_scheduler/application/canonical_season/scoped_mutation.py",
         "_IGNORED_PLAN_FIELDS",
     ): "plan field names that happen to share spelling with finding codes",
