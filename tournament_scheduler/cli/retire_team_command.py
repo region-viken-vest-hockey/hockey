@@ -7,14 +7,31 @@ This module contains the implementation of the `rvv-miniputt season retire-team`
 from __future__ import annotations
 
 import argparse
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    pass  # no runtime imports needed
+from collections.abc import Mapping
+from typing import Any
 
 from rich.console import Console
 
 _console = Console()
+
+
+def _blocking_reasons(classification: Mapping[str, Any]) -> list[str]:
+    """Why the previewed retirement cannot be written as it is, one line for each refusal."""
+    rows = [
+        *classification["verification"]["violations"],
+        *classification["hosting_responsibility"]["transfers"],
+        *classification["change_protections"]["violations"],
+        *classification["request_constraints"]["regressions"],
+    ]
+    reasons = [
+        f"{tournament_id} is approved. Unapprove it first (season unapprove --tournament-id {tournament_id}) "
+        "and approve it again afterwards if it is still played"
+        for tournament_id in classification["approved_tournaments"]
+    ]
+    reasons += [str(row.get("message") or row.get("code")) for row in rows]
+    if classification["refusal"]:
+        reasons.append(classification["refusal"])
+    return list(dict.fromkeys(reasons))
 
 
 def _cmd_season_retire_team(args: argparse.Namespace) -> int:
@@ -40,6 +57,8 @@ def _cmd_season_retire_team(args: argparse.Namespace) -> int:
             request_id=args.request_id,
             actor=args.actor,
             note=args.note,
+            accept_rebalance=args.accept_rebalance,
+            rebalance_proposals=rebalance_proposals,
             host_club=args.host_club,
         )
     else:
@@ -80,10 +99,10 @@ def _cmd_season_retire_team(args: argparse.Namespace) -> int:
                     _console.print(f"    {v}")
             _console.print(f"  Can apply: {'Yes' if classification['can_apply'] else 'No'}")
             if not classification['can_apply']:
-                _console.print(f"  Verification OK: {'Yes' if classification['verification']['ok'] else 'No'}")
-                _console.print(f"  Hosting OK: {'Yes' if classification['hosting_responsibility']['ok'] else 'No'}")
-                _console.print(f"  Protections OK: {'Yes' if classification['change_protections']['ok'] else 'No'}")
-                _console.print(f"  Constraints OK: {'Yes' if classification['request_constraints']['acceptable'] else 'No'}")
+                if classification['can_apply_with_rebalance']:
+                    _console.print("  Can apply with the suggested teams above: Yes (use --accept-rebalance)")
+                for reason in _blocking_reasons(classification):
+                    _console.print(f"    - {reason}")
         else:
             # Applied
             _console.print(f"  Retiring team: {classification['retiring_team']['club']} / {classification['retiring_team']['label']} ({classification['retiring_team']['age_group']})")

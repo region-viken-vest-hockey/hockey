@@ -33,6 +33,20 @@ from .played_lock import refuse_played_changes
 from .shared import published_baseline_reconciliation
 
 
+def refuse_unsafe_commit(
+    service, snapshot: CanonicalSeasonSnapshot, played_may_change: Collection[str] = ()
+) -> None:
+    """Refuse a write that rewrites a played tournament or undoes an accepted change."""
+
+    refuse_played_changes(service, snapshot.season, snapshot.schedule, played_may_change)
+    guard_violations = protection_violations(snapshot.schedule.get("plan") or {}, snapshot.decisions)
+    if guard_violations:
+        messages = "; ".join(str(item.get("message")) for item in guard_violations)
+        raise SeasonStateError(
+            "Refusing canonical commit: it would undo an accepted change: " + messages
+        )
+
+
 def _commit(
     service,
     snapshot: CanonicalSeasonSnapshot,
@@ -61,16 +75,10 @@ def _commit(
     ``played_may_change`` names the facts this write may still change, from ``played_lock``.
     """
 
-    refuse_played_changes(service, snapshot.season, snapshot.schedule, played_may_change)
+    refuse_unsafe_commit(service, snapshot, played_may_change)
 
     decisions = dict(snapshot.decisions)
     migrate_participation_acceptance_ids(decisions)
-    guard_violations = protection_violations(snapshot.schedule.get("plan") or {}, decisions)
-    if guard_violations:
-        messages = "; ".join(str(item.get("message")) for item in guard_violations)
-        raise SeasonStateError(
-            "Refusing canonical commit: it would undo an accepted change: " + messages
-        )
     decisions[CANONICAL_STATE_REVISION_KEY] = compute_canonical_state_revision(
         snapshot.schedule, decisions
     )
