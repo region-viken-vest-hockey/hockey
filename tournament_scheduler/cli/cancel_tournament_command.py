@@ -15,9 +15,13 @@ def render_cancel_tournament(result: Mapping[str, Any]) -> str:
     lines = [
         f"{'Cancelled' if result['applied'] else 'Cancel this tournament?'} {what} (host {tournament['host_club']})",
         f"  Reason: {result['reason']}",
-        "  Teams that lose this tournament:",
+        *(["  It was held back until now. This cancels it for good."] if result["was_held_back"] else []),
+        "  Teams that were to play:" if result["was_held_back"] else "  Teams that lose this tournament:",
         *(f"    {_team(team)}" for team in result["teams"]),
     ]
+    if result["also_worse"]:
+        lines.append("  This also gets worse for them:")
+        lines += [f"    {row['team']}: {row['text']}" for row in result["also_worse"]]
     if result["approval_withdrawn"]:
         lines.append("  The approval of the tournament is withdrawn.")
     if result["earlier_changes_set_aside"]:
@@ -26,7 +30,11 @@ def render_cancel_tournament(result: Mapping[str, Any]) -> str:
     if not result["can_apply"]:
         return "\n".join([*lines, "It cannot be cancelled now:", *(f"  - {reason}" for reason in result["blocked_by"])])
     if not result["applied"]:
-        return "\n".join([*lines, f"Nothing is changed yet. To cancel it, run the same command with --confirm {result['confirm']}"])
+        return "\n".join([
+            *lines,
+            "Be sure before you cancel. The ice may be gone if you want the tournament back later.",
+            f"Nothing is changed yet. To cancel it, run the same command with --confirm {result['confirm']}",
+        ])
     return "\n".join([
         *lines,
         "Still to do:",
@@ -40,7 +48,7 @@ def render_cancel_tournament(result: Mapping[str, Any]) -> str:
 def _team(team: Mapping[str, Any]) -> str:
     if team["guest"]:
         return f"{team['label']} (guest)"
-    counts = "" if team["after"] is None else f" ({team['before']} tournaments this season, now {team['after']})"
+    counts = "" if team["after"] in (None, team["before"]) else f" ({team['before']} tournaments this season, now {team['after']})"
     return f"{team['label']}{counts}"
 
 

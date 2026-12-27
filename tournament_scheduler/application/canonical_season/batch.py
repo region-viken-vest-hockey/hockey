@@ -44,7 +44,7 @@ from .shared import (
 from .booked_fairness import impacted_booked_fairness
 from .move_construction import construct_move_candidate
 from .placement_authorization import evaluate_scoped_placement, record_placement_exceptions, refusal_messages
-from .reviewed_scenario import ReviewedScenarioChangedError, reviewed_scenario_token
+from .reviewed_scenario import ReviewedScenarioChangedError, reviewed_plan_fingerprint, reviewed_scenario_token
 from .removal_policy import (
     evaluate_removal_consequences,
     require_no_avoidable_underfill,
@@ -73,7 +73,7 @@ from .withdrawal import _apply_remove_participant_to_plan
 from tournament_scheduler.booking.calendar_bookings import (
     release_booking_authority_for_new_cancellations,
 )
-from .cancellation import _apply_cancel_to_plan, final_cancellation_ids, withdraw_cancelled_approvals
+from .cancellation import _apply_cancel_to_plan, final_cancellation_ids, held_back_ids, withdraw_cancelled_approvals
 from .cancel_restore_consequences import (
     _cancelled_appearances,
     _participation_acceptance_scope,
@@ -318,6 +318,7 @@ def batch_maintenance(
                     actor=resolved_actor,
                     now=now,
                     final=operation.get("final") is True,
+                    held_back=operation["tournament_id"] in held_back_ids(before_plan, decisions),
                 )
             )
         elif op == "restore":
@@ -708,7 +709,7 @@ def batch_maintenance(
             reviewed_token=accept_reviewed_consequences,
             reviewed_reason=accept_regression_reason,
             baseline_revision=before_canonical_revision,
-            plan_fingerprint=candidate_fingerprint,
+            plan_fingerprint=reviewed_plan_fingerprint(candidate_plan),
         )
     except ReviewedConsequenceError as exc:
         raise SeasonStateError(f"Refusing canonical batch: {exc}") from exc
@@ -858,7 +859,7 @@ def batch_maintenance(
     reviewed_token = reviewed_scenario_token(
         season=season,
         base_revision=before_canonical_revision,
-        candidate_fingerprint=candidate_fingerprint,
+        candidate_fingerprint=reviewed_plan_fingerprint(candidate_plan),
         operations=normalized_operations,
         scope=sorted(scope_ids),
         request_id=resolved_request_id,

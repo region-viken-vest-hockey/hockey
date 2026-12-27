@@ -16,12 +16,29 @@ import json
 from typing import Any, Mapping, Sequence
 
 from tournament_scheduler.infrastructure.canonical_season_layout import SeasonStateError
+from tournament_scheduler.season.state import schedule_fingerprint
 
 REVIEWED_SCENARIO_TOKEN_PREFIX = "rs-"
 
 
 class ReviewedScenarioChangedError(SeasonStateError):
     """The scenario is no longer the reviewed one. Raised before any write."""
+
+
+def reviewed_plan_fingerprint(plan: Mapping[str, Any]) -> str:
+    """Fingerprint what the caller reviews in *plan*.
+
+    The times at which guest places were reserved, filled or released are left out. A cancellation
+    releases them at the time of the call, and the preview and the write are two calls.
+    """
+
+    tournaments = [
+        {**row, "guest_slots": [{key: value for key, value in slot.items() if not key.endswith("_at")} for slot in slots]}
+        if (slots := row.get("guest_slots"))
+        else row
+        for row in plan.get("tournaments") or []
+    ]
+    return schedule_fingerprint({"tournaments": tournaments})
 
 
 def reviewed_scenario_token(

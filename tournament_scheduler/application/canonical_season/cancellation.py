@@ -24,6 +24,7 @@ def _apply_cancel_to_plan(
     actor: str = "",
     now: str = "",
     final: bool = False,
+    held_back: bool = False,
 ) -> dict[str, Any]:
     """Mark one tournament cancelled in an in-memory plan.
 
@@ -42,14 +43,16 @@ def _apply_cancel_to_plan(
     operator/report surfaces it instead of losing it.
 
     ``final`` says that the operator decided this tournament will not be played, rather than
-    holding it back until something is settled. The returned record keeps it.
+    holding it back until something is settled. The returned record keeps it. A tournament that
+    is *held_back* already can still be cancelled for good; any other cancelled one cannot be
+    cancelled again.
     """
 
     tournaments = plan.get("tournaments", []) or []
     target = next((t for t in tournaments if str(t.get("id")) == tournament_id), None)
     if target is None:
         raise SeasonStateError(f"Unknown tournament id in canonical schedule: {tournament_id}")
-    if target.get("cancelled"):
+    if target.get("cancelled") and not (final and held_back):
         raise SeasonStateError(f"Tournament {tournament_id} is already cancelled")
 
     released_guest_reservations = release_guest_slots_for_cancellation(
@@ -122,6 +125,13 @@ def cancelled_for_good(plan: Mapping[str, Any], decisions: Mapping[str, Any]) ->
     return {tournament_id for tournament_id in cancelled if final.get(tournament_id)}
 
 
+def held_back_ids(plan: Mapping[str, Any], decisions: Mapping[str, Any]) -> set[str]:
+    """The cancelled tournaments that still wait for a decision: play them, or cancel for good."""
+
+    cancelled = {str(row.get("id") or "") for row in plan.get("tournaments") or [] if row.get("cancelled")}
+    return cancelled - cancelled_for_good(plan, decisions)
+
+
 def withdraw_cancelled_approvals(
     decisions: Mapping[str, Any], cancelled_ids: Iterable[str], *, now: str, actor: str, reason: str
 ) -> Mapping[str, Any]:
@@ -138,7 +148,6 @@ def withdraw_cancelled_approvals(
         if _protected(records.get(tournament_id) or {})
     }
     return {**decisions, "decisions": {**records, **withdrawn}} if withdrawn else decisions
-
 
 
 def _protected(record: Mapping[str, Any]) -> bool:

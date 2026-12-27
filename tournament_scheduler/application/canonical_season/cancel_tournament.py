@@ -14,6 +14,8 @@ from tournament_scheduler.infrastructure.canonical_season_store import SeasonSta
 from tournament_scheduler.season.change_protections import active_change_protections
 
 from .batch import batch_maintenance
+from .cancellation import held_back_ids
+from .plain_consequences import other_consequences
 
 _CODE_LENGTH = 8
 
@@ -49,7 +51,7 @@ def cancel_tournament(
     }
     report = batch_maintenance(service, dry_run=True, **arguments)
     if report["verdict"]["review"]["required"]:
-        # Every team loses this one tournament. The operator accepts exactly the teams shown.
+        # The operator accepts exactly what the preview shows: the teams and what else gets worse.
         arguments["accept_reviewed_consequences"] = report["verdict"]["review"]["token"]
         arguments["accept_regression_reason"] = reason
         report = batch_maintenance(service, dry_run=True, **arguments)
@@ -66,6 +68,8 @@ def cancel_tournament(
         "can_apply": not report["refused"],
         "blocked_by": list(report["refusal_reasons"]),
         "teams": _teams(tournament, report["team_consequences"]),
+        "also_worse": other_consequences(report),
+        "was_held_back": tournament_id in held_back_ids(snapshot.schedule["plan"], snapshot.decisions),
         "approval_withdrawn": record.get("status") == "approved",
         "earlier_changes_set_aside": [
             {key: item.get(key) for key in ("id", "request_id", "kind", "field", "value", "note")}
