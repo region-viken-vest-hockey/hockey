@@ -45,6 +45,7 @@ from tournament_scheduler.participation.withdrawals import (
     build_withdrawal_records,
     effective_from_for_tournaments,
     project_into_problem,
+    withdrawn_team_identities_for_tournament,
 )
 
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
@@ -471,7 +472,8 @@ def _generate_rebalance_proposals(
         # Find eligible replacement teams: not already in this tournament,
         # not already committed elsewhere on this same date, and not barred
         # from this exact tournament by an active accepted-change protection.
-        barred = barred_by_tournament.get(away.tournament_id, set())
+        away_teams = withdrawn_team_identities_for_tournament(problem, away.tournament_id, age_group, away.date)
+        barred = barred_by_tournament.get(away.tournament_id, set()) | {team[:2] for team in away_teams}
         eligible_candidates = []
         for candidate in registered_teams:
             key = (str(candidate.get("club") or ""), str(candidate.get("label") or ""))
