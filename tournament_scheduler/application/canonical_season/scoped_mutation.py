@@ -268,15 +268,16 @@ def _authorization_withdrawal_records(
     cannot be used to reduce the eligible pool for an unrelated tournament.
     """
 
-    if authorization.operation != OPERATION_PARTICIPANT_REMOVAL:
-        return []
     parameters = authorization.parameters or {}
-    if not bool(parameters.get("reconcile_withdrawal")):
+    if authorization.operation == OPERATION_TEAM_RETIREMENT:
+        team, ids = parameters.get("retiring_team_identity"), authorization.affected_tournament_ids
+    elif authorization.operation == OPERATION_PARTICIPANT_REMOVAL and parameters.get("reconcile_withdrawal"):
+        team, ids = parameters.get("team"), parameters.get("tournament_ids")
+    else:
         return []
-    team = parameters.get("team")
     if not isinstance(team, Mapping):
         return []
-    tournament_ids = [str(item) for item in parameters.get("tournament_ids") or [] if str(item)]
+    tournament_ids = [str(item) for item in ids or [] if str(item)]
     from tournament_scheduler.participation.withdrawals import build_withdrawal_records, effective_from_for_tournaments
 
     return build_withdrawal_records(
@@ -287,9 +288,7 @@ def _authorization_withdrawal_records(
         note=str(parameters.get("note") or ""),
         created_at=str(parameters.get("created_at") or ""),
         source_revision=str(authorization.expected_canonical_revision or ""),
-        effective_from=effective_from_for_tournaments(
-            schedule.get("plan") or {}, tournament_ids
-        ),
+        effective_from=effective_from_for_tournaments(schedule.get("plan") or {}, tournament_ids),
     )
 
 

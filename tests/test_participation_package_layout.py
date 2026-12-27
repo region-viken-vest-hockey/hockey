@@ -25,6 +25,7 @@ PARTICIPATION_MODULES = {
     "team_schedule_quality",
     "temporal_coverage",
     "withdrawals",
+    "withdrawn_targets",
 }
 
 FLAT_PARTICIPATION_MODULES = {
