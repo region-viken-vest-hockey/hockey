@@ -673,7 +673,7 @@ def preview_retire_team(
         transfers = unexplained_responsibility_transfers(
             before_plan, candidate, verification_problem
         )
-        undone = protection_violations(candidate, decisions)
+        undone = protection_violations(candidate, decisions, withdrawal_records)
         constraints = compare_request_constraint_violations(before_plan, candidate, decisions)
         ok = bool(
             result.get("ok", True) and not transfers and not undone and constraints["acceptable"]
@@ -890,7 +890,7 @@ def apply_retire_team(
         )
 
     # Change protections
-    existing_protection_violations = protection_violations(plan, decisions)
+    existing_protection_violations = protection_violations(plan, decisions, withdrawal_records)
     if existing_protection_violations:
         messages = "; ".join(str(item.get("message")) for item in existing_protection_violations)
         raise SeasonStateError(

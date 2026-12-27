@@ -33,7 +33,7 @@ from tournament_scheduler.participation.withdrawals import (
     build_withdrawal_records,
     eligible_hosting_teams,
     project_into_problem,
-    withdrawn_team_count_for_tournament,
+    teams_away_from_tournament,
     withdrawn_team_identities_for_tournament,
 )
 from tournament_scheduler.publication.projection_guard import tournament_projection
@@ -781,12 +781,12 @@ def test_withdrawal_projection_is_scoped_to_its_age_group() -> None:
     )
     projected = project_into_problem(problem, records=records)
 
-    assert withdrawn_team_count_for_tournament(projected, "u10-a", "U10", "2026-10-03") == 1
-    assert withdrawn_team_count_for_tournament(projected, "u10-b", "U10", "2026-10-10") == 1
-    assert withdrawn_team_count_for_tournament(projected, "ju8-a", "JU8", "2026-10-03") == 0
+    assert teams_away_from_tournament(projected, "u10-a", "U10", "2026-10-03") == (1, 0)
+    assert teams_away_from_tournament(projected, "u10-b", "U10", "2026-10-10") == (1, 0)
+    assert teams_away_from_tournament(projected, "ju8-a", "JU8", "2026-10-03") == (0, 0)
     # A tournament before the withdrawal's effective date is historical and
     # keeps the full eligible pool.
-    assert withdrawn_team_count_for_tournament(projected, "u10-early", "U10", "2026-09-01") == 0
+    assert teams_away_from_tournament(projected, "u10-early", "U10", "2026-09-01") == (0, 0)
 
 
 def test_registration_reconciliation_of_final_team_clears_obsolete_withdrawals() -> None:

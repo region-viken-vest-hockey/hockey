@@ -727,7 +727,7 @@ def remove_participant(
     after_guest_signature = _guest_reservation_signature(plan)
     guest_integrity_ok = before_guest_signature == after_guest_signature
     reconcile_plan_derived_state(plan, result, problem=verification_problem)
-    existing_protection_violations = protection_violations(plan, decisions)
+    existing_protection_violations = protection_violations(plan, decisions, withdrawal_records)
     constraint_comparison = compare_request_constraint_violations(
         before_plan, plan, decisions
     )

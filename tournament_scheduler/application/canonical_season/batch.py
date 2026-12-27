@@ -27,8 +27,6 @@ from tournament_scheduler.planning.derived_state import reconcile_plan_derived_s
 from tournament_scheduler.planning.verification import verify_canonical_candidate
 from tournament_scheduler.participation.withdrawals import (
     append_withdrawal_records,
-    build_withdrawal_records,
-    effective_from_for_tournaments,
     project_into_problem,
 )
 
@@ -41,6 +39,7 @@ from .shared import (
     _guest_reservation_signature,
     _placement_snapshot,
 )
+from .batch_withdrawals import batch_withdrawal_records
 from .booked_fairness import impacted_booked_fairness
 from .move_construction import construct_move_candidate
 from .placement_authorization import evaluate_scoped_placement, record_placement_exceptions, refusal_messages
@@ -73,6 +72,7 @@ from .withdrawal import _apply_remove_participant_to_plan
 from tournament_scheduler.booking.calendar_bookings import (
     release_booking_authority_for_new_cancellations,
 )
+from .attendance_approvals import absent_teams, open_team_lists, renew_approvals
 from .cancellation import _apply_cancel_to_plan, final_cancellation_ids, held_back_ids, withdraw_cancelled_approvals
 from .cancel_restore_consequences import (
     _cancelled_appearances,
@@ -255,11 +255,6 @@ def batch_maintenance(
     applied_replacements: list[dict[str, Any]] = []
     applied_additions: list[dict[str, Any]] = []
     new_tournaments: list[dict[str, Any]] = []
-    # A durable withdrawal is one decision per team identity; the affected
-    # tournament ids are provenance, not the scope of the eligibility
-    # reduction. Collect every reconciled removal and build one record each.
-    reconciled_withdrawals: dict[tuple[str, str, str], set[str]] = {}
-    withdrawal_records: list[dict[str, Any]] = []
     new_protections: list[dict[str, Any]] = []
 
     for operation in normalized_operations:
@@ -346,21 +341,14 @@ def batch_maintenance(
                         "age_group": removal["removed_identity"][2],
                     },
                     "reconcile_withdrawal": bool(operation.get("reconcile_withdrawal", False)),
+                    "absent": bool(operation.get("absent", False)),
                 }
             )
-            if operation.get("reconcile_withdrawal"):
-                removed_identity = (
-                    removal["removed_identity"][0],
-                    removal["removed_identity"][1],
-                    removal["removed_identity"][2],
-                )
+            if operation.get("reconcile_withdrawal") or operation.get("absent"):
                 require_registered_removal_target(
                     resolved_problem,
-                    removed_identity=removed_identity,
+                    removed_identity=removal["removed_identity"],
                     remove_team_label=operation["remove_team"],
-                )
-                reconciled_withdrawals.setdefault(removed_identity, set()).add(
-                    str(operation["tournament_id"])
                 )
         elif op == "replace_participant":
             applied_replacements.append(
@@ -375,34 +363,19 @@ def batch_maintenance(
         else:  # pragma: no cover - normalization already rejects unknown operators
             raise SeasonStateError(f"Unsupported batch operation {op!r}")
 
-    for identity, tournament_ids in sorted(reconciled_withdrawals.items()):
-        withdrawal_records.extend(
-            build_withdrawal_records(
-                team={
-                    "club": identity[0],
-                    "label": identity[1],
-                    "age_group": identity[2],
-                },
-                tournament_ids=sorted(tournament_ids),
-                request_id=resolved_request_id,
-                actor=resolved_actor,
-                note=note,
-                created_at=now,
-                source_revision=before_canonical_revision,
-                effective_from=effective_from_for_tournaments(
-                    candidate_plan, sorted(tournament_ids)
-                ),
-            )
-        )
+    withdrawal_records = batch_withdrawal_records(
+        applied_removals, candidate_plan, request_id=resolved_request_id, actor=resolved_actor, note=note,
+        created_at=now, source_revision=before_canonical_revision,
+    )
 
-    # A removal without a withdrawal reconciliation keeps the full registered
-    # pool, so an avoidably underfilled result must fail closed exactly as the
+    # A removal that records neither a withdrawal nor an absence keeps the full
+    # registered pool, so an avoidably underfilled result must fail closed exactly as the
     # single-operation path does. Use the shared eligibility boundary rather
     # than relying on the generic final verification message.
     non_reconciled_removal_ids = [
         str(removal["tournament_id"])
         for removal in applied_removals
-        if not removal.get("reconcile_withdrawal")
+        if not (removal["reconcile_withdrawal"] or removal["absent"])
     ]
     if non_reconciled_removal_ids and resolved_problem:
         require_no_avoidable_underfill(
@@ -420,6 +393,9 @@ def batch_maintenance(
     cancelled_for_good = final_cancellation_ids(applied_cancellations)
     released_decisions = withdraw_cancelled_approvals(
         released_decisions, cancelled_for_good, now=now, actor=resolved_actor, reason=note
+    )
+    released_decisions, approvals_renewed = renew_approvals(
+        released_decisions, before_plan, candidate_plan, absent_teams(applied_removals)
     )
 
     candidate_tournaments = {
@@ -505,8 +481,8 @@ def batch_maintenance(
 
     from tournament_scheduler.season.baseline_overlay import (
         build_canonical_baseline,
-        change_cost,
         verify_canonical_locks,
+        change_cost,
     )
 
     baseline = build_canonical_baseline(schedule, decisions)
@@ -538,11 +514,13 @@ def batch_maintenance(
         request_id=resolved_request_id,
     )
     lock_violations = [
-        item for item in verify_canonical_locks(baseline, candidate_plan) if item["tournament_id"] not in cancelled_for_good
+        item for item in verify_canonical_locks(open_team_lists(baseline, approvals_renewed), candidate_plan)
+        if item["tournament_id"] not in cancelled_for_good
     ]
     # The commit also checks what this batch adds, so a preview must do the same.
     protected_decisions = dict(decisions)
     append_change_protections(protected_decisions, new_protections)
+    append_withdrawal_records(protected_decisions, withdrawal_records)
     existing_protection_violations = protection_violations(candidate_plan, protected_decisions)
     constraint_comparison = compare_request_constraint_violations(
         before_plan, candidate_plan, decisions

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Collection, Dict, List, Mapping, Optional, Tuple
 
+from tournament_scheduler.participation.withdrawals import withdrawn_team_identities_for_tournament
 from tournament_scheduler.planning.contract import _team_identity
 from tournament_scheduler.season.change_protections import (
     MUST_NOT_PARTICIPATE,
@@ -54,17 +55,24 @@ def accepted_memberships(
 ) -> Tuple[Memberships, Memberships]:
     """Teams that an accepted change puts in, and keeps out of, each of *tournament_ids*.
 
-    Only a roster that may change needs them: a fixed roster is copied as it is.
+    Only a roster that may change needs them: a fixed roster is copied as it is. A team that has
+    left or is absent does not have to play, whatever change once brought it in.
     ``protection_violations`` stays the judge of whether a result keeps the change.
     """
-    age_groups = {str(t.get("id") or ""): str(t.get("age_group") or "") for t in candidate.get("tournaments") or []}
+    tournaments = {str(t.get("id") or ""): t for t in candidate.get("tournaments") or []}
     found: Dict[str, Dict[str, set[str]]] = {MUST_PARTICIPATE: {}, MUST_NOT_PARTICIPATE: {}}
     for protection in active_change_protections(problem or {}):
         members = found.get(str(protection.get("kind") or ""))
         tournament_id = str(protection.get("tournament_id") or "")
         if members is None or tournament_id not in tournament_ids:
             continue
-        identity = team_identity(protection.get("team") or {}, age_groups.get(tournament_id, ""))
+        tournament = tournaments.get(tournament_id) or {}
+        age_group = str(tournament.get("age_group") or "")
+        identity = team_identity(protection.get("team") or {}, age_group)
+        if members is found[MUST_PARTICIPATE] and identity in withdrawn_team_identities_for_tournament(
+            problem, tournament_id, age_group, tournament.get("date")
+        ):
+            continue
         members.setdefault(tournament_id, set()).add(":".join(identity))
     required, barred = (
         {tournament_id: tuple(sorted(teams)) for tournament_id, teams in sorted(found[kind].items())}

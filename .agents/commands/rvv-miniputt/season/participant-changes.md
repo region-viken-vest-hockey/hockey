@@ -2,6 +2,19 @@
 
 Load from `../season.md` when routed here. Read `AGENTS.md` and `.agents/skills/rvv/SKILL.md` first; the lifecycle boundary and inspection path in `../season.md` still apply.
 
+## A team cannot come to one tournament
+
+Use this when a team is ill or away for one tournament and stays in the season. First ask whether another team should take the place; if so, use a replacement. If not, the others play without it, also when that leaves an odd number of teams:
+
+```bash
+scripts/rvv-miniputt season team-absent --season <season> --tournament-id <id> --team "<team>" --reason "<why>"
+scripts/rvv-miniputt season team-absent --season <season> --tournament-id <id> --team "<team>" --reason "<why>" --confirm <code>
+```
+
+The first call writes nothing. It shows who plays and ends with a short code; repeat it with the code when the operator says yes. The games are drawn again; the date, time and rink stay. An approval stays too, also when it locks the team list. The empty place may still be filled later with `add_participant`. If the team can come after all, `season release-withdrawal --request-id absent-<id>-<team> --restore-participant` puts it back (`season withdrawals` lists the record). A host club still needs a team of its own in the tournament, and two teams must be left; otherwise cancel the tournament. In a batch, `"absent": true` on a `remove_participant` operation means the same.
+
+Never record an absence as a season withdrawal: that takes the team out of the whole age group.
+
 ## Remove a participant with no replacement
 
 Use this when a registered team drops out and there is no same-age replacement team to substitute in. The command removes exactly one participant from one or more same-age tournaments, keeps every date/time/arena/host and booked occupancy interval, regenerates each affected tournament's games through the configured-rounds generator, records a change protection keyed to the request, and runs the full-season hard-verification/hosting-responsibility/consequence gates.
@@ -18,7 +31,7 @@ scripts/rvv-miniputt season remove-participant \
 
 Distinguish the two intents at the eligibility boundary -- do not choose the weaker one just because it makes the candidate pass:
 
-- **one-tournament participant absence** (omit `--reconcile-withdrawal`) changes only the named tournaments and keeps the full registered eligible pool. If the reduced shape is avoidably underfilled the command fails closed and no canonical state is written; make an explicit withdrawal decision or choose a different legal action.
+- **removal without a record** (omit `--reconcile-withdrawal`) changes only the named tournaments and keeps the full registered eligible pool. If the reduced shape is avoidably underfilled the command fails closed and no canonical state is written; use `season team-absent` when the team is only away for that tournament.
 - **genuine season/age-group withdrawal** (`--reconcile-withdrawal`) additionally records a durable, revision-bound eligible-pool decision that makes the team ineligible for the **whole age group** from the earliest affected tournament (`effective_from`); the named tournament ids are the roster-mutation scope and provenance, not the eligibility scope. The verifier and game generator therefore see the correct active pool for every current and future tournament in the age group. The registered `Lag` roster and every earlier historical/completed tournament are never rewritten; the record is additive canonical provenance and is part of the canonical-state revision.
 
 The dry-run report returns `removal.can_apply_unchanged`, the `remove_team` consequence, the per-remaining-team `team_consequences`, the `withdrawals_to_add` records, guest-reservation integrity, hosting-responsibility and request-constraint verdicts, and the regenerated game counts. `--dry-run` never writes. A bare label must identify exactly one participant in each named tournament; a guest participant is refused (use the guest-slot lifecycle). Participant-locked tournaments must be unapproved explicitly first.

@@ -145,12 +145,12 @@ def withdraw_cancelled_approvals(
     withdrawn = {
         tournament_id: withdrawn_approval(records[tournament_id], now=now, actor=actor, note=reason)
         for tournament_id in cancelled_ids
-        if _protected(records.get(tournament_id) or {})
+        if is_protected(records.get(tournament_id) or {})
     }
     return {**decisions, "decisions": {**records, **withdrawn}} if withdrawn else decisions
 
 
-def _protected(record: Mapping[str, Any]) -> bool:
+def is_protected(record: Mapping[str, Any]) -> bool:
     return bool(
         record.get("status") == APPROVED_STATUS or record.get("placement_locked") or record.get("participants_locked")
     )
