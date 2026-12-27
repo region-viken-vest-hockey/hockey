@@ -21,6 +21,7 @@ from tournament_scheduler.publication.baseline import (
 )
 from tournament_scheduler.publication.projection_guard import diff_tournament_projection
 
+from ..cancellation import cancelled_for_good
 from ..shared import _resolve_plan_problem
 from .completeness import calendar_completeness_audit
 
@@ -54,7 +55,8 @@ def season_calendar_agreement(
         str(row.get("tournament_id") or ""): row
         for row in service.booking_status_report(season=season).get("tournaments") or []
     }
-    tournaments = (snapshot.schedule.get("plan") or {}).get("tournaments") or []
+    plan = snapshot.schedule.get("plan") or {}
+    tournaments = plan.get("tournaments") or []
     problem = _resolve_plan_problem(snapshot.schedule, None, snapshot.decisions)
     report = calendar_agreement(
         events=audit["events"],
@@ -65,6 +67,7 @@ def season_calendar_agreement(
         },
         booked_ids={key for key, row in booking.items() if row.get("operational_state") == OPERATIONAL_BOOKED},
         published=published,
+        cancelled_for_good=cancelled_for_good(plan, snapshot.decisions),
         as_of=reference_day,
     )
     for row in (*report["mismatches"], *report["unverified"]):

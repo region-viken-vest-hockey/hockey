@@ -20,13 +20,13 @@ It gives every upcoming tournament one coded outcome (`in_calendar`, a mismatch,
 
 | Mismatch | Correct it by |
 |---|---|
-| `cancelled_but_in_calendar` | asking the club; restore the tournament, or have the club release the ice |
+| `cancelled_but_in_calendar` | asking the club; restore the tournament, or have the club release the ice. When it is cancelled for good, `season cancel-tournament` records that from the start |
 | `published_tournament_missing_from_season` | restoring it, or cancelling it through the canonical lifecycle |
 | `calendar_event_not_in_season` | matching or adding the tournament; if it is unrelated, `season review-calendar-event` |
 | `tournament_not_in_calendar` | asking the club; then move, cancel or have the ice booked |
 | `calendar_has_another_slot` | following the calendar (`season follow-calendar`, a verdict as described below, or a move); with reason `accepted_event_changed_in_calendar` the club moved or renamed the bound event itself |
 
-A tournament counts as found when its event covers the planned time or differs by at most 15 minutes. The report lists such small differences; adopt them with `season follow-calendar`. A larger difference the same day is `calendar_has_another_slot`. Read every unverified row too: `cancelled_slot_has_another_event` means that a newly cancelled tournament's ice is still occupied, perhaps under another title.
+A tournament counts as found when its event covers the planned time or differs by at most 15 minutes. The report lists such small differences; adopt them with `season follow-calendar`. A larger difference the same day is `calendar_has_another_slot`. Read every unverified row too: `cancelled_waiting_for_club_to_remove_it` means that the tournament is cancelled for good (`season cancel-tournament`, or its team was retired) and the club still has it in its calendar. It does not stop a publication, because the public must see the cancellation first; remind the club until the row is gone. `cancelled_slot_has_another_event` means that a newly cancelled tournament's ice is still occupied, perhaps under another title.
 
 A new or moved proposal without a booking is unverified in the publication that introduces it, so the host can be asked for ice. In later publications it must be in the calendar. Days that have passed count only when the season changes what is already published. The sections below explain each direction in detail.
 

@@ -154,9 +154,9 @@ def test_a_safe_preview_of_chained_changes_can_be_applied(tmp_path, operations, 
     assert result["committed"] is True
 
 
-def test_a_preview_checks_the_protections_that_the_batch_itself_adds(season):
-    report = _batch(season, ADD, {"op": "cancel", "tournament_id": THIRD, "reason": "no ice"}, dry_run=True)
-    assert report["verdict"]["checks"]["change_protection_acceptable"] is False
+def test_a_tournament_cannot_be_changed_and_cancelled_in_one_batch(season):
+    with pytest.raises(SeasonStateError, match="cancelled and restored or changed"):
+        _batch(season, ADD, {"op": "cancel", "tournament_id": THIRD, "reason": "no ice"}, dry_run=True)
 
 
 def test_a_team_cannot_play_before_it_enters_the_season(tmp_path):

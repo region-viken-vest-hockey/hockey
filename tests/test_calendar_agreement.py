@@ -24,11 +24,11 @@ def _published(*tournaments):
     return {row["id"]: {"cancelled": False, **row} for row in tournaments}
 
 
-def _agreement(tournaments, events, *, published=None, booked=(), as_of=AS_OF, **source):
+def _agreement(tournaments, events, *, published=None, booked=(), as_of=AS_OF, cancelled_for_good=(), **source):
     audit = _completeness(tournaments, events, as_of=as_of, **source)
     return calendar_agreement(
         events=audit["events"], sources=audit["sources"], tournaments=tournaments,
-        booked_ids=set(booked), published=published, as_of=as_of,
+        booked_ids=set(booked), published=published, as_of=as_of, cancelled_for_good=cancelled_for_good,
         planned_ends={row["id"]: f"{int(row['start_time'][:2]) + 2:02d}:00" for row in tournaments},
     )
 
@@ -85,6 +85,15 @@ def test_cancelled_tournament_with_ice_in_the_calendar_is_a_mismatch():
     report = _agreement([_tournament("t1", cancelled=True)], [_event("U10 Turnering")], published=_published(_tournament("t1")))
     (row,) = report["mismatches"]
     assert (row["id"], row["code"], row["changes_published_season"]) == ("t1", "cancelled_but_in_calendar", True)
+
+
+def test_a_tournament_cancelled_for_good_waits_for_the_club_and_does_not_stop_publishing():
+    row, event = _tournament("t1", cancelled=True), _event("U10 Turnering")
+    report = _agreement([row], [event], published=_published(_tournament("t1")), cancelled_for_good={"t1"})
+    assert (report["status"], report["mismatches"]) == ("NOT_PROVEN", [])
+    assert _codes(report["unverified"]) == [("t1", "cancelled_waiting_for_club_to_remove_it")]
+    gone = _agreement([row], [_event("U18 - Comet", start="19:00", end="20:00")], published=_published(_tournament("t1")), cancelled_for_good={"t1"})
+    assert (gone["mismatches"], gone["unverified"]) == ([], [])
 
 
 def test_played_day_counts_only_when_the_season_changes_what_is_published():

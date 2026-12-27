@@ -56,6 +56,7 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             "op": "cancel",
             "tournament_id": tournament_id,
             "reason": str(raw.get("reason") or raw.get("note") or ""),
+            **({"final": True} if raw.get("final") is True else {}),
         }
     if op in ("restore", "restore_tournament", "uncancel"):
         tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()

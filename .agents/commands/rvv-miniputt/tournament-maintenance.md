@@ -10,6 +10,15 @@ For an existing canonical tournament, load `.agents/skills/rvv-move-tournament/S
 Translate club feedback into the narrowest supported scoped constraint before searching. Host/arena unavailability is not team unavailability or a global date ban. If that scope is unsupported, report the gap and do not claim it is enforced. Compare time changes, dates across the permitted season (including both sides of Christmas), and legal coupled repairs; evaluate exact-interval booking evidence, all affected teams, spacing, temporal balance, hosting and churn. A first hard-valid date is not sufficient. For approved tournaments follow the explicit unapproval and reapproval authority in `season.md`; reapprove only on accepted confirmation.
 
 ## Cancel
+A tournament that will not be played is cancelled in one step. The first call writes nothing: it shows the teams that lose the tournament and any approval or earlier agreed change that no longer applies, and ends with a short code. Show that to the operator, and repeat the call with the code once they say yes:
+
+```
+rvv-miniputt season cancel-tournament --season 2026-2027 --tournament-id rvv-0095 --reason "<text that clubs and parents may read>"
+rvv-miniputt season cancel-tournament --season 2026-2027 --tournament-id rvv-0095 --reason "<the same text>" --confirm <code>
+```
+
+Do not unapprove the tournament or release its protections first. A changed season, reason or tournament gives another code, so preview again. The answer lists who must be told. The public plan shows the cancellation only after the next publication, so for a late cancellation offer to publish right away. Use a `cancel` batch operation instead when the tournament is only held back until something is settled, or when the cancellation belongs to a larger scenario; `"final": true` on that operation means the same as the command.
+
 Distinguish cancellation from postponement. Inspect booking and publication status, the reason and affected roster, participant appearance deficits, host obligation and downstream tournaments. Preview the cancellation and feasible replacement/reassignment alternatives; never silently remove accepted commitments. Apply only through supported canonical cancel/batch operations and explicit narrow regression acceptance when actually authorized; for a reviewed cancellation candidate, `season batch` can accept the exact reviewed consequence set with `--accept-reviewed-consequences` instead of reconstructing per-team arguments (see `season.md`). Preserve cancellation provenance and verify every affected team.
 
 ## Restore

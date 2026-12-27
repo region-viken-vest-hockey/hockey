@@ -279,12 +279,12 @@ def protection_violations(
     plan: Mapping[str, Any],
     decisions: Mapping[str, Any],
 ) -> list[dict[str, Any]]:
-    """Return violations of active team-specific change protections."""
+    """Return violations of active change protections. They rest while their tournament is cancelled."""
 
     tournaments = {
         str(tournament.get("id") or ""): tournament
         for tournament in plan.get("tournaments", []) or []
-        if tournament.get("id") and not tournament.get("cancelled")
+        if tournament.get("id")
     }
     violations: list[dict[str, Any]] = []
     for protection in active_change_protections(decisions):
@@ -292,6 +292,8 @@ def protection_violations(
         team = protection.get("team") or {}
         identity = team_identity(team)
         tournament = tournaments.get(tournament_id)
+        if tournament is not None and tournament.get("cancelled"):
+            continue
         present = bool(
             tournament
             and any(
@@ -310,11 +312,7 @@ def protection_violations(
             field = ""
             expected = None
             actual = None
-            violated = (
-                kind == MUST_PARTICIPATE and not present
-            ) or (
-                kind == MUST_NOT_PARTICIPATE and present
-            )
+            violated = kind == (MUST_NOT_PARTICIPATE if present else MUST_PARTICIPATE)
         if violated:
             violations.append(
                 {
