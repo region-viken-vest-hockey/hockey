@@ -87,6 +87,10 @@ class CapabilityResult:
         a list of :class:`~tournament_scheduler.pipeline.operator_action.OperatorAction`.
         Optional and purely additive — ``suggested_actions`` remains the
         human-readable form and existing consumers of it are unaffected.
+    details:
+        Structured facts for one capability that do not fit one evidence line,
+        such as the change table of a publish. Optional and purely additive;
+        serialized only when present.
     """
 
     status: str
@@ -99,6 +103,7 @@ class CapabilityResult:
     requires_human: bool = False
     capability: str = ""
     actions: "list[OperatorAction]" = field(default_factory=list)
+    details: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         status_value = self.status.value if isinstance(self.status, CapabilityStatus) else str(self.status)
@@ -148,6 +153,7 @@ class CapabilityResult:
             "suggested_actions": list(self.suggested_actions),
             "requires_human": self.requires_human,
             "actions": [action.to_dict() for action in self.actions],
+            **({"details": dict(self.details)} if self.details else {}),
         }
 
     def to_json(self, **kwargs: Any) -> str:
@@ -173,6 +179,7 @@ class CapabilityResult:
             requires_human=bool(data.get("requires_human", False)),
             capability=data.get("capability", ""),
             actions=[OperatorAction.from_dict(a) for a in (data.get("actions") or []) if isinstance(a, dict)],
+            details=dict(data.get("details") or {}),
         )
 
     @property

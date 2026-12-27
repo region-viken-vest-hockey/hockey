@@ -101,7 +101,8 @@ Typical flow:
 
 ```bash
 make publish-preview
-make publish CONFIRM_PUBLIC=1
+make publish CONFIRM_PUBLIC=1                  # shows what changes, then asks
+make publish CONFIRM_PUBLIC=1 CONFIRM=<code>   # without a terminal: confirms the shown changes
 make verify-publish
 ```
 

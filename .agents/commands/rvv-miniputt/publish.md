@@ -25,7 +25,26 @@ If no usable current Stage 4 export exists, stop and tell the user to generate i
 When the user has explicitly requested public publication, invoke:
 
 ```bash
-python3 -m tournament_scheduler.cli.rvv_cli operator publish --confirm-public
+scripts/rvv-miniputt operator publish --confirm-public
+```
+
+This does not publish yet. After every gate has passed it prints a table of what changes from the version that is live now, and a confirmation code, and stops:
+
+1. Show the operator the whole table: every tournament row with its published and new value, booking changes, and public files that are added, changed or removed. Do not summarize rows away. Say plainly if it reads `KAN IKKE BEKREFTES`, if a file is removed, or if something changed that the operator did not ask for.
+2. Ask the operator to confirm these changes, and wait for the answer. A request to publish that came before the table is not that confirmation.
+3. After the operator confirms, run the same command with the code from that table:
+
+```bash
+scripts/rvv-miniputt operator publish --confirm-public --confirm <code>
+```
+
+The code covers only the changes that were shown. If the export or the live season changed since then, the command publishes nothing and prints a new table: show it and ask again. Never pass a code for a table the operator has not seen, and never answer for them. A person at a terminal gets the question directly and types `publiser`; no code is needed there.
+
+To look at the changes earlier, for example before the semantic audit is done, compare the exports without publishing:
+
+```bash
+git fetch origin gh-pages:refs/remotes/origin/gh-pages
+scripts/rvv-miniputt season export-diff --season <season> --from published --to current [--all-differences]
 ```
 
 `--confirm-public` confirms the public-publication action only. It must not bypass hard verification, audit requirements, sanitization, or reachability checks.

@@ -14,7 +14,18 @@ def _row(label: str, value: Any) -> str:
     return f"{label:<28}{value}"
 
 
-def render_table(report: Mapping[str, Any]) -> str:
+def _difference_lines(summary: Mapping[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for cells in (summary, summary.get("data", {})):
+        lines += [f"    {s['at']}: {s['before']!r} -> {s['after']!r}" for s in cells.get("samples", [])]
+    lines += [f"    - {text}" for text in summary.get("removed_samples", [])]
+    lines += [f"    + {text}" for text in summary.get("added_samples", [])]
+    return lines
+
+
+def render_table(report: Mapping[str, Any], *, differences: bool = False) -> str:
+    """The operator table; *differences* also prints what the report lists for each artifact."""
+
     tournament = report["tournament_data"]
     summary = report["summary"]
     lines = [
@@ -58,4 +69,8 @@ def render_table(report: Mapping[str, Any]) -> str:
         elif entry["status"] == "changed":
             note = " [normalization failed: bytes compared]" if entry.get("normalization_note") else ""
             lines.append(f"  changed {entry['path']} [{entry['classification']}]{note}")
+            if differences and entry["classification"] not in ("metadata_lifecycle", "booking_evidence"):
+                lines += _difference_lines(entry.get("summary", {}))
+        elif entry.get("appearance_differs"):
+            lines.append(f"  changed {entry['path']} [only styling, markup or script code]")
     return "\n".join(lines) + "\n"

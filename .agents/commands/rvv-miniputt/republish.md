@@ -60,23 +60,18 @@ scripts/rvv-miniputt season publication-evidence --season <season> --json
 
 Review `published_to_canonical_delta` by stable tournament id: added / removed, placement (date/start/arena/host), participants, occupied duration/end, cancellation and guest reservations. Unchanged tournaments keep their full operational state. `decision_changes` separately reports approval, booking, protection and request-constraint changes; these are evidence-only and never justify a schedule change.
 
-For a presentation-only republish, also compare the generated public presentation with the exact immutable snapshot identified by `active_publication`; do not use moving `latest/` as the comparison authority. Run the read-only comparer instead of any manual or ad-hoc comparison:
+For a presentation-only republish, also compare the generated public presentation with the exact immutable snapshot identified by `active_publication`; do not use moving `latest/` as the comparison authority. Run the read-only comparer, never an ad-hoc comparison:
 
 ```bash
-scripts/rvv-miniputt season export-diff --season <season> --from published --to current --json
+git fetch origin gh-pages:refs/remotes/origin/gh-pages
+scripts/rvv-miniputt season export-diff --season <season> --from published --to current --json   # --all-differences lists every value
 ```
 
-It refuses to compare different seasons or a `published` export that does not match the active publication, compares artifacts by content (workbook cells without the `Eksportmetadata` sheet, CSV/ICS rows, HTML visible text, JSON paths), reuses the publication-evidence canonical delta for tournament data, lists booking-evidence status transitions per tournament, and flags added/removed artifacts as expected or unexpected. Output is byte-stable. It never exits non-zero unless `--fail-on tournament-data` (or `booking-evidence`, `unexpected-artifacts`) is given; a refusal exits 2. Treat `tournament_data.status` other than `unchanged` (including `not_determinable`) as not presentation-only. Classify the differences into a compact operator-facing table with at least these categories:
+It refuses to compare different seasons or a `published` export that does not match the active publication, compares artifacts by content (workbook cells without the `Eksportmetadata` sheet, located by tournament id where the row has one; CSV/ICS rows; the visible text of HTML pages and the tournament data embedded in them; JSON paths), reuses the publication-evidence canonical delta for tournament data, lists booking-evidence status transitions per tournament, and flags added/removed artifacts as expected or unexpected. `appearance_differs` marks a page whose styling, markup or script code changed; workbook formatting is not compared.  It exits non-zero only with `--fail-on tournament-data` (or `booking-evidence`, `unexpected-artifacts`); a refusal exits 2. Treat `tournament_data.status` other than `unchanged` (including `not_determinable`) as not presentation-only. Report three kinds of difference apart, published against generated: canonical tournament data (must be unchanged for a presentation-only republish), revision/metadata (expected), and presentation, meaning HTML/CSS/JS, text and order (intended).
 
-| Area | Published | Generated | Effect |
-|---|---|---|---|
-| Canonical/operational tournament data | exact published projection | regenerated projection | must be unchanged for a presentation-only republish |
-| Revision/metadata | previous public revision metadata | current canonical/export metadata | expected when applicable |
-| Presentation behaviour/content | previous HTML/CSS/JS/text/order | regenerated HTML/CSS/JS/text/order | intended public-facing change |
+Establish data equality from publication evidence and artifact parity, not from the HTML comparison. If tournament data changed unexpectedly, stop and route it as canonical maintenance.
 
-Do not hide a tournament-data change inside a textual/HTML diff. Use canonical publication evidence and artifact parity to establish data equality, then use the presentation comparison to explain style/design/interaction differences. If canonical or operational tournament data changed unexpectedly, stop and route it as canonical maintenance rather than calling the result presentation-only.
-
-If the operator asked only to regenerate, refresh, rebuild, preview or review the presentation, this comparison is the required pre-publication checkpoint. Report whether the result is ready to publish and pause for explicit publication confirmation. If the operator explicitly asked to publish/republish in the current request, continue without asking for duplicate authorization.
+If the operator asked only to regenerate, refresh, rebuild, preview or review the presentation, this comparison is the required pre-publication checkpoint. Report whether the result is ready to publish and pause for explicit publication confirmation. If the operator explicitly asked to publish/republish in the current request, continue through the gates; only the table of changes in section 5 still needs their confirmation.
 
 The publication boundary refuses to publish when:
 
@@ -111,7 +106,7 @@ The helper `make season-republish SEASON=<season>` prepares the fresh canonical 
 make season-republish SEASON=<season> RESUME_AFTER_AUDIT=1
 ```
 
-Add `CONFIRM_PUBLIC=1` only when the operator explicitly authorized the public replacement.
+Add `CONFIRM_PUBLIC=1` only when the operator explicitly authorized the public replacement. Add `CONFIRM=<code>` after they confirmed the table it shows.
 
 For a presentation-only preview that was already generated and compared before the operator confirmed publication, reuse that exact export when its canonical revision, export fingerprint and active-publication baseline are still current. Re-check those bindings before audit/publish. If they changed, regenerate/recompare; if they did not, do not create a gratuitous second export just because authorization arrived in a later turn.
 
@@ -125,14 +120,18 @@ Only when the operator explicitly authorized publication:
 scripts/rvv-miniputt operator publish --confirm-public
 ```
 
+It prints what changes from the live version and stops. Show the operator the whole table, and run it again with `--confirm <code>` only after they confirm it, as [`publish.md`](publish.md#publish) describes.
+
 For a presentation-only republish, bind the publication to what was reviewed. The preview reports `export_dir`, `canonical_revision`, `export_content_sha256` and `audit_id`; pass those four values back:
 
 ```bash
 scripts/rvv-miniputt operator publish --dry-run
 scripts/rvv-miniputt operator publish --export-dir <export_dir> \
   --expected-revision <canonical_revision> --expected-content-sha256 <export_content_sha256> \
-  --expected-audit-id <audit_id> --require-empty-public-delta --confirm-public
+  --expected-audit-id <audit_id> --require-empty-public-delta --confirm-public --confirm <code>
 ```
+
+The `--dry-run` prints the same table and code.
 
 It refuses, and publishes nothing, when any of the four values changed, when a tournament fact or booking status differs from the last publication, when the published export is not available to compare with, or when the publication scope is not `ELIGIBLE`. Take the values from the preview that the operator reviewed; do not read them again just before publishing.
 

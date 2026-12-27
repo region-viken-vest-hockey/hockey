@@ -46,6 +46,7 @@ Core fields:
 | `suggested_actions` | Human-readable next-step hints. |
 | `requires_human` | Whether the result requires an explicit human decision. |
 | `actions` | When present, validated structured actions available to the operator/controller. |
+| `details` | When present, structured facts that do not fit one evidence line. A publish puts its change table in `details.publish_changes`. |
 
 `blocked` indicates the workflow cannot resolve the current state without a human decision/authorization. `warning` means work completed but the finding must remain visible for review. `failed` means the capability itself did not complete.
 

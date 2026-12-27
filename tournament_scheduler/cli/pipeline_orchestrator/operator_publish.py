@@ -9,6 +9,7 @@ from typing import Any
 from ...pipeline.run_log_paths import resolve_active_run_log_dir
 from ._shared import _console
 from .manifest import _warn_manifest_failure
+from .publish_confirmation import ask_to_confirm, binding_shape_refusal, change_table
 
 def _execute_operator_publish(args: argparse.Namespace) -> "Any | None":
     """Build and execute the ``publish_pages`` action, recording it in the run manifest.
@@ -48,6 +49,7 @@ def _execute_operator_publish(args: argparse.Namespace) -> "Any | None":
         "remote": getattr(args, "remote", "origin") or "origin",
         "push": getattr(args, "push", True),
         "confirm_public": getattr(args, "confirm_public", False),
+        "confirm_changes": getattr(args, "confirm_changes", None) or "",
         "dry_run": getattr(args, "dry_run", False),
         "verify": getattr(args, "verify", True),
         "publication_scope": getattr(args, "publication_scope", None) or "season",
@@ -94,6 +96,9 @@ def _execute_operator_publish(args: argparse.Namespace) -> "Any | None":
     except ManifestPersistenceError as exc:
         _warn_manifest_failure(args.work_dir, "registrere Pages-publisering i", exc)
 
+    if (code := ask_to_confirm(args, result)) is not None:
+        args.confirm_public, args.confirm_changes = True, code
+        return _execute_operator_publish(args)
     return result
 
 
@@ -135,34 +140,9 @@ def _append_publish_outcome_to_run_log(work_dir: str, state: "Any", result: "Any
         pass
 
 
-def _binding_shape_refusal(args: argparse.Namespace) -> str | None:
-    """Refuse a malformed binding request before anything runs (issue #682).
-
-    The binding itself is checked by the publish action, so preview and apply
-    share one validation path. This only rejects requests that cannot be bound.
-    """
-    expected_revision = getattr(args, "expected_revision", None)
-    expected_content = getattr(args, "expected_content_sha256", None)
-    empty_delta = getattr(args, "require_empty_public_delta", False)
-    if empty_delta and not getattr(args, "expected_audit_id", None):
-        return "--require-empty-public-delta krever --expected-audit-id."
-    if empty_delta or getattr(args, "expected_audit_id", None):
-        if not (expected_revision and expected_content):
-            return "--expected-audit-id krever --expected-revision og --expected-content-sha256."
-        if (getattr(args, "publication_scope", None) or "season") != "season":
-            return "--expected-audit-id gjelder bare publisering av sesongen."
-    if expected_revision is None and expected_content is None:
-        return None
-    if not (expected_revision and expected_content):
-        return "--expected-revision og --expected-content-sha256 må oppgis sammen."
-    if not getattr(args, "export_dir", None):
-        return "--expected-revision krever --export-dir, slik at publiseringen er knyttet til den godkjente eksporten."
-    return None
-
-
 def _cmd_operator_publish(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt operator publish`` — publish the exported plan to GitHub Pages (issue #17)."""
-    refusal = _binding_shape_refusal(args)
+    refusal = binding_shape_refusal(args)
     if refusal is not None:
         _console.print(f"[red]✗[/red] {refusal}")
         return 1
@@ -180,6 +160,8 @@ def _print_pages_result(result, *, as_json: bool) -> int:
         print(_json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
         return 0 if result.is_terminal_success else 1
 
+    if table := change_table(result):
+        print(table)
     if result.status == "ok":
         _console.print(f"[green]✓[/green] {result.summary}")
     elif result.status == "warning":

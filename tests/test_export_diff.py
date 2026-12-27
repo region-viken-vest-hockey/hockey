@@ -246,7 +246,7 @@ def test_json_output_is_byte_stable_and_read_only(tmp_path: Path) -> None:
     second = render_json(_diff(tmp_path, "a", "b"))
 
     assert first == second
-    assert json.loads(first)["schema_version"] == 2
+    assert json.loads(first)["schema_version"] == 3
     assert snapshot == sorted((p.relative_to(tmp_path), p.read_bytes()) for p in tmp_path.rglob("*") if p.is_file())
 
 
@@ -470,7 +470,7 @@ def _two_event_ics(event1_summary: str, event2_summary: str, stamp: str = "20261
 def test_ics_per_event_detects_property_swap(tmp_path: Path) -> None:
     """Swapping SUMMARY between two events is detected, even though the global line multiset is identical."""
     from tournament_scheduler.publication.export_diff.artifacts import normalize_artifact
-    from tournament_scheduler.publication.export_diff.compare import _diff_lines
+    from tournament_scheduler.publication.export_diff.content_diff import _diff_lines
 
     ics_a = tmp_path / "a.ics"
     ics_b = tmp_path / "b.ics"
@@ -788,7 +788,7 @@ def test_p2_1_cli_output_is_utf8_with_lf_despite_ascii_env(tmp_path: Path) -> No
 def test_p2_2_diff_lines_detects_order_change() -> None:
     """When the same two lines are swapped, the Counter/multiset approach reports
     zero changes.  The SequenceMatcher approach must detect this as a change."""
-    from tournament_scheduler.publication.export_diff.compare import _diff_lines
+    from tournament_scheduler.publication.export_diff.content_diff import _diff_lines
 
     old = ("Section A content", "Section B content")
     new = ("Section B content", "Section A content")
