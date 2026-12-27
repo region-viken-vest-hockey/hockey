@@ -1,3 +1,4 @@
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.planning.verification import verify_final_candidate
 
 
@@ -21,6 +22,7 @@ def _problem(target: int = 1, calendar_status: str = "known") -> dict:
             "excluded_host_clubs": [],
             "pinned_tournament_ids": [],
         },
+        **known_calendars(["Jar"]),
         "club_calendar_status": {"Jar": calendar_status},
         "club_busy_intervals": {},
     }

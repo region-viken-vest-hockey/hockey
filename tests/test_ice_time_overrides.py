@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.season.ice_time_overrides import (
     active_overrides,
     override_for_tournament,
@@ -109,7 +110,7 @@ def _problem(*, ice=100, round_length=15, teams=None):
         "round_length_minutes": {"U12": round_length},
         "rounds_per_tournament": {"U12": 3},
         "parallel_games": {"U12": 2},
-        "club_calendar_status": {"A": "known"},
+        **known_calendars(["A"]),
         "club_busy_intervals": {"A": []},
     }
 
@@ -447,7 +448,7 @@ def test_arena_conflict_move_blocked_by_default_and_unblocked_by_override(tmp_pa
             *[{"club": club, "label": f"{club}1", "age_group": "U12"} for club in ("E", "F", "G", "H")],
         ],
     )
-    problem["club_calendar_status"] = {"A": "known", "E": "known"}
+    problem.update(known_calendars(["A", "E"]))
 
     # Moving rvv-0004 to the host-reported 13:00 start double-books Arena A
     # under the canonical 100-minute default.
@@ -539,7 +540,7 @@ def _two_host_problem(events_by_club):
             ],
         ],
     )
-    problem["club_calendar_status"] = {club: "known" for club in events_by_club}
+    problem.update(known_calendars(events_by_club))
     problem["club_busy_intervals"] = events_by_club
     return problem
 

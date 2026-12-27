@@ -15,6 +15,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.planning.contract import build_planning_problem, verify_candidate
 from tournament_scheduler.repair.adoption_guard import REGRESSION_HOSTING_BALANCE
 from tournament_scheduler.season.maintenance import (
@@ -63,7 +64,7 @@ def _problem(
     }
     problem = build_planning_problem(config, None, start, end)
     problem["clubs"] = {club: f"{club} Arena" for club in clubs}
-    problem["club_calendar_status"] = {club: "known" for club in clubs}
+    problem.update(known_calendars(clubs))
     if busy:
         problem["club_busy_intervals"] = busy
     return problem

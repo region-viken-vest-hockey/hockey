@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.booking.calendar_bookings import (
     active_manual_assertions,
     manual_assertion_records,
@@ -361,7 +362,7 @@ def test_batch_operational_acceptability_regression_refuses(tmp_path: Path) -> N
     problem = build_problem_from_candidate(candidate)
     problem["ice_time_minutes"] = {"U10": 120}
     problem["round_length_minutes"] = {"U10": 30}
-    problem["club_calendar_status"] = {"Kongsberg": "known"}
+    problem.update(known_calendars(["Kongsberg"]))
     problem["club_busy_intervals"] = {
         "Kongsberg": [{"date": "2026-10-25", "start": "00:00", "end": "23:59"}]
     }

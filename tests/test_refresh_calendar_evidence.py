@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import FIRST_DAY, LAST_DAY, known_calendars
 from tournament_scheduler.infrastructure.canonical_calendar_snapshot_archive import (
     load_calendar_snapshot,
 )
@@ -95,7 +96,14 @@ def _patch_refresh_inputs(
     events_override: list[dict] | None = None,
     calendar_status: str = "known",
 ) -> None:
+    from tournament_scheduler.clubs import registry
     from tournament_scheduler.pipeline import stage1_config, stage2_scraping
+
+    read = calendar_status == "known"
+    registered_club = registry.club_for_source_name
+    monkeypatch.setattr(
+        registry, "club_for_source_name", lambda name: club if name == source_name else registered_club(name)
+    )
 
     def fake_stage1_run(input_path, state, *, strict=True):
         state.write_stage(StageName.CONFIG, {"teams": [], "input_path": str(input_path)}, status=StageStatus.DONE)
@@ -132,10 +140,11 @@ def _patch_refresh_inputs(
                     "block_reason": "",
                     "llm_fallback": False,
                     "scrape_timestamp": "2026-08-01T12:00:00+00:00",
+                    **({"integrity": {"status": "complete", "observed_start": FIRST_DAY, "observed_end": LAST_DAY}} if read else {}),
                 }
             ],
             "events_by_club": {club: events},
-            "club_calendar_status": {club: calendar_status},
+            **(known_calendars([club]) if read else {"club_calendar_status": {club: calendar_status}}),
             "blocked": [],
             "empty_sources": [],
             "cached": [],

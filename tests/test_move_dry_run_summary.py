@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tests.test_consequence_preview import SEASON as CLUB_SEASON
 from tests.test_consequence_preview import _write
 from tests.test_season_maintenance import YEAR, _plan, _problem, _teams, _tournament, _write_season
@@ -260,7 +261,7 @@ def _all_gates_failing_root(tmp_path: Path) -> Path:
 
     teams = _teams(["Nordby", "Sorby"])
     problem = _problem(teams)
-    problem["club_calendar_status"] = {"Nordby": "known", "Sorby": "known"}
+    problem.update(known_calendars(["Nordby", "Sorby"]))
     problem["club_busy_intervals"] = {"Nordby": [{"date": "2026-10-17", "start": "07:00", "end": "14:00"}]}
     plan = _plan(
         [

@@ -596,9 +596,52 @@
         "Delta": "known",
         "Echo": "known"
       },
-      "club_coverage_proven": {},
-      "club_source_integrity": {},
-      "club_source_integrity_details": {},
+      "club_coverage_proven": {
+        "Alfa": true,
+        "Bravo": true,
+        "Charlie": true,
+        "Delta": true,
+        "Echo": true
+      },
+      "club_source_integrity": {
+        "Alfa": "complete",
+        "Bravo": "complete",
+        "Charlie": "complete",
+        "Delta": "complete",
+        "Echo": "complete"
+      },
+      "club_source_integrity_details": {
+        "Alfa": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        },
+        "Bravo": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        },
+        "Charlie": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        },
+        "Delta": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        },
+        "Echo": {
+          "observed_end": "2099-12-31",
+          "observed_start": "2000-01-01",
+          "requested_end": "2099-12-31",
+          "requested_start": "2000-01-01"
+        }
+      },
       "clubs": {
         "Alfa": "Alfa Arena",
         "Bravo": "Bravo Arena",

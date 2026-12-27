@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.application.candidate_refinement import (
     RefinementError,
     export_is_pending,
@@ -76,7 +77,7 @@ def _problem(
     }
     problem = build_planning_problem(config, None, start, end)
     problem["clubs"] = {club: f"{club} Arena" for club in clubs}
-    problem["club_calendar_status"] = {club: "known" for club in clubs}
+    problem.update(known_calendars(clubs))
     return problem
 
 

@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.repair.local_options import (
     apply_local_repair_option,
     enumerate_local_repair_options,
@@ -115,7 +116,7 @@ def _problem():
         "round_length_minutes": {"U11": 20},
         "ice_time_minutes": {"U11": 120},
         "clubs": clubs,
-        "club_calendar_status": {club: "known" for club in clubs},
+        **known_calendars(clubs),
         "club_busy_intervals": {
             "Kongsberg": [
                 {

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tests.test_published_season_sealing import (
     _current_revision,
     _problem,
@@ -58,7 +59,7 @@ def sealed(tmp_path: Path) -> Path:
     problem = _problem({"tournaments": tournaments})
     problem["start_date"], problem["end_date"] = "2026-09-01", "2027-04-30"
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             _event("2026-10-11", "10:00", "11:20", "Serierunde U10"),

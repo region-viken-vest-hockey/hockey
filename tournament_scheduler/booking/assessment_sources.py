@@ -11,6 +11,41 @@ from tournament_scheduler.booking.calendar_evidence import (
 from tournament_scheduler.pipeline.source_integrity import fabricated_interval_signal
 
 
+def _section(problem: Mapping[str, Any] | None, name: str) -> Mapping[str, Any]:
+    value = (problem or {}).get(name)
+    return value if isinstance(value, Mapping) else {}
+
+
+def source_claim(problem: Mapping[str, Any] | None, club: str) -> dict[str, Any]:
+    """The facts about one club's calendar that decide what its silence can prove."""
+    status = str(_section(problem, "club_calendar_status").get(club) or "missing")
+    fabricated_signal = fabricated_interval_signal(_section(problem, "club_busy_intervals").get(club))
+    if status == "known" and fabricated_signal is None:
+        source_trust = "trusted"
+    elif status == "untrusted":
+        source_trust = "untrusted"
+    elif status == "source_review_required" or fabricated_signal:
+        source_trust = "source_review_required"
+    else:
+        source_trust = "unknown"
+    detail = _section(_section(problem, "club_source_integrity_details"), club)
+    return {
+        "status": status,
+        "source_trust": source_trust,
+        # The deterministic per-club integrity verdict (complete/suspicious/
+        # partial/failed) and whether the source structurally covered the
+        # whole requested window. A source that is not coverage-proven can
+        # never support a negative occupancy claim.
+        "source_integrity": str(_section(problem, "club_source_integrity").get(club) or "unknown"),
+        # Independent verifier signal: the stored intervals still look like a
+        # scraper's fabricated fallback (identical duration + literal
+        # midnight) even though the status above may predate the detector.
+        "fabricated_placeholder_signal": fabricated_signal,
+        "observed_window": {"start": detail.get("observed_start"), "end": detail.get("observed_end")},
+        "coverage_proven": bool(_section(problem, "club_coverage_proven").get(club, False)),
+    }
+
+
 def assessment_sources(
     *,
     problem: Mapping[str, Any] | None,
@@ -18,18 +53,7 @@ def assessment_sources(
     events: list[dict[str, Any]],
 ) -> tuple[dict[str, dict[str, Any]], set[str], set[str]]:
     """Project source trust and coverage without inferring event identity."""
-    calendar_status = (problem or {}).get("club_calendar_status") or {}
-    if not isinstance(calendar_status, Mapping):
-        calendar_status = {}
-    source_integrity = (problem or {}).get("club_source_integrity") or {}
-    if not isinstance(source_integrity, Mapping):
-        source_integrity = {}
-    coverage_proven = (problem or {}).get("club_coverage_proven") or {}
-    if not isinstance(coverage_proven, Mapping):
-        coverage_proven = {}
-    source_integrity_details = (problem or {}).get("club_source_integrity_details") or {}
-    if not isinstance(source_integrity_details, Mapping):
-        source_integrity_details = {}
+    source_integrity_details = _section(problem, "club_source_integrity_details")
 
     all_clubs = sorted(
         {
@@ -43,63 +67,33 @@ def assessment_sources(
     sources: dict[str, dict[str, Any]] = {}
     trusted_clubs: set[str] = set()
     positive_evidence_usable_clubs: set[str] = set()
-    busy_intervals = (problem or {}).get("club_busy_intervals") or {}
-    if not isinstance(busy_intervals, Mapping):
-        busy_intervals = {}
+    busy_intervals = _section(problem, "club_busy_intervals")
     for club in all_clubs:
-        status = str(calendar_status.get(club) or "missing")
-        fabricated_signal = fabricated_interval_signal(busy_intervals.get(club))
-        trusted = status == "known" and fabricated_signal is None
+        claim = source_claim(problem, club)
+        trusted = claim["source_trust"] == "trusted"
         positive_evidence_usable = club_calendar_positive_evidence_usable({**(problem or {}), "club_busy_intervals": busy_intervals}, club)
         if trusted:
             trusted_clubs.add(club)
         if positive_evidence_usable:
             positive_evidence_usable_clubs.add(club)
-        if trusted:
-            source_trust = "trusted"
-        elif status == "untrusted":
-            source_trust = "untrusted"
-        elif status == "source_review_required" or fabricated_signal:
-            source_trust = "source_review_required"
-        else:
-            source_trust = "unknown"
-        integrity_detail = source_integrity_details.get(club) or {}
-        if not isinstance(integrity_detail, Mapping):
-            integrity_detail = {}
+        integrity_detail = _section(source_integrity_details, club)
         source_supports_negative_claim = bool(
-            trusted
-            and str(source_integrity.get(club) or "unknown") == "complete"
-            and bool(coverage_proven.get(club, False))
+            trusted and claim["source_integrity"] == "complete" and claim["coverage_proven"]
         )
         sources[club] = {
             "club": club,
-            "status": status,
-            "source_trust": source_trust,
+            **claim,
             "source_review_required": not trusted,
-            # The deterministic per-club integrity verdict (complete/suspicious/
-            # partial/failed) and whether the source structurally covered the
-            # whole requested window. A source that is not coverage-proven can
-            # never support a negative occupancy claim.
-            "source_integrity": str(source_integrity.get(club) or "unknown"),
-            # Independent verifier signal: the stored intervals still look like a
-            # scraper's fabricated fallback (identical duration + literal
-            # midnight) even though the status above may predate the detector.
-            "fabricated_placeholder_signal": fabricated_signal,
             "source_integrity_fingerprint": integrity_detail.get("fingerprint"),
             "requested_window": {
                 "start": integrity_detail.get("requested_start"),
                 "end": integrity_detail.get("requested_end"),
-            },
-            "observed_window": {
-                "start": integrity_detail.get("observed_start"),
-                "end": integrity_detail.get("observed_end"),
             },
             "event_observed_window": {
                 "start": integrity_detail.get("event_observed_start"),
                 "end": integrity_detail.get("event_observed_end"),
             },
             "source_event_count": integrity_detail.get("event_count"),
-            "coverage_proven": bool(coverage_proven.get(club, False)),
             # Absence may contribute only a derived, non-binding
             # presumed-unscheduled state when integrity and coverage prove the
             # requested tournament window was complete. It still never mutates

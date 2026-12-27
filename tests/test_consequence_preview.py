@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.application.canonical_season.consequence_preview import (
     PREVIEW_CONTRACT,
     STATUS_BLOCKED,
@@ -42,7 +43,7 @@ def _problem() -> dict:
     }
     problem = build_planning_problem(config, None, date(2026, 10, 1), date(2026, 10, 31))
     problem["clubs"] = {club: f"{club} Arena" for club in CLUBS}
-    problem["club_calendar_status"] = {club: "known" for club in CLUBS}
+    problem.update(known_calendars(CLUBS))
     return problem
 
 
@@ -399,7 +400,7 @@ def _fixed_busy_root(tmp_path: Path) -> tuple[Path, dict]:
 
     teams = _teams(["Nordby", "Sorby"])
     problem = _problem(teams)
-    problem["club_calendar_status"] = {"Nordby": "known", "Sorby": "known"}
+    problem.update(known_calendars(["Nordby", "Sorby"]))
     problem["club_busy_intervals"] = {"Nordby": [{"date": "2026-10-17", "start": "07:00", "end": "14:00"}]}
     plan = _plan(
         [

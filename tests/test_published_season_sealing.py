@@ -19,6 +19,7 @@ import json
 
 import pytest
 
+from tests.calendar_coverage import known_calendars
 from tournament_scheduler.infrastructure.canonical_revision_history import (
     revision_snapshot_path,
 )
@@ -620,7 +621,7 @@ def _write_sealed_repairable_season(
     }
     problem = build_planning_problem(config, None, _date(2026, 10, 1), _date(2026, 10, 31))
     problem["clubs"] = {club: f"{club} Arena" for club in ("Nordby", "Sorby")}
-    problem["club_calendar_status"] = {club: "known" for club in ("Nordby", "Sorby")}
+    problem.update(known_calendars(("Nordby", "Sorby")))
     labels = [team["label"] for team in teams]
     games = [
         {
@@ -1300,7 +1301,7 @@ def test_sealed_confirm_calendar_booking_reconciles_shorter_authoritative_interv
     tournaments = [_tournament("rvv-1", "2026-10-11", "10:00", "Alpha Arena", "Alpha")]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     # 80 minutes is below the 120-minute governing floor for U10: the calendar
     # records what is actually booked, not what the planning model prefers.
     problem["club_busy_intervals"] = {
@@ -1379,7 +1380,7 @@ def test_sealed_confirm_calendar_booking_batch_replays_mixed_override_history(
     ]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3063,7 +3064,7 @@ def test_confirmed_short_booking_seals_and_replacement_baseline_records_accepted
     tournaments = [_tournament("rvv-1", "2026-10-11", "10:00", "Alpha Arena", "Alpha")]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3138,7 +3139,7 @@ def test_record_publication_seal_retains_evidence_for_confirmed_short_booking(
     tournaments = [_tournament("rvv-1", "2026-10-11", "10:00", "Alpha Arena", "Alpha")]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3200,7 +3201,7 @@ def test_confirmed_short_booking_republish_delta_reports_exact_duration_change(
     tournaments = [_tournament("rvv-1", "2026-10-11", "10:00", "Alpha Arena", "Alpha")]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3262,7 +3263,7 @@ def test_confirmed_short_booking_republish_delta_is_scoped_to_its_tournament(
     ]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena", "Beta": "Beta Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known", "Beta": "known"}
+    problem.update(known_calendars(["Alpha", "Beta"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3368,7 +3369,7 @@ def test_confirmed_short_booking_agrees_across_findings_audit_export_preflight_a
     ]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known"}
+    problem.update(known_calendars(["Alpha"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {
@@ -3540,7 +3541,7 @@ def test_normalization_dry_run_keeps_an_accepted_short_booking_a_warning(tmp_pat
         ]
     problem = _problem({"tournaments": tournaments})
     problem["clubs"] = {"Alpha": "Alpha Arena", "Beta": "Beta Arena"}
-    problem["club_calendar_status"] = {"Alpha": "known", "Beta": "known"}
+    problem.update(known_calendars(["Alpha", "Beta"]))
     problem["club_busy_intervals"] = {
         "Alpha": [
             {"date": "2026-10-11", "start": "10:00", "end": "11:20", "availability": "fixed_busy", "calendar_event": "Serierunde U10"}
