@@ -8,6 +8,8 @@ import json
 from rich.console import Console
 
 from ..application.canonical_season.batch import batch_maintenance
+from ..application.canonical_season.confirmed_step import blocking_reasons
+from ..application.canonical_season.moved_start_times import start_time_lines
 from ..application.canonical_season.scenario import parse_scenario
 from ..application.canonical_season_service import CanonicalSeasonService
 from ..infrastructure.canonical_season_store import SeasonStateError
@@ -66,15 +68,19 @@ def _cmd_season_batch(args: argparse.Namespace) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         if args.dry_run:
-            if result.get("consequence_acceptable"):
-                _console.print(f"[green]✓[/green] Batch dry-run successful for season {args.season} (consequence acceptable)")
+            if not result["refused"]:
+                _console.print(f"[green]✓[/green] This batch can be applied to {args.season}. Nothing is changed yet")
             else:
-                _console.print(f"[yellow]⚠[/yellow] Batch dry-run blocked for season {args.season} (consequence NOT acceptable)")
+                _console.print(f"[yellow]⚠[/yellow] This batch cannot be applied to {args.season}:")
+                reasons = dict.fromkeys([*result["refusal_reasons"], *blocking_reasons(result)])
+                print("\n".join(f"  - {reason}" for reason in reasons))
         else:
             _console.print(f"[green]✓[/green] Batch applied successfully for season {args.season}")
 
+        for line in start_time_lines(result["outdated_start_times"]):
+            print(line)
         print_required_exceptions(result.get("operational_acceptability"))
 
-    if args.dry_run and args.fail_on_blocked and not result.get("consequence_acceptable"):
+    if args.dry_run and args.fail_on_blocked and result["refused"]:
         return 3
     return 0

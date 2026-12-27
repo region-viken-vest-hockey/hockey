@@ -7,7 +7,7 @@ nearly all free ice. An agreed day, rink or host is not touched: those still hav
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from tournament_scheduler.season.change_protections import (
@@ -66,4 +66,20 @@ def release_start_times(
     }
 
 
-__all__ = ["outdated_start_times", "release_start_times"]
+def start_time_lines(outdated: Iterable[Mapping[str, Any]]) -> list[str]:
+    """Tell the operator which agreed start times a move leaves behind."""
+
+    return [
+        f"  {item['tournament_id']}: the start {item['start_time']} was agreed for {item['date']}, so it no longer applies"
+        for item in outdated
+    ]
+
+
+def start_times_released_since(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The agreed start times that the changes recorded between two states left behind."""
+
+    new_events = (after.get("history") or [])[len(before.get("history") or []):]
+    return [item for event in new_events for item in (event.get("details") or {}).get("outdated_start_times") or []]
+
+
+__all__ = ["outdated_start_times", "release_start_times", "start_time_lines", "start_times_released_since"]

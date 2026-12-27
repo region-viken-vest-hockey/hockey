@@ -40,12 +40,15 @@ def _verification_problem(args: argparse.Namespace) -> dict | None:
 
 def _cmd_season_move(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season move`` — move one tournament to a new date/arena/host/time."""
+    from ..application.canonical_season.moved_start_times import start_time_lines, start_times_released_since
     from ..application.canonical_season.store_facade import move_tournament
+    from ..infrastructure.canonical_season_store import load_decisions
     from .placement_exception_input import placement_exceptions_from_args
     from .season_move_dry_run import print_move_dry_run_summary
 
     if args.dry_run and not args.verbose:
         return print_move_dry_run_summary(args, problem=_verification_problem(args))
+    before = load_decisions(args.season, root=args.root)
     result = move_tournament(
         season=args.season,
         tournament_id=args.tournament_id,
@@ -69,6 +72,9 @@ def _cmd_season_move(args: argparse.Namespace) -> int:
         _console.print(
             f"[green]✓[/green] {_dry_run_label(args)} move of {args.tournament_id} for {args.season}"
         )
+        if not args.dry_run:
+            for line in start_time_lines(start_times_released_since(before, load_decisions(args.season, root=args.root))):
+                print(line)
     return 0
 
 
