@@ -76,11 +76,9 @@ def _constraint_affects_tournament(
         team_identity(team, age_group) for team in constraint.get("teams") or []
     ]
     if not identities:
-        # A constraint without a team identity can only be tied to a tournament
-        # through its date window.
-        return _constraint_window_contains(
-            constraint, str(tournament.get("date") or "")
-        )
+        # Without a team it is tied to a tournament through its dates and its rink, if it names one.
+        same_rink = constraint.get("arena") in (None, tournament.get("arena"))
+        return same_rink and _constraint_window_contains(constraint, str(tournament.get("date") or ""))
     if str(constraint.get("type") or "") == OPPONENT_AVOIDANCE:
         if len(identities) < 2 or not all(
             identity in participants for identity in identities[:2]

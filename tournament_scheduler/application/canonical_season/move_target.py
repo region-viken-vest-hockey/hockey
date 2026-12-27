@@ -13,6 +13,9 @@ from tournament_scheduler.clubs.registry import CLUB_REGISTRY, canonical_arena_n
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
 
+_PLAIN = str.maketrans({"æ": "ae", "ø": "o", "å": "a"})
+
+
 def resolve_arena(name: str, plan: Mapping[str, Any]) -> str:
     """Return the schedulable arena *name* stands for, or refuse an unknown one."""
 
@@ -23,7 +26,15 @@ def resolve_arena(name: str, plan: Mapping[str, Any]) -> str:
     if name in used:
         return name
     known = sorted(used | {entry.arena for entry in CLUB_REGISTRY.values()})
+    # "Tønsberghallen" and "Tonsberghallen" are the same rink to everyone who types it.
+    spelled = [arena for arena in known if _plain_letters(arena) == _plain_letters(name)]
+    if len(spelled) == 1:
+        return spelled[0]
     raise SeasonStateError(f"unknown arena {name!r}; expected one of {', '.join(known)}")
+
+
+def _plain_letters(name: str) -> str:
+    return " ".join(name.casefold().translate(_PLAIN).split())
 
 
 def resolve_host_club(name: str, plan: Mapping[str, Any], problem: Mapping[str, Any] | None) -> str:

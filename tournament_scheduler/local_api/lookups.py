@@ -75,8 +75,9 @@ class SeasonLookups:
             self._service, season=season, club=club, age_group=age_group,
             skip_tournament_ids=skip_tournament_ids or ()))
 
-    def request_preview(self, season: str, type: str, teams: list[dict[str, Any]], date_from: str | None = None,
-                        date_to: str | None = None, min_days: int | None = None) -> dict[str, Any]:
+    def request_preview(self, season: str, type: str, teams: list[dict[str, Any]] | None = None,
+                        date_from: str | None = None, date_to: str | None = None, min_days: int | None = None,
+                        arena: str | None = None) -> dict[str, Any]:
         return self._read(lambda: preview_request(
-            self._service, season=season, type=type, teams=teams, date_from=date_from, date_to=date_to,
-            min_days=min_days))
+            self._service, season=season, type=type, teams=teams or (), date_from=date_from, date_to=date_to,
+            min_days=min_days, arena=arena))

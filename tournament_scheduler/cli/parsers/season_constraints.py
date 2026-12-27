@@ -87,6 +87,21 @@ def add_season_constraint_parsers(season_sub: argparse._SubParsersAction) -> Non
     season_release_constraint.add_argument("--note", default="", help="Why this constraint is being superseded")
     season_release_constraint.add_argument("--json", action="store_true", help="Print release result as JSON")
 
+    close_rink = season_sub.add_parser(
+        "close-rink",
+        help="Record that one rink is closed for some days and list the tournaments that must be moved or cancelled",
+    )
+    close_rink.add_argument("--season", required=True, help="Season id, e.g. 2026-2027")
+    close_rink.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
+    close_rink.add_argument("--arena", required=True, help="The rink, as the plan names it")
+    close_rink.add_argument("--date-from", required=True, help="First closed day YYYY-MM-DD")
+    close_rink.add_argument("--date-to", default=None, help="Last closed day YYYY-MM-DD (default: one day only)")
+    close_rink.add_argument("--reason", required=True, help="Why it is closed")
+    close_rink.add_argument("--actor", default=None, help="Operator identity")
+    close_rink.add_argument("--request-id", default=None, help="Stable request id (default: made from the rink and the days)")
+    close_rink.add_argument("--dry-run", action="store_true", help="Only show which tournaments it hits")
+    close_rink.add_argument("--json", action="store_true", help="Print the result as JSON")
+
     season_ban_date = season_sub.add_parser(
         "ban-date",
         help="Record a global operator date ban (policy/decision write; schedule repair is separate)",

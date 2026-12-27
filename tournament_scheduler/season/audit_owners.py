@@ -28,6 +28,7 @@ _REQUEST_CONSTRAINT_RULES = (
     "request_team_unavailable",
     "request_minimum_gap",
     "request_opponent_avoidance",
+    "request_rink_closed",
 )
 
 

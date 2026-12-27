@@ -241,6 +241,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
                 "date_from": constraint.get("date_from"),
                 "date_to": constraint.get("date_to"),
                 "min_days": constraint.get("min_days"),
+                **({"arena": constraint["arena"]} if constraint.get("arena") else {}),
                 "teams": constraint.get("teams") or [],
                 "note": constraint.get("note") or "",
             }

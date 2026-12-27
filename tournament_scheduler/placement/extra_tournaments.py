@@ -30,7 +30,12 @@ from tournament_scheduler.participation.withdrawals import (
     withdrawn_team_identities_for_tournament,
 )
 from tournament_scheduler.planning.half import tournament_half
-from tournament_scheduler.season.request_constraints import MINIMUM_GAP, OPPONENT_AVOIDANCE, TEAM_UNAVAILABLE
+from tournament_scheduler.season.request_constraints import (
+    MINIMUM_GAP,
+    OPPONENT_AVOIDANCE,
+    RINK_CLOSED,
+    TEAM_UNAVAILABLE,
+)
 from tournament_scheduler.shape.effective_shape import compute_effective_tournament_shape
 
 #: Club, age group and period, as :mod:`tournament_scheduler.participation.shortages` counts them.
@@ -101,10 +106,14 @@ def build_extra_tournament_problem(
     ages = sorted({key[1] for key in shortages})
     teams = {team_identity(t): t for t in problem.get("teams") or [] if t.get("age_group") in ages}
     played = _days_played(active)
+    constraints = list(constraints)
     away, gaps, apart = _requests(constraints, teams, gap_days)
+    closed = [item for item in constraints if item.get("type") == RINK_CLOSED]
     sites = []
     for age_group in ages:
         for (host, day), ice in sorted(free_ice.items()):
+            if any(ice.arena == rink["arena"] and rink["date_from"] <= day.isoformat() <= rink["date_to"] for rink in closed):
+                continue
             half = str(tournament_half(day, split))
             if not {half, SEASON_SCOPE} & {key[2] for key in shortages if key[1] == age_group}:
                 continue

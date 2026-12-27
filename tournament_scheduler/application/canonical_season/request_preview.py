@@ -13,6 +13,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import SeasonSta
 from tournament_scheduler.season.request_constraints import (
     MINIMUM_GAP,
     OPPONENT_AVOIDANCE,
+    RINK_CLOSED,
     TEAM_UNAVAILABLE,
     RequestConstraintError,
     active_request_constraints,
@@ -21,11 +22,12 @@ from tournament_scheduler.season.request_constraints import (
 )
 from tournament_scheduler.season.state import canonical_state_revision
 
+from .move_target import resolve_arena
 from .season_window import require_within_season
 
 #: Requests that a plan either satisfies or breaks. A preference has no such answer.
-PREVIEWABLE_TYPES = (TEAM_UNAVAILABLE, MINIMUM_GAP, OPPONENT_AVOIDANCE)
-_MEANING = ("type", "teams", "date_from", "date_to", "min_days")
+PREVIEWABLE_TYPES = (TEAM_UNAVAILABLE, MINIMUM_GAP, OPPONENT_AVOIDANCE, RINK_CLOSED)
+_MEANING = ("type", "teams", "date_from", "date_to", "min_days", "arena")
 _PLACEMENT = ("date", "start_time", "arena", "host_club", "age_group")
 
 
@@ -34,10 +36,11 @@ def preview_request(
     *,
     season: str,
     type: str,
-    teams: Sequence[Mapping[str, Any]],
+    teams: Sequence[Mapping[str, Any]] = (),
     date_from: str | None = None,
     date_to: str | None = None,
     min_days: int | None = None,
+    arena: str | None = None,
 ) -> dict[str, Any]:
     if type not in PREVIEWABLE_TYPES:
         raise SeasonStateError(f"Unsupported request type {type!r}; expected one of {', '.join(PREVIEWABLE_TYPES)}")
@@ -46,11 +49,12 @@ def preview_request(
     try:
         request = validate_and_normalize(
             {"type": type, "request_id": "preview", "teams": [dict(team) for team in teams],
-             "date_from": date_from, "date_to": date_to, "min_days": min_days}, plan)
+             "date_from": date_from, "date_to": date_to, "min_days": min_days,
+             "arena": resolve_arena(arena, plan) if arena else None}, plan)
     except RequestConstraintError as exc:
         raise SeasonStateError(str(exc)) from exc
     require_within_season(snapshot.schedule, request["date_from"], request["date_to"], "request")
-    meaning = {field: request[field] for field in _MEANING}
+    meaning = {field: request.get(field) for field in _MEANING}
     violations = constraint_violations(plan, request)
     placements = {str(t.get("id")): t for t in plan.get("tournaments") or []}
     return {
