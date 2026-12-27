@@ -144,12 +144,12 @@ def _arena_collision_rule(plan: SeasonPlan) -> dict[str, Any]:
 
 
 def _participation_shortfall_rule(plan: SeasonPlan, as_of: str | None = None) -> dict[str, Any]:
-    unresolved, played = split_plan_shortfalls(plan, as_of)
+    unresolved, finished = split_plan_shortfalls(plan, as_of)
     # A multi-team club whose aggregate age-group pool is complete but whose
     # team labels are uneven is intra-club distribution, not a genuine missing
     # participation opportunity -- keep it visible but do not report it as an
     # unresolved shortfall.
-    settled, status = participation_shortfall_status(unresolved, played)
+    settled, status = participation_shortfall_status(unresolved, finished)
     intra_club = [item for item in unresolved if not item.get("counts_as_unresolved_shortfall", True)]
     if intra_club:
         status += (

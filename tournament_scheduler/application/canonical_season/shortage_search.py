@@ -18,7 +18,8 @@ from datetime import date
 from typing import Any
 
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
-from tournament_scheduler.participation.played_periods import last_tournament_dates
+from tournament_scheduler.participation.finished_periods import last_playable_dates
+from tournament_scheduler.planning.date_policy import problem_forbidden_dates, problem_window
 from tournament_scheduler.participation.shortages import is_settled
 from tournament_scheduler.participation.targets import split_date_for
 from tournament_scheduler.season.baseline_overlay import resolve_approval
@@ -169,15 +170,17 @@ def search_shortage_changes(
     }
     before = {group: rosters.shortages() for group, rosters in groups.items()}
     tournaments = plan.get("tournaments") or []
-    last_day = last_tournament_dates(tournaments, split_date_for(problem, tournaments))
+    last_day = last_playable_dates(
+        problem_window(problem), problem_forbidden_dates(problem), split_date_for(problem, tournaments), tournaments
+    )
     unsettled = [
         (groups[group], key)
         for group, ledger in before.items()
         for key in sorted(ledger, key=lambda k: (-ledger[k]["missing"], k))
         if not is_settled(ledger[key]) and club in (None, key[0])
     ]
-    # Nothing can be done about a period without a tournament after the cutoff, so it is only counted.
-    wanted = [item for item in unsettled if last_day.get((item[1][1], item[1][2]), "9999") > cutoff]
+    # Nothing can be done about a period without a possible day after the cutoff, so it is only counted.
+    wanted = [item for item in unsettled if last_day.get(item[1][2], "9999") > cutoff]
     outcomes = search.solve_all(wanted)
     remaining = {group: rosters.shortages() for group, rosters in groups.items()}
     rows = [
@@ -197,7 +200,7 @@ def search_shortage_changes(
         "complete": not any(row.get("reason") in ("search_limit", "change_limit") for row in rows),
         "locked_tournament_ids": locked,
         "shortage_count": len(rows),
-        "played_shortage_count": len(unsettled) - len(wanted),
+        "finished_shortage_count": len(unsettled) - len(wanted),
         "counts": dict(sorted(Counter(row["status"] for row in rows).items())),
         "counts_by_reason": dict(sorted(Counter(row["reason"] for row in rows if row.get("reason")).items())),
         "shortages": rows,

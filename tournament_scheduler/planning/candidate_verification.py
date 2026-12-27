@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional
 
-from tournament_scheduler.participation.played_periods import with_last_tournament_date
+from tournament_scheduler.participation.finished_periods import last_playable_dates, with_last_playable_date
 from tournament_scheduler.planning.candidate_facts import (
     SeasonFacts,
     read_season_facts,
@@ -22,6 +22,7 @@ from tournament_scheduler.planning.candidate_participation_checks import (
 )
 from tournament_scheduler.planning.candidate_roster_checks import check_rosters
 from tournament_scheduler.planning.candidate_tournament_checks import check_tournament
+from tournament_scheduler.planning.date_policy import problem_forbidden_dates
 from tournament_scheduler.rules.catalog import annotate_violations
 from tournament_scheduler.season.baseline_overlay import (
     verify_canonical_locks as _verify_canonical_locks,
@@ -101,8 +102,11 @@ def verify_candidate(
         **hosting_evidence(problem, tournaments),
         "manual_calendar_placements": placements_without_calendar_evidence(problem, tournaments),
         "manual_external_conflict_placements": ice_use.external_conflicts,
-        "manual_participation_placements": with_last_tournament_date(
-            manual_participation_placements(participation, problem, duplicate_labels), tournaments, split_date
+        "manual_participation_placements": with_last_playable_date(
+            manual_participation_placements(participation, problem, duplicate_labels),
+            last_playable_dates(
+                (facts.window_start, facts.window_end), problem_forbidden_dates(problem), split_date, tournaments
+            ),
         ),
         "participation_deviations": participation.deviations,
         "participation_metrics": participation.metrics,

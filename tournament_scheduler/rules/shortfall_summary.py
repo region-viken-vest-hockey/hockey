@@ -10,9 +10,15 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from tournament_scheduler.models import SeasonPlan
-from tournament_scheduler.participation.played_periods import split_played, with_last_tournament_date
+from tournament_scheduler.participation.finished_periods import (
+    LAST_PLAYABLE_DATE,
+    last_playable_dates,
+    split_finished,
+    with_last_playable_date,
+)
 from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability, open_shortages
 from tournament_scheduler.participation.targets import AVOIDABLE, OPERATOR_ACCEPTED, PROVEN_INFEASIBLE
+from tournament_scheduler.planning.date_policy import holiday_excluded_dates
 from tournament_scheduler.planning.half import christmas_split_date
 
 
@@ -24,32 +30,38 @@ _SCOPE_LABELS = {"before_christmas": " før jul", "after_christmas": " etter jul
 
 
 def split_plan_shortfalls(plan: SeasonPlan, as_of: str | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return the shortfalls that can still be helped, and those whose tournaments have all been played."""
+    """Return the shortfalls that can still be helped, and those from a period that is over.
+
+    The verifier dates its rows. A plan that was saved before it did so is dated here.
+    """
 
     rows = [dict(row) for row in plan.unresolved_participation_shortfalls or []]
-    split = christmas_split_date(plan.start_date, plan.end_date) if plan.start_date and plan.end_date else None
-    tournaments = [
-        {"date": t.date.isoformat() if t.date else "", "age_group": t.age_group, "cancelled": t.cancelled}
-        for t in plan.tournaments
-    ]
-    return split_played(with_last_tournament_date(rows, tournaments, split), as_of)
+    first, last = plan.start_date, plan.end_date
+    if first and last and any(LAST_PLAYABLE_DATE not in row for row in rows):
+        tournaments = [{"date": t.date.isoformat() if t.date else "", "cancelled": t.cancelled} for t in plan.tournaments]
+        days = last_playable_dates(
+            (first, last), holiday_excluded_dates(first, last), christmas_split_date(first, last), tournaments
+        )
+        rows = [{**dated, **row} for dated, row in zip(with_last_playable_date(rows, days), rows, strict=True)]
+    return split_finished(rows, as_of)
 
 
 def participation_shortfall_status(
-    rows: list[dict[str, Any]], played: Sequence[Mapping[str, Any]] = ()
+    rows: list[dict[str, Any]], finished: Sequence[Mapping[str, Any]] = ()
 ) -> tuple[bool, str]:
     """Return whether nothing remains to be done, and the headline."""
 
     shortages = club_shortages(rows)
     unsettled = open_shortages(shortages)
     sentences = [_open_summary(rows, unsettled) if unsettled else "Oppfylt"]
-    counts = count_by_avoidability(shortages)
+    over = club_shortages(finished)
+    counts = count_by_avoidability([*shortages, *over])
     if count := counts.get(PROVEN_INFEASIBLE):
         sentences.append(f"{count} {_shortage_word(count)} kan ikke dekkes med de turneringene som finnes")
     if count := counts.get(OPERATOR_ACCEPTED):
         sentences.append(f"{count} {_shortage_word(count)} er godkjent av operatør")
-    if count := len(club_shortages(played)):
-        sentences.append(f"{count} {_shortage_word(count)} gjelder en periode der alle turneringene er spilt")
+    if count := len(open_shortages(over)):
+        sentences.append(f"{count} {_shortage_word(count)} gjelder en periode som er over")
     return not unsettled, ". ".join(sentences)
 
 
