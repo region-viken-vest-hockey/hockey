@@ -68,6 +68,10 @@ scripts/rvv-miniputt season replace-participant \
 
 Do not invent a second tournament for a plain substitution. Use `swap-participants` only when the operator requested a two-tournament exchange.
 
+## Cancel a tournament
+
+`season cancel-tournament` previews and cancels one tournament that will not be played; see **Cancel** in `../tournament-maintenance.md`.
+
 ## Retire a team (cancel hosted tournaments + withdraw from away tournaments)
 
 Use this when a team/hosting unit ceases both participation **and** future hosting responsibility

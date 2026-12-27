@@ -5,11 +5,31 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Mapping
 
-from tournament_scheduler.publication.baseline import projection_entry
+from tournament_scheduler.publication.baseline import participant_parts, projection_entry
 
 
 class _BatchHistoryError(RuntimeError):
     """Raised when a batch cancel/restore history entry is malformed."""
+
+
+def release_cancelled_guests(entry: dict[str, Any], record: Mapping[str, Any]) -> None:
+    """Release the guest places that a recorded cancellation released, and drop the guests in them."""
+
+    released = {
+        str(place.get("id") or ""): place.get("external_team") or {}
+        for place in record.get("released_guest_reservations") or []
+        if isinstance(place, Mapping)
+    }
+    if not released:
+        return
+    entry["guest_slots"] = [
+        {**slot, "status": "released"} if str(slot.get("id") or "") in released else slot
+        for slot in entry.get("guest_slots") or []
+    ]
+    guests = {(str(team.get("club") or ""), str(team.get("label") or "")) for team in released.values() if team}
+    entry["participants"] = [
+        key for key in entry.get("participants") or [] if tuple(participant_parts(str(key))[:2]) not in guests
+    ]
 
 
 def apply_batch_cancel_restore(
@@ -34,6 +54,8 @@ def apply_batch_cancel_restore(
                 continue
             entry["cancelled"] = cancelled
             entry["cancellation_reason"] = str(record.get("reason") or "") if cancelled else ""
+            if cancelled:
+                release_cancelled_guests(entry, record)
             applied.append({"event": event, "tournament_id": tournament_id})
 
 

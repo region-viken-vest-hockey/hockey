@@ -220,6 +220,27 @@ def approve_tournament(
     return service._commit(snapshot.with_decisions(updated)).decisions
 
 
+def withdrawn_approval(existing: Mapping[str, Any], *, now: str, actor: str, note: str) -> dict[str, Any]:
+    """Return one decision record without its approval and locks."""
+
+    record = {
+        **existing,
+        "status": PENDING_REVIEW_STATUS,
+        "placement_locked": False,
+        "participants_locked": False,
+        "approved_fingerprint": None,
+        "approved_placement_fingerprint": None,
+        "approved_at": None,
+        "approved_by": None,
+        "note": note or existing.get("note") or "",
+        "unapproved_at": now,
+        "unapproved_by": actor,
+    }
+    record.pop("stale_at", None)
+    record.pop("stale_reason", None)
+    return record
+
+
 def unapprove_tournament(
     service,
     *,
@@ -245,23 +266,7 @@ def unapprove_tournament(
     now = _now_iso()
     resolved_actor = _operator_identity(actor)
     previous_fingerprint = existing.get("approved_fingerprint")
-    record = dict(existing)
-    record.update(
-        {
-            "status": PENDING_REVIEW_STATUS,
-            "placement_locked": False,
-            "participants_locked": False,
-            "approved_fingerprint": None,
-            "approved_placement_fingerprint": None,
-            "approved_at": None,
-            "approved_by": None,
-            "note": note or existing.get("note") or "",
-            "unapproved_at": now,
-            "unapproved_by": resolved_actor,
-        }
-    )
-    record.pop("stale_at", None)
-    record.pop("stale_reason", None)
+    record = withdrawn_approval(existing, now=now, actor=resolved_actor, note=note)
     updated = dict(decisions)
     updated["decisions"] = dict(updated.get("decisions", {}))
     updated["decisions"][tournament_id] = record

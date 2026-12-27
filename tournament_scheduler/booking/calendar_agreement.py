@@ -8,14 +8,16 @@ published season, so that these cases can never pass unnoticed:
 * the season shows a tournament that its club calendar does not have.
 
 A mismatch is something the calendars contradict. A tournament whose calendar cannot
-answer is ``unverified`` instead, with the reason. Nothing here changes the plan:
+answer is ``unverified`` instead, with the reason. So is a tournament that was cancelled for
+good: its cancellation must reach the public before the club has cleared its calendar, and
+people would turn up if the calendar could hold it back. Nothing here changes the plan:
 calendar absence is never cancellation evidence.
 """
 
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, Iterable, Mapping
+from typing import Any, Collection, Iterable, Mapping
 
 from tournament_scheduler.booking.assessment_candidates import INTERVAL_IDENTITY_TOLERANCE_MINUTES
 from tournament_scheduler.booking.calendar_completeness import AMBIGUOUS, MATCHED, UNMATCHED
@@ -41,6 +43,7 @@ CALENDAR_UNUSABLE = "calendar_not_usable"
 CALENDAR_INCOMPLETE = "calendar_not_read_completely"
 DAY_NOT_READ = "calendar_not_read_for_that_day"
 CANCELLATION_UNCHECKED = "cancellation_cannot_be_checked"
+CANCELLED_WAITING_FOR_CLUB = "cancelled_waiting_for_club_to_remove_it"
 CANCELLED_SLOT_IN_USE = "cancelled_slot_has_another_event"
 
 _OTHER_SLOT_REASONS = frozenset(
@@ -67,12 +70,14 @@ def calendar_agreement(
     published: Mapping[str, Mapping[str, Any]] | None,
     planned_ends: Mapping[str, str],
     as_of: date,
+    cancelled_for_good: Collection[str] = (),
 ) -> dict[str, Any]:
     """Give every upcoming tournament exactly one coded outcome, and the season one status.
 
     ``events`` and ``sources`` are the rows of the completeness audit. ``published`` is
     the last published projection by tournament id, or ``None`` before the first one.
-    ``planned_ends`` is the planned end of each tournament's ice time.
+    ``planned_ends`` is the planned end of each tournament's ice time. ``cancelled_for_good``
+    names the cancelled tournaments that the operator decided will not be played.
     Days before ``as_of`` count only where this season differs from the published one.
     """
 
@@ -86,6 +91,7 @@ def calendar_agreement(
     }
 
     mismatches: list[dict[str, Any]] = []
+    unverified: list[dict[str, Any]] = []
     matched: dict[str, Mapping[str, Any]] = {}
     still_booked: set[str] = set()
     unclear: dict[str, Mapping[str, Any]] = {}
@@ -115,7 +121,10 @@ def calendar_agreement(
             cancelled = [str(item) for item in event["cancelled_tournament_ids"]]
             for tournament_id in cancelled:
                 if tournament_id not in still_booked and (not event["completed"] or tournament_id in newly_cancelled):
-                    mismatches.append(_tournament_row(CANCELLED_BUT_BOOKED, plan[tournament_id], event))
+                    if tournament_id in cancelled_for_good:
+                        unverified.append(_tournament_row(CANCELLED_WAITING_FOR_CLUB, plan[tournament_id], event))
+                    else:
+                        mismatches.append(_tournament_row(CANCELLED_BUT_BOOKED, plan[tournament_id], event))
                 still_booked.add(tournament_id)
             if not cancelled and not event["completed"]:
                 mismatches.append(_event_row(EVENT_NOT_IN_SEASON, event))
@@ -125,7 +134,6 @@ def calendar_agreement(
             mismatches.append(_tournament_row(MISSING_FROM_SEASON, {**row, "id": tournament_id}))
 
     in_calendar: list[dict[str, Any]] = []
-    unverified: list[dict[str, Any]] = []
     upcoming = [
         (tid, row) for tid, row in plan.items() if not row.get("cancelled") and not is_completed(row.get("date"), as_of)
     ]
@@ -279,7 +287,7 @@ def _event_facts(event: Mapping[str, Any] | None) -> dict[str, Any] | None:
 
 __all__ = [
     "AWAITING_HOST", "CALENDAR_INCOMPLETE", "CALENDAR_OMITS_TOURNAMENTS", "CALENDAR_UNUSABLE", "CANCELLATION_UNCHECKED",
-    "CANCELLED_SLOT_IN_USE",
+    "CANCELLED_SLOT_IN_USE", "CANCELLED_WAITING_FOR_CLUB",
     "CANCELLED_BUT_BOOKED", "DAY_NOT_READ", "EVENT_NOT_IN_SEASON", "IN_CALENDAR", "MISSING_FROM_SEASON", "NOT_IN_CALENDAR", "OTHER_SLOT",
     "STATUS_AGREES", "STATUS_MISMATCH", "STATUS_NOT_PROVEN", "UNCLEAR_EVENT", "absence_not_established",
     "calendar_agreement",

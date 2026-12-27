@@ -18,6 +18,7 @@ from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.booking.calendar_bookings import manual_assertion_records
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.participation.withdrawals import build_withdrawal_records
 
 
 def _build_test_season_plan() -> dict:
@@ -650,6 +651,23 @@ def test_a_team_with_only_home_tournaments_left_keeps_the_ones_it_has_played(tmp
     retire(service.apply_retire_team)
     [withdrawal] = service.load("2026-2027").decisions["participation_withdrawals"]
     assert withdrawal["effective_from"] == "2026-09-29"
+
+
+def test_a_team_that_has_withdrawn_is_not_suggested(tmp_path: Path):
+    folder = _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    suggested = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"][0]
+    team = {"club": suggested["candidate_club"], "label": suggested["candidate_label"], "age_group": "Ju12"}
+    path = folder / "decisions.json"
+    decisions = json.loads(path.read_text())
+    decisions["participation_withdrawals"] = build_withdrawal_records(
+        team=team, tournament_ids=[], request_id="gone", actor="tester", note="", created_at="2026-08-01",
+        source_revision="r", effective_from="2026-09-01")
+    path.write_text(json.dumps(decisions))
+
+    proposals = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"]
+    assert len(proposals) == 3
+    assert team["label"] not in {item["candidate_label"] for item in proposals}
 
 
 def test_a_proposal_for_a_tournament_the_team_does_not_leave_is_refused(tmp_path: Path):

@@ -46,6 +46,7 @@ from tournament_scheduler.publication.mutation_history_cancellation import (
     apply_batch_cancel_restore,
     apply_batch_new_tournaments,
     apply_batch_roster_changes,
+    release_cancelled_guests,
 )
 from tournament_scheduler.publication.baseline import (
     PARTICIPANT_SEPARATOR,
@@ -449,17 +450,7 @@ def replay_recorded_mutations(
                 if entry is not None:
                     entry["cancelled"] = True
                     entry["cancellation_reason"] = "team_retirement"
-                    released_ids = {
-                        str(record.get("id") or "")
-                        for record in hosted.get("released_guest_reservations") or []
-                        if isinstance(record, Mapping)
-                    }
-                    if released_ids:
-                        slots = _guest_slots(entry)
-                        for slot in slots:
-                            if _slot_identity(slot) in released_ids:
-                                slot["status"] = "released"
-                        _write_guest_slots(entry, slots)
+                    release_cancelled_guests(entry, hosted)
                     applied.append({"event": "team_retirement_cancel", "tournament_id": tournament_id})
             for away in details.get("withdrawn_away") or []:
                 if not isinstance(away, Mapping):

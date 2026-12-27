@@ -21,6 +21,7 @@ from tournament_scheduler.booking.calendar_agreement import (
     CANCELLATION_UNCHECKED,
     CANCELLED_BUT_BOOKED,
     CANCELLED_SLOT_IN_USE,
+    CANCELLED_WAITING_FOR_CLUB,
     DAY_NOT_READ,
     EVENT_NOT_IN_SEASON,
     MISSING_FROM_SEASON,
@@ -40,6 +41,7 @@ _ROUTINE_PUBLIC_PATHS = (
 )
 _TEXT = {
     CANCELLED_BUT_BOOKED: "er avlyst i sesongen, men istiden står fortsatt i klubbens kalender",
+    CANCELLED_WAITING_FOR_CLUB: "er avlyst. Vi venter på at klubben fjerner den fra kalenderen sin",
     MISSING_FROM_SEASON: "er publisert, men finnes ikke lenger i sesongen",
     EVENT_NOT_IN_SEASON: "står i klubbens kalender, men ikke i sesongen",
     NOT_IN_CALENDAR: "står i sesongen, men ikke i klubbens kalender",
