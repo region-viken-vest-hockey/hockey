@@ -513,8 +513,15 @@ def _cpsat_options(
     scope_ids = [
         str(t.get("id") or "") for t in _scope_tournaments(candidate, problem, club, age_group, pool_scope)
     ]
+
+    def offers(plan: List[Dict[str, Any]]) -> bool:
+        trial = _apply_swaps(candidate, problem, plan)
+        return trial is not None and _evaluate_move(
+            candidate, trial, problem, pool, finding_id, fingerprint, plan, before_verification
+        )[0] is not None
+
     found = solve_sibling_swaps(
-        candidate, problem, club=club, age_group=age_group, tournament_ids=scope_ids
+        candidate, problem, club=club, age_group=age_group, tournament_ids=scope_ids, offers=offers
     )
     base = {"finding_id": finding_id, "club": club, "age_group": age_group, "scope": pool_scope, "coupled": True}
     refusal = search_rejection(base, found)
@@ -523,13 +530,13 @@ def _cpsat_options(
     swaps = list(found.swaps)
     trial = _apply_swaps(candidate, problem, swaps)
     if trial is None:
-        return [], [{**base, "reason": "invalid_or_stale_swap", "cpsat": True}]
+        return [], [{**base, "reason": "invalid_or_stale_swap", "cpsat": True, **found.blocked}]
     option, reason = _evaluate_move(
         candidate, trial, problem, pool, finding_id, fingerprint, swaps, before_verification
     )
     if option is not None:
         return [option], []
-    return [], [{**reason, "coupled": True, "cpsat": True}] if reason is not None else []
+    return [], [{**reason, "coupled": True, "cpsat": True, **found.blocked}] if reason is not None else []
 
 
 def _move_units(

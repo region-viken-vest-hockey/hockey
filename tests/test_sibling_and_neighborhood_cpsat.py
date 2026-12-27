@@ -44,7 +44,14 @@ def _imports(path: Path) -> set[str]:
 
 def test_sibling_plan_only_substitutes_siblings_inside_the_requested_tournaments():
     plan, problem = intra._plan(), intra._problem()
-    found = solve_sibling_swaps(plan, problem, club="Jar", age_group="U10", tournament_ids=["B1", "B2", "B3", "B4"])
+    found = solve_sibling_swaps(
+        plan,
+        problem,
+        club="Jar",
+        age_group="U10",
+        tournament_ids=["B1", "B2", "B3", "B4"],
+        offers=lambda _plan: True,
+    )
     assert found.status == "solved", found.diagnostics
     assert {s["tournament_id"] for s in found.swaps} <= {"B1", "B2", "B3", "B4"}
     for swap in found.swaps:

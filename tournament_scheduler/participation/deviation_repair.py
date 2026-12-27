@@ -136,7 +136,7 @@ def enumerate_participation_deviation_repairs(
             blockers[age_group] = AcceptedChangeBlockers(maintenance, candidate, problem)
         solved = solves[age_group]
 
-        def improves(after: Mapping[str, Any], key: Tuple[str, str, str] = key) -> bool:
+        def improves(_result: Any, after: Mapping[str, Any], key: Tuple[str, str, str] = key) -> bool:
             return deviation_improves(before_index.get(key), deviation_index(after).get(key))
 
         if not solved.has_candidate or solved.candidate is None:
@@ -147,7 +147,7 @@ def enumerate_participation_deviation_repairs(
                     "maintenance_status": solved.status,
                     "solver_status": solved.diagnostics.get("solver_status"),
                     **deviation_classification(deviation),
-                    **blockers[age_group].refusal(solved.status, helps=improves),
+                    **blockers[age_group].refusal(solved.status, offers=improves),
                 }
             )
             continue
@@ -163,13 +163,13 @@ def enumerate_participation_deviation_repairs(
             )
             continue
         after_index = deviation_index(outcome_verification)
-        if not improves(outcome_verification):
+        if not improves(outcome, outcome_verification):
             rejected.append(
                 {
                     "finding_id": finding_id,
                     "reason": "no_deviation_improvement",
                     **deviation_classification(deviation),
-                    **blockers[age_group].refusal(solved.status, helps=improves),
+                    **blockers[age_group].refusal(solved.status, offers=improves),
                 }
             )
             continue

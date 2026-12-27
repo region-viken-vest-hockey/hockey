@@ -127,9 +127,10 @@ class MaintenanceProblem:
     def keeps_accepted_changes(self) -> bool:
         return bool(self.required_teams or self.barred_teams)
 
-    def without_accepted_changes(self) -> "MaintenanceProblem":
-        """The same question with accepted changes ignored, only to explain what they rule out."""
-        return replace(self, required_teams={}, barred_teams={})
+    def keeping(self, candidate: Mapping[str, Any], accepted_changes: Mapping[str, Any]) -> "MaintenanceProblem":
+        """The same question with other *accepted_changes*, only to explain what they rule out."""
+        required, barred = accepted_memberships(candidate, accepted_changes, set(self.mutable_tournament_ids))
+        return replace(self, required_teams=required, barred_teams=barred)
 
     def to_dict(self) -> Dict[str, Any]:
         return {

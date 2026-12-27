@@ -14,7 +14,7 @@ result.
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from tournament_scheduler.hosting.responsibility import (
     responsibility_regression_reason,
@@ -71,38 +71,32 @@ def cpsat_neighborhood_options(
     )
     solved = solve_maintenance_problem(maintenance, dict(candidate), dict(problem))
     base = {"engine": CPSAT_ENGINE, "seed": int(seed)}
-    if not solved.has_candidate or solved.candidate is None:
-        refusal = {
-            "reason": f"maintenance_search_{solved.status}",
-            "solver_status": solved.diagnostics.get("solver_status"),
-            **AcceptedChangeBlockers(maintenance, dict(candidate), dict(problem)).refusal(solved.status),
-        }
-        return [], [{**base, **refusal}], {}
-    result = solved.candidate
-    after = verify_canonical_candidate(dict(result), dict(problem))
     before_total = sum(Counter(_codes(verification)).values())
-    after_codes = Counter(_codes(after))
-    if not after.get("ok"):
-        return (
-            [],
-            [{**base, "reason": "search_candidate_not_hard_valid", "remaining_violation_codes": sorted(after_codes)}],
-            {},
+
+    def objection(result: Mapping[str, Any], after: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+        after_codes = Counter(_codes(after))
+        if not after.get("ok"):
+            return {"reason": "search_candidate_not_hard_valid", "remaining_violation_codes": sorted(after_codes)}
+        transfer = responsibility_regression_reason(candidate, result, problem)
+        if transfer:
+            transfers = unexplained_responsibility_transfers(candidate, result, problem)
+            return {"reason": transfer, "responsibility_transfers": transfers}
+        if sum(after_codes.values()) >= before_total:
+            return {"reason": "no_hard_improvement", "hard_violations_before": before_total}
+        return None
+
+    result = solved.candidate if solved.has_candidate else None
+    after = {} if result is None else verify_canonical_candidate(dict(result), dict(problem))
+    refusal = (
+        {"reason": f"maintenance_search_{solved.status}", "solver_status": solved.diagnostics.get("solver_status")}
+        if result is None
+        else objection(result, after)
+    )
+    if result is None or refusal is not None:
+        blocked = AcceptedChangeBlockers(maintenance, dict(candidate), dict(problem)).refusal(
+            solved.status, offers=lambda repaired, verified: objection(repaired, verified) is None
         )
-    transfer = responsibility_regression_reason(candidate, result, problem)
-    if transfer:
-        return (
-            [],
-            [
-                {
-                    **base,
-                    "reason": transfer,
-                    "responsibility_transfers": unexplained_responsibility_transfers(candidate, result, problem),
-                }
-            ],
-            {},
-        )
-    if sum(after_codes.values()) >= before_total:
-        return [], [{**base, "reason": "no_hard_improvement", "hard_violations_before": before_total}], {}
+        return [], [{**base, **(refusal or {}), **blocked}], {}
     result_fingerprint = candidate_fingerprint(result)
     # The result fingerprint makes replay fail closed when the apply-time solve
     # returns a different candidate than the previewed solve.
