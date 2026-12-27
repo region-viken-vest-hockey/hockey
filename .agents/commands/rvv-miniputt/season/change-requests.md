@@ -39,6 +39,8 @@ Accepted swaps and moves create granular protections in canonical `decisions.jso
 
 Keep evaluating the operator's *original outcome* across intermediate mutations. A finding disappearing after a temporary/partial change does not prove the real problem is resolved (a clustered team moved onto unusable ice can clear a `temporal_clustering` finding while failing "produce a usable, better-spaced schedule"). Prefer `current canonical state -> repository search -> final coupled candidate -> one atomic apply` over chains of temporary canonical moves used only to unlock a later search. If a temporary mutation is genuinely necessary, treat it as temporary and release only the protections that operation created -- never unrelated accepted protections.
 
+An agreed start time belongs to the day it was agreed for. When a tournament moves to another day at another time, `season move` and `season batch` release the old start time themselves and protect the new one; `outdated_start_times` in the preview says which. Tell the operator, because the club may have asked for that time for a reason. An agreed day, rink or host still has to be released explicitly.
+
 Explicit supersession:
 
 ```bash

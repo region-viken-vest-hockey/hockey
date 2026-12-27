@@ -21,6 +21,7 @@ from .booked_fairness import attach_move_booked_fairness
 from .consequence_contract import build_preview
 from .consequence_summary import FINDING_BUCKETS
 from .move_gates import MoveDiagnostics
+from .moved_start_times import start_time_lines
 from .placements import move_tournament
 
 MOVE_SUMMARY_CONTRACT = "canonical-move-dry-run/1"
@@ -145,6 +146,8 @@ def project_move_summary(
     needed = gates.operational.get("required_placement_exceptions") if gates is not None else None
     if needed:
         summary["required_placement_exceptions"] = needed
+    if gates is not None and gates.outdated_start_times:
+        summary["outdated_start_times"] = gates.outdated_start_times
     if include_consequences:
         summary["consequences"] = preview.get("consequences")
     return summary
@@ -230,6 +233,7 @@ def render_move_summary_lines(summary: Mapping[str, Any]) -> list[str]:
     if placement["before"] is not None:
         lines.append(f"  before: {_placement_text(placement['before'])}")
         lines.append(f"  after:  {_placement_text(placement['after'])}")
+    lines += start_time_lines(summary.get("outdated_start_times") or [])
     if verdict["blockers"]:
         lines.append(f"  blockers ({len(verdict['blockers'])}):")
         for blocker in verdict["blockers"]:

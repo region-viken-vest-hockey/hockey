@@ -42,6 +42,7 @@ from .shared import (
 from .batch_withdrawals import batch_withdrawal_records
 from .booked_fairness import impacted_booked_fairness
 from .move_construction import construct_move_candidate
+from .moved_start_times import outdated_start_times, release_start_times
 from .placement_authorization import evaluate_scoped_placement, record_placement_exceptions, refusal_messages
 from .reviewed_scenario import ReviewedScenarioChangedError, reviewed_plan_fingerprint, reviewed_scenario_token
 from .removal_policy import (
@@ -397,6 +398,8 @@ def batch_maintenance(
     released_decisions, approvals_renewed = renew_approvals(
         released_decisions, before_plan, candidate_plan, absent_teams(applied_removals)
     )
+    outdated = outdated_start_times(before_plan, candidate_plan, decisions)
+    released_decisions = release_start_times(released_decisions, outdated, actor=resolved_actor, now=now)
 
     candidate_tournaments = {
         str(tournament.get("id") or ""): tournament
@@ -518,7 +521,7 @@ def batch_maintenance(
         if item["tournament_id"] not in cancelled_for_good
     ]
     # The commit also checks what this batch adds, so a preview must do the same.
-    protected_decisions = dict(decisions)
+    protected_decisions = release_start_times(decisions, outdated, actor=resolved_actor, now=now)
     append_change_protections(protected_decisions, new_protections)
     append_withdrawal_records(protected_decisions, withdrawal_records)
     existing_protection_violations = protection_violations(candidate_plan, protected_decisions)
@@ -802,6 +805,7 @@ def batch_maintenance(
         "regression_acceptance": regression_acceptance,
         "change_cost": candidate_cost,
         "protections_to_add": new_protections,
+        "outdated_start_times": outdated,
         "refused": bool(refusal_reasons),
         "refusal_reasons": refusal_reasons,
     }
@@ -913,6 +917,7 @@ def batch_maintenance(
             "accepted_regressions": regression_acceptance["accepted_regressions"],
             "reviewed_token": reviewed_token,
             **({"played_correction": correction} if correction else {}),
+            **({"outdated_start_times": outdated} if outdated else {}),
             **exception_details,
         },
     )

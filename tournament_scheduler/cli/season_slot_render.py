@@ -34,6 +34,7 @@ def render_slot_lines(result: Mapping[str, Any]) -> list[str]:
     for rank, slot in enumerate(feasible, 1):
         teams = ((slot.get("consequences") or {}).get("affected_teams")) or []
         note = "requires unapprove first" if slot["requires_unapprove"] else "applicable now"
+        note += "".join(f"; the start {old['start_time']} was agreed for {old['date']}" for old in slot.get("outdated_start_times") or [])
         lines.append(f"  {rank}. {slot['date']} {slot['start_time']} {slot['host_club']} / {slot['arena']}: {slot['verdict']['status']} ({note}); {len(teams)} teams affected")
     if diagnostic["evaluable"] and not feasible and result["empty_result_meaning"]:
         lines.append(f"  {result['empty_result_meaning']}")

@@ -213,6 +213,7 @@ def _evaluate(
         "violations": summary["violations"],
         "candidate_fingerprint": summary["candidate_fingerprint"],
         "consequences": summary.get("consequences") if verdict["feasible"] else None,
+        "outdated_start_times": summary.get("outdated_start_times") or [],
     }
 
 
