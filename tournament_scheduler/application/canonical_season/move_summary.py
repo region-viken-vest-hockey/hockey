@@ -145,6 +145,8 @@ def project_move_summary(
     needed = gates.operational.get("required_placement_exceptions") if gates is not None else None
     if needed:
         summary["required_placement_exceptions"] = needed
+    if gates is not None and gates.outdated_start_times:
+        summary["outdated_start_times"] = gates.outdated_start_times
     if include_consequences:
         summary["consequences"] = preview.get("consequences")
     return summary
@@ -230,6 +232,10 @@ def render_move_summary_lines(summary: Mapping[str, Any]) -> list[str]:
     if placement["before"] is not None:
         lines.append(f"  before: {_placement_text(placement['before'])}")
         lines.append(f"  after:  {_placement_text(placement['after'])}")
+    lines += [
+        f"  the start {old['start_time']} was agreed for {old['date']}, so it no longer applies"
+        for old in summary.get("outdated_start_times") or []
+    ]
     if verdict["blockers"]:
         lines.append(f"  blockers ({len(verdict['blockers'])}):")
         for blocker in verdict["blockers"]:

@@ -24,6 +24,7 @@ from tournament_scheduler.planning.verification import verify_canonical_candidat
 
 from .move_gates import MoveDiagnostics, evaluate_move_gates
 from .move_lock import locked_move_details
+from .moved_start_times import release_start_times
 from .played_lock import with_played_lock
 from .placement_authorization import record_placement_exceptions, refusal_messages
 from .single_operation_gate import refuse_on_verification
@@ -196,6 +197,7 @@ def move_tournament(
             "request_constraint_acceptable": constraint_comparison["acceptable"],
             "operational_acceptability": operational_acceptability,
             "protections_to_add": new_protections,
+            **({"outdated_start_times": gates.outdated_start_times} if gates.outdated_start_times else {}),
             "request_id": str(request_id or ""),
             **lock_details,
         }
@@ -221,7 +223,9 @@ def move_tournament(
             "Refusing canonical move: it violates an active request constraint: " + messages
         )
 
-    updated_decisions = dict(decisions)
+    updated_decisions = release_start_times(
+        decisions, gates.outdated_start_times, actor=_operator_identity(actor), now=now
+    )
     updated_decisions["schedule_fingerprint"] = fingerprint
     updated_decisions["updated_at"] = now
     updated_decisions["decisions"] = _reconcile_decisions(
@@ -253,6 +257,7 @@ def move_tournament(
             "operational_acceptability": operational_acceptability_summary(operational_acceptability),
             "run_id": run_id,
             "request_id": str(request_id or ""),
+            **({"outdated_start_times": gates.outdated_start_times} if gates.outdated_start_times else {}),
             **exception_details,
         },
     )

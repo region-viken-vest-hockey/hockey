@@ -20,6 +20,7 @@ from tournament_scheduler.season.change_protections import protection_violations
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
 from tournament_scheduler.season.state import canonical_state_revision
 
+from .moved_start_times import outdated_start_times
 from .placement_authorization import evaluate_scoped_placement
 
 
@@ -30,6 +31,7 @@ class MoveGates:
     operational: dict[str, Any]
     protection_violations: list[dict[str, Any]]
     constraints: dict[str, Any]
+    outdated_start_times: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -94,9 +96,14 @@ def evaluate_move_gates(
         request_id=request_id,
     )
     reconcile_plan_derived_state(plan, verification, problem=problem)
+    outdated = outdated_start_times(schedule.get("plan") or {}, plan, decisions)
+    left_behind = {item["protection_id"] for item in outdated}
     gates = MoveGates(
         operational=operational,
-        protection_violations=protection_violations(plan, decisions),
+        protection_violations=[
+            item for item in protection_violations(plan, decisions) if item["protection_id"] not in left_behind
+        ],
+        outdated_start_times=outdated,
         constraints=compare_request_constraint_violations(schedule.get("plan") or {}, plan, decisions),
     )
     if diagnostics is not None:
