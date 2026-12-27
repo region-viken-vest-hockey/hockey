@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from tournament_scheduler.participation.finished_periods import split_finished
 from tournament_scheduler.participation.shortages import (
     club_shortages,
     count_by_avoidability,
@@ -87,12 +88,16 @@ def publication_readiness(result: dict[str, Any], reference_date: str | None = N
         item for item in (result.get("manual_participation_placements") or []) if isinstance(item, dict)
     ]
     shortages = club_shortages(participation_entries)
-    unsettled = open_shortages(shortages)
+    # Nobody can help a team in a period that is over.
+    current_entries, finished_entries = split_finished(participation_entries, reference_date)
+    unsettled = open_shortages(club_shortages(current_entries))
     settled = [shortage for shortage in shortages if is_settled(shortage)]
     intra_club_distribution = [
         item for item in participation_entries if not item.get("counts_as_unresolved_shortfall", True)
     ]
     informational_reasons: list[dict[str, Any]] = list(completed_reasons)
+    if finished := open_shortages(club_shortages(finished_entries)):
+        informational_reasons.append({"code": "completed_participation_shortfalls", "count": len(finished)})
     if unsettled:
         by_avoidability = count_by_avoidability(unsettled)
         reasons.append({"code": "participation_shortfalls", "count": len(unsettled), "by_avoidability": by_avoidability})

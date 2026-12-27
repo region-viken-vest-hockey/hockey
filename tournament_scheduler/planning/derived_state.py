@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from tournament_scheduler.participation.finished_periods import LAST_PLAYABLE_DATE
 from tournament_scheduler.planning.completion import split_completed
 from tournament_scheduler.planning.verification import publication_readiness
 from tournament_scheduler.season.waivers import waiver_audit_rows
@@ -162,6 +163,7 @@ def _reconciled_participation_shortfalls(
             "club_pool_significance",
             "counts_as_unresolved_shortfall",
             "club_pool",
+            LAST_PLAYABLE_DATE,
         ):
             if key in item:
                 reconciled_entry[key] = item.get(key)

@@ -27,6 +27,9 @@ def _cmd_season_shortage_candidates(args: argparse.Namespace) -> int:
         return 0
     counts = ", ".join(f"{count} {status}" for status, count in result["counts"].items()) or "none"
     _console.print(f"shortages for {args.season}: {counts} (revision {result['canonical_state_revision']})")
+    if result["finished_shortage_count"]:
+        _console.print(f"  {result['finished_shortage_count']} more are from a period that is over. "
+                       "Nothing can be done about them.")
     for operation in result["changes"]:
         leaves = f", {operation['remove_team']} leaves" if "remove_team" in operation else ""
         _console.print(f"  {operation['tournament_id']}: {operation['add_team']} joins{leaves}")

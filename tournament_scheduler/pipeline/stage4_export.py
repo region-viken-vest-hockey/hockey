@@ -38,6 +38,7 @@ from ..planning.verification import verify_final_candidate
 from ..planning.completion import split_completed
 from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 from ..planning.contract import extract_candidate
+from ..rules.shortfall_summary import split_plan_shortfalls
 from tournament_scheduler.publication.export_lifecycle import EXPORT_LIFECYCLE_FILENAME, write_draft_manifest
 from tournament_scheduler.publication.projection_guard import (
     ExportProjectionError,
@@ -720,7 +721,7 @@ def run(
     manual_entries = [entry for entry in candidate_entries if entry.get("category") in MANUAL_SCHEDULE_CATEGORIES]
     # Completed tournaments are not actionable: omit them, report only the count.
     manual_entries, completed_manual_entries = split_completed(manual_entries, generated_at)
-    participation_entries = list(getattr(plan, "unresolved_participation_shortfalls", None) or [])
+    participation_entries, _ = split_plan_shortfalls(plan, generated_at)
     # Explicit operator waivers this plan relies on -- rendered as their own
     # section so a waived exception stays visibly distinct from a clean pass.
     waiver_entries = list(getattr(plan, "operator_waivers", None) or [])

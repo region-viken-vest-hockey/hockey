@@ -1000,6 +1000,7 @@ class TestRunStage4:
             state,
             export_dir=str(tmp_path / "export"),
             timestamped_export=False,
+            build_timestamp="2025-09-01T10:00:00+00:00",
         )
 
         files = result.get("output_files", {})
@@ -1045,6 +1046,7 @@ class TestRunStage4:
             state,
             export_dir=str(tmp_path / "export"),
             timestamped_export=False,
+            build_timestamp="2025-09-01T10:00:00+00:00",
         )
 
         files = result.get("output_files", {})

@@ -62,7 +62,7 @@ scripts/rvv-miniputt season inspect slots --season <season> --team "<team-label>
 scripts/rvv-miniputt season shortage-candidates --season <season> [--club <club>] [--age-group <group>] --json
 ```
 
-Start here instead of working out changes by hand. It takes the open shortages from the readiness check and proposes `add_participant` and `replace_participant` operations that pass every rule together. It never writes, and only changes tournaments after today (`--after`). Preview the `changes` list as one `season batch` before a person applies it. Each shortage that is left has a `reason`: `not_enough_places` needs an extra tournament (see below), `refused_by_rules` lists the rules in `refused_because`, and `search_limit` or `change_limit` means that there may be more to find, so narrow the search or apply and search again.
+Start here instead of working out changes by hand. It takes the open shortages from the readiness check and proposes `add_participant` and `replace_participant` operations that pass every rule together. It never writes, and only changes tournaments after today (`--after`). A shortage from a period without a possible day left cannot be made up: `finished_shortage_count` counts those, and they need no follow-up. Preview the `changes` list as one `season batch` before a person applies it. Each shortage that is left has a `reason`: `not_enough_places` needs an extra tournament (see below), `refused_by_rules` lists the rules in `refused_because`, and `search_limit` or `change_limit` means that there may be more to find, so narrow the search or apply and search again.
 
 ### Extra tournaments
 

@@ -81,10 +81,20 @@ def test_a_participant_lock_is_respected_and_named(tmp_path):
     assert {change["tournament_id"] for change in result["changes"]} == {SECOND}
 
 
-def test_no_tournaments_left(tmp_path):
-    result = _search(make_season(tmp_path, "E"), after="2026-10-18")
-    assert _only(result)["reason"] == "no_tournaments_left"
+def test_a_period_that_is_over_is_only_counted(tmp_path, capsys):
+    service = make_season(tmp_path, "E")
+    result = _search(service, after="2026-12-13")
+    assert (result["shortages"], result["shortage_count"], result["finished_shortage_count"]) == ([], 0, 1)
     assert result["checks"] == 0
+    assert _search(service, after="2026-12-12")["finished_shortage_count"] == 0
+    assert main(["season", "shortage-candidates", "--season", SEASON, "--root", str(service.store.root),
+                 "--after", "2026-12-13"]) == 0
+    assert "1 more are from a period that is over" in " ".join(capsys.readouterr().out.split())
+
+
+def test_no_tournaments_left_that_may_change(tmp_path):
+    result = _search(make_season(tmp_path, "E"), after="2026-10-17", skip_tournament_ids=[THIRD])
+    assert _only(result)["reason"] == "no_tournaments_left"
 
 
 def test_too_few_places_says_how_many(tmp_path):
