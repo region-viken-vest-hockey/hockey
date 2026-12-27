@@ -36,6 +36,7 @@ from tournament_scheduler.participation.target_evidence import (
     evidence_covers_deviation,
     search_evidence_from_acceptances,
 )
+from tournament_scheduler.participation.withdrawn_targets import remaining_target, teams_that_left
 from tournament_scheduler.planning import half as planning_half
 from tournament_scheduler.repair.capability import COVERAGE_BOUNDED_EXHAUSTED, COVERAGE_PROVEN_INFEASIBLE
 
@@ -425,6 +426,7 @@ def _club_pool_views(
     omitted (there is nothing to classify against).
     """
     problem = problem or {}
+    left = teams_that_left(problem)
     club_age_teams: Dict[Tuple[str, str], List[TeamIdentity]] = {}
     for team in problem.get("teams", []) or []:
         if not isinstance(team, Mapping):
@@ -452,7 +454,7 @@ def _club_pool_views(
             per_team_targets: List[int] = []
             per_team_actuals: List[int] = []
             distribution: List[Dict[str, Any]] = []
-            for identity in sorted(identities):
+            for identity in sorted(set(identities) - left):
                 registered_team = team_lookup.get(identity)
                 if scope == SEASON_SCOPE:
                     target = resolve_season_target(identity, problem, team=registered_team)
@@ -585,6 +587,7 @@ def evaluate_participation(
     known_identities: set[TeamIdentity] = set(counts)
     team_lookup = _team_lookup(problem)
     known_identities.update(team_lookup)
+    left = teams_that_left(problem)
     search_evidence = search_evidence or {}
 
     club_pools = _club_pool_views(
@@ -661,6 +664,10 @@ def evaluate_participation(
         hard_max = resolve_hard_max(identity, problem, team=registered_team)
         before_target = resolve_half_target(identity, problem, "before_christmas", team=registered_team)
         after_target = resolve_half_target(identity, problem, "after_christmas", team=registered_team)
+        if identity in left:
+            season_target = remaining_target(season_target, season_actual)
+            before_target = remaining_target(before_target, season_counts["before_christmas"])
+            after_target = remaining_target(after_target, season_counts["after_christmas"])
 
         entry: Dict[str, Any] = {
             "club": identity[0],

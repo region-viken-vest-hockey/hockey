@@ -22,7 +22,6 @@ from typing import Any, Mapping, Sequence
 from tournament_scheduler.season.baseline_overlay import (
     build_canonical_baseline,
     change_cost,
-    verify_canonical_locks,
 )
 from tournament_scheduler.season.state import (
     canonical_state_revision,
@@ -568,6 +567,34 @@ def _apply_rebalance_proposals(
     return applied
 
 
+def _as_proposals(items: Sequence[Any] | None) -> list[RebalanceProposal]:
+    """Read proposals from a reviewed JSON file, or keep the ones already built."""
+    return [
+        item
+        if isinstance(item, RebalanceProposal)
+        else RebalanceProposal(
+            tournament_id=item["tournament_id"],
+            vacancy_host_club=item["vacancy_host_club"],
+            candidate_club=item["candidate_club"],
+            candidate_label=item["candidate_label"],
+            candidate_age_group=item["candidate_age_group"],
+            reason=item.get("reason", "retirement_vacancy_rebalance"),
+        )
+        for item in items or []
+    ]
+
+
+def _proposal_dict(proposal: RebalanceProposal) -> dict[str, str]:
+    return {
+        "tournament_id": proposal.tournament_id,
+        "vacancy_host_club": proposal.vacancy_host_club,
+        "candidate_club": proposal.candidate_club,
+        "candidate_label": proposal.candidate_label,
+        "candidate_age_group": proposal.candidate_age_group,
+        "reason": proposal.reason,
+    }
+
+
 def preview_retire_team(
     service,
     *,
@@ -579,6 +606,8 @@ def preview_retire_team(
     request_id: str | None = None,
     actor: str | None = None,
     note: str = "",
+    accept_rebalance: bool = False,
+    rebalance_proposals: list[dict[str, Any]] | None = None,
     host_club: str | None = None,
 ) -> dict[str, Any]:
     """Dry-run preview of a team retirement.
@@ -590,6 +619,11 @@ def preview_retire_team(
     tournaments actually carry when it differs from ``club`` (a cooperative
     team's hosting responsibility assigned to one parent club); see
     `_classify_hosted_vs_away`.
+
+    With ``accept_rebalance`` the preview checks exactly what the apply would
+    write: the retirement plus the given proposals. Without it the season is
+    checked with the places left empty, and ``can_apply_with_rebalance`` says
+    whether filling them with the suggested teams makes it valid.
     """
     snapshot = service.load(season)
     schedule, decisions = snapshot.schedule, snapshot.decisions
@@ -623,39 +657,9 @@ def preview_retire_team(
     _compute_before_fingerprints(hosted, decisions)
     _compute_before_fingerprints(away, decisions)
 
-    # Preview: rebalance proposals
-    rebalance_proposals, unresolved = _generate_rebalance_proposals(
+    suggested, unresolved = _generate_rebalance_proposals(
         plan, problem, away, retiring_team_identity=identity, decisions=decisions
     )
-
-    rebalance_preview = [
-        {
-            "tournament_id": p.tournament_id,
-            "vacancy_host_club": p.vacancy_host_club,
-            "candidate_club": p.candidate_club,
-            "candidate_label": p.candidate_label,
-            "candidate_age_group": p.candidate_age_group,
-            "reason": p.reason,
-        }
-        for p in rebalance_proposals
-    ]
-
-    # Transform plan for preview (apply all changes)
-    cancelled_hosted, withdrawn_away, _ = _transform_plan_for_retirement(
-        plan,
-        identity=identity,
-        effective_from=effective_from,
-        hosted_tournaments=hosted,
-        away_tournaments=away,
-        rebalance_proposals=rebalance_proposals,
-        accept_rebalance=False,
-        problem=problem,
-        actor=_operator_identity(actor),
-        now=_now_iso(),
-    )
-
-    hosted_preview = cancelled_hosted
-    away_preview = withdrawn_away
 
     # Build withdrawal record for preview
     resolved_request_id = str(request_id or "").strip()
@@ -681,36 +685,64 @@ def preview_retire_team(
         ),
     )
 
-    # Verify the candidate plan against the same accepted-exception-aware
-    # baseline `season batch` uses, so already-accepted debt elsewhere in the
-    # season is not misreported as a new hard failure of this retirement.
-    verification_problem = project_into_problem(problem, records=withdrawal_records, plan=plan)
-    result = verify_single_operation_candidate(before_plan, plan, verification_problem)
+    def check(proposals: list[RebalanceProposal]) -> dict[str, Any]:
+        candidate = copy.deepcopy(before_plan)
+        cancelled, withdrawn, filled = _transform_plan_for_retirement(
+            candidate,
+            identity=identity,
+            effective_from=effective_from,
+            hosted_tournaments=hosted,
+            away_tournaments=away,
+            rebalance_proposals=proposals,
+            accept_rebalance=bool(proposals),
+            problem=problem,
+            actor=request_actor,
+            now=created_at,
+        )
+        # The same accepted-exception-aware baseline `season batch` uses, so
+        # already-accepted debt elsewhere in the season is not misreported as a
+        # new hard failure of this retirement.
+        verification_problem = project_into_problem(
+            problem, records=withdrawal_records, plan=candidate
+        )
+        result = verify_single_operation_candidate(before_plan, candidate, verification_problem)
+        transfers = unexplained_responsibility_transfers(
+            before_plan, candidate, verification_problem
+        )
+        undone = protection_violations(candidate, decisions)
+        constraints = compare_request_constraint_violations(before_plan, candidate, decisions)
+        return {
+            "plan": candidate,
+            "cancelled": cancelled,
+            "withdrawn": withdrawn,
+            "filled": filled,
+            "result": result,
+            "transfers": transfers,
+            "undone": undone,
+            "constraints": constraints,
+            "ok": bool(
+                result.get("ok", True)
+                and not transfers
+                and not undone
+                and constraints["acceptable"]
+            ),
+        }
 
-    # Check hosting responsibility
-    transfers = unexplained_responsibility_transfers(before_plan, plan, verification_problem)
-
-    # Change protections
-    existing_protection_violations = protection_violations(plan, decisions)
-
-    # Request constraints
-    constraint_comparison = compare_request_constraint_violations(
-        before_plan, plan, decisions
+    checked = check(_as_proposals(rebalance_proposals) if accept_rebalance else [])
+    with_rebalance = checked["ok"] or bool(
+        not accept_rebalance and suggested and check(suggested)["ok"]
     )
-
-    # Cost
-    baseline = build_canonical_baseline(schedule, decisions)
-    cost = change_cost(baseline, plan)
-
-    # Lock violations
-    lock_violations = verify_canonical_locks(baseline, plan)
+    result, transfers = checked["result"], checked["transfers"]
+    existing_protection_violations = checked["undone"]
+    constraint_comparison = checked["constraints"]
+    cost = change_cost(build_canonical_baseline(schedule, decisions), checked["plan"])
 
     return {
         "season": season,
         "dry_run": True,
         "current_revision": schedule.get("revision"),
         "current_fingerprint": schedule.get("fingerprint"),
-        "candidate_revision": schedule_fingerprint(plan),
+        "candidate_revision": schedule_fingerprint(checked["plan"]),
         "verification_result": result,
         "change_cost": cost,
         "classification": {
@@ -721,13 +753,14 @@ def preview_retire_team(
             },
             "effective_from": effective_from,
             "hosted_tournaments": {
-                "cancel": hosted_preview,
+                "cancel": checked["cancelled"],
             },
             "away_participation": {
-                "remove_from": away_preview,
+                "remove_from": checked["withdrawn"],
             },
             "rebalance": {
-                "proposals": rebalance_preview,
+                "proposals": [_proposal_dict(p) for p in suggested],
+                "accepted": checked["filled"],
                 "unresolved_vacancies": unresolved,
             },
             "hosting_responsibility": {
@@ -746,12 +779,8 @@ def preview_retire_team(
                 "regressions": constraint_comparison["regressions"],
                 "acceptable": constraint_comparison["acceptable"],
             },
-            "can_apply": bool(
-                result.get("ok", True)
-                and not transfers
-                and not existing_protection_violations
-                and constraint_comparison["acceptable"]
-            ),
+            "can_apply": checked["ok"],
+            "can_apply_with_rebalance": with_rebalance,
         },
     }
 
@@ -807,23 +836,7 @@ def apply_retire_team(
     _compute_before_fingerprints(hosted, decisions)
     _compute_before_fingerprints(away, decisions)
 
-    # Convert rebalance proposals to RebalanceProposal objects
-    rebalance_proposal_objects: list[RebalanceProposal] = []
-    if rebalance_proposals:
-        for p in rebalance_proposals:
-            if isinstance(p, RebalanceProposal):
-                rebalance_proposal_objects.append(p)
-            else:
-                rebalance_proposal_objects.append(
-                    RebalanceProposal(
-                        tournament_id=p["tournament_id"],
-                        vacancy_host_club=p["vacancy_host_club"],
-                        candidate_club=p["candidate_club"],
-                        candidate_label=p["candidate_label"],
-                        candidate_age_group=p["candidate_age_group"],
-                        reason=p.get("reason", "retirement_vacancy_rebalance"),
-                    )
-                )
+    rebalance_proposal_objects = _as_proposals(rebalance_proposals)
 
     # Build withdrawal record
     resolved_request_id = str(request_id or "").strip()
@@ -925,34 +938,6 @@ def apply_retire_team(
     # Apply through canonical mutation service
     from .scoped_mutation import authorize_team_retirement
 
-    # Convert rebalance_proposals (list of dicts) to RebalanceProposal objects for transformation
-    rebalance_proposal_objects: list[RebalanceProposal] = []
-    rebalance_proposals_dict = []
-    if accept_rebalance and rebalance_proposals:
-        for p in rebalance_proposals:
-            if isinstance(p, RebalanceProposal):
-                obj = p
-                d = {
-                    "tournament_id": p.tournament_id,
-                    "vacancy_host_club": p.vacancy_host_club,
-                    "candidate_club": p.candidate_club,
-                    "candidate_label": p.candidate_label,
-                    "candidate_age_group": p.candidate_age_group,
-                    "reason": p.reason,
-                }
-            else:
-                obj = RebalanceProposal(
-                    tournament_id=p["tournament_id"],
-                    vacancy_host_club=p["vacancy_host_club"],
-                    candidate_club=p["candidate_club"],
-                    candidate_label=p["candidate_label"],
-                    candidate_age_group=p["candidate_age_group"],
-                    reason=p.get("reason", "retirement_vacancy_rebalance"),
-                )
-                d = p
-            rebalance_proposal_objects.append(obj)
-            rebalance_proposals_dict.append(d)
-
     scoped_authorization = authorize_team_retirement(
         schedule=schedule,
         decisions=decisions,
@@ -960,7 +945,9 @@ def apply_retire_team(
         cancelled_hosted_tournament_ids=[t["tournament_id"] for t in cancelled_hosted],
         withdrawn_away_tournament_ids=[t["tournament_id"] for t in withdrawn_away],
         rebalance_applied=rebalance_applied,
-        rebalance_proposals=rebalance_proposals_dict,
+        rebalance_proposals=(
+            [_proposal_dict(p) for p in rebalance_proposal_objects] if accept_rebalance else []
+        ),
         retiring_team_identity=identity,
         request_id=resolved_request_id,
         actor=request_actor,

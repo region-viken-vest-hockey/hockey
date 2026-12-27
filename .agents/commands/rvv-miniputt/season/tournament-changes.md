@@ -107,10 +107,13 @@ Use `--dry-run` first. The preview exposes:
 - `classification.can_apply` — whether the retirement can be applied as-is (requires
   `verification.ok`, `hosting_responsibility.ok`, `change_protections.ok`,
   `request_constraints.acceptable`)
+- `classification.can_apply_with_rebalance` — whether it can be applied once the suggested teams take
+  the empty places
 
 If `can_apply` is false because away tournaments are underfilled, review the rebalance
 proposals, save them to a JSON file, and re-run with `--accept-rebalance` and
-`--rebalance-proposals <file>`.
+`--rebalance-proposals <file>`. Add `--dry-run` first: that preview checks the retirement together with
+those teams, and `can_apply` then answers for exactly what the apply would write.
 
 ```bash
 # preview

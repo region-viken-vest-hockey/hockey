@@ -485,13 +485,11 @@ class CanonicalSeasonService:
         request_id: str | None = None,
         actor: str | None = None,
         note: str = "",
+        accept_rebalance: bool = False,
+        rebalance_proposals: list[dict[str, Any]] | None = None,
         host_club: str | None = None,
     ) -> dict[str, Any]:
-        """Dry-run preview of a team retirement.
-
-        Classifies all affected tournaments, shows hosted cancellations, away
-        withdrawals, rebalance proposals, and material consequences.
-        """
+        """Dry-run preview of a team retirement; checks what the apply would write."""
         return _retirement.preview_retire_team(
             self,
             season=season,
@@ -502,6 +500,8 @@ class CanonicalSeasonService:
             request_id=request_id,
             actor=actor,
             note=note,
+            accept_rebalance=accept_rebalance,
+            rebalance_proposals=rebalance_proposals,
             host_club=host_club,
         )
 

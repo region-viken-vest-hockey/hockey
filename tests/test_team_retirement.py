@@ -16,6 +16,7 @@ import pytest
 
 from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
 from tournament_scheduler.booking.calendar_bookings import manual_assertion_records
+from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
 
 
 def _build_test_season_plan() -> dict:
@@ -545,6 +546,39 @@ def test_team_retirement_rebalance_analysis(tmp_path: Path):
         assert "candidate_club" in p
         assert "candidate_label" in p
         assert "reason" in p
+
+def _retire(call, **options):
+    return call(
+        season="2026-2027", club="Kongsberg/Tønsberg", team_label="Kongsberg/Tønsberg", age_group="Ju12",
+        effective_from="2026-09-01", request_id="retire", actor="tester", **options)
+
+
+def test_preview_with_accepted_proposals_agrees_with_the_apply(tmp_path: Path):
+    _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+
+    bare = _retire(service.preview_retire_team)["classification"]
+    assert (bare["can_apply"], bare["can_apply_with_rebalance"]) == (False, True)
+    proposals = bare["rebalance"]["proposals"]
+
+    filled = _retire(service.preview_retire_team, accept_rebalance=True, rebalance_proposals=proposals)
+    assert filled["classification"]["can_apply"] is True
+    assert len(filled["classification"]["rebalance"]["accepted"]) == len(proposals)
+
+    applied = _retire(service.apply_retire_team, accept_rebalance=True, rebalance_proposals=proposals)
+    assert applied["revision"] == filled["candidate_revision"]
+
+
+def test_preview_says_no_when_the_accepted_proposals_leave_a_place_empty(tmp_path: Path):
+    _create_test_season_dir(tmp_path, "2026-2027")
+    service = CanonicalSeasonService(root=tmp_path)
+    proposals = _retire(service.preview_retire_team)["classification"]["rebalance"]["proposals"]
+
+    partial = _retire(service.preview_retire_team, accept_rebalance=True, rebalance_proposals=proposals[1:])
+    assert partial["classification"]["can_apply"] is False
+    assert partial["classification"]["can_apply_with_rebalance"] is False
+    with pytest.raises(SeasonStateError):
+        _retire(service.apply_retire_team, accept_rebalance=True, rebalance_proposals=proposals[1:])
 
 
 if __name__ == "__main__":
