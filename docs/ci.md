@@ -108,11 +108,12 @@ Unchanged by this issue, and intentionally *not* required on every PR:
 
 - **`.github/workflows/software-release.yml`** — manual dispatch only (nothing
   runs on push, tag or schedule); builds, smoke-tests and signs the
-  **Windows x64** and **macOS universal2 (arm64 + x86_64)** PyInstaller candidates
-  (`build-only` mode) and can publish a software Release (`publish` mode) with
-  both platform artifacts. The macOS build includes code signing with hardened
-  runtime and Apple notarization for Gatekeeper compliance. There is no Linux
-  build yet.
+  **Windows x64** PyInstaller candidate and can publish it as a software Release
+  (`publish` mode). It also builds an unsigned **macOS arm64** candidate, which
+  stays a workflow artifact and is never published. There is no Linux build yet.
+- **`.github/workflows/macos-package.yml`** — builds and smoke-tests the unsigned
+  macOS arm64 application on pull requests that change its packaging. It has no
+  secrets and publishes nothing.
 
 ### `scripts/check full` — the comprehensive hermetic lane
 

@@ -1,0 +1,51 @@
+name: "macOS package check"
+
+# Builds and smoke-tests the unsigned Apple Silicon application when its
+# packaging changes. It has no secrets and never signs or publishes anything.
+
+on:
+  pull_request:
+    paths:
+      - "packaging/macos/**"
+      - "scripts/build-macos-app.sh"
+      - "scripts/software-release-metadata.py"
+      - "tournament_scheduler/distribution.py"
+      - "requirements.lock"
+      - ".github/workflows/macos-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: "Build and smoke-test macOS arm64"
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: "Install locked dependencies and PyInstaller"
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade "pip<26"
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install "pyinstaller==6.11.1"
+      - name: "Build, archive and smoke-test"
+        run: RELEASE_DIR="$RUNNER_TEMP/release" BUILD_ROOT="$RUNNER_TEMP/rvv-build" scripts/build-macos-app.sh
+      - name: "Upload the unsigned application"
+        uses: actions/upload-artifact@v4
+        with:
+          name: rvv-miniputt-macos-arm64-unsigned
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14

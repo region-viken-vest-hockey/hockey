@@ -17,7 +17,7 @@ manifest format and signature rules belong to ``tournament_scheduler.distributio
 Platform configuration is passed via environment variables:
   RVV_PACKAGE_NAME         (default: rvv-miniputt)
   RVV_CHANNEL              (e.g., windows-stable, macos-stable)
-  RVV_ARCHIVE_PLATFORM     (e.g., windows-x64, macos-arm64, macos-x86_64, macos-universal2)
+  RVV_ARCHIVE_PLATFORM     (e.g., windows-x64, macos-arm64)
   RVV_EXECUTABLE_NAME      (default: rvv-miniputt.exe on Windows, rvv-miniputt on macOS)
   RVV_RELEASE_NOTES_TITLE  (default: RVV Miniputt {version} ({platform}))
 """
@@ -30,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -129,19 +130,31 @@ def _find_executable(app_dir: Path) -> Path:
 
 
 def archive(app_dir: Path, version_json: Path, out_dir: Path) -> Path:
-    """Zip the onedir application folder. Entries sort by path and use a fixed timestamp."""
+    """Zip the application. Entries sort by path and use a fixed timestamp.
+
+    A macOS bundle keeps its ``.app`` name, file modes and symlinks: without them
+    the executable cannot start and the code signature no longer matches.
+    """
     version = _require_packaged_version(_load_json(version_json))
     exe = _find_executable(app_dir)
     if not exe.is_file():
         raise ReleaseError(f"{app_dir} does not contain executable {exe}")
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / _artifact_name(version)
-    files = sorted(path for path in app_dir.rglob("*") if path.is_file())
+    macos = _is_macos()
+    top_level = f"{PACKAGE_NAME}.app" if macos else PACKAGE_NAME
+    files = sorted(path for path in app_dir.rglob("*") if path.is_file() or (macos and path.is_symlink()))
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive_file:
         for path in files:
-            arcname = PurePosixPath(PACKAGE_NAME, *path.relative_to(app_dir).parts).as_posix()
+            arcname = PurePosixPath(top_level, *path.relative_to(app_dir).parts).as_posix()
             info = zipfile.ZipInfo(arcname, date_time=FIXED_ZIP_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
+            if macos:
+                info.create_system = 3  # Unix: external_attr carries the file mode
+                info.external_attr = path.lstat().st_mode << 16
+                if stat.S_ISLNK(path.lstat().st_mode):
+                    archive_file.writestr(info, os.readlink(path))
+                    continue
             with archive_file.open(info, "w") as dst, path.open("rb") as src:
                 shutil.copyfileobj(src, dst)
     print(f"Archived {len(files)} files into {target}")
