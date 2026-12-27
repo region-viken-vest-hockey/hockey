@@ -9,6 +9,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "tournament_scheduler"
 INTAKE_DIR = PACKAGE_ROOT / "intake"
 
 INTAKE_MODULES = {
+    "registration_import",
+    "registration_source",
     "registrations",
     "roster_loader",
     "structured_file",

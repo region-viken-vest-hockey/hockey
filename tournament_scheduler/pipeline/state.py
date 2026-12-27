@@ -255,7 +255,7 @@ class PipelineState:
         if not candidate_path:
             return False
 
-        from .fingerprints import build_stage1_fingerprints, file_sha256
+        from .fingerprints import build_stage1_fingerprints, input_sha256
         from .stage1_helpers import _load_workbook_config, _parse_config
 
         workbook_path = Path(candidate_path)
@@ -266,7 +266,7 @@ class PipelineState:
             return True
 
         try:
-            current_input_sha = file_sha256(workbook_path)
+            current_input_sha = input_sha256(workbook_path)
         except OSError as exc:
             reason = f"Input workbook {workbook_path} cannot be read: {exc}"
             self._mark_stage_stale(StageName.CONFIG, stale_from="input", reason=reason)

@@ -2,13 +2,24 @@
 
 Load for registration, identity, withdrawal, participation, roster or guest-place requests. Use the relevant `season.md` commands and `tournament-maintenance.md` for affected tournaments.
 
-Classify label-only rename versus one-tournament roster change versus authoritative registration-set change versus genuine season/age-group withdrawal. Label corrections use rename-team dry-run and atomic apply; do not create a different team. Update the controlled registration input (`inputs/registrations/registered-teams.csv`) through its supported workflow first, then add a late-registered team to the canonical pool with `season add-registered-team` (below); never replan or edit canonical roster JSON; do not directly edit canonical roster JSON. Genuine withdrawal must preserve historical participation and use durable withdrawal provenance, not an ad hoc deletion. A one-tournament dropout does not authorize season-wide withdrawal.
+Classify label-only rename versus one-tournament roster change versus authoritative registration-set change versus genuine season/age-group withdrawal. Label corrections use rename-team dry-run and atomic apply; do not create a different team. Update the controlled registration input (`inputs/registrations/registered-teams.csv`) through the source that owns it first (see below), then add a late-registered team to the canonical pool with `season add-registered-team` (below); never replan or edit canonical roster JSON; do not directly edit canonical roster JSON. Genuine withdrawal must preserve historical participation and use durable withdrawal provenance, not an ad hoc deletion. A one-tournament dropout does not authorize season-wide withdrawal.
 
 For replacements, swaps and guest capacity, preview all affected teams and verify age eligibility, tournament counts, spacing, opponent exposure, hosting, locks and accepted requests. Use canonical atomic operations and explicit narrow regression acceptance only when granted. Reconcile the final eligible pool and regenerated games.
 
+## The source of the team list
+
+`source-state.json` beside the list names its owner. Never edit either file by hand.
+
+- **SharePoint** (RVV): the team is registered in the form or the SharePoint list, and the sync replaces the list.
+- **A file** (a region without SharePoint): `registrations import <file> --supplied-by "<role>" --dry-run`, show the operator the added and removed teams, then the same command with `--apply --reviewed-token <token>`. The file must hold every team, not only the new ones.
+
+`wrong_source` means that the other source owns the list. Do not add `--take-over` or run `registrations set-source sharepoint` unless the operator has decided to change the source: `--take-over` stops the SharePoint sync. For all refusals see `docs/rvv-miniputt-input-formats.md`, "Where the registered-team list comes from".
+
+Neither source changes a promoted season. Add the team there with the next command.
+
 ## Late-registered team (registration-set change)
 
-The registered pool used by `replace-participant`, `inspect candidates`, participation fairness and hosting/home-representation views is the team list frozen in the promoted season. After the team is in the registration input:
+The registered pool used by `replace-participant`, `inspect candidates`, participation fairness and hosting/home-representation views is the team list frozen in the promoted season. After the team is in the registration input (another CSV file can be named with `--registration-input`):
 
 ```bash
 scripts/rvv-miniputt season add-registered-team --season <season> --club "<club>" --team "<label>" \

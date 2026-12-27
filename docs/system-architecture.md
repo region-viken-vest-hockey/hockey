@@ -28,8 +28,8 @@ The effective canonical state must have one revision-bound projection owner for 
 
 ## Sources of truth
 
-- **SharePoint List** is the reviewed source for registration-workflow data.
-- **Root `input.xlsx`** is the canonical controlled input to initial season planning.
+- **The registered-team list** has one recorded owner: the reviewed **SharePoint List** (RVV), or a CSV file imported with `registrations import`. `intake/registration_source.py` owns that contract.
+- **Root `input.xlsx`** is the canonical controlled input to initial season planning. A region without the workbook uses one directory of CSV files.
 - **`Årshjul for aktiviteter.xlsx`** is the activity-calendar source workbook.
 - **External calendar sources** are authoritative for their own availability evidence, subject to source-health/provenance checks.
 - **Repository code and tests** define deterministic parsing, hard constraints, verification, metrics, persistence, export and publication safety.

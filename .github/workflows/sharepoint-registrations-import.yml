@@ -90,6 +90,10 @@ jobs:
           import re
           from pathlib import Path
 
+          from tournament_scheduler.intake.registration_source import (
+              RegistrationSourceError,
+              require_owner,
+          )
           from tournament_scheduler.pipeline.registered_teams import (
               RegisteredTeamsValidationError,
               build_registered_teams_payload,
@@ -187,6 +191,12 @@ jobs:
                   previous_state = json.loads(state_path.read_text(encoding="utf-8"))
               except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                   raise SystemExit(f"Eksisterende source-state er ugyldig: {exc}") from exc
+
+          # A list that was imported from a file must not be replaced by a late sync.
+          try:
+              require_owner(previous_state, "sharepoint")
+          except RegistrationSourceError as exc:
+              raise SystemExit(f"[{exc.code}] {exc}") from exc
 
           previous_issue = previous_state.get("source_issue_number", 0)
           if isinstance(previous_issue, int) and previous_issue > issue_number:
