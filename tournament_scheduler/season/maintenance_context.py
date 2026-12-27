@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
 from tournament_scheduler.participation.targets import search_evidence_from_acceptances
+from tournament_scheduler.season.change_protections import active_change_protections
 from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
 from tournament_scheduler.season.request_constraints import host_sibling_preference_evidence
+from tournament_scheduler.season.state import CHANGE_PROTECTIONS_KEY
 from tournament_scheduler.season.state import active_participation_acceptances
 from tournament_scheduler.application.canonical_season.store_facade import DEFAULT_SEASON_ROOT
 from tournament_scheduler.application.canonical_season.store_facade import load_decisions
@@ -72,7 +74,12 @@ def maintenance_context_from_state(
     # maintenance: a soft operational preference that repair providers should
     # consider when ranking participant options.
     problem["host_sibling_preference_evidence"] = host_sibling_preference_evidence(plan, decisions)
-    return schedule, decisions, plan, problem
+    return schedule, decisions, plan, project_accepted_changes_into_problem(problem, decisions)
+
+
+def project_accepted_changes_into_problem(problem: Mapping[str, Any], decisions: Mapping[str, Any]) -> Dict[str, Any]:
+    """Return *problem* with the active change protections, in the shape ``protection_violations`` reads."""
+    return {**problem, CHANGE_PROTECTIONS_KEY: active_change_protections(decisions)}
 
 
 class SeasonMaintenanceError(RuntimeError):

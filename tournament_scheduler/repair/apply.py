@@ -25,6 +25,7 @@ from tournament_scheduler.season.impact_analysis import _changed_tournament_ids
 from tournament_scheduler.season.impact_analysis import _priority_improvement_tier
 from tournament_scheduler.repair.local_options import apply_local_repair_option
 from tournament_scheduler.season.maintenance_context import load_maintenance_context
+from tournament_scheduler.season.maintenance_context import project_accepted_changes_into_problem
 from tournament_scheduler.season.acceptability import check_operational_acceptability
 from tournament_scheduler.season.acceptability import required_opt_in_flags
 from tournament_scheduler.repair.evaluation import (
@@ -359,6 +360,9 @@ def apply_repair_to_plan(
     here, so an unpromoted candidate cannot admit a repair the promoted path
     would reject.
     """
+    if decisions is not None:
+        # The search that offered the option kept these changes, so its reproduction does too.
+        problem = project_accepted_changes_into_problem(problem, decisions)
     resolved_dimensions = tuple(sorted({str(d) for d in dimensions}))
     findings = construct_findings(plan, problem, verify_candidate(dict(plan), dict(problem)), decisions=decisions)
     match, resolved_finding = locate_option(

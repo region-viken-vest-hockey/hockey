@@ -54,6 +54,7 @@ from tournament_scheduler.season.findings import (
     _require_finding,
 )
 from tournament_scheduler.season.findings_report import _request_constraint_context
+from tournament_scheduler.repair.accepted_change_blockers import blocked_escalation
 from tournament_scheduler.repair.coverage import (
     cheap_search_coverage,
 )
@@ -527,6 +528,9 @@ def repair_options_for_plan(
 def _escalation(options: List[Dict[str, Any]], rejected: List[Dict[str, Any]], finding: Mapping[str, Any]) -> Dict[str, Any]:
     if any(_option_is_applicable(option) for option in options):
         return {"needed": False, "reason": "legal_option_available"}
+    blocked = blocked_escalation(rejected)
+    if blocked is not None:
+        return blocked
     if finding["category"] == HOSTING:
         return {
             "needed": True,

@@ -21,6 +21,7 @@ from tournament_scheduler.hosting.responsibility import (
     unexplained_responsibility_transfers,
 )
 from tournament_scheduler.planning.verification import verify_canonical_candidate
+from tournament_scheduler.repair.accepted_change_blockers import AcceptedChangeBlockers
 from tournament_scheduler.repair.host_team_missing import RepairOption, _codes, candidate_fingerprint
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.maintenance_problem import (
@@ -74,6 +75,7 @@ def cpsat_neighborhood_options(
         refusal = {
             "reason": f"maintenance_search_{solved.status}",
             "solver_status": solved.diagnostics.get("solver_status"),
+            **AcceptedChangeBlockers(maintenance, dict(candidate), dict(problem)).refusal(solved.status),
         }
         return [], [{**base, **refusal}], {}
     result = solved.candidate

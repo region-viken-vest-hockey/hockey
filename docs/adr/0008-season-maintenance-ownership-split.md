@@ -43,6 +43,7 @@ When a maintenance problem is genuinely combinatorial (choosing among many roste
 Scope rules the projection enforces (and tests pin in `tests/test_cpsat_maintenance.py`):
 
 - A participant lock or an operator pin fixes a roster. A placement-only lock does **not** fix participants, even though the planning-problem contract folds every canonical lock into `manual_adjustments.pinned_tournament_ids`; the projection subtracts placement-only locks again and the solver input overrides the pin list.
+- An active accepted-change protection fixes one membership of a mutable roster: `must_participate` keeps the team in, `must_not_participate` keeps it out. The projection only carries these facts (`required_teams`, `barred_teams`); `season/change_protections.py` `protection_violations` stays the only judge. When nothing useful is left, `repair/accepted_change_blockers.py` asks the same bounded question once more without them and lets `protection_violations` name what that answer would undo. That answer is evidence and is never offered.
 - Cancelled and undated tournaments are excluded, never searched and never counted as participation opportunity.
 - A tournament dated before the repair's explicit reference day (`--as-of`, today by default in the commands) has been played. `season/completed_tournaments.py` projects it as a full lock, so no provider can change it, and the verifier also refuses a tournament that a repair adds or moves to a day before the reference day. Preview, reproduction and apply use the same day. Commands that correct recorded history pass no reference day.
 - A fixed roster is copied as it is and not judged again. An old irregular roster must not make its whole age group unsolvable.
@@ -68,9 +69,10 @@ Every rule below stays authoritative in `verify_candidate` or the maintenance ga
 | Club hard maximum per tournament | yes (hard cap, plus the soft club-concentration tier below it) | `verify_candidate` |
 | Same-club pairings no worse than baseline | yes | `verify_candidate`, scoring |
 | Date, holiday, arena and host rules | not modelled; placement is never mutable here | `verify_candidate`, placement providers |
+| Accepted changes (team must, or must not, take part) | yes (fixed memberships) | `season/change_protections.py`, canonical writer |
 | Withdrawals | yes (a withdrawn team is never assigned to a tournament its withdrawal covers) | `participation/withdrawals.py`, `verify_candidate` |
 | Guest places | yes (count as places; a guest is never moved or assigned) | `shape/guest_slots.py`, `verify_candidate` |
-| Cancellations, constraints and protections | not reinterpreted; projected by the domain into the registered pool and fixed values | canonical season state |
+| Cancellations and request constraints | not reinterpreted; projected by the domain into the registered pool and fixed values | canonical season state |
 | Host responsibility and approval state | outside the solver | canonical commands |
 
 A rule that is not encoded for pruning can only make a returned candidate fail verification; it can never be silently weakened.

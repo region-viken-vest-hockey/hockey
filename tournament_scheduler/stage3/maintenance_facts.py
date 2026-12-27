@@ -6,12 +6,19 @@ the projection of canonical state has one obvious home.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Collection, Dict, List, Mapping, Optional, Tuple
 
 from tournament_scheduler.planning.contract import _team_identity
+from tournament_scheduler.season.change_protections import (
+    MUST_NOT_PARTICIPATE,
+    MUST_PARTICIPATE,
+    active_change_protections,
+    team_identity,
+)
 from tournament_scheduler.shape.guest_slots import rvv_teams
 
 TeamId = Tuple[str, str, str]
+Memberships = Dict[str, Tuple[str, ...]]
 
 
 def participant_fixed_reasons(problem: Optional[Mapping[str, Any]]) -> Dict[str, str]:
@@ -40,6 +47,30 @@ def participant_fixed_reasons(problem: Optional[Mapping[str, Any]]) -> Dict[str,
             continue
         reasons[tournament_id] = "operator_pinned"
     return reasons
+
+
+def accepted_memberships(
+    candidate: Mapping[str, Any], problem: Optional[Mapping[str, Any]], tournament_ids: Collection[str]
+) -> Tuple[Memberships, Memberships]:
+    """Teams that an accepted change puts in, and keeps out of, each of *tournament_ids*.
+
+    Only a roster that may change needs them: a fixed roster is copied as it is.
+    ``protection_violations`` stays the judge of whether a result keeps the change.
+    """
+    age_groups = {str(t.get("id") or ""): str(t.get("age_group") or "") for t in candidate.get("tournaments") or []}
+    found: Dict[str, Dict[str, set[str]]] = {MUST_PARTICIPATE: {}, MUST_NOT_PARTICIPATE: {}}
+    for protection in active_change_protections(problem or {}):
+        members = found.get(str(protection.get("kind") or ""))
+        tournament_id = str(protection.get("tournament_id") or "")
+        if members is None or tournament_id not in tournament_ids:
+            continue
+        identity = team_identity(protection.get("team") or {}, age_groups.get(tournament_id, ""))
+        members.setdefault(tournament_id, set()).add(":".join(identity))
+    required, barred = (
+        {tournament_id: tuple(sorted(teams)) for tournament_id, teams in sorted(found[kind].items())}
+        for kind in (MUST_PARTICIPATE, MUST_NOT_PARTICIPATE)
+    )
+    return required, barred
 
 
 def registered_pool(candidate: Mapping[str, Any], problem: Optional[Mapping[str, Any]]) -> Dict[str, List[TeamId]]:

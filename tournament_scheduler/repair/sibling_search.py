@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from tournament_scheduler.planning.contract import _team_identity
+from tournament_scheduler.repair.accepted_change_blockers import AcceptedChangeBlockers
 from tournament_scheduler.stage3.cpsat_maintenance import solve_maintenance_problem
 from tournament_scheduler.stage3.cpsat_scope import team_key
 from tournament_scheduler.stage3.maintenance_problem import (
@@ -97,6 +98,7 @@ def solve_sibling_swaps(
     solved = solve_maintenance_problem(maintenance, dict(candidate), dict(problem))
     diagnostics = {"maintenance_status": solved.status, "solver_status": solved.diagnostics.get("solver_status")}
     if not solved.has_candidate:
+        diagnostics.update(AcceptedChangeBlockers(maintenance, candidate, problem).refusal(solved.status))
         return SiblingSearch(status=solved.status, diagnostics=diagnostics)
     swaps = _swaps_from_patches(candidate, solved.patches)
     if not swaps:
