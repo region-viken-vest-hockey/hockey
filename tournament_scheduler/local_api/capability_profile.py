@@ -213,15 +213,15 @@ READ_ONLY_PROFILE = CapabilityProfile(
             name=Capability.REQUEST_PREVIEW.value,
             kind="preview",
             description="Show which tournaments a new request would affect (a team cannot play, days between "
-                        "tournaments, two teams that must not meet), without recording it",
+                        "tournaments, two teams that must not meet, a rink that is closed), without recording it",
             parameters={
                 "type": "object",
                 "properties": {
                     "season": _TEXT, "type": {"type": "string", "enum": list(PREVIEWABLE_TYPES)},
                     "teams": {"type": "array", "items": _TEAM, "minItems": 1, "maxItems": 2},
-                    "date_from": _TEXT, "date_to": _TEXT, "min_days": {"type": "integer"},
+                    "date_from": _TEXT, "date_to": _TEXT, "min_days": {"type": "integer"}, "arena": _TEXT,
                 },
-                "required": ["season", "type", "teams"],
+                "required": ["season", "type"],
             },
         ),
         CapabilityDescriptor(

@@ -54,6 +54,7 @@ def _cmd_season(args) -> int:
     )
     from .cancel_tournament_command import _cmd_season_cancel_tournament
     from .team_absent_command import _cmd_season_team_absent
+    from .close_rink_command import _cmd_season_close_rink
     from .retire_team_command import _cmd_season_retire_team
     from .season_lifecycle_command import (
         _cmd_season_inventory,
@@ -136,6 +137,9 @@ def _cmd_season(args) -> int:
 
         if args.season_command == "team-absent":
             return _cmd_season_team_absent(args)
+
+        if args.season_command == "close-rink":
+            return _cmd_season_close_rink(args)
 
         if args.season_command == "retire-team":
             return _cmd_season_retire_team(args)

@@ -19,6 +19,7 @@ from collections import defaultdict
 from datetime import date as _date
 from typing import Any, Iterable, Mapping
 
+from tournament_scheduler.participation.withdrawals import team_identity
 from tournament_scheduler.season.state import REQUEST_CONSTRAINTS_KEY
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
@@ -28,12 +29,14 @@ RELEASED = "released"
 TEAM_UNAVAILABLE = "team_unavailable"
 MINIMUM_GAP = "minimum_gap"
 OPPONENT_AVOIDANCE = "opponent_avoidance"
+RINK_CLOSED = "rink_closed"
 HOST_SIBLING_PARTICIPATION_PREFERENCE = "host_sibling_participation_preference"
 
 SUPPORTED_TYPES: tuple[str, ...] = (
     TEAM_UNAVAILABLE,
     MINIMUM_GAP,
     OPPONENT_AVOIDANCE,
+    RINK_CLOSED,
     HOST_SIBLING_PARTICIPATION_PREFERENCE,
 )
 
@@ -47,22 +50,8 @@ class RequestConstraintError(ValueError):
     """Raised when a request-constraint definition is malformed or ambiguous."""
 
 
-def team_identity(team: Mapping[str, Any], fallback_age_group: str = "") -> tuple[str, str, str]:
-    """Return the canonical team identity ``(club, label, age_group)``."""
-
-    return (
-        str(team.get("club") or ""),
-        str(team.get("label") or ""),
-        str(team.get("age_group") or fallback_age_group),
-    )
-
-
 def _normalized_team(team: Mapping[str, Any]) -> dict[str, str]:
-    return {
-        "club": str(team.get("club") or ""),
-        "label": str(team.get("label") or ""),
-        "age_group": str(team.get("age_group") or ""),
-    }
+    return dict(zip(("club", "label", "age_group"), team_identity(team), strict=True))
 
 
 def _parse_iso_date(value: Any, field: str) -> _date:
@@ -72,6 +61,14 @@ def _parse_iso_date(value: Any, field: str) -> _date:
         raise RequestConstraintError(
             f"Invalid {field}: {value!r}; expected YYYY-MM-DD"
         ) from exc
+
+
+def _parse_date_range(date_from: Any, date_to: Any) -> tuple[_date, _date]:
+    start = _parse_iso_date(date_from, "date_from")
+    end = _parse_iso_date(date_to if date_to is not None else date_from, "date_to")
+    if end < start:
+        raise RequestConstraintError(f"Invalid date range: {start.isoformat()} is after {end.isoformat()}")
+    return start, end
 
 
 def _plan_tournaments(plan: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -151,6 +148,7 @@ def constraint_payload(constraint: Mapping[str, Any]) -> dict[str, Any]:
         "date_from": constraint.get("date_from"),
         "date_to": constraint.get("date_to"),
         "min_days": constraint.get("min_days"),
+        **({"arena": str(constraint["arena"])} if constraint.get("arena") else {}),
     }
 
 
@@ -185,6 +183,9 @@ def validate_and_normalize(
     date_from = definition.get("date_from")
     date_to = definition.get("date_to")
     min_days = definition.get("min_days")
+    arena = str(definition.get("arena") or "").strip()
+    if bool(arena) != (constraint_type == RINK_CLOSED):
+        raise RequestConstraintError(f"A rink is named for {RINK_CLOSED!r} and for nothing else")
 
     if constraint_type in (TEAM_UNAVAILABLE, MINIMUM_GAP):
         if len(raw_teams) != 1:
@@ -196,6 +197,9 @@ def validate_and_normalize(
             raise RequestConstraintError(
                 "Constraint type 'opponent_avoidance' requires exactly two teams"
             )
+    elif constraint_type == RINK_CLOSED:
+        if raw_teams:
+            raise RequestConstraintError("A closed rink is about the rink; it names no team")
     elif constraint_type == HOST_SIBLING_PARTICIPATION_PREFERENCE:
         if len(raw_teams) != 1:
             raise RequestConstraintError(
@@ -204,10 +208,6 @@ def validate_and_normalize(
         if date_from is None:
             raise RequestConstraintError(
                 f"Constraint type {constraint_type!r} requires --date-from for the age group scope"
-            )
-        if min_days is not None:
-            raise RequestConstraintError(
-                f"Constraint type {constraint_type!r} does not accept --min-days"
             )
     else:
         raise RequestConstraintError(f"Unhandled constraint type: {constraint_type!r}")
@@ -221,6 +221,7 @@ def validate_and_normalize(
         "date_from": None,
         "date_to": None,
         "min_days": None,
+        **({"arena": arena} if arena else {}),
     }
 
     if constraint_type == MINIMUM_GAP:
@@ -237,17 +238,6 @@ def validate_and_normalize(
         if resolved_min_days < 1:
             raise RequestConstraintError("minimum_gap requires a positive --min-days")
         record["min_days"] = resolved_min_days
-    elif constraint_type == HOST_SIBLING_PARTICIPATION_PREFERENCE:
-        # For host sibling preference, the team identifies the club+age_group scope.
-        # The date_from/date_to represent the age group's season span (or a specific window).
-        parsed_from = _parse_iso_date(date_from, "date_from")
-        parsed_to = _parse_iso_date(date_to if date_to is not None else date_from, "date_to")
-        if parsed_to < parsed_from:
-            raise RequestConstraintError(
-                f"Invalid date range: {parsed_from.isoformat()} is after {parsed_to.isoformat()}"
-            )
-        record["date_from"] = parsed_from.isoformat()
-        record["date_to"] = parsed_to.isoformat()
     else:
         if min_days is not None:
             raise RequestConstraintError(
@@ -257,12 +247,7 @@ def validate_and_normalize(
             raise RequestConstraintError(
                 f"Constraint type {constraint_type!r} requires --date-from"
             )
-        parsed_from = _parse_iso_date(date_from, "date_from")
-        parsed_to = _parse_iso_date(date_to if date_to is not None else date_from, "date_to")
-        if parsed_to < parsed_from:
-            raise RequestConstraintError(
-                f"Invalid date range: {parsed_from.isoformat()} is after {parsed_to.isoformat()}"
-            )
+        parsed_from, parsed_to = _parse_date_range(date_from, date_to)
         record["date_from"] = parsed_from.isoformat()
         record["date_to"] = parsed_to.isoformat()
 
@@ -354,8 +339,7 @@ def constraint_violations(
 
     if constraint_type == TEAM_UNAVAILABLE:
         identity = team_identity(teams[0])
-        start = _parse_iso_date(constraint.get("date_from"), "date_from")
-        end = _parse_iso_date(constraint.get("date_to") or constraint.get("date_from"), "date_to")
+        start, end = _parse_date_range(constraint.get("date_from"), constraint.get("date_to"))
         for tournament in tournaments:
             if not _date_within(tournament.get("date"), start, end):
                 continue
@@ -413,8 +397,7 @@ def constraint_violations(
     if constraint_type == OPPONENT_AVOIDANCE:
         first = team_identity(teams[0])
         second = team_identity(teams[1])
-        start = _parse_iso_date(constraint.get("date_from"), "date_from")
-        end = _parse_iso_date(constraint.get("date_to") or constraint.get("date_from"), "date_to")
+        start, end = _parse_date_range(constraint.get("date_from"), constraint.get("date_to"))
         for tournament in tournaments:
             if not _date_within(tournament.get("date"), start, end):
                 continue
@@ -433,6 +416,23 @@ def constraint_violations(
                 )
             )
         return violations
+
+    if constraint_type == RINK_CLOSED:
+        start, end = _parse_date_range(constraint.get("date_from"), constraint.get("date_to"))
+        return [
+            base(
+                code=RINK_CLOSED,
+                tournament_id=str(tournament.get("id") or ""),
+                date=tournament.get("date"),
+                arena=constraint["arena"],
+                message=(
+                    f"{constraint['arena']} is closed on {tournament.get('date')} "
+                    f"but {tournament.get('id')} ({tournament.get('age_group')}) is played there"
+                ),
+            )
+            for tournament in tournaments
+            if tournament.get("arena") == constraint["arena"] and _date_within(tournament.get("date"), start, end)
+        ]
 
     if constraint_type == HOST_SIBLING_PARTICIPATION_PREFERENCE:
         # This is a soft operational preference, not a hard violation.
@@ -516,7 +516,7 @@ def violation_identity(violation: Mapping[str, Any]) -> tuple[str, ...]:
             str(violation.get("tournament_id") or ""),
             str(violation.get("date") or ""),
         )
-    if code == OPPONENT_AVOIDANCE:
+    if code in (OPPONENT_AVOIDANCE, RINK_CLOSED):
         return (
             constraint_identifier,
             code,
@@ -529,7 +529,7 @@ def violation_identity(violation: Mapping[str, Any]) -> tuple[str, ...]:
 def violation_severity(violation: Mapping[str, Any]) -> float:
     """Return a deterministic higher-is-worse score for one violation.
 
-    Entity-scoped violations (an unavailable team, an avoided opponent) are
+    Entity-scoped violations (an unavailable team, an avoided opponent, a closed rink) are
     binary and score ``1.0``. A minimum-gap violation scores its shortfall in
     days; the constraint-level comparison sums those shortfalls, so moving the
     shortfall to a neighbouring pair is the same debt unless the total grows.

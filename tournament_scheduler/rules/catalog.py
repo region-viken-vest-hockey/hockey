@@ -685,6 +685,17 @@ _HARD: tuple[RuleEntry, ...] = (
         tests=("tests/test_request_constraints.py",),
         verifier_codes=("opponent_avoidance",),
     ),
+    RuleEntry(
+        id="request_rink_closed",
+        classification=HARD_CONSTRAINT,
+        meaning="A durable operator request constraint: no tournament is played in the rink while it is closed.",
+        canonical_owner="tournament_scheduler.season.request_constraints",
+        input_source="canonical decisions.json request constraints",
+        verifier_owner="tournament_scheduler.season.request_constraints.request_constraint_violations",
+        evidence_projection=("season constraints --json", "canonical apply boundary refusals"),
+        tests=("tests/test_rink_closure.py",),
+        verifier_codes=("rink_closed",),
+    ),
 )
 
 

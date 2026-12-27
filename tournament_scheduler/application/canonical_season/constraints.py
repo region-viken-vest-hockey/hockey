@@ -44,6 +44,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
     SeasonStateError,
 )
 
+from .move_target import resolve_arena
 from .season_window import require_within_season
 from .shared import _append_decision_history, _now_iso, _operator_identity, _resolve_plan_problem
 
@@ -66,9 +67,7 @@ def request_constraint_report(
         "season": season,
         "revision": schedule.get("revision"),
         "canonical_state_revision": canonical_state_revision(schedule, decisions),
-        "active_count": sum(
-            1 for item in constraints if item.get("status") == REQUEST_CONSTRAINT_ACTIVE
-        ),
+        "active_count": sum(item.get("status") == REQUEST_CONSTRAINT_ACTIVE for item in constraints),
         "unsatisfied_count": sum(
             1
             for item in constraints
@@ -88,6 +87,7 @@ def add_request_constraint(
     date_from: str | None = None,
     date_to: str | None = None,
     min_days: int | None = None,
+    arena: str | None = None,
     actor: str | None = None,
     note: str = "",
 ) -> dict[str, Any]:
@@ -113,6 +113,7 @@ def add_request_constraint(
                 "date_from": date_from,
                 "date_to": date_to,
                 "min_days": min_days,
+                "arena": resolve_arena(arena, plan) if arena else None,
             },
             plan,
         )
@@ -175,6 +176,7 @@ def add_request_constraint(
             "date_from": record.get("date_from"),
             "date_to": record.get("date_to"),
             "min_days": record.get("min_days"),
+            **({"arena": record["arena"]} if record.get("arena") else {}),
         },
     )
     updated = {**decisions, "updated_at": now}

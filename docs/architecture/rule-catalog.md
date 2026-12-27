@@ -137,6 +137,7 @@ candidate regresses a higher-priority operational obligation.
 | `request_team_unavailable` | hard (0) | A durable operator request constraint: the team must not play inside its declared unavailable date range. | `tournament_scheduler.season.request_constraints` | `tournament_scheduler.season.request_constraints.request_constraint_violations` | `tests/test_request_constraints.py` |
 | `request_minimum_gap` | hard (0) | A durable operator request constraint: the team must keep at least the requested days between tournaments. | `tournament_scheduler.season.request_constraints` | `tournament_scheduler.season.request_constraints.request_constraint_violations` | `tests/test_request_constraints.py` |
 | `request_opponent_avoidance` | hard (0) | A durable operator request constraint: two teams must not meet inside the declared date range. | `tournament_scheduler.season.request_constraints` | `tournament_scheduler.season.request_constraints.request_constraint_violations` | `tests/test_request_constraints.py` |
+| `request_rink_closed` | hard (0) | A durable operator request constraint: no tournament is played in the rink while it is closed. | `tournament_scheduler.season.request_constraints` | `tournament_scheduler.season.request_constraints.request_constraint_violations` | `tests/test_rink_closure.py` |
 
 ## Operational obligations
 
@@ -240,6 +241,7 @@ candidate regresses a higher-priority operational obligation.
 | `team_unavailable` (verifier) | `request_team_unavailable` |
 | `minimum_gap` (verifier) | `request_minimum_gap` |
 | `opponent_avoidance` (verifier) | `request_opponent_avoidance` |
+| `rink_closed` (verifier) | `request_rink_closed` |
 | `guest_reservation_integrity` (verifier) | `guest_reservation_integrity` |
 | `stale_approval` (verifier) | `approval_lifecycle` |
 | `orphaned_approval` (verifier) | `approval_lifecycle` |
@@ -874,6 +876,20 @@ candidate regresses a higher-priority operational obligation.
 **Providers:** mutation — · search —  
 **Evidence / report:** `season constraints --json`, `canonical apply boundary refusals`  
 **Tests:** `tests/test_request_constraints.py`  
+**Precedence:** precedes — · depends on —
+
+### `request_rink_closed`
+
+`Hard constraint` · status `active` · operator-waivable: yes  
+**Priority tier:** hard (0)  
+**Meaning:** A durable operator request constraint: no tournament is played in the rink while it is closed.  
+**Canonical owner:** `tournament_scheduler.season.request_constraints`  
+**Input / fact source:** canonical decisions.json request constraints  
+**Verifier / measurement:** `tournament_scheduler.season.request_constraints.request_constraint_violations`  
+**Codes:** verifier `rink_closed` · finding — · score —  
+**Providers:** mutation — · search —  
+**Evidence / report:** `season constraints --json`, `canonical apply boundary refusals`  
+**Tests:** `tests/test_rink_closure.py`  
 **Precedence:** precedes — · depends on —
 
 ### `hosting_age_group_coverage`
