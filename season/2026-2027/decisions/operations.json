@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "adb615f9946842877db1dba6a8fb7e2b36da0af2301d0e73ea0be65e891b8163",
+  "canonical_state_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -829,10 +829,11 @@
       "status": "approved"
     },
     "rvv-0093": {
-      "approved_at": "2026-09-22T14:40:23.108358+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:01.176544+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "4ba651f0dac7f6bead8ea705147019db441d56d68a44db86a95391fcfd972e56",
-      "note": "Holmen confirmed this booking via their change sheet",
+      "approved_placement_fingerprint": "ae87ee49b5ccc8e0274467c24ba3302475a540aa6a0190083df5ccaace9c1154",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -936,13 +937,14 @@
       "status": "pending_review"
     },
     "rvv-0104": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-28T08:30:06.531327+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "edad529b006ee088cc616a7e0b5a9f2ab96d37de0032993a1aea31c901a06e79",
+      "approved_placement_fingerprint": "90da03fa9abc14d80502c22c40a3990e9a3c85ba974765778a4661a20abae54e",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0105": {
       "approved_at": "2026-10-30T20:10:32.349227+00:00",
@@ -964,10 +966,11 @@
       "status": "approved"
     },
     "rvv-0107": {
-      "approved_at": "2026-09-22T14:40:23.992980+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:11.768834+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "48dcf67b57048323811bd2daa7446d4fbc6253f62c7884ecea8b611fdc860c08",
-      "note": "Holmen confirmed this booking via their change sheet",
+      "approved_placement_fingerprint": "ec986a4f16e7f5fa9cfba6c064df3769542a6f6e1663e8a3e331fa8b4e478b35",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -992,10 +995,11 @@
       "status": "approved"
     },
     "rvv-0110": {
-      "approved_at": "2026-09-27T19:28:24.384100+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:19.929580+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "b580a754b18e24e8fec5dbfd18b9db05ae425959ab260c5f27d3d488c0f9cb18",
-      "note": "Reapproved: roster/content unaffected by the unrelated Kongsberg U11 (mp_unplaced_placement_U11_2026_10_18_1) move to 2026-11-08; staleness was triggered only by the season-wide schedule fingerprint change.",
+      "approved_placement_fingerprint": "b2460c4e04f95737e73b9558bee9d8f4330ce0e5a9c837dc080e890ecec59799",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1089,13 +1093,14 @@
       "status": "approved"
     },
     "rvv-0120": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-28T08:30:25.178103+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "1512e6aade0226edc53464ccd5c3e551c7ba50a4c09a3d703f11c172c5092079",
+      "approved_placement_fingerprint": "cb2bd43f3ce1ab2c21f06f917b280aee30da8949af53702d59dadb3290f414b5",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0121": {
       "approved_at": "2026-12-25T19:59:26.514736+00:00",
@@ -1192,10 +1197,11 @@
       "status": "approved"
     },
     "rvv-0131": {
-      "approved_at": "2026-09-22T14:40:25.763634+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:30.855611+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "7ceceed8e7f4577575f4a15a4fc2db33be3c5412d88838a0f858fc576762be5a",
-      "note": "Holmen confirmed this booking via their change sheet",
+      "approved_placement_fingerprint": "f73dcf5374f263310a02ea2cd0d25e6f4323a54d034441ab230d06358f4596f6",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1295,13 +1301,14 @@
       "status": "approved"
     },
     "rvv-0142": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-28T08:30:36.159989+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "09ff22b7bd4f7d149887d0e659521915c2742aa75dbe8dcb3c5fbf92424ee286",
+      "approved_placement_fingerprint": "05e7081bfd34a81d62631481df4a41afc3ca4e806fb697030c1266ce455a3dcd",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0143": {
       "approved_at": null,
@@ -1326,10 +1333,11 @@
       "unapproved_by": "niclasl"
     },
     "rvv-0145": {
-      "approved_at": "2026-09-22T14:40:26.645334+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:41.316157+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "b89188740be09feb7a9f8b76767b60743beebcffc25456f6f622baebdf58e6dd",
-      "note": "Holmen confirmed this booking via their change sheet",
+      "approved_placement_fingerprint": "5e24e77462d97d57dc189a0834c31af270b443da8dc0c5cd11601d25d6d5ad2a",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1569,10 +1577,11 @@
       "status": "approved"
     },
     "rvv-0171": {
-      "approved_at": "2026-09-22T14:40:27.546013+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:47.193505+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "a9993a25e585296073ce53feb6fe395b3fd429411203f933f02dbafc5c4e2cf6",
-      "note": "Holmen confirmed this booking via their change sheet",
+      "approved_placement_fingerprint": "cdf1294ea25e7764b7d12d99b078a58376860eb7dbe2b466265ac04130b83914",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1629,10 +1638,11 @@
       "status": "approved"
     },
     "rvv-0177": {
-      "approved_at": "2026-09-27T19:28:25.417169+00:00",
-      "approved_by": "niclasl",
+      "approved_at": "2026-12-28T08:30:54.304161+00:00",
+      "approved_by": "niclas-lindgren",
       "approved_fingerprint": "33c5742d0fe7ac88207aea6d09bc91a7ca900bbf410ee51890654e49a020f42a",
-      "note": "Reapproved: roster/content unaffected by the unrelated Kongsberg U11 (mp_unplaced_placement_U11_2026_10_18_1) move to 2026-11-08; staleness was triggered only by the season-wide schedule fingerprint change.",
+      "approved_placement_fingerprint": "1da68544f139dfd12b8cd2ef0f8212f34f62c0ce2ea740b633a1c743c9de5252",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -207593,5 +207603,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-27T20:08:59.658177+00:00"
+  "updated_at": "2026-12-28T08:30:54.304161+00:00"
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_state_revision": "adb615f9946842877db1dba6a8fb7e2b36da0af2301d0e73ea0be65e891b8163",
+  "canonical_state_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
   "layout_version": 2,
   "partitions": [
     {
@@ -10,22 +10,22 @@
     {
       "name": "operations",
       "path": "decisions/operations.json",
-      "sha256": "0c04447b6a6725e5b95c2216571652ceef8c0dc084e4f2422db77300ac05e64d"
+      "sha256": "6555e96bef3ac34bbcda1527b4af24ce684ccec422a9a407d28e3a18e8295789"
     },
     {
       "name": "history",
       "path": "decisions/history.json",
-      "sha256": "4f49743d2fbcf0639fe82f8da3ddabda2e4c392caa6647a02666f7dc20c9ad3d"
+      "sha256": "f27b139565c3074fb9fd723ec04a682ac7a4032d0a04fcf8dfa60d90fd462426"
     },
     {
       "name": "booking_evidence",
       "path": "decisions/booking_evidence.json",
-      "sha256": "1245c455713e9ae4564fb62ee517257de733e828f13ddef8ee213b0ae357d6ee"
+      "sha256": "0ad5b24c378a85a9f7bc797dd9983f5847959effb55afba73dea787322b2af99"
     },
     {
       "name": "protections",
       "path": "decisions/protections.json",
-      "sha256": "1f664a28598700ef1f3318590028375a4d42d96c8c8505c3d001d9b0aab3baad"
+      "sha256": "002c4214adcca2978c05a120a6c7cdd276a0a47315cf3a4fdf3b5ad308a41129"
     }
   ],
   "schedule_fingerprint": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",

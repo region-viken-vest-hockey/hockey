@@ -63675,6 +63675,586 @@
       "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
       "tournament_fingerprint": "256a0d3b3e41de48cf76f5b4cdf5bff7b49e585e21c6236adcc4b2b7bcece9b4",
       "tournament_id": "rvv-0031"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:01.176544+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:2e173a8232c39cdf",
+        "reference": "U10 (2017)",
+        "request_id": "calendar-booking:b29ff3c16908730b2157d84eba22c30437f6a66fd7192674cc1e10cc6a022e56",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0093"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:01.176544+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U10 (2017)",
+        "event_fingerprint": "b29ff3c16908730b2157d84eba22c30437f6a66fd7192674cc1e10cc6a022e56",
+        "ice_time_override_id": "ice-time-override:2e173a8232c39cdf",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-09",
+            "duration_minutes": 140,
+            "end_time": "15:50",
+            "start_time": "13:30"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U10",
+            "date": "2027-01-09",
+            "duration_minutes": "140",
+            "end_time": "15:50",
+            "round_count": "5",
+            "start_time": "13:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "4ba651f0dac7f6bead8ea705147019db441d56d68a44db86a95391fcfd972e56",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "4ba651f0dac7f6bead8ea705147019db441d56d68a44db86a95391fcfd972e56",
+      "tournament_id": "rvv-0093"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:06.531327+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 80,
+        "override_id": "ice-time-override:a68b907f94f6d0d0",
+        "reference": "JU8 Serierunde",
+        "request_id": "calendar-booking:877b6dda3f017345c69821ad7b839a2ef3c5499d9326e82d20276a65d68f143a",
+        "supersedes": "ice-time-override:93bb51cabd7f0252"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0104"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:06.531327+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "JU8 Serierunde",
+        "event_fingerprint": "877b6dda3f017345c69821ad7b839a2ef3c5499d9326e82d20276a65d68f143a",
+        "ice_time_override_id": "ice-time-override:a68b907f94f6d0d0",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-17",
+            "duration_minutes": 80,
+            "end_time": "13:20",
+            "start_time": "12:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "JU8",
+            "date": "2027-01-17",
+            "duration_minutes": "80",
+            "end_time": "13:20",
+            "round_count": "3",
+            "start_time": "12:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "edad529b006ee088cc616a7e0b5a9f2ab96d37de0032993a1aea31c901a06e79",
+      "tournament_id": "rvv-0104"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:11.768834+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 155,
+        "override_id": "ice-time-override:2a9310b79c7f6e91",
+        "reference": "U9 (2018)",
+        "request_id": "calendar-booking:cb3c6fd808bb740f2baa6fe799e75b455c9989039165735f5f2f411459956c5c",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0107"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:11.768834+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U9 (2018)",
+        "event_fingerprint": "cb3c6fd808bb740f2baa6fe799e75b455c9989039165735f5f2f411459956c5c",
+        "ice_time_override_id": "ice-time-override:2a9310b79c7f6e91",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-16",
+            "duration_minutes": 155,
+            "end_time": "15:35",
+            "start_time": "13:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U9",
+            "date": "2027-01-16",
+            "duration_minutes": "155",
+            "end_time": "15:35",
+            "round_count": "5",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "48dcf67b57048323811bd2daa7446d4fbc6253f62c7884ecea8b611fdc860c08",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "48dcf67b57048323811bd2daa7446d4fbc6253f62c7884ecea8b611fdc860c08",
+      "tournament_id": "rvv-0107"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:19.929580+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 100,
+        "minimum_minutes": 60,
+        "minutes": 100,
+        "override_id": "ice-time-override:e9dc7c30d7927a90",
+        "reference": "U12 (2015)",
+        "request_id": "calendar-booking:0f56041f702b38a35ceb157f4ef61fa5a90f712ee437edc83d7ee6b5814207d7",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0110"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:19.929580+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U12 (2015)",
+        "event_fingerprint": "0f56041f702b38a35ceb157f4ef61fa5a90f712ee437edc83d7ee6b5814207d7",
+        "ice_time_override_id": "ice-time-override:e9dc7c30d7927a90",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-17",
+            "duration_minutes": 100,
+            "end_time": "14:40",
+            "start_time": "13:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U12",
+            "date": "2027-01-17",
+            "duration_minutes": "100",
+            "end_time": "14:40",
+            "round_count": "3",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "b580a754b18e24e8fec5dbfd18b9db05ae425959ab260c5f27d3d488c0f9cb18",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "b580a754b18e24e8fec5dbfd18b9db05ae425959ab260c5f27d3d488c0f9cb18",
+      "tournament_id": "rvv-0110"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:25.178103+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 110,
+        "override_id": "ice-time-override:c487fce8092d50e7",
+        "reference": "U8 Serierunde",
+        "request_id": "calendar-booking:d2fb0fa1f30f9577ed09903942be0c598a53a487ef56df243806df52c2447104",
+        "supersedes": "ice-time-override:016889952e99a972"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0120"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:25.178103+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U8 Serierunde",
+        "event_fingerprint": "d2fb0fa1f30f9577ed09903942be0c598a53a487ef56df243806df52c2447104",
+        "ice_time_override_id": "ice-time-override:c487fce8092d50e7",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-01-30",
+            "duration_minutes": 110,
+            "end_time": "18:50",
+            "start_time": "17:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U8",
+            "date": "2027-01-30",
+            "duration_minutes": "110",
+            "end_time": "18:50",
+            "round_count": "5",
+            "start_time": "17:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "1512e6aade0226edc53464ccd5c3e551c7ba50a4c09a3d703f11c172c5092079",
+      "tournament_id": "rvv-0120"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:30.855611+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:ae0c5eb08705cbac",
+        "reference": "U10 (2017)",
+        "request_id": "calendar-booking:636824d0e8393d45ca6a8abcc4f39252d9f0df6331458880c0350dd1cb15d8e5",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0131"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:30.855611+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U10 (2017)",
+        "event_fingerprint": "636824d0e8393d45ca6a8abcc4f39252d9f0df6331458880c0350dd1cb15d8e5",
+        "ice_time_override_id": "ice-time-override:ae0c5eb08705cbac",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-02-06",
+            "duration_minutes": 140,
+            "end_time": "15:50",
+            "start_time": "13:30"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U10",
+            "date": "2027-02-06",
+            "duration_minutes": "140",
+            "end_time": "15:50",
+            "round_count": "5",
+            "start_time": "13:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "7ceceed8e7f4577575f4a15a4fc2db33be3c5412d88838a0f858fc576762be5a",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "7ceceed8e7f4577575f4a15a4fc2db33be3c5412d88838a0f858fc576762be5a",
+      "tournament_id": "rvv-0131"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:36.159989+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 110,
+        "override_id": "ice-time-override:f7531f7b4053beeb",
+        "reference": "U9 Serierunde",
+        "request_id": "calendar-booking:a4bbce12a843de192aa771319069e894303e6f40c4e658437a2c7eba2f845259",
+        "supersedes": "ice-time-override:c159ffe5d7d6449c"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0142"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:36.159989+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U9 Serierunde",
+        "event_fingerprint": "a4bbce12a843de192aa771319069e894303e6f40c4e658437a2c7eba2f845259",
+        "ice_time_override_id": "ice-time-override:f7531f7b4053beeb",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-03-06",
+            "duration_minutes": 110,
+            "end_time": "14:50",
+            "start_time": "13:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U9",
+            "date": "2027-03-06",
+            "duration_minutes": "110",
+            "end_time": "14:50",
+            "round_count": "5",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "09ff22b7bd4f7d149887d0e659521915c2742aa75dbe8dcb3c5fbf92424ee286",
+      "tournament_id": "rvv-0142"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:41.316157+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:f2fe4f85c05d9bac",
+        "reference": "U11 (2016)",
+        "request_id": "calendar-booking:3ed7a6e577c60fba421ac537b0001cc0c987287369c25c8c51d65999bd417ef4",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0145"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:41.316157+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U11 (2016)",
+        "event_fingerprint": "3ed7a6e577c60fba421ac537b0001cc0c987287369c25c8c51d65999bd417ef4",
+        "ice_time_override_id": "ice-time-override:f2fe4f85c05d9bac",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-02-14",
+            "duration_minutes": 140,
+            "end_time": "15:20",
+            "start_time": "13:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U11",
+            "date": "2027-02-14",
+            "duration_minutes": "140",
+            "end_time": "15:20",
+            "round_count": "5",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "b89188740be09feb7a9f8b76767b60743beebcffc25456f6f622baebdf58e6dd",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "b89188740be09feb7a9f8b76767b60743beebcffc25456f6f622baebdf58e6dd",
+      "tournament_id": "rvv-0145"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:47.193505+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:93be8218532bd227",
+        "reference": "U10 (2017)",
+        "request_id": "calendar-booking:6d615f9b8f5a0e5c2987ea7da8f7677d2601b2bf920625dbbe66c6b1757c27c9",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0171"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:47.193505+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U10 (2017)",
+        "event_fingerprint": "6d615f9b8f5a0e5c2987ea7da8f7677d2601b2bf920625dbbe66c6b1757c27c9",
+        "ice_time_override_id": "ice-time-override:93be8218532bd227",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-03-06",
+            "duration_minutes": 140,
+            "end_time": "15:50",
+            "start_time": "13:30"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U10",
+            "date": "2027-03-06",
+            "duration_minutes": "140",
+            "end_time": "15:50",
+            "round_count": "5",
+            "start_time": "13:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "a9993a25e585296073ce53feb6fe395b3fd429411203f933f02dbafc5c4e2cf6",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "a9993a25e585296073ce53feb6fe395b3fd429411203f933f02dbafc5c4e2cf6",
+      "tournament_id": "rvv-0171"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:54.304161+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 155,
+        "minimum_minutes": 120,
+        "minutes": 155,
+        "override_id": "ice-time-override:60d6bdbdda001d86",
+        "reference": "U8 (2019)",
+        "request_id": "calendar-booking:5dc6711d5447372244c1886f443a3aa2c4cae6658eb795cf39598571c9a86545",
+        "supersedes": ""
+      },
+      "event": "set_ice_time_minutes",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0177"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:30:54.304161+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "U8 (2019)",
+        "event_fingerprint": "5dc6711d5447372244c1886f443a3aa2c4cae6658eb795cf39598571c9a86545",
+        "ice_time_override_id": "ice-time-override:60d6bdbdda001d86",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-03-07",
+            "duration_minutes": 155,
+            "end_time": "15:35",
+            "start_time": "13:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U8",
+            "date": "2027-03-07",
+            "duration_minutes": "155",
+            "end_time": "15:35",
+            "round_count": "5",
+            "start_time": "13:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "Operator approved: host calendar event matches the planned date, time and age group",
+      "previous_fingerprint": "33c5742d0fe7ac88207aea6d09bc91a7ca900bbf410ee51890654e49a020f42a",
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "33c5742d0fe7ac88207aea6d09bc91a7ca900bbf410ee51890654e49a020f42a",
+      "tournament_id": "rvv-0177"
     }
   ]
 }
