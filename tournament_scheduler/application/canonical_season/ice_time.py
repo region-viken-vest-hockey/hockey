@@ -33,6 +33,7 @@ from tournament_scheduler.shape.occupancy import (
     minimum_playing_requirement_minutes,
 )
 
+from .played_lock import refuse_played_changes
 from .shared import (
     _append_decision_history,
     _now_iso,
@@ -154,6 +155,14 @@ def _record_override_decision(
     return record
 
 
+def _write_unless_preview(service, snapshot, result: dict[str, Any]) -> dict[str, Any]:
+    refuse_played_changes(service, snapshot)
+    if not result["dry_run"]:
+        committed = service._commit(snapshot)
+        result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
+    return result
+
+
 def set_ice_time_minutes(
     service,
     *,
@@ -247,7 +256,7 @@ def set_ice_time_minutes(
         now=now,
         note=note,
     )
-    result: dict[str, Any] = {
+    return _write_unless_preview(service, snapshot.with_decisions(updated), {
         "season": season,
         "dry_run": bool(dry_run),
         "changed": True,
@@ -256,12 +265,7 @@ def set_ice_time_minutes(
         "override": record,
         "previous_override": existing,
         "canonical_state_revision": current_revision,
-    }
-    if dry_run:
-        return result
-    committed = service._commit(snapshot.with_decisions(updated))
-    result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
-    return result
+    })
 
 
 def clear_ice_time_minutes(
@@ -325,19 +329,14 @@ def clear_ice_time_minutes(
             "default_minutes": existing.get("default_minutes"),
         },
     )
-    result: dict[str, Any] = {
+    return _write_unless_preview(service, snapshot.with_decisions(updated), {
         "season": season,
         "dry_run": bool(dry_run),
         "changed": True,
         "tournament_id": tournament_id,
         "released": released,
         "canonical_state_revision": current_revision,
-    }
-    if dry_run:
-        return result
-    committed = service._commit(snapshot.with_decisions(updated))
-    result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
-    return result
+    })
 
 
 def ice_time_override_report(

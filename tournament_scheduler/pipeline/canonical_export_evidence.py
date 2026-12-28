@@ -71,14 +71,16 @@ def build_canonical_export_evidence(
         if isinstance(public_context, dict) and isinstance(raw_scrape := public_context.get("scrape"), dict)
         else {}
     )
+    # The calendars this revision was checked against, as its last refresh recorded them.
+    calendars = verification_context.get("calendar_evidence") or {}
     bundle = build_run_evidence_bundle(
         run_id=run_id,
         input_fingerprint={},
         decision_log=[],
         scraping_checkpoint={
-            "sources": [],
-            "blocked": list(scrape.get("blocked") or []),
-            "club_calendar_status": {},
+            "sources": list(calendars.get("sources") or []),
+            "blocked": list(calendars.get("blocked_sources", scrape.get("blocked")) or []),
+            "club_calendar_status": dict((problem or {}).get("club_calendar_status") or {}),
         },
         stage3_attempt_log=[],
         final_candidate=candidate,

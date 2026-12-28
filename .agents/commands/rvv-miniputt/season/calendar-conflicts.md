@@ -11,7 +11,7 @@ scripts/rvv-miniputt season follow-calendar --season <season> --dry-run
 scripts/rvv-miniputt season follow-calendar --season <season>
 ```
 
-`season refresh-calendars` runs the same step after it stores new evidence. It covers every tournament:
+`season refresh-calendars` runs the same step after it stores new evidence. It covers every tournament that has not been played:
 
 - The calendar lists the tournament: its exact date, start and end are adopted, also when the club moves the event later the same day. A stated time that the calendar replaces is kept as history, and an accepted change that fixed the start time follows the calendar. Accepted changes to the date, hall or teams still hold.
 - The club changed the time or the title of an event that is already bound to the tournament: the calendar's own event id shows that it is the same event, and the plan follows it, also to a time that no longer overlaps. This works for calendars that give events an id, from the first refresh that stores the ids.

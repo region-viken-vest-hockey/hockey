@@ -185,5 +185,33 @@ def test_a_confirmed_booking_can_correct_the_start_of_a_played_tournament(booked
 def test_each_write_may_change_only_the_facts_it_names() -> None:
     before = {"tournaments": [{"id": "t", "date": "2026-10-03", "start_time": "10:00", "arena": "A", "teams": []}]}
     after = {"tournaments": [{**before["tournaments"][0], "start_time": "11:00", "arena": "B"}]}
-    [change] = played_tournament_changes(before, after, date(2026, 10, 4), may_change=played_lock.CONFIRMED_START)
+    [change] = played_tournament_changes(before, after, date(2026, 10, 4), may_change=played_lock.CONFIRMED_TIME)
     assert change["fields"] == ["arena"]
+
+
+# --- how long it lasted ------------------------------------------------------------------------
+
+
+def _set_length(service, tournament_id: str, minutes: int, **kwargs) -> dict:
+    return service.set_ice_time_minutes(
+        season=SEASON, tournament_id=tournament_id, minutes=minutes, request_id="club-mail", note="club mail", **kwargs
+    )
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_the_length_of_a_played_tournament_is_locked(service, monkeypatch, dry_run) -> None:
+    with pytest.raises(SeasonStateError, match="changes its duration_minutes.*booking-set"):
+        _set_length(service, PLAYED, 230, dry_run=dry_run)
+    assert _set_length(service, COMING, 230, dry_run=dry_run)["changed"] is True
+
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 10, 1))
+    _set_length(service, PLAYED, 230)
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 10, 4))
+    with pytest.raises(SeasonStateError, match="changes its duration_minutes"):
+        service.clear_ice_time_minutes(season=SEASON, tournament_id=PLAYED, dry_run=dry_run)
+
+
+def test_the_club_can_still_say_when_a_played_tournament_ended(booked_service) -> None:
+    _booking_set(booked_service, PLAYED, "2026-10-03", "10:30", stated_end="14:10")
+    overrides = booked_service.load(SEASON).decisions["ice_time_minutes_overrides"]
+    assert [(row["tournament_id"], row["minutes"]) for row in overrides if row["status"] == "active"] == [(PLAYED, 220)]

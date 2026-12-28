@@ -38,7 +38,7 @@ def refuse_unsafe_commit(
 ) -> None:
     """Refuse a write that rewrites a played tournament or undoes an accepted change."""
 
-    refuse_played_changes(service, snapshot.season, snapshot.schedule, played_may_change)
+    refuse_played_changes(service, snapshot, played_may_change)
     guard_violations = protection_violations(snapshot.schedule.get("plan") or {}, snapshot.decisions)
     if guard_violations:
         messages = "; ".join(str(item.get("message")) for item in guard_violations)
@@ -71,7 +71,7 @@ def _commit(
     matches, so a concurrent semantic mutation between the caller's read and
     this write is never silently overwritten.
 
-    A tournament that has been played keeps its placement and roster.
+    A tournament that has been played keeps its placement, length and roster.
     ``played_may_change`` names the facts this write may still change, from ``played_lock``.
     """
 
