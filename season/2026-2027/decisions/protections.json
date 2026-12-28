@@ -6238,6 +6238,134 @@
         "label": "Kongsberg"
       },
       "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T18:49:13.164824+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:1fd04717fbe0e02d",
+      "kind": "must_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-second-team",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Tønsberg",
+        "label": "Tønsberg Hvit"
+      },
+      "tournament_id": "rvv-0111"
+    },
+    {
+      "created_at": "2026-12-28T18:49:13.164824+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:72115cf03729f29a",
+      "kind": "must_not_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-second-team",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Ringerike",
+        "label": "Ringerike 1"
+      },
+      "tournament_id": "rvv-0111"
+    },
+    {
+      "created_at": "2026-12-28T18:49:13.164824+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:3ef9b44786671bb6",
+      "kind": "must_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-second-team",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Tønsberg",
+        "label": "Tønsberg Hvit"
+      },
+      "tournament_id": "rvv-0151"
+    },
+    {
+      "created_at": "2026-12-28T18:49:13.164824+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:92180fd6e67d74da",
+      "kind": "must_not_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-second-team",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Holmen",
+        "label": "Holmen Hockey Hvit"
+      },
+      "tournament_id": "rvv-0151"
+    },
+    {
+      "created_at": "2026-12-28T18:50:54.378615+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:e8b3aac4f0a60c18",
+      "kind": "must_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-even-split",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Tønsberg",
+        "label": "Tønsberg Hvit"
+      },
+      "tournament_id": "rvv-0177"
+    },
+    {
+      "created_at": "2026-12-28T18:50:54.378615+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:76a7157024cf9cdc",
+      "kind": "must_not_participate",
+      "note": "",
+      "request_id": "club-feedback:tonsberg:2026-12-28:u8-even-split",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U8",
+        "club": "Tønsberg",
+        "label": "Tønsberg Rød"
+      },
+      "tournament_id": "rvv-0177"
+    },
+    {
+      "created_at": "2026-12-28T19:22:07.678307+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:f1eeabc51f80625b",
+      "kind": "must_participate",
+      "note": "",
+      "request_id": "club-feedback:holmen:u9-2027-02-14",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U9",
+        "club": "Frisk Asker",
+        "label": "Frisk Asker 5"
+      },
+      "tournament_id": "rvv-0178"
+    },
+    {
+      "created_at": "2026-12-28T19:22:07.678307+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:35255847a3ed2c60",
+      "kind": "must_not_participate",
+      "note": "",
+      "request_id": "club-feedback:holmen:u9-2027-02-14",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U9",
+        "club": "Holmen",
+        "label": "Holmen Hockey Rød"
+      },
+      "tournament_id": "rvv-0178"
     }
   ],
   "holiday_date_exceptions": [

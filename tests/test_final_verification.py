@@ -1,3 +1,5 @@
+import pytest
+
 from tests.calendar_coverage import known_calendars
 from tournament_scheduler.planning.verification import verify_final_candidate
 
@@ -506,6 +508,30 @@ def test_avoidable_configured_round_mismatch_still_blocks():
 
     assert result["ok"] is False
     assert "configured_round_count_mismatch" in {item["code"] for item in result["violations"]}
+
+
+@pytest.mark.parametrize("guests, ok", [(2, True), (0, False)])
+def test_guests_beyond_the_registered_pool_set_the_round_count(guests, ok):
+    labels = [f"Team {idx}" for idx in range(1, 7)]
+    teams = [{"club": label, "label": label, "age_group": "U10"} for label in labels]
+    for team in teams[6 - guests:]:
+        team["guest"] = True
+    rotation, games = list(labels), []
+    for round_number in range(1, 6):
+        games += [
+            {"home": rotation[i], "away": rotation[5 - i], "parallel_slot": i, "round_number": round_number}
+            for i in range(3)
+        ]
+        rotation = [rotation[0], rotation[-1], *rotation[1:-1]]
+    problem = _problem()
+    problem["teams"] = teams[:4]
+    problem["rounds_per_tournament"] = {"U10": 5}
+    problem["parallel_games"] = {"U10": 4}
+
+    result = verify_final_candidate(_candidate(teams=teams, games=games), problem)
+
+    codes = {item["code"] for item in result["violations"]}
+    assert ("configured_round_count_mismatch" not in codes) is ok, result["violations"]
 
 
 def test_problem_less_verification_cannot_be_publishable():

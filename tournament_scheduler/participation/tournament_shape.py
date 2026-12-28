@@ -27,8 +27,13 @@ def tournament_shape(
     registered_count: int,
     configured_rounds: int | None,
     parallel_game_capacity: int | None,
+    field_with_guests: int = 0,
 ) -> EffectiveTournamentShape:
-    """The effective shape of *tournament_id*; ``registered_count`` is the whole registered pool."""
+    """The effective shape of *tournament_id*; ``registered_count`` is the whole registered pool.
+
+    Guests are not registered. ``field_with_guests`` is the size of a field that holds guests, so
+    that a field larger than the registered pool plays the rounds its own size supports.
+    """
 
     left, absent = teams_away_from_tournament(problem, tournament_id, age_group, day)
 
@@ -40,7 +45,7 @@ def tournament_shape(
             parallel_game_capacity=parallel_game_capacity,
         )
 
-    full = shape(registered_count - left)
+    full = shape(max(registered_count - left, field_with_guests))
     if not absent:
         return full
     return shape(max(full.effective_team_count - absent, min(full.effective_team_count, MIN_TEAMS)))

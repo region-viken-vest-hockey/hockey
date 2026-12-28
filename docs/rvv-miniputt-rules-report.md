@@ -105,7 +105,7 @@ It is based on the planner code, not on the marketing/docs wording, so it calls 
 | Skjev kampfordeling: Ringerike 2 (Ringerike, U8) | Ringerike 2 (Ringerike, U8) (Ringerike, U8) spiller 30 kamper, mens snittet for U8 er 0.0 — 30.0 flere enn snittet. | Anbefaling |
 | Skjev kampfordeling: Sandefjord (Sandefjord Penguins Ishockeyklubb, U8) | Sandefjord (Sandefjord Penguins Ishockeyklubb, U8) (Sandefjord Penguins Ishockeyklubb, U8) spiller 30 kamper, mens snittet for U8 er 0.0 — 30.0 flere enn snittet. | Anbefaling |
 | Skjev kampfordeling: Skien (Skien, U8) | Skien (Skien, U8) (Skien, U8) spiller 30 kamper, mens snittet for U8 er 0.0 — 30.0 flere enn snittet. | Anbefaling |
-| Skjev kampfordeling: Tønsberg (Tønsberg, U8) | Tønsberg (Tønsberg, U8) (Tønsberg, U8) spiller 30 kamper, mens snittet for U8 er 0.0 — 30.0 flere enn snittet. | Anbefaling |
+| Skjev kampfordeling: Tønsberg Rød (Tønsberg, U8) | Tønsberg Rød (Tønsberg, U8) (Tønsberg, U8) spiller 30 kamper, mens snittet for U8 er 0.0 — 30.0 flere enn snittet. | Anbefaling |
 | Skjev kampfordeling: Frisk Asker 1 (Frisk Asker, U9) | Frisk Asker 1 (Frisk Asker, U9) (Frisk Asker, U9) spiller 40 kamper, mens snittet for U9 er 0.0 — 40.0 flere enn snittet. | Anbefaling |
 | Skjev kampfordeling: Frisk Asker 2 (Frisk Asker, U9) | Frisk Asker 2 (Frisk Asker, U9) (Frisk Asker, U9) spiller 40 kamper, mens snittet for U9 er 0.0 — 40.0 flere enn snittet. | Anbefaling |
 | Skjev kampfordeling: Frisk Asker 3 (Frisk Asker, U9) | Frisk Asker 3 (Frisk Asker, U9) (Frisk Asker, U9) spiller 40 kamper, mens snittet for U9 er 0.0 — 40.0 flere enn snittet. | Anbefaling |
