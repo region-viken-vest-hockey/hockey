@@ -1,0 +1,8 @@
+[
+["available",true],
+["booking_changes",{"$rows":"d1936edd3ccb1f9ca9e30018e36469f003b5a4c01aafebda64f8b5da62634058"}],
+["change_protections",{"added":[],"removed":[]}],
+["changed",true],
+["reason",null],
+["request_constraints",{"added":[],"removed":[]}]
+]

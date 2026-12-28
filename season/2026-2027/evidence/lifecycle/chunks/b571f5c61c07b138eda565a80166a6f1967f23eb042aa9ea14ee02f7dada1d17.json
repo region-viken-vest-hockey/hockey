@@ -1,0 +1,8 @@
+[
+{"fields":{"end_time":{"after":"19:40","before":"17:20"},"start_time":{"after":"17:20","before":"15:00"}},"tournament_id":"rvv-0044"},
+{"fields":{"end_time":{"after":"15:20","before":"15:10"},"start_time":{"after":"13:00","before":"12:50"}},"tournament_id":"rvv-0046"},
+{"fields":{"end_time":{"after":"19:10","before":"17:10"},"start_time":{"after":"17:30","before":"15:30"}},"tournament_id":"rvv-0048"},
+{"fields":{"end_time":{"after":"14:50","before":"13:25"},"participants":{"after":["Frisk Asker\u001fFrisk Asker 1\u001fU8","Frisk Asker\u001fFrisk Asker 4\u001fU8","Holmen\u001fHolmen Hockey Rød\u001fU8","Jar\u001fJar Rød\u001fU8","Jar\u001fJar Svart\u001fU8","Jutul\u001fJutul Rød\u001fU8","Ringerike\u001fRingerike 1\u001fU8","Skien\u001fSkien\u001fU8"],"before":["Frisk Asker\u001fFrisk Asker 1\u001fU8","Holmen\u001fHolmen Hockey Rød\u001fU8","Jar\u001fJar Rød\u001fU8","Jar\u001fJar Svart\u001fU8","Jutul\u001fJutul Hvit\u001fU8","Jutul\u001fJutul Rød\u001fU8","Ringerike\u001fRingerike 1\u001fU8","Skien\u001fSkien\u001fU8"]},"start_time":{"after":"12:15","before":"10:50"}},"tournament_id":"rvv-0049"},
+{"fields":{"cancellation_reason":{"after":"Ringerike JU8 team retiring from the season; Ringerike was the sole JU8 host with no other JU8 squad available (#483 item 2)","before":""},"cancelled":{"after":true,"before":false}},"tournament_id":"rvv-0054"},
+{"fields":{"end_time":{"after":"15:50","before":"12:20"},"start_time":{"after":"13:30","before":"10:00"}},"tournament_id":"rvv-0055"}
+]

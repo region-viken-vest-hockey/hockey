@@ -1,0 +1,4 @@
+[
+{"after":{"approved_fingerprint":"666d55b8a14d7af2aa9a5b94ee5d6f5b426f0f1ea5e789e69c90dbd9d9bfe96b","participants_locked":false,"placement_locked":true,"status":"approved"},"before":{"approved_fingerprint":null,"participants_locked":false,"placement_locked":false,"status":"pending_review"},"tournament_id":"rvv-0190"},
+{"after":{"approved_fingerprint":"3ef2912a7e423c249e5357e0b5f843fecac25336d86b14afc45ece767b3dff3b","participants_locked":false,"placement_locked":true,"status":"approved"},"before":{"approved_fingerprint":null,"participants_locked":false,"placement_locked":false,"status":"pending_review"},"tournament_id":"rvv-0191"}
+]

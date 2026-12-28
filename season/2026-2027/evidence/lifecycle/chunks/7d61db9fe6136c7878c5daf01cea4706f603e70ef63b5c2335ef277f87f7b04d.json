@@ -1,0 +1,6 @@
+[
+["added_tournament_ids",[]],
+["cancellation_changes",[]],
+["changed",true],
+["duration_changes",[{"fields":{"end_time":{"after":"13:35","before":"18:05"}},"tournament_id":"rvv-0029"}]]
+]

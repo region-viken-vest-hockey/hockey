@@ -1,0 +1,10 @@
+[
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"13:00","before":"12:50"}},"tournament_id":"rvv-0158"},
+{"fields":{"duration_minutes":{"after":100,"before":99},"end_time":{"after":"15:10","before":"15:09"}},"tournament_id":"rvv-0160"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"20:00","before":"19:50"}},"tournament_id":"rvv-0165"},
+{"fields":{"end_time":{"after":"19:55","before":"16:00"}},"tournament_id":"rvv-0173"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"14:20","before":"13:50"}},"tournament_id":"rvv-0174"},
+{"fields":{"duration_minutes":{"after":80,"before":120},"end_time":{"after":"14:20","before":"15:00"}},"tournament_id":"rvv-0179"},
+{"fields":{"duration_minutes":{"after":140,"before":110}},"tournament_id":"rvv-0181"},
+{"fields":{"duration_minutes":{"after":180,"before":155},"end_time":{"after":"16:00","before":"15:35"}},"tournament_id":"rvv-0184"}
+]

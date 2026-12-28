@@ -1,0 +1,6 @@
+[
+["added_tournament_ids",[]],
+["cancellation_changes",[]],
+["changed",true],
+["duration_changes",[{"fields":{"end_time":{"after":"18:35","before":"17:25"}},"tournament_id":"rvv-0019"},{"fields":{"end_time":{"after":"18:05","before":"17:35"}},"tournament_id":"rvv-0024"},{"fields":{"end_time":{"after":"18:05","before":"17:35"}},"tournament_id":"rvv-0037"},{"fields":{"end_time":{"after":"14:50","before":"14:40"}},"tournament_id":"rvv-0042"},{"fields":{"end_time":{"after":"17:50","before":"17:20"}},"tournament_id":"rvv-0060"},{"fields":{"end_time":{"after":"18:05","before":"17:35"}},"tournament_id":"rvv-0102"},{"fields":{"end_time":{"after":"14:20","before":"14:50"}},"tournament_id":"rvv-0117"},{"fields":{"end_time":{"after":"17:50","before":"17:20"}},"tournament_id":"rvv-0118"},{"fields":{"end_time":{"after":"19:35","before":"18:35"}},"tournament_id":"rvv-0120"},{"fields":{"end_time":{"after":"16:50","before":"16:40"}},"tournament_id":"rvv-0125"},{"fields":{"end_time":{"after":"16:50","before":"16:40"}},"tournament_id":"rvv-0147"},{"fields":{"end_time":{"after":"15:50","before":"14:50"}},"tournament_id":"rvv-0187"}]]
+]

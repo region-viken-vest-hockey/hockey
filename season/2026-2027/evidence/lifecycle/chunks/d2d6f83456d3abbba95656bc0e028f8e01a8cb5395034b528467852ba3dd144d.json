@@ -1,0 +1,3 @@
+[
+{"age_group":"U11","arena":"Bugården ishall","cancellation_reason":"","cancelled":false,"date":"2026-12-13","duration_minutes":140,"end_time":"17:50","guest_slots":[],"host_club":"Sandefjord Penguins","id":"rvv-0060","participants":["Holmen\u001fHolmen Hockey Rød\u001fU11","Jar\u001fJar Blå\u001fU11","Jar\u001fJar Oransje\u001fU11","Sandefjord Penguins\u001fSandefjord\u001fU11","Skien\u001fSkien\u001fU11","Tønsberg\u001fTønsberg Grå\u001fU11"],"projection_schema":"rvv.operational_tournament_projection","projection_schema_version":2,"start_time":"15:30","tournament_id":"rvv-0060"}
+]

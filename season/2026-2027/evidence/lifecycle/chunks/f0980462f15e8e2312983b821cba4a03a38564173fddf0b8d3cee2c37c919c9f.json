@@ -1,0 +1,3 @@
+[
+{"age_group":"U10","arena":"Askerhallen","cancellation_reason":"","cancelled":false,"date":"2026-10-10","duration_minutes":140,"end_time":"15:20","guest_slots":[],"host_club":"Frisk Asker","id":"rvv-0001","participants":["Frisk Asker\u001fFrisk Asker 1\u001fU10","Frisk Asker\u001fFrisk Asker 3\u001fU10","Holmen\u001fHolmen Hockey Blå\u001fU10","Jar\u001fJar Hvit\u001fU10","Jutul\u001fJutul Grønn\u001fU10","Ringerike\u001fRingerike 1\u001fU10"],"projection_schema":"rvv.operational_tournament_projection","projection_schema_version":2,"start_time":"13:00","tournament_id":"rvv-0001"}
+]

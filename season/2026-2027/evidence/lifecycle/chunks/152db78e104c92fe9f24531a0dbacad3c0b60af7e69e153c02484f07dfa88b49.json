@@ -1,0 +1,18 @@
+[
+{"fields":{"date":{"after":"2027-01-24","before":"2027-01-30"},"start_time":{"after":"14:00","before":"10:00"}},"tournament_id":"rvv-0122"},
+{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0127"},
+{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0128"},
+{"fields":{"date":{"after":"2027-02-13","before":"2027-02-06"},"start_time":{"after":"16:00","before":"10:00"}},"tournament_id":"rvv-0130"},
+{"fields":{"start_time":{"after":"13:30","before":"10:00"}},"tournament_id":"rvv-0131"},
+{"fields":{"start_time":{"after":"13:00","before":"11:50"}},"tournament_id":"rvv-0134"},
+{"fields":{"start_time":{"after":"17:00","before":"12:00"}},"tournament_id":"rvv-0135"},
+{"fields":{"date":{"after":"2027-02-13","before":"2027-02-07"},"start_time":{"after":"17:45","before":"12:00"}},"tournament_id":"rvv-0137"},
+{"fields":{"start_time":{"after":"14:35","before":"11:45"}},"tournament_id":"rvv-0140"},
+{"fields":{"start_time":{"after":"13:00","before":"12:00"}},"tournament_id":"rvv-0142"},
+{"fields":{"start_time":{"after":"13:00","before":"10:00"}},"tournament_id":"rvv-0145"},
+{"fields":{"date":{"after":"2027-03-13","before":"2027-02-14"},"start_time":{"after":"14:20","before":"10:00"}},"tournament_id":"rvv-0146"},
+{"fields":{"date":{"after":"2027-02-06","before":"2027-02-20"},"start_time":{"after":"15:00","before":"11:45"}},"tournament_id":"rvv-0149"},
+{"fields":{"start_time":{"after":"13:00","before":"10:00"}},"tournament_id":"rvv-0150"},
+{"fields":{"start_time":{"after":"16:50","before":"12:25"}},"tournament_id":"rvv-0151"},
+{"fields":{"arena":{"after":"Jar Isforum","before":"Baerum ishall"},"date":{"after":"2027-02-20","before":"2027-02-21"},"host_club":{"after":"Jar","before":"Jutul"},"start_time":{"after":"17:00","before":"10:00"}},"tournament_id":"rvv-0153"}
+]

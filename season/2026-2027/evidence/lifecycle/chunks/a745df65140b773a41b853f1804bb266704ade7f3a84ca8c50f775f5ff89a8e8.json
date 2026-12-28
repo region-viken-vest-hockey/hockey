@@ -1,0 +1,8 @@
+[
+{"fields":{"duration_minutes":{"after":110,"before":140},"end_time":{"after":"14:50","before":"15:20"}},"tournament_id":"rvv-0001"},
+{"fields":{"duration_minutes":{"after":110,"before":140},"end_time":{"after":"13:50","before":"14:50"},"start_time":{"after":"12:00","before":"12:30"}},"tournament_id":"rvv-0002"},
+{"fields":{"duration_minutes":{"after":110,"before":155},"end_time":{"after":"17:50","before":"18:35"}},"tournament_id":"rvv-0019"},
+{"fields":{"duration_minutes":{"after":110,"before":140},"end_time":{"after":"14:50","before":"15:20"}},"tournament_id":"rvv-0038"},
+{"fields":{"duration_minutes":{"after":110,"before":140},"end_time":{"after":"13:50","before":"14:50"},"start_time":{"after":"12:00","before":"12:30"}},"tournament_id":"rvv-0042"},
+{"fields":{"duration_minutes":{"after":110,"before":140},"end_time":{"after":"14:50","before":"15:20"}},"tournament_id":"rvv-0046"}
+]

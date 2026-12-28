@@ -1,0 +1,4 @@
+[
+["added_tournament_ids",[]],
+["cancellation_changes",[{"fields":{"cancellation_reason":{"after":"team_retirement","before":""},"cancelled":{"after":true,"before":false}},"tournament_id":"rvv-0016"},{"fields":{"cancellation_reason":{"after":"team_retirement","before":""},"cancelled":{"after":true,"before":false}},"tournament_id":"rvv-0103"}]]
+]

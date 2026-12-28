@@ -1,0 +1,9 @@
+[
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"16:50","before":"16:20"}},"tournament_id":"rvv-0125"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"start_time":{"after":"15:00","before":"15:30"}},"tournament_id":"rvv-0127"},
+{"fields":{"end_time":{"after":"14:50","before":"15:20"},"start_time":{"after":"13:00","before":"13:30"}},"tournament_id":"rvv-0134"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"start_time":{"after":"16:30","before":"17:00"}},"tournament_id":"rvv-0135"},
+{"fields":{"duration_minutes":{"after":140,"before":139},"end_time":{"after":"16:35","before":"16:34"}},"tournament_id":"rvv-0136"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fWildcats Turkis\u001fJU8","Jutul\u001fWildcats Rosa\u001fJU8","Skien\u001fSkien\u001fJU8"],"before":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fJar\u001fJU8","Jutul\u001fJutul Kittens\u001fJU8","Skien\u001fSkien\u001fJU8"]}},"tournament_id":"rvv-0139"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"16:50","before":"16:20"}},"tournament_id":"rvv-0147"}
+]

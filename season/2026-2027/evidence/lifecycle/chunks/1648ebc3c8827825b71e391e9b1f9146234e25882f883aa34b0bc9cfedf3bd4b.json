@@ -1,0 +1,13 @@
+[
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"19:00","before":"18:50"}},"tournament_id":"mp_unplaced_placement_U11_2026_10_18_1"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"14:20","before":"13:50"}},"tournament_id":"rvv-0002"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fWildcats Turkis\u001fJU8","Jutul\u001fWildcats Rosa\u001fJU8","Skien\u001fSkien\u001fJU8"],"before":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fJar\u001fJU8","Jutul\u001fJutul Kittens\u001fJU8","Skien\u001fSkien\u001fJU8"]}},"tournament_id":"rvv-0020"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"14:30","before":"14:20"}},"tournament_id":"rvv-0034"},
+{"fields":{"duration_minutes":{"after":110,"before":100},"end_time":{"after":"14:20","before":"14:10"}},"tournament_id":"rvv-0040"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"14:20","before":"13:50"}},"tournament_id":"rvv-0042"},
+{"fields":{"cancellation_reason":{"after":"","before":"Unresolved external calendar conflict at Jutul (Baerum ishall); no host confirmation obtained, considered lost ice"},"cancelled":{"after":false,"before":true}},"tournament_id":"rvv-0044"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"17:30","before":"17:20"}},"tournament_id":"rvv-0051"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"14:30","before":"14:20"}},"tournament_id":"rvv-0052"},
+{"fields":{"duration_minutes":{"after":120,"before":100},"end_time":{"after":"17:00","before":"16:40"}},"tournament_id":"rvv-0053"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fWildcats Turkis\u001fJU8","Jutul\u001fWildcats Rosa\u001fJU8","Ringerike\u001fRingerike 1\u001fJU8","Skien\u001fSkien\u001fJU8"],"before":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fJar\u001fJU8","Jutul\u001fJutul Kittens\u001fJU8","Ringerike\u001fRingerike 1\u001fJU8","Skien\u001fSkien\u001fJU8"]}},"tournament_id":"rvv-0054"}
+]
