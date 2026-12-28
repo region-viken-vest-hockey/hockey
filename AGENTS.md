@@ -1,6 +1,6 @@
 # Agent instructions
 
-This is the repository-wide, **harness-neutral** instruction file. Claude, Codex, ChatGPT, Pi and future harnesses must share repository semantics from here and the routed shared skills/procedures. Harness-specific files are thin bootstrap/transport adapters only; they must not redefine scheduling, source, canonical-season, verification, audit or publication policy.
+This is the repository-wide, **harness-neutral** instruction file. Claude, Codex, ChatGPT, OpenCode, Pi and future harnesses must share repository semantics from here and the routed shared skills/procedures. Harness-specific files are thin bootstrap/transport adapters only; they must not redefine scheduling, source, canonical-season, verification, audit or publication policy.
 
 ## Start and route
 

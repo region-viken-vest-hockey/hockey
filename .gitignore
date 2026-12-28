@@ -198,8 +198,14 @@ cli-smoke-tmp/
 .ps-next/
 .notes/
 .claude/settings.local.json
-.opencode/
 OPENCODE.md
+# Track only the thin OpenCode command adapter; keep local OpenCode state ignored.
+.opencode/*
+!.opencode/commands/
+.opencode/commands/*
+!.opencode/commands/rvv-miniputt/
+.opencode/commands/rvv-miniputt/*
+!.opencode/commands/rvv-miniputt/operate.md
 
 # OS / local key material
 .DS_Store

@@ -1,7 +1,7 @@
 # Verified session handover (all agent harnesses)
 
 This is a **startup procedure**, not a saved session, task backlog or independent source of
-truth. Follow it at the start of a new ChatGPT, Claude, Codex or other harness session
+truth. Follow it at the start of a new ChatGPT, Claude, Codex, OpenCode or other harness session
 working on this repository, and whenever an old conversation/context is no longer reliable.
 GitHub Issues remain the only live implementation backlog.
 

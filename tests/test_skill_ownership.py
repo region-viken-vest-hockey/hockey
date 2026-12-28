@@ -22,6 +22,7 @@ ADAPTER_DIRS = (
     REPO_ROOT / ".claude" / "commands" / "rvv-miniputt",
     REPO_ROOT / ".codex" / "commands" / "rvv-miniputt",
     REPO_ROOT / ".chatgpt" / "commands" / "rvv-miniputt",
+    REPO_ROOT / ".opencode" / "commands" / "rvv-miniputt",
 )
 OPERATOR_ENTRYPOINT = "operate.md"
 # Every harness adapter file -> the single shared procedure it must delegate to.
@@ -130,6 +131,15 @@ def test_pi_exposes_only_one_rvv_operational_prompt() -> None:
 
 def test_pi_operate_adapter_leaves_startup_order_to_shared_procedure() -> None:
     text = PI_OPERATE_PROMPT.read_text(encoding="utf-8")
+    assert ".agents/commands/rvv-miniputt/operate.md" in text
+    assert ".agents/commands/rvv-miniputt/handover.md" not in text
+    assert "owns repository freshness and the instruction-loading sequence" in text
+
+
+def test_opencode_operate_adapter_forwards_complete_request_and_shared_startup_order() -> None:
+    path = REPO_ROOT / ".opencode" / "commands" / "rvv-miniputt" / "operate.md"
+    text = path.read_text(encoding="utf-8")
+    assert "$ARGUMENTS" in text
     assert ".agents/commands/rvv-miniputt/operate.md" in text
     assert ".agents/commands/rvv-miniputt/handover.md" not in text
     assert "owns repository freshness and the instruction-loading sequence" in text
@@ -255,7 +265,7 @@ def test_harness_command_adapters_delegate_to_shared_agent_neutral_procedures():
 
 def test_shared_command_procedures_are_harness_neutral():
     offenders: list[str] = []
-    forbidden = (".claude/commands/", ".codex/commands/", ".chatgpt/commands/", ".pi/prompts/")
+    forbidden = (".claude/commands/", ".codex/commands/", ".chatgpt/commands/", ".opencode/commands/", ".pi/prompts/")
     for path in sorted(SHARED_COMMAND_DIR.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         for marker in forbidden:
