@@ -30,6 +30,7 @@ MANIFEST
 *.manifest
 *.spec
 !packaging/windows/*.spec
+!packaging/macos/*.spec
 
 # Installer logs
 pip-log.txt

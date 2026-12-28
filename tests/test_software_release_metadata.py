@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import stat
 import zipfile
 from pathlib import Path
 
@@ -102,6 +103,34 @@ def test_archive_puts_application_under_one_top_level_folder_with_fixed_timestam
         assert all(name.startswith("rvv-miniputt/") for name in names)
         assert names == sorted(names)
         assert {info.date_time for info in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
+
+
+def test_macos_archive_keeps_the_bundle_name_modes_and_symlinks(tmp_path, monkeypatch):
+    monkeypatch.setattr(release, "ARCHIVE_PLATFORM", "macos-arm64")
+    monkeypatch.setattr(release, "EXECUTABLE_NAME", "rvv-miniputt")
+    app = tmp_path / "dist" / "rvv-miniputt.app"
+    for folder in ("MacOS", "Resources/data", "Frameworks"):
+        (app / "Contents" / folder).mkdir(parents=True)
+    executable = app / "Contents" / "MacOS" / "rvv-miniputt"
+    executable.write_bytes(b"fake-mach-o")
+    executable.chmod(0o755)
+    (app / "Contents" / "Resources" / "data" / "a.txt").write_text("a", encoding="utf-8")
+    (app / "Contents" / "Frameworks" / "data").symlink_to("../Resources/data")
+
+    artifact = release.archive(app, _write_json(tmp_path / "v.json", _version()), tmp_path / "out")
+
+    assert artifact.name == "rvv-miniputt-2.1.0-macos-arm64.zip"
+    with zipfile.ZipFile(artifact) as archive:
+        entries = {info.filename: info for info in archive.infolist()}
+        assert set(entries) == {
+            "rvv-miniputt.app/Contents/Frameworks/data",
+            "rvv-miniputt.app/Contents/MacOS/rvv-miniputt",
+            "rvv-miniputt.app/Contents/Resources/data/a.txt",
+        }
+        link = entries["rvv-miniputt.app/Contents/Frameworks/data"]
+        assert stat.S_ISLNK(link.external_attr >> 16)
+        assert archive.read(link) == b"../Resources/data"
+        assert entries["rvv-miniputt.app/Contents/MacOS/rvv-miniputt"].external_attr >> 16 & 0o111
 
 
 def test_describe_writes_a_manifest_the_client_parser_accepts(candidate):

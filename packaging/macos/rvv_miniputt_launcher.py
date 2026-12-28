@@ -15,7 +15,9 @@ from pathlib import Path
 
 def _application_dir() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+        executable = Path(sys.executable).resolve()
+        # The whole bundle is replaced on update, not only Contents/MacOS.
+        return next((parent for parent in executable.parents if parent.suffix == ".app"), executable.parent)
     return Path(__file__).resolve().parents[2]
 
 
