@@ -221,6 +221,13 @@ def test_macos_smoke_test_runs_without_python_or_git_and_leaves_the_season_uncha
     assert "a read-only command changed the season" in script
 
 
+def test_macos_build_selects_the_archive_of_the_version_just_built():
+    # A reused release directory can hold archives of earlier versions.
+    script = MACOS_BUILD_SCRIPT.read_text(encoding="utf-8")
+    assert 'artifact="$release_dir/rvv-miniputt-$version-macos-arm64.zip"' in script
+    assert "rvv-miniputt-*" not in script
+
+
 def test_macos_package_check_has_no_secrets_or_write_access():
     text = MACOS_PACKAGE_WORKFLOW.read_text(encoding="utf-8")
     data = yaml.safe_load(text)

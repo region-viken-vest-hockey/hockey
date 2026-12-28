@@ -1,4 +1,4 @@
-name: "Software release: build and publish RVV Miniputt (Windows x64, macOS arm64)"
+name: "Software release: publish Windows x64 and build unsigned macOS arm64 candidate"
 
 # Software releases are operator-product events, separate from season
 # publication (#549). Manual dispatch only: nothing runs on push, tag or schedule.
@@ -307,7 +307,7 @@ jobs:
           retention-days: 90
 
   # ---------------------------------------------------------------------------
-  # Publish: create GitHub Release with all platform artifacts
+  # Publish: create the GitHub Release with the Windows x64 artifacts
   # ---------------------------------------------------------------------------
   publish:
     name: "Create the GitHub software Release"
