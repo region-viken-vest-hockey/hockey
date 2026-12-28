@@ -6114,9 +6114,12 @@
       "id": "change:25f53733847b0b8b",
       "kind": "must_participate",
       "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "release_reason": "Kongsberg overlater plassen 6. februar til Ringerike 1 i samme endring",
+      "released_at": "2026-12-28T15:57:32.784677+00:00",
+      "released_by": "claude-code",
       "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
       "source_event": "team_retirement",
-      "status": "active",
+      "status": "released",
       "team": {
         "age_group": "U7",
         "club": "Kongsberg",
@@ -6203,6 +6206,38 @@
         "label": "Kongsberg"
       },
       "tournament_id": "rvv-0137"
+    },
+    {
+      "created_at": "2026-12-28T15:57:51.091780+00:00",
+      "created_by": "claude-code",
+      "id": "change:5cdd54d4ac4d90fa",
+      "kind": "must_participate",
+      "note": "Ringerike 1 tar plassen 6. februar",
+      "request_id": "club-feedback:ringerike:u7:late-registration-2026-12-28",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Ringerike",
+        "label": "Ringerike 1"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T15:57:51.091780+00:00",
+      "created_by": "claude-code",
+      "id": "change:8deaa00b73555d21",
+      "kind": "must_not_participate",
+      "note": "Ringerike 1 tar plassen 6. februar",
+      "request_id": "club-feedback:ringerike:u7:late-registration-2026-12-28",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0134"
     }
   ],
   "holiday_date_exceptions": [
