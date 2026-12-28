@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from tests.test_published_season_sealing import _current_revision, _problem, _tournament, _write_canonical
+from tournament_scheduler.application.canonical_season import played_lock
 from tournament_scheduler.application.canonical_season.calendars.follow_calendar import (
     ADOPT_EVENT,
     END_AT_NEXT_EVENT,
@@ -112,6 +114,17 @@ def test_own_calendar_event_replaces_the_planned_time_on_a_sealed_season(tmp_pat
     settled = _current_revision(root)
     assert _follow(root)["adjusted"] == []
     assert _current_revision(root) == settled
+
+
+def test_a_played_tournament_keeps_the_time_it_was_recorded_with(tmp_path, monkeypatch) -> None:
+    root = _write(tmp_path / "season", [_event("10:15", "11:35", "Serierunde U10")])
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 10, 12))
+    result = _follow(root)
+    assert (result["adjusted"], result["review"]) == ([], [])
+    assert _facts(root)[:2] == ("10:00", "12:00")
+
+    monkeypatch.setattr(played_lock, "current_day", lambda: date(2026, 10, 11))
+    assert [row["tournament_id"] for row in _follow(root)["adjusted"]] == [TID]
 
 
 def test_unstated_end_stops_at_the_next_fixed_event_and_stays_booked(tmp_path) -> None:

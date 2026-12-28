@@ -511,7 +511,7 @@ _HARD: tuple[RuleEntry, ...] = (
         id="played_tournament_preserved",
         classification=HARD_CONSTRAINT,
         meaning=(
-            "A tournament dated before today keeps its placement, roster, guest places and "
+            "A tournament dated before today keeps its placement, length, roster, guest places and "
             "cancellation, and no tournament is added or moved to a day already past, unless an "
             "operator records a correction with a reason."
         ),

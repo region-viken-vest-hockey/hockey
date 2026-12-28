@@ -28,7 +28,7 @@ scripts/rvv-miniputt season move \
 
 An arena or host club that neither the club registry nor this season knows is refused, and the refusal lists the valid names. Never invent a rink name: a misspelled rink would look like one that is always free.
 
-A tournament dated before today has been played and is locked, and nothing can be moved to a past day. When the club says the record is wrong, for example that a tournament was called off on the day, write the correction as a scenario file and preview it with `season batch --dry-run --played-correction "<who said what>"`. Apply with the same reason. Never use a correction to make a coming change fit.
+A tournament dated before today has been played and is locked, and nothing can be moved to a past day. When the club says the record is wrong, for example that a tournament was called off on the day, write the correction as a scenario file and preview it with `season batch --dry-run --played-correction "<who said what>"`. Apply with the same reason. When only the time it ended is wrong, use `season booking-set` with `--stated-start` and `--stated-end`. Never use a correction to make a coming change fit.
 
 Do not alter participants or unrelated tournaments to make a targeted move fit unless the operator instead asked for replanning. A rejected move must leave canonical state unchanged.
 

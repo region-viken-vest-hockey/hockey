@@ -208,6 +208,25 @@ def test_canonical_export_evidence_bundle_is_self_describing():
     assert bundle["source_summary"]["blocked_sources"] == ["down-source"]
 
 
+def test_canonical_export_evidence_counts_the_calendars_of_the_last_refresh():
+    schedule = {
+        "season": "2026-2027",
+        "plan": {"tournaments": []},
+        "verification_context": {
+            "run_id": "run-1",
+            "problem": {"club_calendar_status": {"Alfa": "known", "Bravo": "untrusted"}},
+            "calendar_evidence": {"sources": [{"name": "Alfa"}, {"name": "Bravo"}], "blocked_sources": ["Bravo"]},
+        },
+    }
+    checkpoint = {"public_export_context": {"scrape": {"source_count": 1, "blocked": []}}}
+    bundle = build_canonical_export_evidence(schedule=schedule, export_checkpoint=checkpoint)
+    assert bundle["source_summary"] == {
+        "sources_scanned": 2,
+        "blocked_sources": ["Bravo"],
+        "club_calendar_status": {"Alfa": "known", "Bravo": "untrusted"},
+    }
+
+
 def test_season_plan_html_never_renders_the_harness_assessment_narrative(tmp_path):
     from tournament_scheduler.html.html_exporter import HtmlExporter
 

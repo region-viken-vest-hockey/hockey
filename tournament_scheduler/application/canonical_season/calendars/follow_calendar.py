@@ -22,12 +22,14 @@ from typing import Any, Collection, Mapping
 from tournament_scheduler.booking.calendar_bookings import club_calendar_evidence_trusted
 from tournament_scheduler.booking.interval_facts import tournament_occupancy_interval_facts
 from tournament_scheduler.infrastructure.canonical_season_store import SeasonStateError
+from tournament_scheduler.planning.completion import is_completed
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.season.ice_time_overrides import override_for_tournament
 from tournament_scheduler.season.ice_time_overrides import validate_and_normalize as validate_override
 from tournament_scheduler.season.state import canonical_state_revision
 from tournament_scheduler.shape.occupancy import surfaced_findings
 
+from .. import played_lock
 from ..ice_time import _minimum_override_minutes, _record_override_decision
 from ..shared import _attributable_blockers, _now_iso, _operator_identity, _resolve_plan_problem
 from .associations import confirm_calendar_booking
@@ -51,7 +53,7 @@ def follow_calendar(
 ) -> dict[str, Any]:
     """Adopt trusted calendar times for every tournament, or for the ids in *only*.
 
-    Return what changed and what needs review.
+    A tournament that has been played keeps its recorded time. Return what changed and what needs review.
     """
 
     note = note.strip() or DEFAULT_NOTE
@@ -59,11 +61,13 @@ def follow_calendar(
     review: list[dict[str, Any]] = []
     untrusted: set[str] = set()
     context = CalendarFacts(service.load(season))
+    today = played_lock.current_day()
     tournament_ids = [
         str(item["id"])
         for item in context.plan.get("tournaments") or []
         if item.get("id")
         and not item.get("cancelled")
+        and not is_completed(item.get("date"), today)
         and club in (None, str(item.get("host_club") or ""))
         and (only is None or str(item["id"]) in only)
     ]

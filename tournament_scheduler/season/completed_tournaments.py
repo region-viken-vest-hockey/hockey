@@ -19,7 +19,9 @@ from tournament_scheduler.planning.completion import is_completed, reference_day
 
 COMPLETED_LOCK_REASON = "already_played"
 COMPLETED_BEFORE_KEY = "completed_before"
-PLAYED_FACTS = ("date", "start_time", "arena", "host_club", "participants", "guest_slots", "cancelled")
+PLAYED_FACTS = (
+    "date", "start_time", "duration_minutes", "arena", "host_club", "participants", "guest_slots", "cancelled",
+)
 
 
 def protect_completed_tournaments(
@@ -75,18 +77,20 @@ def verify_no_new_completed_dates(
 
 
 def played_tournament_changes(
-    before_plan: Mapping[str, Any], after_plan: Mapping[str, Any], as_of: Any, *, may_change: Collection[str] = ()
+    before_plan: Mapping[str, Any], after_plan: Mapping[str, Any], as_of: Any, *, may_change: Collection[str] = (),
+    before_problem: Mapping[str, Any] | None = None, after_problem: Mapping[str, Any] | None = None,
 ) -> List[Dict[str, Any]]:
     """Return a hard violation for each played tournament that *after_plan* rewrites.
 
     Placement, roster, guest places and cancellation are what was played. A tournament
     that is added or moved to a day already past is a rewrite too. ``may_change`` names
-    the facts this write is allowed to change.
+    the facts this write is allowed to change. The problems hold the ice time of each
+    tournament, which the plan does not; without them its length is not compared.
     """
     from tournament_scheduler.publication.projection_guard import tournament_projection
 
-    before = tournament_projection(before_plan, strict=False)
-    after = tournament_projection(after_plan, strict=False)
+    before = tournament_projection(before_plan, before_problem, strict=False)
+    after = tournament_projection(after_plan, after_problem, strict=False)
     violations = []
     for tournament_id in sorted(before.keys() | after.keys()):
         old, new = before.get(tournament_id), after.get(tournament_id)

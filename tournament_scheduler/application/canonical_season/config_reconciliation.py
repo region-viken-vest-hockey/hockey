@@ -15,6 +15,7 @@ from tournament_scheduler.shape.occupancy import ROUND_BUFFER_MINUTES
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 from tournament_scheduler.planning.contract import verify_candidate
 
+from .played_lock import NEW_ICE_TIME_MEANING
 from .shared import _append_decision_history, _now_iso, _operator_identity, _resolve_plan_problem
 
 
@@ -326,12 +327,10 @@ def reconcile_config(
         return result
 
     schedule = preview_schedule
-    promoted_from = dict(schedule.get("promoted_from") or {})
-    promoted_from["export_stale"] = True
-    promoted_from["export_stale_reason"] = "config semantics reconciled"
-    promoted_from["export_stale_at"] = reconciliation_record["reconciled_at"]
-    schedule["promoted_from"] = promoted_from
-    decisions["updated_at"] = reconciliation_record["reconciled_at"]
+    reconciled_at = reconciliation_record["reconciled_at"]
+    stale = {"export_stale": True, "export_stale_reason": "config semantics reconciled", "export_stale_at": reconciled_at}
+    schedule["promoted_from"] = {**(schedule.get("promoted_from") or {}), **stale}
+    decisions["updated_at"] = reconciled_at
     if after_schedule_fingerprint != before_schedule_fingerprint:
         decisions["schedule_fingerprint"] = after_schedule_fingerprint
     decisions["export_state"] = {
@@ -358,7 +357,8 @@ def reconcile_config(
             ),
         },
     )
-    committed = service._commit(snapshot.with_schedule(schedule).with_decisions(decisions))
+    updated = snapshot.with_schedule(schedule).with_decisions(decisions)
+    committed = service._commit(updated, played_may_change=NEW_ICE_TIME_MEANING)
     result["canonical_state_revision"] = canonical_state_revision(committed.schedule, committed.decisions)
     result["revision"] = committed.schedule.get("revision")
     return result
