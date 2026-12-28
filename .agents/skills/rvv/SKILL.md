@@ -5,7 +5,7 @@ description: Harness-neutral router for RVV Miniputt work. Load for any RVV plan
 
 # RVV Miniputt shared router
 
-This is the shared RVV entry point for Claude, Codex, ChatGPT, Pi and future harnesses. Read `AGENTS.md` first. Repository semantics live in shared code/docs/instructions; harness adapters provide transport/UI only and must not redefine policy.
+This is the shared RVV entry point for Claude, Codex, ChatGPT, OpenCode, Pi and future harnesses. Read `AGENTS.md` first. Repository semantics live in shared code/docs/instructions; harness adapters provide transport/UI only and must not redefine policy.
 
 Use repository code for facts, hard constraints, validation, persistence, evidence, export and publication safeguards. Use the active agent for contextual judgment only among supported repository actions. Never create a harness-local scheduler, verifier, decision controller, semantic-audit engine, scraper policy or canonical mutation implementation.
 

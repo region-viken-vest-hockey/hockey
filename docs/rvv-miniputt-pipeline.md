@@ -16,7 +16,7 @@ AGENTS.md
 scripts/rvv-miniputt ...
 ```
 
-Claude, Codex, ChatGPT, Pi and future harnesses should not maintain independent Stage 1–4 semantics, decision prompts, semantic-audit engines or browser scrapers. The active agent reads the shared instructions and reasons directly over repository output.
+Claude, Codex, ChatGPT, OpenCode, Pi and future harnesses should not maintain independent Stage 1–4 semantics, decision prompts, semantic-audit engines or browser scrapers. The active agent reads the shared instructions and reasons directly over repository output.
 
 ## Phase 1 — initial season creation
 

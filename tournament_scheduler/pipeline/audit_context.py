@@ -315,7 +315,8 @@ def _collect_plan_audit_facts(
         planned_minutes = override or ice_time
         if round_count > 0 and isinstance(planned_minutes, int) and planned_minutes > 0:
             duration_minutes = planned_minutes
-            duration_values.append(duration_minutes)
+            if not tournament.get("cancelled"):
+                duration_values.append(duration_minutes)
             if start_time:
                 try:
                     start = datetime.strptime(str(start_time), "%H:%M")
@@ -370,7 +371,8 @@ def _collect_plan_audit_facts(
             "pause_team_count": sum(len(v) for v in bye_rounds.values()),
             "provisional_games": bool(open_reservations),
             "underfilled": bool(
-                not open_reservations
+                not tournament.get("cancelled")
+                and not open_reservations
                 and team_count
                 and max_full_game_count
                 and len(games) < max_full_game_count
@@ -405,7 +407,8 @@ def _collect_plan_audit_facts(
     club_count_over_hard_max: list[dict[str, Any]] = []
     max_club_count_by_tournament = Counter()
     team_day_counts: Counter[tuple[str, str]] = Counter()
-    for tournament in tournaments:
+    # A cancelled tournament keeps its roster as history, but nobody plays in it.
+    for tournament in (t for t in tournaments if not t.get("cancelled")):
         teams = [team for team in tournament.get("teams") or [] if isinstance(team, dict)]
         rvv_teams = [team for team in teams if not is_guest_team(team)]
         host_club = tournament.get("host_club")
