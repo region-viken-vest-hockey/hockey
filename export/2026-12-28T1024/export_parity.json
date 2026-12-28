@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-28T10:24:14+00:00",
+  "basename": "season_plan",
+  "status": "PASS",
+  "primary": {
+    "kind": "xlsx",
+    "path": "season_plan.xlsx",
+    "exists": true,
+    "sha256": "0e2adfd868695f92765b86d3e14ef72f0cbbb85fe5ee501fedab1f117f1eeda1",
+    "season_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+    "tournament_count": 183,
+    "duplicate_ids": [],
+    "unsupported_fields": [],
+    "read_error": null,
+    "row_count": 0,
+    "issues": []
+  },
+  "secondary": {
+    "kind": "html",
+    "path": "season_plan.html",
+    "exists": true,
+    "sha256": "519f55d3b471d45a65cf42b453aba9497ff144bc19200ae0ea0a897b5393f1bf",
+    "season_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+    "tournament_count": 183,
+    "duplicate_ids": [],
+    "unsupported_fields": [],
+    "read_error": null,
+    "row_count": 0,
+    "issues": []
+  },
+  "spond": {
+    "kind": "spond",
+    "path": "season_plan_spond.xlsx",
+    "exists": true,
+    "sha256": "046be7d256323c438a24180b8c99884353bf55191ed0af19e42663dd68b3735a",
+    "season_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+    "tournament_count": 169,
+    "duplicate_ids": [],
+    "unsupported_fields": [],
+    "read_error": null,
+    "row_count": 962,
+    "issues": []
+  },
+  "canonical_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+  "manifest_canonical_revision": null,
+  "reasons": [],
+  "comparison": {
+    "compared_fields": [
+      "date",
+      "start_time",
+      "end_time",
+      "arena",
+      "host_club",
+      "age_group",
+      "participants",
+      "games",
+      "cancelled",
+      "cancellation_reason",
+      "approval_status",
+      "locked",
+      "booking_status",
+      "booking_needs_attention"
+    ],
+    "uncheckable_fields": [],
+    "missing_ids": [],
+    "extra_ids": [],
+    "duplicate_ids": {
+      "xlsx": [],
+      "html": []
+    },
+    "mismatches": [],
+    "record_count": {
+      "xlsx": 183,
+      "html": 183
+    }
+  },
+  "spond_comparison": {
+    "compared_fields": [
+      "date",
+      "start_time",
+      "end_time",
+      "arena",
+      "host_club",
+      "age_group",
+      "participants",
+      "participant_keys"
+    ],
+    "missing_ids": [],
+    "extra_ids": [],
+    "cancelled_ids_in_spond": [],
+    "cancelled_ids_excluded": [
+      "rvv-0016",
+      "rvv-0027",
+      "rvv-0033",
+      "rvv-0038",
+      "rvv-0044",
+      "rvv-0054",
+      "rvv-0057",
+      "rvv-0078",
+      "rvv-0103",
+      "rvv-0116",
+      "rvv-0143",
+      "rvv-0163",
+      "rvv-0173",
+      "rvv-0186"
+    ],
+    "duplicate_ids": [],
+    "row_issues": [],
+    "mismatches": [],
+    "record_count": {
+      "html_active": 169,
+      "html_cancelled": 14,
+      "spond_tournaments": 169,
+      "spond_rows": 962
+    }
+  },
+  "projection_mismatches": [],
+  "unsupported_fields": [],
+  "projection_uncheckable": []
+}

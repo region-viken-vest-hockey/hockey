@@ -1774,15 +1774,15 @@
   },
   "export_state": {
     "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
-    "export_dir": "export/2026-12-28T0834",
-    "fresh_at": "2026-12-28T08:35:08.742311+00:00",
+    "export_dir": "export/2026-12-28T1024",
+    "fresh_at": "2026-12-28T10:25:01.066929+00:00",
     "fresh_by": "niclas-lindgren",
-    "fresh_canonical_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
+    "fresh_canonical_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
     "requires_fresh_audit": true,
-    "requires_fresh_export": true,
+    "requires_fresh_export": false,
     "stale_at": "2026-12-28T10:10:21.139512+00:00",
     "stale_reason": "private_details_removed",
-    "status": "stale"
+    "status": "fresh"
   },
   "schedule_fingerprint": "b21318b5620cf42162634eff2a11cf43facf6df8af493d7945319f8dfff91b20",
   "schema_version": 1,
@@ -207607,5 +207607,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-28T10:10:21.139512+00:00"
+  "updated_at": "2026-12-28T10:25:01.066929+00:00"
 }

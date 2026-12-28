@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "audit_id": "26b79fa6a1fc4907",
+  "generated_at": "2026-12-28T10:28:45+00:00",
+  "run_id": "legacy",
+  "export_fingerprint": "b21318b5620cf42162634eff2a11cf43facf6df8af493d7945319f8dfff91b20",
+  "audit_context_fingerprint": "20c91bad387887ff05e4ea62e8a615ef17d6ea553ed502eceb83bc972f033538",
+  "status": "REVIEW_REQUIRED",
+  "operator_assessment": {
+    "operator_summary": "The export matches the canonical plan and the four changed intervals are booked. Known season-wide gaps remain: two upcoming tournaments without ice time, participation shortfalls and hosting imbalance.",
+    "remaining_actions": [
+      {
+        "title": "Place two Jar-responsible tournaments",
+        "summary": "U11 2027-02-20 and U12 2027-03-14 have no verified arena or time."
+      }
+    ],
+    "limitations": [
+      "Participation and hosting evidence was sampled, not reviewed record by record.",
+      "Checklist items 5-7 rely on the audit context summaries and recorded findings, not an independent recomputation.",
+      "Calendars were not refreshed during this audit."
+    ]
+  },
+  "checklist_findings": [
+    {
+      "item_id": 1,
+      "question": "Antall cuper pr lag?",
+      "finding": "Participation is short of target in places. The export's publication readiness lists 62 shortfalls as bounded_search_exhausted (not proven infeasible) and 22 target deviations; the verification result counts 21 shortfalls still open for upcoming periods, the rest being completed or settled.",
+      "severity": "major",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 2,
+      "question": "Antall hjemmeturneringer pr lag?",
+      "finding": "9 unplaced tournament obligations, all with Jar responsible; only U11 2027-02-20 and U12 2027-03-14 are still upcoming. 16 hosting balance imbalances remain.",
+      "severity": "major",
+      "confidence": "high"
+    },
+    {
+      "item_id": 3,
+      "question": "Lengde på turneringer?",
+      "finding": "Four intervals changed since the last publication (rvv-0024, 0037, 0102: 155 to 150 min; rvv-0089: 150 to 120 min), with no change of date, start, arena or roster. All four are booked in the publication scope.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 4,
+      "question": "Er det faktisk ledig tid på is?",
+      "finding": "Calendar agreement: 85 of 97 upcoming tournaments found in club calendars, no contradiction; 12 (Tønsberg and Sandefjord) cannot be confirmed there and rest on recorded club confirmations.",
+      "severity": "minor",
+      "confidence": "high"
+    },
+    {
+      "item_id": 5,
+      "question": "Deltar vertsklubben i samme turnering?",
+      "finding": "Host participation summary reports 0 tournaments without the host club.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 6,
+      "question": "Deltar hvert lag maksimalt én gang per dag?",
+      "finding": "Team-day summary reports 0 duplicate team days.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 7,
+      "question": "Er det normalt maks 2 lag fra samme klubb, med 3 kun som synlig unntak?",
+      "finding": "14 tournaments have 3 teams from one club; none exceed the hard maximum of 3.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 8,
+      "question": "Er eksportformatene konsistente?",
+      "finding": "CSV games, CSV overview, team counts, iCal and Excel all match the 183-tournament plan. Against this morning's export (2026-12-28T0834) tournament data is unchanged.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 9,
+      "question": "Ser harnesset andre materielle problemer eller manglende regler vi ikke allerede har tenkt på?",
+      "finding": "The underfilled_tournaments evidence includes cancelled tournament rvv-0016 as 0/6 games, so that category overstates underfilled tournaments. No tournament data is affected. Publication readiness is REVIEW_REQUIRED while publication scope is ELIGIBLE. The full-season canonical audit (season audit) returns FAIL with 0 blocking findings; its findings are unplaced obligations, hosting balance, participation, home representation and temporal spacing.",
+      "severity": "minor",
+      "confidence": "high"
+    }
+  ],
+  "artifact_type": "semantic_audit",
+  "selected_candidate_fingerprint": "b21318b5620cf42162634eff2a11cf43facf6df8af493d7945319f8dfff91b20",
+  "publication_gate_status": "operator_review_required"
+}
