@@ -12176,7 +12176,7 @@
             "note": "Reserved for ROVØ/external league team",
             "released_at": null,
             "reserved_at": "2026-09-19T12:09:11.070405+00:00",
-            "reserved_by": "niclas.lindgren@live.no",
+            "reserved_by": "operator",
             "status": "open"
           }
         ],
@@ -18095,7 +18095,7 @@
             "note": "Reserved for ROVØ/external league team",
             "released_at": null,
             "reserved_at": "2026-09-19T12:09:12.190859+00:00",
-            "reserved_by": "niclas.lindgren@live.no",
+            "reserved_by": "operator",
             "status": "open"
           }
         ],
@@ -21946,7 +21946,7 @@
             "note": "Reserved for ROVØ/external league team",
             "released_at": null,
             "reserved_at": "2026-09-19T12:09:15.540238+00:00",
-            "reserved_by": "niclas.lindgren@live.no",
+            "reserved_by": "operator",
             "status": "open"
           }
         ],
@@ -25285,7 +25285,7 @@
             "note": "Reserved for ROVØ/external league team",
             "released_at": null,
             "reserved_at": "2026-09-19T12:09:13.318715+00:00",
-            "reserved_by": "niclas.lindgren@live.no",
+            "reserved_by": "operator",
             "status": "open"
           }
         ],
@@ -27506,7 +27506,7 @@
             "released_at": "2026-10-06T10:09:14.355725+00:00",
             "released_by": "nicli",
             "reserved_at": "2026-09-19T12:09:14.431743+00:00",
-            "reserved_by": "niclas.lindgren@live.no",
+            "reserved_by": "operator",
             "status": "released"
           }
         ],
@@ -40860,7 +40860,10 @@
   "promoted_from": {
     "export_fresh_at": "2026-12-28T08:35:08.742311+00:00",
     "export_fresh_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
-    "public_export_context_fingerprint": "f5ac564e3b0f7eac33196110185cb082556676d5fe9f8bbd33ea0be77bbfc415",
+    "export_stale": true,
+    "export_stale_at": "2026-12-28T10:10:21.139512+00:00",
+    "export_stale_reason": "private details removed",
+    "public_export_context_fingerprint": "cdf64c62d0f102608273493c93c46c70ee38d6cfc44dcf799b77b6b22203217a",
     "run_id": "20260918T135604Z-8d38f146",
     "stage3_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
     "stage4_export_dir": "/tmp/2026-09-18T1900",
@@ -40874,11 +40877,11 @@
   "revision": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
   "schema_version": 1,
   "season": "2026-2027",
-  "updated_at": "2026-12-27T20:05:42.446062+00:00",
+  "updated_at": "2026-12-28T10:10:21.139512+00:00",
   "verification_context": {
     "calendar_evidence": {
       "blocked_sources": [],
-      "calendar_fingerprint": "0088177b40b6475ec9672cc7b14137f7f0a2526f94ec5b255d45ed0d49d5608d",
+      "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
       "dry_run": false,
       "empty_sources": [],
       "input_path": "input.xlsx",
@@ -41281,8 +41284,8 @@
         "captured_at": "2026-12-27T20:05:42.446062+00:00",
         "had_prior_calendar_evidence": true,
         "had_prior_source_policy": true,
-        "path": "evidence/calendar/snapshots/42c32cd33a1726484f91c9328396e4be2565bbd6fefe26955fedefbf22149f9f.json",
-        "sha256": "42c32cd33a1726484f91c9328396e4be2565bbd6fefe26955fedefbf22149f9f",
+        "path": "evidence/calendar/snapshots/ab4dcae6c906ec0c67baa96bc6290d13f7f89b0a2c52994580a89afe0d1e7cb1.json",
+        "sha256": "ab4dcae6c906ec0c67baa96bc6290d13f7f89b0a2c52994580a89afe0d1e7cb1",
         "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
       },
       "previous_source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
@@ -41551,7 +41554,7 @@
       ],
       "stage2_fingerprint": "c6a35f271d6be75339ea6709308d00456e450dad4686257991ed8d2ab4f5ea99"
     },
-    "calendar_evidence_history_index": "f79a9ba7a0f3a83421a56c88ee2b6319707df36e30e63d1f31ba1fde8a3137e5",
+    "calendar_evidence_history_index": "a3e2c80ec096e7ab908c782b66f57b8e1e4417f1f1c648c6b294d8b62aabebc6",
     "candidate_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
     "config_reconciliation": {
       "after_problem_fingerprint": "1e6c7400f5d674b50cfbb6104d21f9999b54674122bf45e7654cc69a44169137",
@@ -41626,7 +41629,7 @@
       "allow_cross_half_moves": false,
       "calendar_sequences": [
         {
-          "index": "8e355434d6249ddc7adb0dbcaf0792dd476526f125bb1ccb54e4a1569a70c13b",
+          "index": "43b943184c48a6d81edbc192d174b619b66e6a20d6991201a0900a865b65c9b4",
           "key": "unclassified_calendar_events"
         },
         {
@@ -41676,32 +41679,32 @@
         },
         {
           "club": "Frisk Asker",
-          "index": "2c17d4a36d3e1eb15dfb79e8fcd2dac093abebc06070b25b144db5ba6ffbd022",
+          "index": "ba29556c97236b8b8c394e96540ccb3c1364831b0726fd0f9d834602eeaacde9",
           "key": "club_busy_intervals"
         },
         {
           "club": "Holmen",
-          "index": "7baba2732f19a17ce7667032b09625205d9c396a57abfc39caba13fb30e85254",
+          "index": "b33ad2145657e2af77157a5fd2b7019502fa55f497f037b3be2e0904dfd4a553",
           "key": "club_busy_intervals"
         },
         {
           "club": "Jar",
-          "index": "27e06a53b17b24d2483e08d27462977c6a3d7d61eb929edbb9bb0b4d1179df62",
+          "index": "50db99c1b8f22039808f6760f126202779539c6f8b9239e2c94ad85ec1d72355",
           "key": "club_busy_intervals"
         },
         {
           "club": "Jutul",
-          "index": "221fee85c3644c30aaa6d4b30b903e177abfc95f0e5f3121bb4e00289e974b1f",
+          "index": "0581e47d1918411260cae87f24e0641711f255322e194d8a497ddce34ef64254",
           "key": "club_busy_intervals"
         },
         {
           "club": "Kongsberg",
-          "index": "57ab05b364c8d8f03a10a1cd0a6c97f6b245deb1436d534868ee900ecfec1a30",
+          "index": "538e58c009e93ca4ec804fa121114a4d4534b9ea50b17a0fdb772c5e069944ad",
           "key": "club_busy_intervals"
         },
         {
           "club": "Ringerike",
-          "index": "0020a34d0ea84a96429822295bcc6ce9c691b7bbd4ff12a6395c7a38843b1d52",
+          "index": "3b61c52d83c54dc2c6849033b7f50a5cc4b3ff8a5285df164e7703843c965812",
           "key": "club_busy_intervals"
         },
         {
@@ -41711,7 +41714,7 @@
         },
         {
           "club": "Skien",
-          "index": "59cc7931285044d38cb42345cdc64320d77e0116b91a04459cdb27eb4766ea96",
+          "index": "61a1737f19156e9fbb4fb9044a93f5518eb2df1392d482aa07f8826d08db55c6",
           "key": "club_busy_intervals"
         },
         {
@@ -50126,7 +50129,7 @@
         }
       ]
     },
-    "problem_fingerprint": "0af5ca67fe7012c6335578f03f811e1b5c13847282aa3b81b4e1f455c5d485fc",
+    "problem_fingerprint": "d57bdad09c32b298142cfc347a64a06f1b6bb85c3039ad3612baf88b82ef2164",
     "run_id": "20260918T135604Z-8d38f146",
     "schema_version": 1,
     "verify_ok": true

@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] Bandy 2012","date":"2026-11-14","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses senest [skjult]. 20:00 lørdager","date":"2026-11-14","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-11-15","end":"10:20","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-11-15","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-15","end":"15:50","kind":"external","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-11-15","end":"17:05","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-11-15","end":"18:35","kind":"external","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2026-11-15","end":"19:50","kind":"external","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-15","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp OB Jutul-Jar Oldtimers","date":"2026-11-15","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Ukentlig prepping","date":"2026-11-16","end":"13:00","kind":"external","start":"07:45"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2026-11-16","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","date":"2026-11-16","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2026-11-16","end":"18:20","kind":"external","start":"17:30"}
+]

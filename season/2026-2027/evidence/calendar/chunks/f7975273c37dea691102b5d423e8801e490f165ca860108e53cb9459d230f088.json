@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] B.I.L - Rink Bandy 15:30-16:30","date":"2027-03-19","end":"16:30","kind":"external","order_id":"1152155","resources":["bane-1","bane-2"],"start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 17:00-18:00","date":"2027-03-19","end":"18:00","kind":"external","order_id":"1195281","resources":["bane-1","bane-2"],"start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] SKØYTER - Kortbane 19:15-21:15","date":"2027-03-19","end":"21:15","kind":"external","order_id":"1163973","resources":["bane-1","bane-2"],"start":"19:15"},
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - U19 J 21:30-22:30","date":"2027-03-19","end":"22:30","kind":"external","order_id":"1176554","resources":["bane-1","bane-2"],"start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U15 20:15-21:15","date":"2027-03-22","end":"21:15","kind":"external","order_id":"1195477","resources":["bane-1","bane-2"],"start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Hockeyskole 17:15-18:15","date":"2027-03-23","end":"18:15","kind":"external","order_id":"1195257","resources":["bane-1"],"start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - JU8/10/12 18:30-19:30","date":"2027-03-23","end":"19:30","kind":"external","order_id":"1195259","resources":["bane-2"],"start":"18:30"}
+]

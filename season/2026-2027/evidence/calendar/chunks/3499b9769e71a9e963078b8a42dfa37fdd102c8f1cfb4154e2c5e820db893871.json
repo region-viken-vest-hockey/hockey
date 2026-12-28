@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-26","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp","club":"Holmen","date":"2027-01-26","end":"22:20","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-27","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-28","end":"18:20","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-29","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-30","end":"10:50","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp","club":"Holmen","date":"2027-01-31","end":"18:20","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-31","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-01","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-02","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-03","end":"18:50","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-04","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-05","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-02-06","end":"09:20","start":"08:00"}
+]

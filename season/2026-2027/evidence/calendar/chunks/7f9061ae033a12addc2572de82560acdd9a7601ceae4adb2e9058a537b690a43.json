@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - [skjult]","date":"2027-03-21","end":"19:50","kind":"external","source_event_id":"247670","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - [skjult]","date":"2027-03-21","end":"21:20","kind":"external","source_event_id":"247705","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Kittens","date":"2027-03-21","end":"22:50","kind":"external","source_event_id":"247775","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-22","end":"17:50","kind":"external","source_event_id":"223642","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-03-22","end":"18:50","kind":"external","source_event_id":"220036","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-22","end":"19:50","kind":"external","source_event_id":"220111","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-22","end":"19:50","kind":"external","source_event_id":"222783","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-22","end":"21:20","kind":"external","source_event_id":"223749","start":"20:00"}
+]

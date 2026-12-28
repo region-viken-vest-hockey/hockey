@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - U18 Bredde","date":"2026-12-22","end":"22:30","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - MORGENAKADEMI","date":"2026-12-23","end":"07:45","kind":"external","start":"06:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-23","end":"13:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-23","end":"14:30","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-23","end":"17:00","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","date":"2026-12-23","end":"18:30","kind":"external","start":"17:00"}
+]

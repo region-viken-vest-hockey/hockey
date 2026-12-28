@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-29","end":"08:00","kind":"external","start":"07:15"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-29","end":"15:30","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - MORGENAKADEMI","date":"2026-12-30","end":"07:45","kind":"external","start":"06:45"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-30","end":"13:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-02","end":"10:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-02","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-03","end":"20:00","kind":"external","start":"19:00"}
+]

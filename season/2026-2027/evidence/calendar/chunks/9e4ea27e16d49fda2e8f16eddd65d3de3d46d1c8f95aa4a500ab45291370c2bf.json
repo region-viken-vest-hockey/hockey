@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 Serierunde","date":"2027-02-20","end":"16:50","kind":"external","source_event_id":"TU2175735403","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU16 - Ski","date":"2027-02-20","end":"18:50","kind":"external","source_event_id":"TU2148419336","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-02-20","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-21","end":"11:50","kind":"external","source_event_id":"TU2192723995","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U15C - [skjult]","date":"2027-02-21","end":"14:20","kind":"external","source_event_id":"TU2155980202","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U12 Serierunde","date":"2027-02-21","end":"16:50","kind":"external","source_event_id":"TU2175050823","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"U15A - MS","date":"2027-02-21","end":"18:50","kind":"external","source_event_id":"TU2151144264","start":"17:00"}
+]

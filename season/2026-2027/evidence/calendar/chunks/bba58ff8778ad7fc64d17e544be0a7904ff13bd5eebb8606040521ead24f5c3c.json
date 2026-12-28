@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Hockey 4 [skjult]","date":"2027-03-09","end":"18:30","kind":"external","source_event_id":"TU2104744809","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU10","date":"2027-03-09","end":"18:30","kind":"external","source_event_id":"TU2104745228","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-03-09","end":"18:30","kind":"external","source_event_id":"TU2104745852","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-03-09","end":"19:30","kind":"external","source_event_id":"TU2104753221","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-03-09","end":"19:30","kind":"external","source_event_id":"TU2104753697","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-03-09","end":"20:30","kind":"external","source_event_id":"TU2104755835","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2027-03-09","end":"21:30","kind":"external","source_event_id":"TU2104756672","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-03-09","end":"22:30","kind":"external","source_event_id":"TU2104751957","start":"21:40"}
+]

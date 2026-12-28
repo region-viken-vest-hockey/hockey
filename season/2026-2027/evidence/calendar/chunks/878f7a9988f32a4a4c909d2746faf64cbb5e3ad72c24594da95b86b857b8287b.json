@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-29","end":"20:50","kind":"external","source_event_id":"265263","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-30","end":"14:45","kind":"external","source_event_id":"292139","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-30","end":"17:45","kind":"external","source_event_id":"292141","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-30","end":"18:50","kind":"external","source_event_id":"221621","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-30","end":"19:50","kind":"external","source_event_id":"221658","start":"19:00"}
+]

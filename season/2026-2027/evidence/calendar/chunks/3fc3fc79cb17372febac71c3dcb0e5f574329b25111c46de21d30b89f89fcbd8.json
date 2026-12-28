@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-11-22","end":"10:20","kind":"external","source_event_id":"3nhhn8ktiabtmm7vgen7jknh2k_20261122T070000Z","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-11-22","end":"13:45","kind":"external","source_event_id":"6nf4h5vhkfvk197artvh0roug9_20261122T093000Z","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp U18-2 Jar/Jutul-Skedsmo","date":"2026-11-22","end":"16:05","kind":"external","source_event_id":"5p5qi03s0i36rkmvla04b6itj3","start":"14:00"}
+]

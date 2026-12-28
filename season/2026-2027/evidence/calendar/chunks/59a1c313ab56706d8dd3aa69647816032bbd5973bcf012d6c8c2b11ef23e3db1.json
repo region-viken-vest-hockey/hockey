@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-23","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-12-23","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-23","end":"23:20","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2026-12-26","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-12-27","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-27","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-27","end":"16:50","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-27","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2026-12-27","end":"19:20","kind":"external","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-27","end":"20:20","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-27","end":"21:35","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul JU8/10+målv","date":"2026-12-28","end":"17:20","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2026-12-28","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11-12-13","date":"2026-12-28","end":"19:20","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-28","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Dønski vgs. Hockey/Viken 0730-0820. Bandy 0830-1000","date":"2026-12-29","end":"10:00","kind":"external","start":"07:30"}
+]

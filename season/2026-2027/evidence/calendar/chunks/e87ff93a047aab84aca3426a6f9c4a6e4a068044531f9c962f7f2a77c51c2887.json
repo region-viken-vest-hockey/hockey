@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Løkkehockey [skjult] Åpen for alle","date":"2026-12-29","end":"13:45","kind":"external","source_event_id":"TU2207354381","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-12-29","end":"14:45","kind":"external","source_event_id":"TU2227813510","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-29","end":"16:45","kind":"external","source_event_id":"TU2207344786","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-29","end":"17:20","kind":"external","source_event_id":"TU2225313046","start":"16:50"},
+{"availability":"fixed_busy","calendar_event":"Winter Classic","date":"2026-12-29","end":"20:15","kind":"external","source_event_id":"TU2207363004","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2026-12-29","end":"21:50","kind":"external","source_event_id":"TU2228998435","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-30","end":"10:15","kind":"external","source_event_id":"TU2207344968","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2026-12-30","end":"12:30","kind":"external","source_event_id":"TU2207346959","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ung","date":"2026-12-30","end":"14:15","kind":"external","source_event_id":"TU2207347865","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-30","end":"15:20","kind":"external","source_event_id":"TU2227812405","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-12-30","end":"16:45","kind":"external","source_event_id":"TU2227813754","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-30","end":"18:15","kind":"external","source_event_id":"TU2212260321","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-12-31","end":"12:30","kind":"external","source_event_id":"TU2207347815","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2026-12-31","end":"14:15","kind":"external","source_event_id":"TU2207347293","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2026-12-31","end":"23:30","kind":"external","source_event_id":"TU2207354989","start":"14:45"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2027-01-01","end":"11:30","kind":"external","source_event_id":"TU2207355569","start":"07:00"}
+]

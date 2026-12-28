@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","club":"Jutul","date":"2027-01-03","end":"19:20","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","club":"Jutul","date":"2027-01-03","end":"20:35","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","club":"Jutul","date":"2027-01-03","end":"21:35","start":"20:45"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","club":"Jutul","date":"2027-01-03","end":"23:05","start":"21:45"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","club":"Jutul","date":"2027-01-04","end":"15:50","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","club":"Jutul","date":"2027-01-04","end":"17:20","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","club":"Jutul","date":"2027-01-04","end":"18:20","start":"17:30"}
+]

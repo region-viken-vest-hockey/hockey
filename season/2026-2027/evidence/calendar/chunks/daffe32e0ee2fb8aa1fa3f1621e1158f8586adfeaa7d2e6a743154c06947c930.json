@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-12-27","end":"10:20","kind":"external","source_event_id":"3nhhn8ktiabtmm7vgen7jknh2k_20261227T070000Z","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-27","end":"13:50","kind":"external","source_event_id":"6nf4h5vhkfvk197artvh0roug9","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-27","end":"16:50","kind":"external","source_event_id":"5nvg3o8ig45rls68dho5dmruss_20261227T171500Z","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-27","end":"19:05","kind":"external","source_event_id":"117n3drl24gep9uk6t24l4lquc_20261227T194500Z","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"BSK","date":"2026-12-28","end":"13:50","kind":"external","source_event_id":"5dlk1nrog7o9pooaq4o5boh21d","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-28","end":"15:20","kind":"external","source_event_id":"4t43234h0fg4gp55jq4gdan0t0_20261228T183000Z","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-28","end":"17:50","kind":"external","source_event_id":"0urujll98rv3cajnonv0rtpkeb_20261229T190000Z","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-28","end":"19:20","kind":"external","source_event_id":"6281dmoe5hu8vf2tu9ro1njc7a","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-29","end":"13:00","kind":"external","source_event_id":"5asvos48slefq0kj3eljsrh2un","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","date":"2026-12-29","end":"15:00","kind":"external","source_event_id":"4812rn4fbp6s97rabcms899mvo","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite U18","date":"2026-12-29","end":"16:20","kind":"external","source_event_id":"01d0gfmsrg9srcm6udvt8f8g47","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14 + KVINNER","date":"2026-12-29","end":"19:50","kind":"external","source_event_id":"1udl042vivdetvubbm8mm14sp8","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2026-12-30","end":"08:20","kind":"external","source_event_id":"560th14mbarojk6s3aacf09u87","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-30","end":"13:00","kind":"external","source_event_id":"3jum322r34uvfu1qltmll1cmjn","start":"09:00"}
+]

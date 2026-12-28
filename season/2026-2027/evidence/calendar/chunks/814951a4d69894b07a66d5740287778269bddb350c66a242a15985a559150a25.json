@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2026-12-30","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-30","end":"19:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-30","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-12-30","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-30","end":"23:20","kind":"external","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL.","date":"2027-01-01","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2027-01-02","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2027-01-02","end":"10:50","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2027-01-02","end":"12:00","kind":"external","start":"11:00"}
+]

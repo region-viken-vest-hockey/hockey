@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2027-03-20","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2027-03-20","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-21","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Dønski vgs. Hockey/Viken 0730-0820. Bandy 0830-1000","date":"2027-03-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2027-03-24","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2027-03-27","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Dønski vgs. Hockey/Viken 0730-0820. Bandy 0830-1000","date":"2027-03-30","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] og [skjult]","date":"2027-03-30","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"NTG [skjult]/[skjult]","date":"2027-03-30","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2027-03-30","end":"01:00","kind":"external","start":"00:00"}
+]

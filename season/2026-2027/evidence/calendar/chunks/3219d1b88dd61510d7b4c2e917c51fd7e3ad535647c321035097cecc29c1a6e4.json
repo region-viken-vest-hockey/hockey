@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-27","end":"19:50","kind":"external","source_event_id":"222587","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U18 3 (09/10)","date":"2026-11-27","end":"22:20","kind":"external","source_event_id":"247790","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-11-28","end":"09:20","kind":"external","source_event_id":"222944","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-11-28","end":"10:50","kind":"external","source_event_id":"222838","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-11-28","end":"11:50","kind":"external","source_event_id":"232459","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-11-28","end":"13:20","kind":"external","source_event_id":"265971","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-11-28","end":"14:50","kind":"external","source_event_id":"223348","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-11-28","end":"15:50","kind":"external","source_event_id":"223320","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-28","end":"18:20","kind":"external","source_event_id":"253734","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Asker Kunstløp","date":"2026-11-28","end":"19:50","kind":"external","source_event_id":"278650","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-11-28","end":"23:00","kind":"external","source_event_id":"279481","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-11-29","end":"13:40","kind":"external","source_event_id":"265064","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2026-11-29","end":"15:50","kind":"external","source_event_id":"253750","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - [skjult]","date":"2026-11-29","end":"19:50","kind":"external","source_event_id":"247654","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - [skjult]","date":"2026-11-29","end":"21:20","kind":"external","source_event_id":"247689","start":"20:00"}
+]

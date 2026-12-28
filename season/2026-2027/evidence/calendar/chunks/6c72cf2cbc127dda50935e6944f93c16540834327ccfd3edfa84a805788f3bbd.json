@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - [skjult]","date":"2026-11-14","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-11-14","end":"11:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Drammen Bandy - Ekstra økt","date":"2026-11-14","end":"15:30","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-15","end":"12:00","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Ishockey - Kamp. Kongsberg vs. Narvik","date":"2026-11-15","end":"14:45","kind":"external","start":"12:15"}
+]

@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-21","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-22","end":"17:50","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-23","end":"09:20","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp","club":"Holmen","date":"2027-01-24","end":"18:20","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-24","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-01-25","end":"18:50","start":"18:00"}
+]

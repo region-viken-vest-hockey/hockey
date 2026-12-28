@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2026-11-24","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2026-11-25","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2026-11-25","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-11-25","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2026-11-25","end":"01:00","kind":"external","start":"00:00"}
+]

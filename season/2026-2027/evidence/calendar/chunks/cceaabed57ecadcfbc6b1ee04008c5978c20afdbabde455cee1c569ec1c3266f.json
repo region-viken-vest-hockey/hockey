@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2027-03-19","end":"21:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - [skjult]","date":"2027-03-20","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Påskecamp 2027","date":"2027-03-21","end":"16:30","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Påskecamp 2027","date":"2027-03-22","end":"16:30","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Påskecamp 2027","date":"2027-03-23","end":"16:30","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-23","end":"23:00","kind":"external","start":"21:30"}
+]

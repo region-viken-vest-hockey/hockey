@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jutul OB - Grüner [skjult]","date":"2027-02-07","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2027-02-08","end":"01:00","kind":"external","start":"00:00"}
+]

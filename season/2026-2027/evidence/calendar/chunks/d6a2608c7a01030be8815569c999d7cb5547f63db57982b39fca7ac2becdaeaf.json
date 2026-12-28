@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-12","end":"22:20","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2026-10-13","end":"09:30","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-13","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-13","end":"19:50","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U16 - Ullensaker","date":"2026-10-13","end":"22:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-10-13","end":"20:50","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2026-10-13","end":"22:20","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-14","end":"09:30","kind":"external","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-14","end":"13:30","kind":"external","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-14","end":"15:50","kind":"external","start":"14:00"}
+]

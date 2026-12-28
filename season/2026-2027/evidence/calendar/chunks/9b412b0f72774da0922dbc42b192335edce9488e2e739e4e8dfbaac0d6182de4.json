@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-29","end":"21:20","kind":"external","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2026-10-29","end":"22:20","kind":"external","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-30","end":"16:50","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-10-30","end":"20:50","kind":"external","start":"17:00"}
+]

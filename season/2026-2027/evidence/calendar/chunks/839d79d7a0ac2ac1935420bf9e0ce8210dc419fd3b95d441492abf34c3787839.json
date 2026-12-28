@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-05","end":"13:20","kind":"external","source_event_id":"265972","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-05","end":"14:50","kind":"external","source_event_id":"223349","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-05","end":"15:50","kind":"external","source_event_id":"223321","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-05","end":"18:00","kind":"external","source_event_id":"246461","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-06","end":"13:20","kind":"external","source_event_id":"285105","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U12","date":"2026-12-06","end":"14:20","kind":"external","source_event_id":"278407","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U13","date":"2026-12-06","end":"15:20","kind":"external","source_event_id":"278408","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker U14","date":"2026-12-06","end":"16:20","kind":"external","source_event_id":"278409","start":"15:30"}
+]
