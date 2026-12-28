@@ -6,6 +6,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
 from tournament_scheduler.placement.findings import unplaced_placement_finding_id
+from tournament_scheduler.placement.planning_leftovers import RECORDED_BY_KEY, RECORDED_BY_PLANNER
 from tournament_scheduler.planning.planner_counters import release_month
 
 if TYPE_CHECKING:
@@ -39,6 +40,7 @@ def record_unresolved_placement(
         and str(existing.get("date") or "") == date_iso
     )
     entry["id"] = unplaced_placement_finding_id(age_group, date_iso, sequence)
+    entry[RECORDED_BY_KEY] = RECORDED_BY_PLANNER
     # Record which bounded search produced this exhaustion claim. A later
     # widening of the ladder makes this marker stale, so the obligation is
     # re-openable in canonical maintenance instead of inheriting an

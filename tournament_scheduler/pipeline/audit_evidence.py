@@ -23,6 +23,7 @@ from typing import Any
 
 from tournament_scheduler.hosting.representation import clubs_represent_same_club
 from tournament_scheduler.pipeline.audit_scope import current_delta_tournament_ids
+from tournament_scheduler.placement.planning_leftovers import PLANNING_LEFTOVER_KEY
 from tournament_scheduler.repair.capability import COVERAGE_BOUNDED_EXHAUSTED
 from tournament_scheduler.rules.evidence_categories import EVIDENCE_CATEGORIES, EVIDENCE_CATEGORY_BY_NAME
 
@@ -206,12 +207,17 @@ def _extract_records(raw: dict[str, Any]) -> list[dict[str, Any]]:
             )
         )
 
+    informational = _as_list((raw.get("publication_readiness") or {}).get("informational_reasons"))
+    over_target_is_settled = any(reason.get("code") == "participation_target_deviation" for reason in informational)
     for row in _as_list(verify.get("participation_deviations")):
         if not isinstance(row, dict):
             continue
+        settled = over_target_is_settled and row.get("direction") == "over_target"
         records.append(
             _record(
                 category="participation_target_deviations",
+                unresolved=False if settled else None,
+                severity="info" if settled else None,
                 finding_type=str(row.get("avoidability") or COVERAGE_BOUNDED_EXHAUSTED),
                 summary=(
                     f"{row.get('team') or row.get('label') or '?'} ({row.get('age_group') or '?'}, "
@@ -286,7 +292,13 @@ def _extract_records(raw: dict[str, Any]) -> list[dict[str, Any]]:
         records.append(
             _record(
                 category="unresolved_tournament_placements",
-                finding_type=str(row.get("category") or "manual_tournament_placement"),
+                finding_type=(
+                    PLANNING_LEFTOVER_KEY
+                    if row.get(PLANNING_LEFTOVER_KEY)
+                    else str(row.get("category") or "manual_tournament_placement")
+                ),
+                unresolved=False if row.get(PLANNING_LEFTOVER_KEY) else None,
+                severity="info" if row.get(PLANNING_LEFTOVER_KEY) else None,
                 summary=(
                     f"{_tournament_label(row)} could not be placed: {row.get('reason') or 'unknown'}"
                 ),

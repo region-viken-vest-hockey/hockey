@@ -1968,6 +1968,45 @@ class TestRunStage4:
         assert "IKKE BEKREFTET" in html
         assert "MÅ BOOKES MANUELT" not in html
 
+    def test_planning_leftover_does_not_hide_manual_calendar_verification(self, tmp_path):
+        state = PipelineState(tmp_path / "pipeline")
+        input_path = tmp_path / "input.xlsx"
+        _write_input_workbook(input_path, {})
+        state.write_stage(
+            StageName.CONFIG,
+            {"round_length_minutes": {"U10": 15}, "input_path": str(input_path)},
+            status=StageStatus.DONE,
+        )
+        plan_checkpoint = _make_plan_dict()
+        first = plan_checkpoint["plan"]["tournaments"][0]
+        first["id"] = "tnsb001"
+        first["host_club"] = "Tønsberg"
+        first["arena"] = "Tønsberghallen"
+        first["manual_booking_reason"] = "Kalender utilgjengelig for Tønsberg — istid må bookes manuelt."
+        plan_checkpoint["plan"]["unresolved_tournament_placements"] = [
+            {
+                "id": "unplaced_placement:U10:2025-10-05:1",
+                "age_group": "U10",
+                "date": "2025-10-05",
+                "responsible_host": "Tønsberg",
+                "planning_leftover": True,
+            }
+        ]
+
+        result = run(
+            plan_checkpoint,
+            state,
+            export_dir=str(tmp_path / "export"),
+            timestamped_export=False,
+            build_timestamp="2025-09-01T10:00:00+00:00",
+        )
+
+        assert result["manual_booking_count"] == 1
+        manual_html = Path(result["output_files"]["manual_schedule"]).read_text(encoding="utf-8")
+        assert "tnsb001" in manual_html
+        assert "Kalender utilgjengelig" in manual_html
+        assert "unplaced_placement:U10:2025-10-05:1" not in manual_html
+
     def test_calendars_html_generated_when_scrape_cache_populated(self, tmp_path):
         """stage4 should write calendars.html when the scrape cache contains events and link it in the navbar."""
         work_dir = tmp_path / "pipeline"

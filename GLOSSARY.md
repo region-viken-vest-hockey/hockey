@@ -55,8 +55,12 @@ A season that has been promoted via `rvv-review-baseline` (or equivalent). Has a
 _Avoid_: reviewed season, baseline season
 
 **Published Season**
-A promoted season that has been published to GitHub Pages via the publication workflow. Publicly visible. Still mutable through production maintenance (booking, moves, cancellations) but not through replanning.
+A promoted season that has been published to GitHub Pages via the publication workflow. Publicly visible. Still mutable through production maintenance (booking, moves, cancellations) but not through replanning. This is the marker for "mid-season": `season lifecycle` reports it as `published_sealed`.
 _Avoid_: live season, public season
+
+**Planning Leftover**
+An unplaced tournament from initial planning that was never in a published version of the season. It asks for nothing once the season is published. A published tournament that loses its ice is not one.
+_Avoid_: old unplaced, stale placement
 
 **Sealed Season**
 A published season that has been explicitly sealed (no further mutations allowed except publication rollback). The final authoritative state for historical record.

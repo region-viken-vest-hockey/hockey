@@ -972,7 +972,7 @@ def _check_rule(
             status = "not_measured"
     elif entry.id in accepted_finding_rule_ids:
         status = "accepted_exception"
-        evidence.append("accepted by an explicit operator decision")
+        evidence.append("every finding is accepted or settled; see resolved_statuses")
     elif verifier_codes & violation_codes:
         status = "violation"
         evidence.extend(sorted(verifier_codes & violation_codes))
@@ -1048,13 +1048,11 @@ def season_wide_audit(
         for violation in verification.get("violations") or []
         if violation.get("code")
     }
-    accepted_rule_ids = _finding_rule_ids(
-        [
-            finding
-            for finding in findings
-            if finding.get("finding_id") in _accepted_finding_ids(findings)
-        ]
-    ) - {""}
+    # One settled finding must not hide an open one under the same rule.
+    accepted_ids = _accepted_finding_ids(findings)
+    settled = [finding for finding in findings if finding.get("finding_id") in accepted_ids]
+    still_open = [finding for finding in findings if finding.get("finding_id") not in accepted_ids]
+    accepted_rule_ids = _finding_rule_ids(settled) - _finding_rule_ids(still_open)
     resolved_statuses_by_rule = _resolved_statuses_by_rule(findings)
     score_paths = _score_paths(score)
     verification_ok = bool(verification.get("ok"))

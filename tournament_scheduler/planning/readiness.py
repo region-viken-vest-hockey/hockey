@@ -7,7 +7,7 @@ of :mod:`tournament_scheduler.planning.verification`, which re-exports
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 from tournament_scheduler.participation.finished_periods import split_finished
 from tournament_scheduler.participation.shortages import (
@@ -17,12 +17,18 @@ from tournament_scheduler.participation.shortages import (
     open_shortages,
 )
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
+from tournament_scheduler.placement.planning_leftovers import PUBLISHED_SEASON_KEY
 from tournament_scheduler.planning.completion import split_completed
 
 # Dated, tournament-level findings: once their date has passed nobody can act on
 # them, so they move from blocking reasons to informational ones. The verifier
 # result keeps them untouched; only this action-oriented projection changes.
 _DATED_ACTIONABLE_FIELDS = frozenset({"manual_calendar_placements", "manual_external_conflict_placements"})
+
+# How evenly the plan shares out home tournaments and extra participations. That is
+# settled when the season is planned: evening it out later would move tournaments the
+# clubs have already booked.
+PLANNING_QUALITY_CODES = frozenset({"hosting_balance_imbalances", "participation_target_deviation"})
 
 
 def publication_readiness(result: dict[str, Any], reference_date: str | None = None) -> dict[str, Any]:
@@ -137,4 +143,26 @@ def publication_readiness(result: dict[str, Any], reference_date: str | None = N
         "publishable": status == "PUBLISHABLE",
         "reasons": reasons,
         "informational_reasons": informational_reasons,
+    }
+
+
+def for_season_phase(readiness: dict[str, Any], plan: Mapping[str, Any]) -> dict[str, Any]:
+    """Report planning quality as information once the exported season is published.
+
+    Missing tournaments, unconfirmed ice and every other reason still ask for review.
+    """
+    if not plan.get(PUBLISHED_SEASON_KEY) or readiness.get("status") == "INVALID":
+        return readiness
+    reasons = list(readiness.get("reasons") or [])
+    settled = [reason for reason in reasons if reason.get("code") in PLANNING_QUALITY_CODES]
+    if not settled:
+        return readiness
+    remaining = [reason for reason in reasons if reason not in settled]
+    status = "REVIEW_REQUIRED" if remaining else "PUBLISHABLE"
+    return {
+        **readiness,
+        "status": status,
+        "publishable": status == "PUBLISHABLE",
+        "reasons": remaining,
+        "informational_reasons": [*list(readiness.get("informational_reasons") or []), *settled],
     }

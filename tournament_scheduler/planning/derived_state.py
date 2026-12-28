@@ -27,7 +27,9 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from tournament_scheduler.participation.finished_periods import LAST_PLAYABLE_DATE
+from tournament_scheduler.placement.planning_leftovers import leftover_reasons, open_placements
 from tournament_scheduler.planning.completion import split_completed
+from tournament_scheduler.planning.readiness import for_season_phase
 from tournament_scheduler.planning.verification import publication_readiness
 from tournament_scheduler.season.waivers import waiver_audit_rows
 
@@ -64,15 +66,14 @@ def publication_readiness_with_plan_placements(
     """
     result = verify_result if isinstance(verify_result, dict) else {}
     plan = plan_dict if isinstance(plan_dict, dict) else {}
-    readiness = publication_readiness(result, reference_date)
-    unresolved_placements, completed_placements = split_completed(
-        plan.get("unresolved_tournament_placements") or [], reference_date
-    )
-    if completed_placements and readiness.get("status") != "INVALID":
-        readiness["informational_reasons"] = [
-            *list(readiness.get("informational_reasons") or []),
-            {"code": "completed_tournament_placement_shortfall", "count": len(completed_placements)},
-        ]
+    readiness = for_season_phase(publication_readiness(result, reference_date), plan)
+    placements = plan.get("unresolved_tournament_placements")
+    unresolved_placements, completed_placements = split_completed(open_placements(placements), reference_date)
+    informational = leftover_reasons(placements)
+    if completed_placements:
+        informational.append({"code": "completed_tournament_placement_shortfall", "count": len(completed_placements)})
+    if informational and readiness.get("status") != "INVALID":
+        readiness["informational_reasons"] = [*list(readiness.get("informational_reasons") or []), *informational]
     if unresolved_placements and readiness.get("status") != "INVALID":
         reasons = list(readiness.get("reasons") or [])
         reasons.append({"code": "tournament_placement_shortfall", "count": len(unresolved_placements)})

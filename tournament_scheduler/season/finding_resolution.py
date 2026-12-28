@@ -8,6 +8,7 @@ reality deterministically resolved it as diagnostic planning debt?
 
 from __future__ import annotations
 
+from tournament_scheduler.placement.planning_leftovers import PLANNING_LEFTOVER_KEY
 from tournament_scheduler.repair.capability import COVERAGE_PROVEN_INFEASIBLE
 from collections import Counter
 from typing import Any, Iterable, Mapping, MutableMapping
@@ -52,6 +53,10 @@ def classify_finding_resolution(finding: Mapping[str, Any]) -> dict[str, Any]:
         facts = finding.get("facts")
         if isinstance(facts, Mapping):
             evidence = {"facts": dict(facts)}
+    elif code == "unplaced_tournament_placement" and finding.get(PLANNING_LEFTOVER_KEY):
+        status = HISTORICAL_PLANNING_DEVIATION
+        reason = "never_in_a_published_season_plan"
+        blocking = False
     elif code == "unplaced_tournament_placement":
         coverage = finding.get("search_coverage")
         if isinstance(coverage, Mapping):
