@@ -62,6 +62,16 @@ def _manifest_bytes(manifest: Mapping[str, Any]) -> bytes:
     return (json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
+def compaction_backup_files(manifest: Mapping[str, Any], decisions_bytes: bytes) -> dict[str, bytes]:
+    """The season-relative files of one backup, for installation in a canonical commit."""
+
+    directory = f"evidence/{BACKUP_SUBDIR}/{manifest['backup_id']}"
+    return {
+        f"{directory}/{DECISIONS_FILENAME}": decisions_bytes,
+        f"{directory}/{MANIFEST_FILENAME}": _manifest_bytes(manifest),
+    }
+
+
 def create_compaction_backup(
     *,
     season: str,
@@ -231,6 +241,7 @@ __all__ = [
     "MANIFEST_FILENAME",
     "CompactionBackupError",
     "backup_dir",
+    "compaction_backup_files",
     "compaction_backup_id",
     "create_compaction_backup",
     "list_compaction_backups",
