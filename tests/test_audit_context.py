@@ -618,6 +618,35 @@ def test_cancelled_tournaments_do_not_produce_blocking_bye_findings():
     assert [row["id"] for row in facts["blocking_byes"]] == ["live-odd-roster"]
 
 
+def test_a_cancelled_tournament_is_no_finding_about_teams_games_or_length():
+    from tournament_scheduler.pipeline.audit_context import _collect_plan_audit_facts
+
+    def team(club: str, number: int) -> dict:
+        return {"club": club, "label": f"{club} {number}", "age_group": "U10"}
+
+    teams = [team("Alfa", number) for number in range(1, 5)]
+    game = {"home": "Alfa 1", "away": "Alfa 2", "round_number": 1, "parallel_slot": 0}
+    row = {
+        "age_group": "U10", "date": "2026-11-22", "start_time": "10:00", "arena": "Hall",
+        "host_club": "Bravo", "teams": teams, "games": [game],
+    }
+
+    def facts_for(**state) -> dict:
+        return _collect_plan_audit_facts(
+            plan_dict={"tournaments": [{**row, "id": "first", **state}, {**row, "id": "second", **state}]},
+            config_checkpoint=None,
+            verification_problem={"ice_time_minutes": {"U10": 100}, "parallel_games": {"U10": 2}},
+        )
+
+    findings = ("underfilled_by_age", "host_missing", "club_count_over_two", "club_count_over_hard_max",
+                "duplicate_team_days", "duration_values")
+    assert all(facts_for()[key] for key in findings)
+    cancelled = facts_for(cancelled=True, cancellation_reason="team_retirement")
+    assert not any(cancelled[key] for key in findings)
+    # The exports still list it, so the totals they are compared with count it.
+    assert (cancelled["tournament_count"], cancelled["game_count"]) == (2, 2)
+
+
 def test_cancelled_tournament_keeps_registered_pool_shape_evidence_without_blocking():
     from tournament_scheduler.pipeline.audit_context import _collect_plan_audit_facts
 
