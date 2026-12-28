@@ -8,6 +8,7 @@ reality deterministically resolved it as diagnostic planning debt?
 
 from __future__ import annotations
 
+from tournament_scheduler.hosting.published_season import HOSTING_SETTLED_KEY, LATE_REGISTRATION
 from tournament_scheduler.placement.planning_leftovers import PLANNING_LEFTOVER_KEY
 from tournament_scheduler.repair.capability import COVERAGE_PROVEN_INFEASIBLE
 from collections import Counter
@@ -18,12 +19,14 @@ ACCEPTED_AUTHORITATIVE_FACT = "accepted_authoritative_fact"
 INPUT_CONSTRAINED_FACTUAL_STATE = "input_constrained_factual_state"
 PROVEN_INFEASIBLE_WITH_CURRENT_CAPACITY = "proven_infeasible_with_current_capacity"
 HISTORICAL_PLANNING_DEVIATION = "historical_planning_deviation"
+REGISTERED_AFTER_PUBLICATION = "registered_after_publication"
 
 _RESOLVED_NON_BLOCKING = {
     ACCEPTED_AUTHORITATIVE_FACT,
     INPUT_CONSTRAINED_FACTUAL_STATE,
     PROVEN_INFEASIBLE_WITH_CURRENT_CAPACITY,
     HISTORICAL_PLANNING_DEVIATION,
+    REGISTERED_AFTER_PUBLICATION,
 }
 
 
@@ -53,6 +56,10 @@ def classify_finding_resolution(finding: Mapping[str, Any]) -> dict[str, Any]:
         facts = finding.get("facts")
         if isinstance(facts, Mapping):
             evidence = {"facts": dict(facts)}
+    elif finding.get(HOSTING_SETTLED_KEY):
+        reason = str(finding[HOSTING_SETTLED_KEY])
+        status = REGISTERED_AFTER_PUBLICATION if reason == LATE_REGISTRATION else HISTORICAL_PLANNING_DEVIATION
+        blocking = False
     elif code == "unplaced_tournament_placement" and finding.get(PLANNING_LEFTOVER_KEY):
         status = HISTORICAL_PLANNING_DEVIATION
         reason = "never_in_a_published_season_plan"
@@ -135,6 +142,7 @@ __all__ = [
     "INPUT_CONSTRAINED_FACTUAL_STATE",
     "PROVEN_INFEASIBLE_WITH_CURRENT_CAPACITY",
     "HISTORICAL_PLANNING_DEVIATION",
+    "REGISTERED_AFTER_PUBLICATION",
     "annotate_resolutions",
     "classify_finding_resolution",
     "is_blocking_finding",

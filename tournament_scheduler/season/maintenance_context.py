@@ -8,6 +8,7 @@ onto the promoted planning problem.
 from __future__ import annotations
 
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
+from tournament_scheduler.participation.late_entry import project_late_entries_into_problem
 from tournament_scheduler.participation.targets import search_evidence_from_acceptances
 from tournament_scheduler.season.change_protections import active_change_protections
 from tournament_scheduler.season.completed_tournaments import protect_completed_tournaments
@@ -94,7 +95,7 @@ def _problem_from_schedule(schedule: Mapping[str, Any]) -> Dict[str, Any]:
             "Canonical season carries no promoted verification-context problem; "
             "maintenance cannot reconstruct the planning contract without a re-promotion"
         )
-    return dict(problem)
+    return project_late_entries_into_problem(problem, schedule)
 
 
 def project_canonical_overlays(

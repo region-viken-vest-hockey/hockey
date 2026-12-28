@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Tuple
 
+from tournament_scheduler.hosting.published_season import mark_settled_hosting
 from tournament_scheduler.rules.catalog import CATALOG_BY_ID
 from tournament_scheduler.season.findings import HOSTING
 
@@ -152,4 +153,5 @@ def _audit_owner_evidence(
                 f"hosting responsibility owner failed: {exc}"
             )
 
+    mark_settled_hosting(findings, plan=plan, problem=problem, decisions=decisions)
     return violations, findings, tuple(covered), incomplete_reasons
