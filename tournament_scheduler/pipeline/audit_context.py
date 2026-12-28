@@ -38,6 +38,7 @@ from tournament_scheduler.participation.shortages import club_shortages, count_b
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
 from tournament_scheduler.participation.tournament_shape import tournament_shape
 from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
+from tournament_scheduler.season.operator_identity import public_guest_slot
 from . import audit_evidence
 from .calendar_evidence import calendar_evidence_coverage, summarize_scraping_checkpoint
 from .audit_result import current_export_fingerprint, current_run_id
@@ -460,7 +461,7 @@ def _collect_plan_audit_facts(
             {
                 **_tournament_ref(tournament),
                 "rvv_team_count": rvv_team_count(tournament),
-                "slots": records,
+                "slots": [public_guest_slot(record) for record in records],
             }
         )
 

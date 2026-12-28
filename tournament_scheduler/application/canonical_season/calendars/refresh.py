@@ -10,6 +10,7 @@ from typing import Any, Mapping
 from tournament_scheduler.booking.calendar_bookings import booking_assessment, iter_events
 from tournament_scheduler.booking.calendar_bookings import booking_status_report as _booking_status_report
 from tournament_scheduler.booking.calendar_source_ids import record_source_ids
+from tournament_scheduler.booking.public_titles import with_public_titles
 from tournament_scheduler.booking.refresh_consequences import refresh_tournament_consequences
 from tournament_scheduler.season.state import (
     canonical_state_revision,
@@ -139,7 +140,7 @@ def refresh_calendars(
     rebuilt_problem = scrape_result["rebuilt_problem"]
     current_policy = scrape_result["source_policy"]
     source_policy_changes = scrape_result["source_policy_changes"]
-    new_problem = merge_refresh_problem(problem, rebuilt_problem, target_club)
+    new_problem = with_public_titles(merge_refresh_problem(problem, rebuilt_problem, target_club))
     after_calendar = _calendar_problem_payload(new_problem)
     after_fingerprint = calendar_evidence_fingerprint(new_problem, current_policy)
     source_summaries, blocked_sources, empty_sources = merge_refresh_source_evidence(
@@ -154,7 +155,7 @@ def refresh_calendars(
         "schema_version": 1,
         "captured_at": fetched_at,
         "calendar_fingerprint": before_fingerprint,
-        "calendar_payload": before_calendar,
+        "calendar_payload": with_public_titles(before_calendar),
         "source_policy": promoted_policy,
         "source_policy_fingerprint": promoted_policy_fingerprint,
         "prior_calendar_evidence": copy.deepcopy(current_evidence),

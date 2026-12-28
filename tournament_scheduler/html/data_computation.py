@@ -301,7 +301,7 @@ def compute_club_stats(plan: object, team_travel: dict[str, int]) -> tuple[dict[
 
     club_stats: dict[str, dict[str, Any]] = {}
     all_clubs_set: set[str] = set()
-    for club in set(club_hosted) | set(club_away) | set(club_teams):
+    for club in sorted(set(club_hosted) | set(club_away) | set(club_teams)):
         all_clubs_set.add(club)
         club_stats[club] = {
             "hosted": club_hosted.get(club, 0),

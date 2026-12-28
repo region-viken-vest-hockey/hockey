@@ -36,6 +36,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
+from tournament_scheduler.season.operator_identity import operator_identity
+
 SCHEMA_VERSION = 1
 STORE_FILENAME = "operator_waivers.json"
 
@@ -252,7 +254,7 @@ def create_waiver(
         "allowed_value": allowed,
         "reason": str(reason).strip(),
         "created_at": timestamp,
-        "created_by": str(actor or _default_actor()),
+        "created_by": operator_identity(actor),
         "active": True,
         "revoked_at": None,
         "revoked_by": None,
@@ -282,19 +284,10 @@ def revoke_waiver(
         raise WaiverError(f"waiver {waiver_id!r} is already revoked")
     target["active"] = False
     target["revoked_at"] = now or _now_iso()
-    target["revoked_by"] = str(actor or _default_actor())
+    target["revoked_by"] = operator_identity(actor)
     target["revocation_reason"] = str(reason or "").strip() or None
     save_waivers(work_dir, records)
     return target
-
-
-def _default_actor() -> str:
-    return (
-        os.environ.get("RVV_OPERATOR")
-        or os.environ.get("USER")
-        or os.environ.get("USERNAME")
-        or "operator"
-    )
 
 
 # ---------------------------------------------------------------------------

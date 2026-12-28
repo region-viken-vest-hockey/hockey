@@ -34,6 +34,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from tournament_scheduler.booking.public_titles import public_sources
+
 from .fingerprints import stable_payload_sha256
 
 logger = logging.getLogger(__name__)
@@ -78,7 +80,7 @@ def _calendar_snapshot(cache_data: dict[str, Any]) -> dict[str, Any] | None:
         "_meta": dict(cache_data.get("_meta") or {}),
         "source_count": source_count,
         "total_events": total_events,
-        "sources": sources,
+        "sources": public_sources(sources),
     }
 
 

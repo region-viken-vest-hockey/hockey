@@ -9,10 +9,10 @@ against that reference as known/improved/resolved/regressed/new.
 
 from __future__ import annotations
 
-import os
 from datetime import datetime, timezone
 from typing import Any, Mapping, Sequence
 
+from tournament_scheduler.season.operator_identity import operator_identity
 from tournament_scheduler.season.state import schedule_fingerprint
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
@@ -68,10 +68,6 @@ _MEASUREMENT_KEYS = (
 
 def _now_iso() -> str:
     return datetime.now(tz=timezone.utc).isoformat()
-
-
-def _actor(actor: str | None) -> str:
-    return actor or os.environ.get("RVV_OPERATOR") or os.environ.get("USER") or "operator"
 
 
 def is_baseline_eligible_finding(finding: Mapping[str, Any]) -> bool:
@@ -186,7 +182,7 @@ def create_baseline_record(
         "schema_version": SEASON_BASELINE_SCHEMA_VERSION,
         "season": season,
         "created_at": _now_iso(),
-        "created_by": _actor(actor),
+        "created_by": operator_identity(actor),
         "note": note or "",
         "source_canonical_state_revision": str(findings_report.get("revision") or ""),
         "schedule_fingerprint": schedule_fingerprint(schedule.get("plan") or {}),
