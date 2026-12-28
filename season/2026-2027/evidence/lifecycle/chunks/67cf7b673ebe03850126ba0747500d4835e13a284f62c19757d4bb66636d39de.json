@@ -1,0 +1,7 @@
+[
+["added_tournament_ids",[]],
+["cancellation_changes",[{"fields":{"cancellation_reason":{"after":"","before":"Unresolved external calendar conflict at Jutul (Baerum ishall); no host confirmation obtained, considered lost ice"},"cancelled":{"after":false,"before":true}},"tournament_id":"rvv-0044"},{"fields":{"cancellation_reason":{"after":"","before":"Unresolved external calendar conflict at Jutul (Baerum ishall); no host confirmation obtained, considered lost ice"},"cancelled":{"after":false,"before":true}},"tournament_id":"rvv-0116"},{"fields":{"cancellation_reason":{"after":"","before":"Unresolved external calendar conflict at Jutul (Baerum ishall); no host confirmation obtained, considered lost ice"},"cancelled":{"after":false,"before":true}},"tournament_id":"rvv-0173"}]],
+["changed",true],
+["duration_changes",{"$rows":"a2acb0d1a2c83dbde42efe2721f1e69fdd1a14b0592a51570023a22888cc6b95"}],
+["field_changes",{"$rows":"20cca87a357d1611eee0b39cd6bdc71f8b6b2b68e3b48c101dfff8a0ce353429"}]
+]

@@ -1,0 +1,5 @@
+[
+{"fields":{"date":{"after":"2026-11-22","before":"2026-10-11"},"start_time":{"after":"12:30","before":"10:00"}},"tournament_id":"rvv-0012"},
+{"fields":{"date":{"after":"2027-01-17","before":"2026-10-10"},"start_time":{"after":"12:00","before":"10:00"}},"tournament_id":"rvv-0013"},
+{"fields":{"date":{"after":"2026-12-12","before":"2026-10-17"},"start_time":{"after":"16:00","before":"10:00"}},"tournament_id":"rvv-0015"}
+]

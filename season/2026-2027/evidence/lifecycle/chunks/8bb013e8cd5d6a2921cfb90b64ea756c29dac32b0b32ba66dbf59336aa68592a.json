@@ -1,0 +1,4 @@
+[
+{"fields":{"duration_minutes":{"after":110,"before":155},"end_time":{"after":"14:50","before":"15:35"}},"tournament_id":"rvv-0190"},
+{"fields":{"duration_minutes":{"after":110,"before":120},"end_time":{"after":"16:20","before":"17:00"},"start_time":{"after":"14:30","before":"15:00"}},"tournament_id":"rvv-0191"}
+]

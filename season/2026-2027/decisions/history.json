@@ -64301,6 +64301,219 @@
       "schedule_fingerprint": "b21318b5620cf42162634eff2a11cf43facf6df8af493d7945319f8dfff91b20",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "claude for niclasl",
+      "at": "2026-12-28T11:52:58.435149+00:00",
+      "change_evidence": {
+        "after_revision": "17c35692dd237bfc8745924e5d5e3224e85349361b11de1cab365cf77c289dd4",
+        "before_revision": "d898bcdbcfa2fc3f5533844e4343cea718b70d45c011fbaca38d44abb4398be4",
+        "findings": {
+          "digest": "d317dc6b733982a3",
+          "open": [
+            385,
+            385
+          ],
+          "unchanged": 405
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [],
+        "tournaments": {},
+        "verification_ok": true
+      },
+      "details": {
+        "accepted_regressions": [],
+        "additions": [],
+        "after_schedule_revision": "05a72f14a64842d1093ec7493a03f778941e5d7fc1680287bdc4aedd7e439179",
+        "before_canonical_revision": "d898bcdbcfa2fc3f5533844e4343cea718b70d45c011fbaca38d44abb4398be4",
+        "before_schedule_revision": "9849089414a36ec41ff81bf525eac51ae4f99a995a1502a43fadaf53a3167238",
+        "cancellations": [
+          {
+            "age_group": "U11",
+            "final": true,
+            "notifications_required": [
+              "Inform host club 'Jutul' (arena 'Baerum ishall') that the 2026-11-14 U11 tournament rvv-0044 is cancelled and the booked ice is no longer needed."
+            ],
+            "original_date": "2026-11-14",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "released_guest_reservations": [],
+            "tournament_id": "rvv-0044"
+          }
+        ],
+        "changed_tournament_ids": [
+          "rvv-0044"
+        ],
+        "declared_scope": [
+          "rvv-0044"
+        ],
+        "moves": [],
+        "new_tournaments": [],
+        "operational_acceptable": true,
+        "operations": [
+          {
+            "final": true,
+            "op": "cancel",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "tournament_id": "rvv-0044"
+          }
+        ],
+        "protections_added": [],
+        "removals": [],
+        "replacements": [],
+        "request_id": "jutul:cancelled-for-good:rvv-0044",
+        "restorations": [],
+        "reviewed_token": "rs-66d4f26c44528c3ea0b0a089fa33640b40f5f73cdc71b69ab3cd54482362a518",
+        "swaps": [],
+        "verification_ok": true
+      },
+      "event": "batch_maintenance",
+      "note": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "05a72f14a64842d1093ec7493a03f778941e5d7fc1680287bdc4aedd7e439179",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "claude for niclasl",
+      "at": "2026-12-28T11:53:21.916170+00:00",
+      "change_evidence": {
+        "after_revision": "7ef39b514f55210dfcf970d3467deae6d5986e28418d8a4b371d8f296b203d5d",
+        "before_revision": "17c35692dd237bfc8745924e5d5e3224e85349361b11de1cab365cf77c289dd4",
+        "findings": {
+          "digest": "d317dc6b733982a3",
+          "open": [
+            385,
+            385
+          ],
+          "unchanged": 405
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [],
+        "tournaments": {},
+        "verification_ok": true
+      },
+      "details": {
+        "accepted_regressions": [],
+        "additions": [],
+        "after_schedule_revision": "16a9e190401730f75127cf54a5ef00dd0bb2d4a83a5b622a59c02da025e25f87",
+        "before_canonical_revision": "17c35692dd237bfc8745924e5d5e3224e85349361b11de1cab365cf77c289dd4",
+        "before_schedule_revision": "05a72f14a64842d1093ec7493a03f778941e5d7fc1680287bdc4aedd7e439179",
+        "cancellations": [
+          {
+            "age_group": "U9",
+            "final": true,
+            "notifications_required": [
+              "Inform host club 'Jutul' (arena 'Baerum ishall') that the 2026-11-21 U9 tournament rvv-0116 is cancelled and the booked ice is no longer needed."
+            ],
+            "original_date": "2026-11-21",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "released_guest_reservations": [],
+            "tournament_id": "rvv-0116"
+          }
+        ],
+        "changed_tournament_ids": [
+          "rvv-0116"
+        ],
+        "declared_scope": [
+          "rvv-0116"
+        ],
+        "moves": [],
+        "new_tournaments": [],
+        "operational_acceptable": true,
+        "operations": [
+          {
+            "final": true,
+            "op": "cancel",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "tournament_id": "rvv-0116"
+          }
+        ],
+        "protections_added": [],
+        "removals": [],
+        "replacements": [],
+        "request_id": "jutul:cancelled-for-good:rvv-0116",
+        "restorations": [],
+        "reviewed_token": "rs-9cbc219ca1183c2dd67173c3ab8accc6cd61865d704f755db176f1d86a9423be",
+        "swaps": [],
+        "verification_ok": true
+      },
+      "event": "batch_maintenance",
+      "note": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "16a9e190401730f75127cf54a5ef00dd0bb2d4a83a5b622a59c02da025e25f87",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "claude for niclasl",
+      "at": "2026-12-28T11:53:45.134415+00:00",
+      "change_evidence": {
+        "after_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+        "before_revision": "7ef39b514f55210dfcf970d3467deae6d5986e28418d8a4b371d8f296b203d5d",
+        "findings": {
+          "digest": "d317dc6b733982a3",
+          "open": [
+            385,
+            385
+          ],
+          "unchanged": 405
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [],
+        "tournaments": {},
+        "verification_ok": true
+      },
+      "details": {
+        "accepted_regressions": [],
+        "additions": [],
+        "after_schedule_revision": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+        "before_canonical_revision": "7ef39b514f55210dfcf970d3467deae6d5986e28418d8a4b371d8f296b203d5d",
+        "before_schedule_revision": "16a9e190401730f75127cf54a5ef00dd0bb2d4a83a5b622a59c02da025e25f87",
+        "cancellations": [
+          {
+            "age_group": "U12",
+            "final": true,
+            "notifications_required": [
+              "Inform host club 'Jutul' (arena 'Baerum ishall') that the 2027-03-06 U12 tournament rvv-0173 is cancelled and the booked ice is no longer needed."
+            ],
+            "original_date": "2027-03-06",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "released_guest_reservations": [],
+            "tournament_id": "rvv-0173"
+          }
+        ],
+        "changed_tournament_ids": [
+          "rvv-0173"
+        ],
+        "declared_scope": [
+          "rvv-0173"
+        ],
+        "moves": [],
+        "new_tournaments": [],
+        "operational_acceptable": true,
+        "operations": [
+          {
+            "final": true,
+            "op": "cancel",
+            "reason": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+            "tournament_id": "rvv-0173"
+          }
+        ],
+        "protections_added": [],
+        "removals": [],
+        "replacements": [],
+        "request_id": "jutul:cancelled-for-good:rvv-0173",
+        "restorations": [],
+        "reviewed_token": "rs-068aefbe8666b59ec2a6763cae11628be52167aaf9c5aae4e87c212c937fd046",
+        "swaps": [],
+        "verification_ok": true
+      },
+      "event": "batch_maintenance",
+      "note": "Ikke istid: turneringen står ikke lenger i Jutuls iskalender.",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }

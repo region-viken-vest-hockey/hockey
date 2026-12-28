@@ -1,0 +1,6 @@
+[
+{"fields":{"duration_minutes":{"after":80,"before":100},"end_time":{"after":"17:20","before":"15:30"},"start_time":{"after":"16:00","before":"13:50"}},"tournament_id":"rvv-0023"},
+{"fields":{"end_time":{"after":"12:10","before":"11:40"},"participants":{"after":["Frisk Asker\u001fFrisk Asker Orange\u001fJU12","Frisk Asker\u001fFrisk Asker Svart\u001fJU12","Jutul\u001fJutul/Jar Kittens\u001fJU12","Ringerike\u001fRingerike 2\u001fJU12"],"before":["Frisk Asker\u001fFrisk Asker Svart\u001fJU12","Jutul\u001fJutul/Jar Kittens\u001fJU12","Ringerike\u001fRingerike 2\u001fJU12","Skien\u001fSkien\u001fJU12"]},"start_time":{"after":"10:30","before":"10:00"}},"tournament_id":"rvv-0025"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker 1\u001fU11","Jar\u001fJar Grønn\u001fU11","Jar\u001fJar Svart\u001fU11","Ringerike\u001fRingerike Gul\u001fU11","Skien\u001fSkien\u001fU11","Tønsberg\u001fTønsberg Grå\u001fU11"],"before":["Frisk Asker\u001fFrisk Asker 1\u001fU11","Jar\u001fJar Grønn\u001fU11","Jar\u001fJar Svart\u001fU11","Ringerike\u001fRingerike 2\u001fU11","Skien\u001fSkien\u001fU11","Tønsberg\u001fTønsberg Grå\u001fU11"]}},"tournament_id":"rvv-0027"},
+{"fields":{"duration_minutes":{"after":110,"before":100},"end_time":{"after":"16:50","before":"11:10"},"start_time":{"after":"15:00","before":"09:30"}},"tournament_id":"rvv-0028"}
+]

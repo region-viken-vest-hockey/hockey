@@ -1,0 +1,7 @@
+[
+["guest_slot_changes",[]],
+["participant_changes",[]],
+["placement_changes",[{"fields":{"start_time":{"after":"16:00","before":"14:50"}},"tournament_id":"rvv-0019"},{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0024"},{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0037"},{"fields":{"start_time":{"after":"12:30","before":"12:20"}},"tournament_id":"rvv-0042"},{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0060"},{"fields":{"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0102"},{"fields":{"start_time":{"after":"12:00","before":"12:30"}},"tournament_id":"rvv-0117"},{"fields":{"date":{"after":"2027-03-13","before":"2027-01-24"},"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0118"},{"fields":{"start_time":{"after":"17:00","before":"16:00"}},"tournament_id":"rvv-0120"},{"fields":{"start_time":{"after":"14:30","before":"14:20"}},"tournament_id":"rvv-0125"},{"fields":{"start_time":{"after":"14:30","before":"14:20"}},"tournament_id":"rvv-0147"},{"fields":{"start_time":{"after":"14:30","before":"13:30"}},"tournament_id":"rvv-0187"}]],
+["removed_tournament_ids",[]],
+["schema_errors",[]]
+]

@@ -1,0 +1,8 @@
+[
+{"fields":{"date":{"after":"2026-11-08","before":"2026-10-18"},"start_time":{"after":"16:30","before":"15:30"}},"tournament_id":"mp_unplaced_placement_U11_2026_10_18_1"},
+{"fields":{"start_time":{"after":"13:00","before":"11:50"}},"tournament_id":"rvv-0001"},
+{"fields":{"start_time":{"after":"12:30","before":"15:00"}},"tournament_id":"rvv-0002"},
+{"fields":{"start_time":{"after":"13:00","before":"10:00"}},"tournament_id":"rvv-0004"},
+{"fields":{"date":{"after":"2027-01-24","before":"2026-11-21"},"start_time":{"after":"11:15","before":"17:00"}},"tournament_id":"rvv-0007"},
+{"fields":{"start_time":{"after":"12:30","before":"10:00"}},"tournament_id":"rvv-0011"}
+]

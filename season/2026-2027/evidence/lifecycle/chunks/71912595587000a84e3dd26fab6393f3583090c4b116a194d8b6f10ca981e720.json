@@ -1,0 +1,18 @@
+[
+{"fields":{"duration_minutes":{"after":140,"before":110},"start_time":{"after":"14:30","before":"15:00"}},"tournament_id":"rvv-0065"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"16:20","before":"16:50"},"start_time":{"after":"14:00","before":"15:00"}},"tournament_id":"rvv-0070"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"14:30","before":"14:20"}},"tournament_id":"rvv-0077"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"start_time":{"after":"15:00","before":"15:30"}},"tournament_id":"rvv-0087"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fWildcats Turkis\u001fJU8","Jutul\u001fWildcats Rosa\u001fJU8","Skien\u001fSkien\u001fJU8"],"before":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fJar\u001fJU8","Jutul\u001fJutul Kittens\u001fJU8","Skien\u001fSkien\u001fJU8"]}},"tournament_id":"rvv-0089"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"17:30","before":"17:20"}},"tournament_id":"rvv-0090"},
+{"fields":{"duration_minutes":{"after":155,"before":156},"end_time":{"after":"18:35","before":"18:36"}},"tournament_id":"rvv-0092"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"14:20","before":"13:50"}},"tournament_id":"rvv-0097"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"17:50","before":"16:50"},"start_time":{"after":"15:30","before":"15:00"}},"tournament_id":"rvv-0100"},
+{"fields":{"participants":{"after":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fWildcats Turkis\u001fJU8","Jutul\u001fWildcats Rosa\u001fJU8","Skien\u001fSkien\u001fJU8"],"before":["Frisk Asker\u001fFrisk Asker\u001fJU8","Jar\u001fJar\u001fJU8","Jutul\u001fJutul Kittens\u001fJU8","Skien\u001fSkien\u001fJU8"]}},"tournament_id":"rvv-0104"},
+{"fields":{"duration_minutes":{"after":140,"before":139},"end_time":{"after":"17:20","before":"17:19"}},"tournament_id":"rvv-0105"},
+{"fields":{"duration_minutes":{"after":155,"before":154},"end_time":{"after":"17:35","before":"17:34"}},"tournament_id":"rvv-0111"},
+{"fields":{"duration_minutes":{"after":150,"before":140},"end_time":{"after":"13:00","before":"12:50"}},"tournament_id":"rvv-0113"},
+{"fields":{"cancellation_reason":{"after":"","before":"Unresolved external calendar conflict at Jutul (Baerum ishall); no host confirmation obtained, considered lost ice"},"cancelled":{"after":false,"before":true},"duration_minutes":{"after":150,"before":155},"end_time":{"after":"20:00","before":"19:55"},"start_time":{"after":"17:30","before":"17:20"}},"tournament_id":"rvv-0116"},
+{"fields":{"duration_minutes":{"after":140,"before":110},"end_time":{"after":"14:20","before":"13:50"}},"tournament_id":"rvv-0117"},
+{"fields":{"duration_minutes":{"after":100,"before":99},"end_time":{"after":"14:10","before":"14:09"}},"tournament_id":"rvv-0119"}
+]

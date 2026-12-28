@@ -1,0 +1,4 @@
+[
+{"calendar_fingerprint":"abe027211b659a58bbce866abd410a232b930c3d9449710419d7b506653cdf15","checked_at":"2026-09-30T19:21:11.444731+00:00","event_fingerprint":"","evidence_id":"booking_evidence:rvv-0039:2026-09-30T19:21:11.444731+00:00","reason":"source_coverage_unproven","status":"ambiguous","tournament_id":"rvv-0039"},
+{"calendar_fingerprint":"0943875159b78f6e856d10d41ac9c6718cdedd069a56e85d49f43cec2f867455","checked_at":"2026-10-27T14:19:44.387783+00:00","event_fingerprint":"fc27887d1d43122a6cba5b5178243c7375880740b9064d0fb43efcb37420a766","evidence_id":"booking_evidence:rvv-0040:2026-10-27T14:19:44.387783+00:00","reason":"operator_confirmed_calendar_booking_association","status":"confirmed_booked","tournament_id":"rvv-0040"}
+]

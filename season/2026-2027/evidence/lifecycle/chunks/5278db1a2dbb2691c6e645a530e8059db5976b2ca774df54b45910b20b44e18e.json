@@ -1,0 +1,8 @@
+[
+["rvv-0020",{"approved_fingerprint":"f4aa816f0c42967aebf83fe46859f87a07cf717a4d52c3d10447d05affb90da6","participants_locked":false,"placement_locked":true,"status":"approved"}],
+["rvv-0021",{"approved_fingerprint":"dd1a87db93f17dcb20b52418cfa9a1a6407eadbeeef5127f730bba6b57a85b7d","participants_locked":false,"placement_locked":true,"status":"approved"}],
+["rvv-0022",{"approved_fingerprint":"1fe23be3f4c48d1330fad98e6db771c639bbc3b0348459c3e236dfa64615a033","participants_locked":false,"placement_locked":true,"status":"approved"}],
+["rvv-0023",{"approved_fingerprint":"d590e9b258db318d7c281296c5460384d2d9acc0e11c81fbd81b52a7fe65be05","participants_locked":false,"placement_locked":true,"status":"approved"}],
+["rvv-0024",{"approved_fingerprint":null,"participants_locked":false,"placement_locked":false,"status":"pending_review"}],
+["rvv-0025",{"approved_fingerprint":"bde5224687939a480807c606e1fe55d62839106d830f5cc851c825b104220c8d","participants_locked":false,"placement_locked":false,"status":"stale_approval"}]
+]

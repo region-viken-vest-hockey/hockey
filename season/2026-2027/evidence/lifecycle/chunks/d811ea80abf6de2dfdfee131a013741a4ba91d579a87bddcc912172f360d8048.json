@@ -1,0 +1,5 @@
+[
+{"calendar_fingerprint":"47977a4b515bb68ec753d67c594864e58b660e6772619f0fa9161760c4f38fb6","checked_at":"2026-09-24T16:50:47.199107+00:00","event_fingerprint":"","evidence_id":"booking_evidence:rvv-0115:2026-09-24T16:50:47.199107+00:00","reason":"calendar_status:untrusted","status":"not_checkable","tournament_id":"rvv-0115"},
+{"calendar_fingerprint":"26d1a372188f0316bbde20cd568f4feb83d299905262e61dd26ff16771de53ef","checked_at":"2026-10-31T19:35:59.748910+00:00","event_fingerprint":"328d94a886cfb7bc7c3ff7f9b943f2a9b9d77df30989f276c2e29728ec462201","evidence_id":"booking_evidence:rvv-0116:2026-10-31T19:35:59.748910+00:00","reason":"operator_confirmed_calendar_booking_association","status":"confirmed_booked","tournament_id":"rvv-0116"},
+{"calendar_fingerprint":"ddb3395c5750cc89504f30590d0e2346a32deb40110e0178d1c19a4094c9fd33","checked_at":"2026-10-31T09:01:49.073320+00:00","event_fingerprint":"78747f4943016f73bcdaa08ca425c9025c403d65e4b72cca197ca234fccd9522","evidence_id":"booking_evidence:rvv-0117:2026-10-31T09:01:49.073320+00:00","reason":"operator_confirmed_calendar_booking_association","status":"confirmed_booked","tournament_id":"rvv-0117"}
+]
