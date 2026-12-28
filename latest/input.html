@@ -348,6 +348,27 @@
         min-width: 100%;
       }
     }
+
+/* Menu shared by every season page. It comes after the page's own rules for the bar. */
+.navbar { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; position: relative; z-index: 5; }
+.navbar .nav-icon { display: none; }
+.navbar a, .nav-more-toggle { min-height: 44px; padding: 8px 14px; border-radius: var(--radius-sm); font-size: 16px; font-weight: 500; color: var(--text-secondary); display: inline-flex; align-items: center; }
+.navbar a.active, .nav-more-toggle.active { background: var(--accent-glow); color: var(--text); font-weight: 700; }
+.nav-more { position: relative; }
+.nav-more-toggle { cursor: pointer; list-style: none; }
+.nav-more-toggle::-webkit-details-marker { display: none; }
+.nav-more-toggle::after { content: ''; width: 7px; height: 7px; margin: -4px 0 0 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.nav-more[open] > .nav-more-toggle::after { margin-top: 4px; transform: rotate(225deg); }
+.nav-more-pages { position: absolute; left: 0; top: 100%; width: 290px; display: flex; flex-direction: column; padding: 8px; background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.navbar .meta-nav { margin: 6px 0 0; padding: 8px 14px 4px; border-top: 1px solid var(--border-dim); font-size: 13px; color: var(--text-secondary); }
+@media (max-width: 768px) {
+  .navbar { padding-left: 12px; padding-right: 12px; }
+  .navbar .brand { display: none; }
+  .navbar a, .nav-more-toggle { padding: 8px 10px; }
+  .nav-more[open] { flex-basis: 100%; }
+  .nav-more-pages { position: static; width: auto; box-shadow: none; }
+}
+
   </style>
 </head>
 
@@ -355,10 +376,7 @@
   <script>if (window.self !== window.top) { document.documentElement.classList.add('rvv-embedded'); }</script>
   <div class="navbar">
     <span class="brand">RVV Miniputt</span>
-    
-    <a href="season_plan.html"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5h5a1 1 0 011 1v1h-7v-1a1 1 0 011-1z"/><rect x="3" y="3.5" width="10" height="11" rx="1.5"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="6" y1="10" x2="10" y2="10"/></svg></span> Sesongplan</a>
-    <a href="season_plan_report.html"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="14" x2="2" y2="6"/><line x1="6" y1="14" x2="6" y2="10"/><line x1="10" y1="14" x2="10" y2="4"/><line x1="14" y1="14" x2="14" y2="8"/></svg></span> Regler</a>
-    <a href="input.html" class="active"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r="2.5"/><path d="M1.5 14v-1.5a4 4 0 014-4h1a4 4 0 014 4V14"/><circle cx="12" cy="5" r="1.5"/><path d="M12 11.5a3 3 0 012.5 2.5"/></svg></span> Påmeldte lag</a>
+    <a href="season_plan.html"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5h5a1 1 0 011 1v1h-7v-1a1 1 0 011-1z"/><rect x="3" y="3.5" width="10" height="11" rx="1.5"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="6" y1="10" x2="10" y2="10"/></svg></span> Sesongplan</a><a href="input.html" class="active" aria-current="page"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r="2.5"/><path d="M1.5 14v-1.5a4 4 0 014-4h1a4 4 0 014 4V14"/><circle cx="12" cy="5" r="1.5"/><path d="M12 11.5a3 3 0 012.5 2.5"/></svg></span> Påmeldte lag</a><details class="nav-more"><summary class="nav-more-toggle">For arrangører</summary><div class="nav-more-pages"><a href="season_plan_report.html"><span class="nav-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="14" x2="2" y2="6"/><line x1="6" y1="14" x2="6" y2="10"/><line x1="10" y1="14" x2="10" y2="4"/><line x1="14" y1="14" x2="14" y2="8"/></svg></span> Regler</a></div></details>
     <button id="themeToggle" class="theme-toggle" aria-label="Bytt tema" title="Bytt tema">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">
