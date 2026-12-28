@@ -10,8 +10,9 @@ schedule data; the per-request fragments come from
 and ``make season-changes-markdown`` can never disagree about a request's
 identity or status.
 
-Provenance policy: the fields rendered here (request id, created/actor, types,
-statuses, notes, affected teams/tournaments, protections, withdrawals and
+Provenance policy: who recorded a request stays in the canonical ledger and is
+never rendered, because this page is public. The other fields (request id,
+created, types, statuses, notes, affected teams/tournaments, protections, withdrawals and
 before/after mutations) are the same canonical provenance facts already exposed
 by the published ``manual_schedule.html`` view and the generated
 ``change-log.md``. The public-bundle sanitizer remains the final gate for
@@ -25,13 +26,8 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from ..html import SEASON_CHANGES_FILENAME
-from ..html.data_computation import (
-    ICON_BAR_CHART,
-    ICON_CALENDAR,
-    ICON_CLIPBOARD,
-    ICON_USERS,
-    ICON_WARNING,
-)
+from ..html.data_computation import ICON_CLIPBOARD
+from ..html.navigation import build_menu
 from ..html.templates import SEASON_CHANGES, STYLES_CSS
 from .season_changes_sections import (
     details_html,
@@ -43,13 +39,6 @@ from .season_changes_sections import (
 _UNRESOLVED = {"needs_action", "partially_resolved"}
 
 __all__ = ["render_html", "write_html", "request_label", "status_label"]
-
-
-def _nav_link(href: str, label: str, icon: str, active: bool = False) -> str:
-    if not href:
-        return ""
-    cls = "active" if active else ""
-    return f'<a href="{_html.escape(href)}" class="{cls}"><span class="nav-icon">{icon}</span> {_html.escape(label)}</a>'
 
 
 def render_html(
@@ -94,13 +83,18 @@ def render_html(
     parts = {
         "$STYLES$": STYLES_CSS,
         "$ICON_CLIPBOARD$": ICON_CLIPBOARD,
-        "$CALENDAR_NAV$": _nav_link(calendars_href, "Skrapede kalendere", ICON_CALENDAR),
-        "$SEASON_PLAN_NAV$": _nav_link(season_plan_href, "Sesongplan", ICON_CLIPBOARD),
-        "$REPORT_NAV$": _nav_link(report_href, "Regler", ICON_BAR_CHART),
-        "$CANCELLED_NAV$": _nav_link(cancelled_href, "Avlyste turneringer", ICON_WARNING),
-        "$MANUAL_NAV$": _nav_link(manual_href, "Må planlegges manuelt", ICON_WARNING),
-        "$INPUT_NAV$": _nav_link(input_href, "Påmeldte lag", ICON_USERS),
-        "$SCRAPE_META$": "",
+        "$MENU$": build_menu(
+            {
+                "season": season_plan_href,
+                "cancelled": cancelled_href,
+                "input": input_href,
+                "report": report_href,
+                "changes": SEASON_CHANGES_FILENAME,
+                "manual": manual_href,
+                "calendars": calendars_href,
+            },
+            active="changes",
+        ),
         "$SUBTITLE$": _html.escape(subtitle),
         "$HERO_TONE$": hero_tone,
         "$PILL_TONE$": pill_tone,

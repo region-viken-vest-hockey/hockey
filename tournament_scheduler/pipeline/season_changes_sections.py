@@ -121,14 +121,13 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
 
 def overview_rows(requests: list[Mapping[str, Any]]) -> str:
     if not requests:
-        return '<tr><td colspan="8" class="empty-cell">Ingen registrerte endringsforespørsler.</td></tr>'
+        return '<tr><td colspan="7" class="empty-cell">Ingen registrerte endringsforespørsler.</td></tr>'
     rows = []
     for item in requests:
         rows.append(
             "<tr>"
             f'<td><code>{_e(request_label(item))}</code></td>'
             f"<td>{_e(item.get('created_at')) or '—'}</td>"
-            f"<td>{_join(item.get('sources') or item.get('actors'))}</td>"
             f"<td>{_join(item.get('types'))}</td>"
             f"<td>{_join(item.get('affected_tournaments'))}</td>"
             f"<td>{_join(item.get('affected_teams'))}</td>"
@@ -286,13 +285,12 @@ def details_html(item: Mapping[str, Any]) -> str:
     )
 
     created = _e(item.get("created_at")) or "ukjent"
-    sources = _join(item.get("sources") or item.get("actors"))
     return (
         '<details class="report-section report-section--collapsible">'
         '<summary class="section-head"><div>'
         f'<p class="eyebrow">Forespørsel</p><h2><code>{_e(request_label(item))}</code></h2>'
         "</div>"
-        f'<p class="section-note">{status_badge(item.get("status"))}<br>Opprettet: {created} · Kilde/aktør: {sources}</p>'
+        f'<p class="section-note">{status_badge(item.get("status"))}<br>Opprettet: {created}</p>'
         "</summary>"
         + "".join(sections)
         + "</details>"

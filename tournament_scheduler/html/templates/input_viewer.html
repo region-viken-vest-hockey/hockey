@@ -348,6 +348,7 @@
         min-width: 100%;
       }
     }
+@@MENU_STYLES@@
   </style>
 </head>
 
@@ -355,10 +356,7 @@
   <script>if (window.self !== window.top) { document.documentElement.classList.add('rvv-embedded'); }</script>
   <div class="navbar">
     <span class="brand">RVV Miniputt</span>
-    @@CALENDARS_NAV@@
-    <a href="season_plan.html"><span class="nav-icon">@@ICON_CLIPBOARD@@</span> Sesongplan</a>
-    <a href="season_plan_report.html"><span class="nav-icon">@@ICON_BAR_CHART@@</span> Regler</a>
-    <a href="input.html" class="active"><span class="nav-icon">@@ICON_USERS@@</span> Påmeldte lag</a>
+    @@MENU@@
     <button id="themeToggle" class="theme-toggle" aria-label="Bytt tema" title="Bytt tema">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">
