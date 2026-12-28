@@ -1383,10 +1383,8 @@ class TestRunStage4:
         # concern now, not repeated on the report by default.
         assert 'id="heatmapSection"' not in report_html
         assert 'id="heatmapSection"' in html
-        # The tournaments come first on the schedule page; the overview of all weeks
-        # follows them, with a link to it among the filters.
-        assert html.index('class="filters"') < html.index('id="timeline"') < html.index('id="heatmapSection"')
-        assert 'href="#heatmapSection"' in html
+        # The heatmap opens the schedule page; phones hide it so the club choice comes first.
+        assert html.index('id="heatmapSection"') < html.index('class="filters"') < html.index('id="timeline"')
         # A first-class canonical Rules table is the report's only section.
         assert 'id="rulesTable"' in report_html
         assert 'rules-table' in report_html

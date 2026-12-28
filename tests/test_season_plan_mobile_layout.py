@@ -164,3 +164,14 @@ def test_matches_open_with_the_keyboard(chromium, tmp_path):
         assert page.locator(".tournament-card.expanded").count() == 1
     finally:
         page.close()
+
+
+def test_heatmap_opens_the_page_on_computers_and_is_hidden_on_phones(chromium, tmp_path):
+    season_plan = _export_season_plan(tmp_path)
+    for width in (*MOBILE_WIDTHS, DESKTOP_WIDTH):
+        page = chromium.new_page(viewport={"width": width, "height": 800})
+        try:
+            page.goto(season_plan.as_uri())
+            assert page.locator("#heatmapSection").is_visible() is (width == DESKTOP_WIDTH)
+        finally:
+            page.close()
