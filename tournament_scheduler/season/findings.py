@@ -10,6 +10,7 @@ from __future__ import annotations
 from tournament_scheduler.repair.capability import COVERAGE_PROVEN_INFEASIBLE
 from tournament_scheduler.season.finding_resolution import annotate_resolutions
 from tournament_scheduler.hosting.balance_repair import hosting_finding_id
+from tournament_scheduler.hosting.published_season import mark_settled_hosting
 from tournament_scheduler.season.maintenance_context import SeasonMaintenanceError
 from tournament_scheduler.participation.deviation_repair import legacy_participation_finding_id
 from tournament_scheduler.participation.deviation_repair import participation_finding_id
@@ -49,6 +50,7 @@ def construct_findings(
     findings: List[Dict[str, Any]] = []
     findings.extend(_hard_findings(plan, verification))
     findings.extend(_hosting_findings(problem, plan))
+    mark_settled_hosting(findings, plan=plan, problem=problem, decisions=decisions)
     findings.extend(_participation_findings(verification, problem))
     findings.extend(_manual_findings(plan, verification))
     findings.extend(_unplaced_findings(plan, problem, decisions=decisions))

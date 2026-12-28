@@ -15,6 +15,7 @@ HOSTING_MODULES = {
     "coverage",
     "cross_age_repair",
     "hosting_pool",
+    "published_season",
     "cross_age_repair_apply",
     "cross_age_repair_ops",
     "representation",
