@@ -788,6 +788,7 @@ _OBLIGATIONS: tuple[RuleEntry, ...] = (
             "unplaced_tournament_placement",
             "tournament_placement_shortfall",
             "completed_tournament_placement_shortfall",
+            "planning_phase_placement_leftovers",
         ),
         convergence_directions=(("unplaced_tournament_placement", "unplaced_placement"),),
     ),

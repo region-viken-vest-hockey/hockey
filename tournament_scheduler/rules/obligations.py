@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from tournament_scheduler.models import SeasonPlan
+from tournament_scheduler.placement.planning_leftovers import open_placements
 
 
 def hosting_obligation_rule(plan: SeasonPlan) -> dict[str, Any]:
@@ -40,7 +41,7 @@ def hosting_obligation_rule(plan: SeasonPlan) -> dict[str, Any]:
 
 
 def tournament_placement_rule(plan: SeasonPlan) -> dict[str, Any]:
-    unresolved = list(plan.unresolved_tournament_placements or [])
+    unresolved = open_placements(plan.unresolved_tournament_placements)
     if unresolved:
         names = ", ".join(
             f"{item.get('age_group', '?')} ({item.get('date', '?')})" for item in unresolved

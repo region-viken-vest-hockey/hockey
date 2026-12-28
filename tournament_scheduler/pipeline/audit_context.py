@@ -28,6 +28,7 @@ from tournament_scheduler.shape.guest_slots import (
     rvv_team_count,
 )
 from tournament_scheduler.hosting.representation import clubs_represent_same_club
+from tournament_scheduler.placement.planning_leftovers import open_placements
 from tournament_scheduler.repository_resources import repository_resource
 from tournament_scheduler.planning.derived_state import (
     publication_readiness_with_plan_placements,
@@ -704,7 +705,7 @@ def _summarize_plan_facts(facts: dict[str, Any]) -> dict[str, Any]:
         "club_participation_fairness_count": len(facts["club_participation_fairness"]),
         "same_age_hosting_repair_count": len(facts["same_age_hosting_repairs"]),
         "cross_age_hosting_repair_count": len(facts["cross_age_hosting_repairs"]),
-        "unresolved_tournament_placement_count": len(facts["unresolved_tournament_placements"]),
+        "unresolved_tournament_placement_count": len(open_placements(facts["unresolved_tournament_placements"])),
     }
 
 

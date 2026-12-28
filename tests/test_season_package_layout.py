@@ -35,6 +35,7 @@ SEASON_MODULES = {
     "spacing_finding_subject",
     "state",
     "waivers",
+    "unplaced_findings",
 }
 
 FLAT_SEASON_MODULES = {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..models import SeasonPlan
+from ..placement.planning_leftovers import open_placements
 
 
 def build_tournament_placement_entries(plan: SeasonPlan) -> list[dict[str, str]]:
@@ -16,7 +17,7 @@ def build_tournament_placement_entries(plan: SeasonPlan) -> list[dict[str, str]]
     was never mutated to fit an unrelated host.
     """
     entries: list[dict[str, str]] = []
-    for item in getattr(plan, "unresolved_tournament_placements", None) or []:
+    for item in open_placements(getattr(plan, "unresolved_tournament_placements", None)):
         age_group = str(item.get("age_group", "") or "")
         date_value = str(item.get("date", "") or "")
         candidate_hosts = item.get("candidate_hosts") or []

@@ -16,6 +16,7 @@ PLACEMENT_MODULES = {
     "infeasibility",
     "normalization",
     "participant_relocation",
+    "planning_leftovers",
 }
 
 FLAT_PLACEMENT_MODULES = {"participant_relocation", "placement_findings", "placement_infeasibility", "placement_normalization"}

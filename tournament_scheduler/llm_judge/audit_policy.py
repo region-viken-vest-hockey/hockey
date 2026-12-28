@@ -51,4 +51,9 @@ def audit_policy_lines(context: dict[str, Any]) -> list[str]:
         "shortfall where `sibling_spread` is greater than 1 -- those indicate a genuine "
         "fairness gap worth flagging.",
         "",
+        "Season-phase policy: `publication_readiness.informational_reasons` are facts that nobody has to act "
+        "on. They are never grounds for `REVIEW_REQUIRED` by themselves. In a published season they include "
+        "unplaced tournaments left over from planning (`planning_phase_placement_leftovers`), uneven hosting "
+        "and participation above target.",
+        "",
     ]

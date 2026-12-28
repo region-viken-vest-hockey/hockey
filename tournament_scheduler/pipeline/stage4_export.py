@@ -35,6 +35,7 @@ from typing import Any
 from tournament_scheduler.booking.arena_conflicts import find_arena_interval_collisions
 from tournament_scheduler.booking.assessment_export import normalize_booking_reconciliation
 from ..planning.verification import verify_final_candidate
+from ..placement.planning_leftovers import project_season_phase
 from ..planning.completion import split_completed
 from tournament_scheduler.booking.completed_follow_up import without_completed_follow_up
 from ..planning.contract import extract_candidate
@@ -296,6 +297,8 @@ def run(
     # partial verification problem cannot necessarily reconstruct.
     canonical_state = plan_checkpoint.get("canonical_state")
     is_canonical_export = isinstance(canonical_state, dict) and bool(canonical_state.get("season"))
+    if is_canonical_export:
+        project_season_phase(plan_dict, canonical_decisions_document(effective_config, plan_dict))
     if normalization_report.get("changed") or is_canonical_export:
         from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 
