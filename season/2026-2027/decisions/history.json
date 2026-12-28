@@ -64514,6 +64514,2164 @@
       "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "claude-code",
+      "at": "2026-12-28T15:54:45.540603+00:00",
+      "details": {
+        "actor": "claude-code",
+        "age_group": "U7",
+        "before_canonical_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+        "club": "Kongsberg",
+        "effective_from": "2026-12-28",
+        "label": "Kongsberg",
+        "recorded_at": "2026-12-28T15:54:45.540603+00:00",
+        "registration_input": "inputs/registrations/mid-season-2026-2027.csv",
+        "registration_input_fingerprint": "49cd558ab91c1f9ef4612c71fa6b82739c2784bbad2a66e17292a8a245bf1021",
+        "request_id": "club-feedback:kongsberg:u7:late-registration-2026-12-28"
+      },
+      "event": "registered_team_added",
+      "note": "Kongsberg U7 har meldt seg på",
+      "previous_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "claude-code",
+      "at": "2026-12-28T15:55:26.321909+00:00",
+      "change_evidence": {
+        "after_revision": "6a6128215799c4405a7e2ed25024ae36139054ffdf2721830550782630643178",
+        "before_revision": "a707d5b54a4d02c275d9e3ffdddb2b99fdce457ea2acf723f50746b28b970371",
+        "findings": {
+          "digest": "4b52fa0f01e72cee",
+          "open": [
+            380,
+            378
+          ],
+          "resolved": [
+            {
+              "before": 3.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U7:after_christmas"
+            },
+            {
+              "before": 3.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U7:season"
+            }
+          ],
+          "unchanged": 407
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [
+          {
+            "booked": [
+              "3/0/3",
+              "0/0/0"
+            ],
+            "planned": [
+              "3/0/3",
+              "0/0/0"
+            ],
+            "team": "Jutul|Jutul Grønn|U7"
+          },
+          {
+            "booked": [
+              "0/0/0",
+              "3/0/3"
+            ],
+            "planned": [
+              "0/0/0",
+              "3/0/3"
+            ],
+            "team": "Kongsberg|Kongsberg|U7"
+          }
+        ],
+        "tournaments": {
+          "rvv-0102": "511da37cc5250330",
+          "rvv-0134": "85ed0b396a4106d1",
+          "rvv-0189": "6cae073527aef482"
+        },
+        "verification_ok": true
+      },
+      "details": {
+        "affected_tournament_ids": [
+          "rvv-0102",
+          "rvv-0134",
+          "rvv-0189"
+        ],
+        "after_records": {
+          "rvv-0102": {
+            "age_group": "U7",
+            "arena": "Bugården ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-10",
+            "duration_minutes": 150,
+            "end_time": "18:00",
+            "guest_slots": [],
+            "host_club": "Sandefjord Penguins",
+            "id": "rvv-0102",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Rød\u001fU7",
+              "Jar\u001fJar Svart\u001fU7",
+              "Jutul\u001fJutul Rød\u001fU7",
+              "Kongsberg\u001fKongsberg\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "15:30"
+          },
+          "rvv-0134": {
+            "age_group": "U7",
+            "arena": "Askerhallen",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-06",
+            "duration_minutes": 110,
+            "end_time": "14:50",
+            "guest_slots": [],
+            "host_club": "Frisk Asker",
+            "id": "rvv-0134",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 1\u001fU7",
+              "Holmen\u001fHolmen Hockey Hvit\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jar\u001fJar Hvit\u001fU7",
+              "Kongsberg\u001fKongsberg\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "13:00"
+          },
+          "rvv-0189": {
+            "age_group": "U7",
+            "arena": "Jar Isforum",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-24",
+            "duration_minutes": 155,
+            "end_time": "16:50",
+            "guest_slots": [],
+            "host_club": "Jar",
+            "id": "rvv-0189",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 2\u001fU7",
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jutul\u001fJutul Hvit\u001fU7",
+              "Kongsberg\u001fKongsberg\u001fU7",
+              "Tønsberg\u001fTønsberg\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "14:15"
+          }
+        },
+        "before_records": {
+          "rvv-0102": {
+            "age_group": "U7",
+            "arena": "Bugården ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-10",
+            "duration_minutes": 150,
+            "end_time": "18:00",
+            "guest_slots": [],
+            "host_club": "Sandefjord Penguins",
+            "id": "rvv-0102",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Rød\u001fU7",
+              "Jar\u001fJar Svart\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Jutul\u001fJutul Rød\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "15:30"
+          },
+          "rvv-0134": {
+            "age_group": "U7",
+            "arena": "Askerhallen",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-06",
+            "duration_minutes": 110,
+            "end_time": "14:50",
+            "guest_slots": [],
+            "host_club": "Frisk Asker",
+            "id": "rvv-0134",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 1\u001fU7",
+              "Holmen\u001fHolmen Hockey Hvit\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jar\u001fJar Hvit\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "13:00"
+          },
+          "rvv-0189": {
+            "age_group": "U7",
+            "arena": "Jar Isforum",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-24",
+            "duration_minutes": 155,
+            "end_time": "16:50",
+            "guest_slots": [],
+            "host_club": "Jar",
+            "id": "rvv-0189",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 2\u001fU7",
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Jutul\u001fJutul Hvit\u001fU7",
+              "Tønsberg\u001fTønsberg\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "14:15"
+          }
+        },
+        "cancelled_hosted": [],
+        "effective_from": "2027-01-01",
+        "expected_canonical_revision": "a707d5b54a4d02c275d9e3ffdddb2b99fdce457ea2acf723f50746b28b970371",
+        "rebalance_applied": [
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Kongsberg",
+              "guest": false,
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0102"
+          },
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Kongsberg",
+              "guest": false,
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0134"
+          },
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Kongsberg",
+              "guest": false,
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0189"
+          }
+        ],
+        "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+        "retiring_team": {
+          "age_group": "U7",
+          "club": "Jutul",
+          "label": "Jutul Grønn"
+        },
+        "withdrawn_away": [
+          {
+            "arena": "Bugården ishall",
+            "before_fingerprint": "4f64bdb605dfff9b50308db5b3e56f05854d6f6e8f3806d0959e1f94f92a9f28",
+            "date": "2027-01-10",
+            "host_club": "Sandefjord Penguins",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0102"
+          },
+          {
+            "arena": "Askerhallen",
+            "before_fingerprint": "fdc286f698aded01da14e3926de2eb067eb7880f74cc428e719db7dab2df6a28",
+            "date": "2027-02-06",
+            "host_club": "Frisk Asker",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0134"
+          },
+          {
+            "arena": "Jar Isforum",
+            "before_fingerprint": "9eb131387699843931f99e29077dd25dfbff239bddf88989df9201b3e166aad7",
+            "date": "2027-01-24",
+            "host_club": "Jar",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0189"
+          }
+        ]
+      },
+      "event": "team_retirement",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "2ff82d1f36b6239e0571ae7dc457ccc812fec49d2895456556c18ad7ff56d1aa",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "claude-code",
+      "at": "2026-12-28T15:56:06.574071+00:00",
+      "change_evidence": {
+        "after_revision": "3473d718a5ea17a7746fe47233657ae7cf4610cb16eab95b7313c78d96482212",
+        "before_revision": "6a6128215799c4405a7e2ed25024ae36139054ffdf2721830550782630643178",
+        "findings": {
+          "digest": "b23fd37e3d40d233",
+          "introduced": [
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Frisk Asker:Frisk Asker 1:U12:season"
+            },
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U12:after_christmas"
+            }
+          ],
+          "open": [
+            378,
+            379
+          ],
+          "resolved": [
+            {
+              "before": 1.0,
+              "id": "participation_deviation:Frisk Asker:Frisk Asker 1:U12:after_christmas"
+            }
+          ],
+          "unchanged": 405,
+          "worsened": [
+            {
+              "after": 3.0,
+              "before": 2.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U12:season"
+            }
+          ]
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [
+          {
+            "booked": [
+              "12/7/5",
+              "13/7/6"
+            ],
+            "planned": [
+              "12/7/5",
+              "13/7/6"
+            ],
+            "team": "Frisk Asker|Frisk Asker 1|U12"
+          },
+          {
+            "booked": [
+              "10/4/6",
+              "9/4/5"
+            ],
+            "planned": [
+              "10/4/6",
+              "9/4/5"
+            ],
+            "team": "Kongsberg|Kongsberg|U12"
+          }
+        ],
+        "tournaments": {
+          "rvv-0137": "60c8279c34cc4bc2"
+        },
+        "verification_ok": true
+      },
+      "details": {
+        "added_team": {
+          "club": "Frisk Asker",
+          "label": "Frisk Asker 1"
+        },
+        "affected_tournament_ids": [
+          "rvv-0137"
+        ],
+        "after_records": {
+          "rvv-0137": {
+            "age_group": "U12",
+            "arena": "Baerum ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-13",
+            "duration_minutes": 105,
+            "end_time": "19:30",
+            "guest_slots": [],
+            "host_club": "Jutul",
+            "id": "rvv-0137",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 1\u001fU12",
+              "Frisk Asker\u001fFrisk Asker 3\u001fU12",
+              "Jutul\u001fJutul Grønn\u001fU12",
+              "Tønsberg\u001fTønsberg Grå\u001fU12"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "17:45"
+          }
+        },
+        "age_group": "U12",
+        "before_fingerprint": "7d679a738ba16b45fa94839a77918f01f0fafd1ea476ed3a125349a2b7a9031c",
+        "before_records": {
+          "rvv-0137": {
+            "age_group": "U12",
+            "arena": "Baerum ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-13",
+            "duration_minutes": 105,
+            "end_time": "19:30",
+            "guest_slots": [],
+            "host_club": "Jutul",
+            "id": "rvv-0137",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 3\u001fU12",
+              "Jutul\u001fJutul Grønn\u001fU12",
+              "Kongsberg\u001fKongsberg\u001fU12",
+              "Tønsberg\u001fTønsberg Grå\u001fU12"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "17:45"
+          }
+        },
+        "can_apply_unchanged": true,
+        "candidate_revision": "234caf88729c6af54d798e59bd793eb050f51c723a873aa49a65c9e88f5e8f3c",
+        "change_protection_acceptable": true,
+        "consequence_acceptable": true,
+        "date": "2027-02-13",
+        "existing_change_protection_violations": [],
+        "expected_canonical_revision": "6a6128215799c4405a7e2ed25024ae36139054ffdf2721830550782630643178",
+        "guest_reservation_integrity": {
+          "after": {
+            "rvv-0007": [
+              [
+                "guest:rvv-0007:1",
+                "open"
+              ]
+            ],
+            "rvv-0083": [
+              [
+                "guest:rvv-0083:1",
+                "open"
+              ]
+            ],
+            "rvv-0130": [
+              [
+                "guest:rvv-0130:1",
+                "open"
+              ]
+            ],
+            "rvv-0169": [
+              [
+                "guest:rvv-0169:1",
+                "open"
+              ]
+            ]
+          },
+          "before": {
+            "rvv-0007": [
+              [
+                "guest:rvv-0007:1",
+                "open"
+              ]
+            ],
+            "rvv-0083": [
+              [
+                "guest:rvv-0083:1",
+                "open"
+              ]
+            ],
+            "rvv-0130": [
+              [
+                "guest:rvv-0130:1",
+                "open"
+              ]
+            ],
+            "rvv-0169": [
+              [
+                "guest:rvv-0169:1",
+                "open"
+              ]
+            ]
+          },
+          "ok": true
+        },
+        "hosting_responsibility_ok": true,
+        "hosting_responsibility_transfers": [],
+        "participation_counts": {
+          "Frisk Asker:Frisk Asker 1:U12": {
+            "after": {
+              "after_christmas": 6,
+              "before_christmas": 7,
+              "season": 13,
+              "unsplit": 0
+            },
+            "before": {
+              "after_christmas": 5,
+              "before_christmas": 7,
+              "season": 12,
+              "unsplit": 0
+            },
+            "identity": {
+              "age_group": "U12",
+              "club": "Frisk Asker",
+              "label": "Frisk Asker 1"
+            }
+          },
+          "Kongsberg:Kongsberg:U12": {
+            "after": {
+              "after_christmas": 5,
+              "before_christmas": 4,
+              "season": 9,
+              "unsplit": 0
+            },
+            "before": {
+              "after_christmas": 6,
+              "before_christmas": 4,
+              "season": 10,
+              "unsplit": 0
+            },
+            "identity": {
+              "age_group": "U12",
+              "club": "Kongsberg",
+              "label": "Kongsberg"
+            }
+          }
+        },
+        "protections_to_add": [
+          {
+            "created_at": "2026-12-28T15:56:03.715519+00:00",
+            "created_by": "claude-code",
+            "id": "change:befd00b5394fc3a8",
+            "kind": "must_participate",
+            "note": "Bytt ut Kongsberg mot Frisk Asker på U12 13.02.2027 Bærum ishall 17:45",
+            "request_id": "operator-request:2026-12-28:rvv-0137-replace-kongsberg-frisk-asker-1",
+            "source_event": "participant_replacement",
+            "status": "active",
+            "team": {
+              "age_group": "U12",
+              "club": "Frisk Asker",
+              "label": "Frisk Asker 1"
+            },
+            "tournament_id": "rvv-0137"
+          },
+          {
+            "created_at": "2026-12-28T15:56:03.715519+00:00",
+            "created_by": "claude-code",
+            "id": "change:b8422d25a5845c6e",
+            "kind": "must_not_participate",
+            "note": "Bytt ut Kongsberg mot Frisk Asker på U12 13.02.2027 Bærum ishall 17:45",
+            "request_id": "operator-request:2026-12-28:rvv-0137-replace-kongsberg-frisk-asker-1",
+            "source_event": "participant_replacement",
+            "status": "active",
+            "team": {
+              "age_group": "U12",
+              "club": "Kongsberg",
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0137"
+          }
+        ],
+        "regenerated_games_count": 6,
+        "removed_team": {
+          "club": "Kongsberg",
+          "label": "Kongsberg"
+        },
+        "request_constraint_acceptable": true,
+        "request_constraint_regressions": [],
+        "request_constraint_unchanged_violations": [],
+        "request_constraint_violations": [],
+        "request_id": "operator-request:2026-12-28:rvv-0137-replace-kongsberg-frisk-asker-1",
+        "team_consequences": {
+          "added_team": {
+            "acceptable": false,
+            "after": {
+              "club_opponents": {
+                "club_counts": [
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 19,
+                    "club": "Holmen",
+                    "encounters": 4,
+                    "expected_share": 0.142857,
+                    "exposure_index": 0.756757,
+                    "exposure_share": 0.108108,
+                    "opponent_squads": 2,
+                    "squad_encounters": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 34,
+                    "club": "Jar",
+                    "encounters": 11,
+                    "expected_share": 0.285714,
+                    "exposure_index": 1.040541,
+                    "exposure_share": 0.297297,
+                    "opponent_squads": 4,
+                    "squad_encounters": 11
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 21,
+                    "club": "Jutul",
+                    "encounters": 8,
+                    "expected_share": 0.142857,
+                    "exposure_index": 1.513514,
+                    "exposure_share": 0.216216,
+                    "opponent_squads": 2,
+                    "squad_encounters": 8
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 9,
+                    "club": "Kongsberg",
+                    "encounters": 2,
+                    "expected_share": 0.071429,
+                    "exposure_index": 0.756757,
+                    "exposure_share": 0.054054,
+                    "opponent_squads": 1,
+                    "squad_encounters": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 18,
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "expected_share": 0.142857,
+                    "exposure_index": 0.189189,
+                    "exposure_share": 0.027027,
+                    "opponent_squads": 2,
+                    "squad_encounters": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 30,
+                    "club": "Tønsberg",
+                    "encounters": 11,
+                    "expected_share": 0.214286,
+                    "exposure_index": 1.387387,
+                    "exposure_share": 0.297297,
+                    "opponent_squads": 3,
+                    "squad_encounters": 11
+                  }
+                ],
+                "co_attendance": {
+                  "club_counts": [
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 19,
+                      "club": "Holmen",
+                      "encounters": 4,
+                      "expected_share": 0.142857,
+                      "exposure_index": 0.777778,
+                      "exposure_share": 0.111111,
+                      "opponent_squads": 2,
+                      "squad_encounters": 4
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 34,
+                      "club": "Jar",
+                      "encounters": 10,
+                      "expected_share": 0.285714,
+                      "exposure_index": 0.972222,
+                      "exposure_share": 0.277778,
+                      "opponent_squads": 4,
+                      "squad_encounters": 11
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 21,
+                      "club": "Jutul",
+                      "encounters": 8,
+                      "expected_share": 0.142857,
+                      "exposure_index": 1.555556,
+                      "exposure_share": 0.222222,
+                      "opponent_squads": 2,
+                      "squad_encounters": 8
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 9,
+                      "club": "Kongsberg",
+                      "encounters": 2,
+                      "expected_share": 0.071429,
+                      "exposure_index": 0.777778,
+                      "exposure_share": 0.055556,
+                      "opponent_squads": 1,
+                      "squad_encounters": 2
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 18,
+                      "club": "Ringerike",
+                      "encounters": 1,
+                      "expected_share": 0.142857,
+                      "exposure_index": 0.194444,
+                      "exposure_share": 0.027778,
+                      "opponent_squads": 2,
+                      "squad_encounters": 1
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 30,
+                      "club": "Tønsberg",
+                      "encounters": 11,
+                      "expected_share": 0.214286,
+                      "exposure_index": 1.425926,
+                      "exposure_share": 0.305556,
+                      "opponent_squads": 3,
+                      "squad_encounters": 11
+                    }
+                  ],
+                  "distinct_clubs": 6,
+                  "measure": "co_attendance"
+                },
+                "distinct_clubs": 6,
+                "exact_squad_counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 6,
+                    "label": "Tønsberg Grå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 5,
+                    "label": "Jutul Grønn"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Svart"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 3,
+                    "label": "Jutul Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 3,
+                    "label": "Tønsberg Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 2,
+                    "label": "Frisk Asker 3"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 2,
+                    "label": "Jar Blå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Kongsberg",
+                    "encounters": 2,
+                    "label": "Kongsberg"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 2,
+                    "label": "Tønsberg Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "label": "Ringerike 1"
+                  }
+                ],
+                "game_coverage": "complete",
+                "measure": "games",
+                "same_club_encounters": 2,
+                "team": {
+                  "age_group": "U12",
+                  "club": "Frisk Asker",
+                  "label": "Frisk Asker 1"
+                },
+                "total_opponent_encounters": 37,
+                "tournament_count": 13
+              },
+              "opponents": {
+                "counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Grå",
+                    "meetings": 6
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Grønn",
+                    "meetings": 5
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Hvit",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Svart",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 3",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Blå",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Kongsberg",
+                    "label": "Kongsberg",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 1",
+                    "meetings": 1
+                  }
+                ],
+                "max_repeat": 6,
+                "repeat_excess_over_2": 12,
+                "unique_opponents": 14
+              },
+              "spacing": {
+                "gaps_under_14": 6,
+                "gaps_under_7": 3,
+                "min_gap_days": 1
+              },
+              "team": {
+                "age_group": "U12",
+                "club": "Frisk Asker",
+                "label": "Frisk Asker 1"
+              },
+              "temporal": {
+                "finish_gap_days": 14,
+                "lead_gap_days": 1,
+                "max_gap_days": 28,
+                "max_intra_gap_days": 28
+              },
+              "tournament_count": 13,
+              "tournament_dates": [
+                "2026-10-10",
+                "2026-10-17",
+                "2026-11-14",
+                "2026-11-22",
+                "2026-11-28",
+                "2026-12-12",
+                "2026-12-19",
+                "2027-01-09",
+                "2027-01-24",
+                "2027-01-30",
+                "2027-02-13",
+                "2027-03-13",
+                "2027-03-14"
+              ],
+              "travel_km": 396
+            },
+            "before": {
+              "club_opponents": {
+                "club_counts": [
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 19,
+                    "club": "Holmen",
+                    "encounters": 4,
+                    "expected_share": 0.142857,
+                    "exposure_index": 0.8,
+                    "exposure_share": 0.114286,
+                    "opponent_squads": 2,
+                    "squad_encounters": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 34,
+                    "club": "Jar",
+                    "encounters": 11,
+                    "expected_share": 0.285714,
+                    "exposure_index": 1.1,
+                    "exposure_share": 0.314286,
+                    "opponent_squads": 4,
+                    "squad_encounters": 11
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 21,
+                    "club": "Jutul",
+                    "encounters": 7,
+                    "expected_share": 0.142857,
+                    "exposure_index": 1.4,
+                    "exposure_share": 0.2,
+                    "opponent_squads": 2,
+                    "squad_encounters": 7
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 10,
+                    "club": "Kongsberg",
+                    "encounters": 2,
+                    "expected_share": 0.071429,
+                    "exposure_index": 0.8,
+                    "exposure_share": 0.057143,
+                    "opponent_squads": 1,
+                    "squad_encounters": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 18,
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "expected_share": 0.142857,
+                    "exposure_index": 0.2,
+                    "exposure_share": 0.028571,
+                    "opponent_squads": 2,
+                    "squad_encounters": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 30,
+                    "club": "Tønsberg",
+                    "encounters": 10,
+                    "expected_share": 0.214286,
+                    "exposure_index": 1.333333,
+                    "exposure_share": 0.285714,
+                    "opponent_squads": 3,
+                    "squad_encounters": 10
+                  }
+                ],
+                "co_attendance": {
+                  "club_counts": [
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 19,
+                      "club": "Holmen",
+                      "encounters": 4,
+                      "expected_share": 0.142857,
+                      "exposure_index": 0.823529,
+                      "exposure_share": 0.117647,
+                      "opponent_squads": 2,
+                      "squad_encounters": 4
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 34,
+                      "club": "Jar",
+                      "encounters": 10,
+                      "expected_share": 0.285714,
+                      "exposure_index": 1.029412,
+                      "exposure_share": 0.294118,
+                      "opponent_squads": 4,
+                      "squad_encounters": 11
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 21,
+                      "club": "Jutul",
+                      "encounters": 7,
+                      "expected_share": 0.142857,
+                      "exposure_index": 1.441176,
+                      "exposure_share": 0.205882,
+                      "opponent_squads": 2,
+                      "squad_encounters": 7
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 10,
+                      "club": "Kongsberg",
+                      "encounters": 2,
+                      "expected_share": 0.071429,
+                      "exposure_index": 0.823529,
+                      "exposure_share": 0.058824,
+                      "opponent_squads": 1,
+                      "squad_encounters": 2
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 18,
+                      "club": "Ringerike",
+                      "encounters": 1,
+                      "expected_share": 0.142857,
+                      "exposure_index": 0.205882,
+                      "exposure_share": 0.029412,
+                      "opponent_squads": 2,
+                      "squad_encounters": 1
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 30,
+                      "club": "Tønsberg",
+                      "encounters": 10,
+                      "expected_share": 0.214286,
+                      "exposure_index": 1.372549,
+                      "exposure_share": 0.294118,
+                      "opponent_squads": 3,
+                      "squad_encounters": 10
+                    }
+                  ],
+                  "distinct_clubs": 6,
+                  "measure": "co_attendance"
+                },
+                "distinct_clubs": 6,
+                "exact_squad_counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 5,
+                    "label": "Tønsberg Grå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 4,
+                    "label": "Jutul Grønn"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Svart"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 3,
+                    "label": "Jutul Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 3,
+                    "label": "Tønsberg Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 2,
+                    "label": "Jar Blå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Kongsberg",
+                    "encounters": 2,
+                    "label": "Kongsberg"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 2,
+                    "label": "Tønsberg Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 1,
+                    "label": "Frisk Asker 3"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "label": "Ringerike 1"
+                  }
+                ],
+                "game_coverage": "complete",
+                "measure": "games",
+                "same_club_encounters": 1,
+                "team": {
+                  "age_group": "U12",
+                  "club": "Frisk Asker",
+                  "label": "Frisk Asker 1"
+                },
+                "total_opponent_encounters": 35,
+                "tournament_count": 12
+              },
+              "opponents": {
+                "counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Grå",
+                    "meetings": 5
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Grønn",
+                    "meetings": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Hvit",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Svart",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Blå",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Kongsberg",
+                    "label": "Kongsberg",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 3",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 1",
+                    "meetings": 1
+                  }
+                ],
+                "max_repeat": 5,
+                "repeat_excess_over_2": 10,
+                "unique_opponents": 14
+              },
+              "spacing": {
+                "gaps_under_14": 6,
+                "gaps_under_7": 3,
+                "min_gap_days": 1
+              },
+              "team": {
+                "age_group": "U12",
+                "club": "Frisk Asker",
+                "label": "Frisk Asker 1"
+              },
+              "temporal": {
+                "finish_gap_days": 14,
+                "lead_gap_days": 1,
+                "max_gap_days": 42,
+                "max_intra_gap_days": 42
+              },
+              "tournament_count": 12,
+              "tournament_dates": [
+                "2026-10-10",
+                "2026-10-17",
+                "2026-11-14",
+                "2026-11-22",
+                "2026-11-28",
+                "2026-12-12",
+                "2026-12-19",
+                "2027-01-09",
+                "2027-01-24",
+                "2027-01-30",
+                "2027-03-13",
+                "2027-03-14"
+              ],
+              "travel_km": 384
+            },
+            "material_regressions": [
+              {
+                "after": 13,
+                "before": 12,
+                "code": "participation_count_changed"
+              }
+            ],
+            "replacement_acceptable": true,
+            "replacement_material_regressions": [],
+            "warnings": [
+              {
+                "after": 12,
+                "before": 10,
+                "code": "more_repeated_opponent_excess",
+                "delta": 2,
+                "measure": "exact_squad"
+              },
+              {
+                "after_km": 396,
+                "before_km": 384,
+                "code": "travel_worse",
+                "delta_km": 12,
+                "relative_increase": 0.03125
+              }
+            ]
+          },
+          "removed_team": {
+            "acceptable": false,
+            "after": {
+              "club_opponents": {
+                "club_counts": [
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 31,
+                    "club": "Frisk Asker",
+                    "encounters": 5,
+                    "expected_share": 0.1875,
+                    "exposure_index": 0.987654,
+                    "exposure_share": 0.185185,
+                    "opponent_squads": 3,
+                    "squad_encounters": 5
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 19,
+                    "club": "Holmen",
+                    "encounters": 3,
+                    "expected_share": 0.125,
+                    "exposure_index": 0.888889,
+                    "exposure_share": 0.111111,
+                    "opponent_squads": 2,
+                    "squad_encounters": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 34,
+                    "club": "Jar",
+                    "encounters": 7,
+                    "expected_share": 0.25,
+                    "exposure_index": 1.037037,
+                    "exposure_share": 0.259259,
+                    "opponent_squads": 4,
+                    "squad_encounters": 7
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 21,
+                    "club": "Jutul",
+                    "encounters": 4,
+                    "expected_share": 0.125,
+                    "exposure_index": 1.185185,
+                    "exposure_share": 0.148148,
+                    "opponent_squads": 2,
+                    "squad_encounters": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 18,
+                    "club": "Ringerike",
+                    "encounters": 4,
+                    "expected_share": 0.125,
+                    "exposure_index": 1.185185,
+                    "exposure_share": 0.148148,
+                    "opponent_squads": 2,
+                    "squad_encounters": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 30,
+                    "club": "Tønsberg",
+                    "encounters": 4,
+                    "expected_share": 0.1875,
+                    "exposure_index": 0.790123,
+                    "exposure_share": 0.148148,
+                    "opponent_squads": 3,
+                    "squad_encounters": 4
+                  }
+                ],
+                "co_attendance": {
+                  "club_counts": [
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 31,
+                      "club": "Frisk Asker",
+                      "encounters": 5,
+                      "expected_share": 0.1875,
+                      "exposure_index": 1.025641,
+                      "exposure_share": 0.192308,
+                      "opponent_squads": 3,
+                      "squad_encounters": 5
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 19,
+                      "club": "Holmen",
+                      "encounters": 3,
+                      "expected_share": 0.125,
+                      "exposure_index": 0.923077,
+                      "exposure_share": 0.115385,
+                      "opponent_squads": 2,
+                      "squad_encounters": 3
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 34,
+                      "club": "Jar",
+                      "encounters": 6,
+                      "expected_share": 0.25,
+                      "exposure_index": 0.923077,
+                      "exposure_share": 0.230769,
+                      "opponent_squads": 4,
+                      "squad_encounters": 7
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 21,
+                      "club": "Jutul",
+                      "encounters": 4,
+                      "expected_share": 0.125,
+                      "exposure_index": 1.230769,
+                      "exposure_share": 0.153846,
+                      "opponent_squads": 2,
+                      "squad_encounters": 4
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 18,
+                      "club": "Ringerike",
+                      "encounters": 4,
+                      "expected_share": 0.125,
+                      "exposure_index": 1.230769,
+                      "exposure_share": 0.153846,
+                      "opponent_squads": 2,
+                      "squad_encounters": 4
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 30,
+                      "club": "Tønsberg",
+                      "encounters": 4,
+                      "expected_share": 0.1875,
+                      "exposure_index": 0.820513,
+                      "exposure_share": 0.153846,
+                      "opponent_squads": 3,
+                      "squad_encounters": 4
+                    }
+                  ],
+                  "distinct_clubs": 6,
+                  "measure": "co_attendance"
+                },
+                "distinct_clubs": 6,
+                "exact_squad_counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 3,
+                    "label": "Frisk Asker 2"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Blå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 3,
+                    "label": "Jutul Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 3,
+                    "label": "Ringerike 2"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 2,
+                    "label": "Frisk Asker 1"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 2,
+                    "label": "Jar Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 2,
+                    "label": "Tønsberg Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 1,
+                    "label": "Holmen Hockey Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 1,
+                    "label": "Jar Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 1,
+                    "label": "Jar Svart"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 1,
+                    "label": "Jutul Grønn"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "label": "Ringerike 1"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 1,
+                    "label": "Tønsberg Grå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 1,
+                    "label": "Tønsberg Rød"
+                  }
+                ],
+                "game_coverage": "complete",
+                "measure": "games",
+                "same_club_encounters": 0,
+                "team": {
+                  "age_group": "U12",
+                  "club": "Kongsberg",
+                  "label": "Kongsberg"
+                },
+                "total_opponent_encounters": 27,
+                "tournament_count": 9
+              },
+              "opponents": {
+                "counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 2",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Blå",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 2",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 1",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Hvit",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Hvit",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Svart",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Grønn",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 1",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Grå",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Rød",
+                    "meetings": 1
+                  }
+                ],
+                "max_repeat": 3,
+                "repeat_excess_over_2": 4,
+                "unique_opponents": 15
+              },
+              "spacing": {
+                "gaps_under_14": 3,
+                "gaps_under_7": 2,
+                "min_gap_days": 1
+              },
+              "team": {
+                "age_group": "U12",
+                "club": "Kongsberg",
+                "label": "Kongsberg"
+              },
+              "temporal": {
+                "finish_gap_days": 14,
+                "lead_gap_days": 1,
+                "max_gap_days": 42,
+                "max_intra_gap_days": 42
+              },
+              "tournament_count": 9,
+              "tournament_dates": [
+                "2026-10-10",
+                "2026-11-08",
+                "2026-11-15",
+                "2026-11-29",
+                "2027-01-09",
+                "2027-01-24",
+                "2027-03-07",
+                "2027-03-13",
+                "2027-03-14"
+              ],
+              "travel_km": 423
+            },
+            "before": {
+              "club_opponents": {
+                "club_counts": [
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 31,
+                    "club": "Frisk Asker",
+                    "encounters": 6,
+                    "expected_share": 0.1875,
+                    "exposure_index": 1.066667,
+                    "exposure_share": 0.2,
+                    "opponent_squads": 3,
+                    "squad_encounters": 6
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 19,
+                    "club": "Holmen",
+                    "encounters": 3,
+                    "expected_share": 0.125,
+                    "exposure_index": 0.8,
+                    "exposure_share": 0.1,
+                    "opponent_squads": 2,
+                    "squad_encounters": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 34,
+                    "club": "Jar",
+                    "encounters": 7,
+                    "expected_share": 0.25,
+                    "exposure_index": 0.933333,
+                    "exposure_share": 0.233333,
+                    "opponent_squads": 4,
+                    "squad_encounters": 7
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 21,
+                    "club": "Jutul",
+                    "encounters": 5,
+                    "expected_share": 0.125,
+                    "exposure_index": 1.333333,
+                    "exposure_share": 0.166667,
+                    "opponent_squads": 2,
+                    "squad_encounters": 5
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 18,
+                    "club": "Ringerike",
+                    "encounters": 4,
+                    "expected_share": 0.125,
+                    "exposure_index": 1.066667,
+                    "exposure_share": 0.133333,
+                    "opponent_squads": 2,
+                    "squad_encounters": 4
+                  },
+                  {
+                    "age_group": "U12",
+                    "available_tournaments": 30,
+                    "club": "Tønsberg",
+                    "encounters": 5,
+                    "expected_share": 0.1875,
+                    "exposure_index": 0.888889,
+                    "exposure_share": 0.166667,
+                    "opponent_squads": 3,
+                    "squad_encounters": 5
+                  }
+                ],
+                "co_attendance": {
+                  "club_counts": [
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 31,
+                      "club": "Frisk Asker",
+                      "encounters": 6,
+                      "expected_share": 0.1875,
+                      "exposure_index": 1.103448,
+                      "exposure_share": 0.206897,
+                      "opponent_squads": 3,
+                      "squad_encounters": 6
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 19,
+                      "club": "Holmen",
+                      "encounters": 3,
+                      "expected_share": 0.125,
+                      "exposure_index": 0.827586,
+                      "exposure_share": 0.103448,
+                      "opponent_squads": 2,
+                      "squad_encounters": 3
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 34,
+                      "club": "Jar",
+                      "encounters": 6,
+                      "expected_share": 0.25,
+                      "exposure_index": 0.827586,
+                      "exposure_share": 0.206897,
+                      "opponent_squads": 4,
+                      "squad_encounters": 7
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 21,
+                      "club": "Jutul",
+                      "encounters": 5,
+                      "expected_share": 0.125,
+                      "exposure_index": 1.37931,
+                      "exposure_share": 0.172414,
+                      "opponent_squads": 2,
+                      "squad_encounters": 5
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 18,
+                      "club": "Ringerike",
+                      "encounters": 4,
+                      "expected_share": 0.125,
+                      "exposure_index": 1.103448,
+                      "exposure_share": 0.137931,
+                      "opponent_squads": 2,
+                      "squad_encounters": 4
+                    },
+                    {
+                      "age_group": "U12",
+                      "available_tournaments": 30,
+                      "club": "Tønsberg",
+                      "encounters": 5,
+                      "expected_share": 0.1875,
+                      "exposure_index": 0.91954,
+                      "exposure_share": 0.172414,
+                      "opponent_squads": 3,
+                      "squad_encounters": 5
+                    }
+                  ],
+                  "distinct_clubs": 6,
+                  "measure": "co_attendance"
+                },
+                "distinct_clubs": 6,
+                "exact_squad_counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 3,
+                    "label": "Frisk Asker 2"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 3,
+                    "label": "Jar Blå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 3,
+                    "label": "Jutul Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 3,
+                    "label": "Ringerike 2"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 2,
+                    "label": "Frisk Asker 1"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 2,
+                    "label": "Holmen Hockey Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 2,
+                    "label": "Jar Rød"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "encounters": 2,
+                    "label": "Jutul Grønn"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 2,
+                    "label": "Tønsberg Grå"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 2,
+                    "label": "Tønsberg Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "encounters": 1,
+                    "label": "Frisk Asker 3"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "encounters": 1,
+                    "label": "Holmen Hockey Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 1,
+                    "label": "Jar Hvit"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "encounters": 1,
+                    "label": "Jar Svart"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "encounters": 1,
+                    "label": "Ringerike 1"
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "encounters": 1,
+                    "label": "Tønsberg Rød"
+                  }
+                ],
+                "game_coverage": "complete",
+                "measure": "games",
+                "same_club_encounters": 0,
+                "team": {
+                  "age_group": "U12",
+                  "club": "Kongsberg",
+                  "label": "Kongsberg"
+                },
+                "total_opponent_encounters": 30,
+                "tournament_count": 10
+              },
+              "opponents": {
+                "counts": [
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 2",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Blå",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Rød",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 2",
+                    "meetings": 3
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 1",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Rød",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jutul",
+                    "label": "Jutul Grønn",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Grå",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Hvit",
+                    "meetings": 2
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Frisk Asker",
+                    "label": "Frisk Asker 3",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Holmen",
+                    "label": "Holmen Hockey Hvit",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Hvit",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Jar",
+                    "label": "Jar Svart",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Ringerike",
+                    "label": "Ringerike 1",
+                    "meetings": 1
+                  },
+                  {
+                    "age_group": "U12",
+                    "club": "Tønsberg",
+                    "label": "Tønsberg Rød",
+                    "meetings": 1
+                  }
+                ],
+                "max_repeat": 3,
+                "repeat_excess_over_2": 4,
+                "unique_opponents": 16
+              },
+              "spacing": {
+                "gaps_under_14": 3,
+                "gaps_under_7": 2,
+                "min_gap_days": 1
+              },
+              "team": {
+                "age_group": "U12",
+                "club": "Kongsberg",
+                "label": "Kongsberg"
+              },
+              "temporal": {
+                "finish_gap_days": 14,
+                "lead_gap_days": 1,
+                "max_gap_days": 41,
+                "max_intra_gap_days": 41
+              },
+              "tournament_count": 10,
+              "tournament_dates": [
+                "2026-10-10",
+                "2026-11-08",
+                "2026-11-15",
+                "2026-11-29",
+                "2027-01-09",
+                "2027-01-24",
+                "2027-02-13",
+                "2027-03-07",
+                "2027-03-13",
+                "2027-03-14"
+              ],
+              "travel_km": 496
+            },
+            "material_regressions": [
+              {
+                "after": 9,
+                "before": 10,
+                "code": "participation_count_changed"
+              }
+            ],
+            "replacement_acceptable": true,
+            "replacement_material_regressions": [],
+            "warnings": [
+              {
+                "after": 42,
+                "before": 41,
+                "code": "temporal_coverage_worse",
+                "delta": 1
+              },
+              {
+                "after": 15,
+                "before": 16,
+                "code": "fewer_unique_opponents",
+                "delta": -1
+              }
+            ]
+          }
+        },
+        "tournament_id": "rvv-0137",
+        "verification_summary": {
+          "counts": {
+            "hosting_balance_imbalances": 20,
+            "input_constrained_shapes": 5,
+            "manual_calendar_placements": 33,
+            "manual_external_conflict_placements": 17,
+            "manual_participation_placements": 133,
+            "movable_allocations_used": 0,
+            "orphaned_approvals": 0,
+            "participation_club_pool_shortfalls": 118,
+            "participation_club_pools": 180,
+            "participation_deviations": 259,
+            "stale_approvals": 0,
+            "unresolved_hosting_obligations": 1,
+            "violations": 0,
+            "waived_violations": 0
+          },
+          "ok": true,
+          "schema_version": 1,
+          "tournament_external_conflicts": [],
+          "tournament_manual_calendar_placements": [],
+          "tournament_violations": [],
+          "verification_hash": "6097c656951892a38ae3ac39d88877230d00278ca144593ac2a23ae4c84ebb59"
+        }
+      },
+      "event": "participant_replacement",
+      "note": "Bytt ut Kongsberg mot Frisk Asker på U12 13.02.2027 Bærum ishall 17:45",
+      "previous_fingerprint": "7d679a738ba16b45fa94839a77918f01f0fafd1ea476ed3a125349a2b7a9031c",
+      "schedule_fingerprint": "234caf88729c6af54d798e59bd793eb050f51c723a873aa49a65c9e88f5e8f3c",
+      "tournament_fingerprint": "766c7c620af0345596d57ca8b653eea96872289dba51f9d56fd55a1cab83ace2",
+      "tournament_id": "rvv-0137"
     }
   ]
 }

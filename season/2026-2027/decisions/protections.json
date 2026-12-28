@@ -6075,6 +6075,134 @@
       },
       "tournament_id": "rvv-0173",
       "value": "18:15"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:ac1b1312bc8e70a9",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:6c442f84481d5850",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:25f53733847b0b8b",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:e01ec2ed794772e1",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:fae31c0e737e7ef6",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0189"
+    },
+    {
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "id": "change:9b0b2927981d598f",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0189"
+    },
+    {
+      "created_at": "2026-12-28T15:56:03.715519+00:00",
+      "created_by": "claude-code",
+      "id": "change:befd00b5394fc3a8",
+      "kind": "must_participate",
+      "note": "Bytt ut Kongsberg mot Frisk Asker på U12 13.02.2027 Bærum ishall 17:45",
+      "request_id": "operator-request:2026-12-28:rvv-0137-replace-kongsberg-frisk-asker-1",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U12",
+        "club": "Frisk Asker",
+        "label": "Frisk Asker 1"
+      },
+      "tournament_id": "rvv-0137"
+    },
+    {
+      "created_at": "2026-12-28T15:56:03.715519+00:00",
+      "created_by": "claude-code",
+      "id": "change:b8422d25a5845c6e",
+      "kind": "must_not_participate",
+      "note": "Bytt ut Kongsberg mot Frisk Asker på U12 13.02.2027 Bærum ishall 17:45",
+      "request_id": "operator-request:2026-12-28:rvv-0137-replace-kongsberg-frisk-asker-1",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U12",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0137"
     }
   ],
   "holiday_date_exceptions": [
@@ -9355,6 +9483,30 @@
         "rvv-0072",
         "rvv-0121",
         "rvv-0152"
+      ]
+    },
+    {
+      "age_group": "U7",
+      "created_at": "2026-12-28T15:55:18.825978+00:00",
+      "created_by": "claude-code",
+      "effective_from": "2027-01-10",
+      "id": "withdrawal:1dfd9afef8cac4ca",
+      "kind": "participation_withdrawal",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "scope": "age_group",
+      "source_event": "participant_removal",
+      "source_revision": "a707d5b54a4d02c275d9e3ffdddb2b99fdce457ea2acf723f50746b28b970371",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_ids": [
+        "rvv-0102",
+        "rvv-0134",
+        "rvv-0189"
       ]
     }
   ],
