@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-11-24","end":"17:50","kind":"external","source_event_id":"220406","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-11-24","end":"18:50","kind":"external","source_event_id":"221358","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-11-24","end":"18:50","kind":"external","source_event_id":"221395","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-11-24","end":"19:50","kind":"external","source_event_id":"221432","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-24","end":"20:50","kind":"external","source_event_id":"221469","start":"20:00"}
+]

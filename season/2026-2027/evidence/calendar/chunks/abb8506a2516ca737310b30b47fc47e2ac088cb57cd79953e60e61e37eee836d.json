@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-12-01","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-01","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU16 - Sparta","date":"2026-12-01","end":"21:50","kind":"external","source_event_id":"TU2148415745","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-02","end":"09:30","kind":"external","source_event_id":"TU1935005261","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-12-02","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-02","end":"15:50","kind":"external","source_event_id":"TU2112223567","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-02","end":"16:50","kind":"external","source_event_id":"TU2160237412","start":"16:00"}
+]

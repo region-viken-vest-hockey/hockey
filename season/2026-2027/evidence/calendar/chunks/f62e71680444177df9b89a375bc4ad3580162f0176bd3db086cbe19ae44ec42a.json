@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-14","end":"19:50","kind":"external","source_event_id":"221684","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-14","end":"20:50","kind":"external","source_event_id":"221721","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-10-15","end":"08:50","kind":"external","source_event_id":"251702","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-10-15","end":"14:20","kind":"external","source_event_id":"251635","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-15","end":"16:50","kind":"external","source_event_id":"223870","start":"16:00"}
+]

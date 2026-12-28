@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Rik2 - Ullensaker","date":"2027-01-15","end":"22:00","kind":"external","source_event_id":"TU2161055008","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-01-16","end":"08:20","kind":"external","source_event_id":"TU2173423050","start":"07:30"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-16","end":"09:50","kind":"external","source_event_id":"TU2159508691","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-01-16","end":"11:45","kind":"external","source_event_id":"TU2107265772","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U18 - Frisk Asker","date":"2027-01-16","end":"19:30","kind":"external","source_event_id":"TU2153208438","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U13 - Manglerud","date":"2027-01-17","end":"14:30","kind":"external","source_event_id":"TU2164583644","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-17","end":"15:50","kind":"external","source_event_id":"TU2173503326","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-17","end":"15:50","kind":"external","source_event_id":"TU2104776201","start":"15:00"}
+]

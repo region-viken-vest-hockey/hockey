@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-22","end":"18:50","kind":"external","source_event_id":"221362","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-22","end":"18:50","kind":"external","source_event_id":"221399","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-22","end":"19:50","kind":"external","source_event_id":"221436","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-22","end":"20:50","kind":"external","source_event_id":"221473","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-22","end":"22:20","kind":"external","source_event_id":"265262","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-28","end":"14:45","kind":"external","source_event_id":"289824","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-28","end":"17:45","kind":"external","source_event_id":"291644","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-28","end":"18:50","kind":"external","source_event_id":"220024","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-28","end":"19:50","kind":"external","source_event_id":"220099","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-28","end":"19:50","kind":"external","source_event_id":"222771","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-28","end":"20:50","kind":"external","source_event_id":"223737","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2026-12-28","end":"22:20","kind":"external","source_event_id":"290406","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-29","end":"14:45","kind":"external","source_event_id":"292138","start":"12:00"}
+]

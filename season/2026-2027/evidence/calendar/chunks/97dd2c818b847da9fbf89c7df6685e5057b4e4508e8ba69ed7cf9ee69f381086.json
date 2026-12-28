@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-11","end":"17:50","kind":"external","source_event_id":"4teo0hn0rooud7hm825bb1hu6h","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-12-11","end":"19:20","kind":"external","source_event_id":"1ni2r7tqf0c6u9lkh5hq6vsdsg","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U18","date":"2026-12-11","end":"20:50","kind":"external","source_event_id":"6hoc01h9fvqmc7pgaih7lim68v_20261211T183000Z","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-11","end":"22:00","kind":"external","source_event_id":"76anbnfjrml577k4fem04na41a","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen stenger 22:30 på fredager","date":"2026-12-11","end":"24:00","kind":"external","source_event_id":"3dkqmdief46vsh7a7cg40le3gv","start":"22:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11","date":"2026-12-12","end":"09:20","kind":"external","source_event_id":"4jn4hi3f2sgctc3bvl044qap2e","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+10","date":"2026-12-12","end":"10:50","kind":"external","source_event_id":"6ao6nh5uuht7h6hvde0rlmvisk","start":"09:30"}
+]

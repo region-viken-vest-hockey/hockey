@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-19","end":"10:50","kind":"external","source_event_id":"265974","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-12-19","end":"11:50","kind":"external","source_event_id":"232462","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-12-19","end":"21:00","kind":"external","source_event_id":"267949","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-20","end":"09:50","kind":"external","source_event_id":"223323","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Holmen Hockey","date":"2026-12-20","end":"19:00","kind":"external","source_event_id":"267950","start":"10:00"}
+]

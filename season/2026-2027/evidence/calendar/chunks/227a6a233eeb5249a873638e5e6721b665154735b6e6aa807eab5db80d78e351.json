@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Team 2021","date":"2027-03-19","end":"18:50","kind":"external","source_event_id":"271895","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-19","end":"19:50","kind":"external","source_event_id":"222603","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-03-19","end":"21:20","kind":"external","source_event_id":"233807","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-03-20","end":"09:20","kind":"external","source_event_id":"222854","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-20","end":"10:50","kind":"external","source_event_id":"222960","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-03-20","end":"11:50","kind":"external","source_event_id":"232475","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-20","end":"13:20","kind":"external","source_event_id":"265987","start":"12:00"}
+]

@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-01-07","end":"18:50","kind":"external","source_event_id":"TU2226652140","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-01-07","end":"19:50","kind":"external","source_event_id":"TU2226650642","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-01-07","end":"20:50","kind":"external","source_event_id":"TU2112225510","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","date":"2027-01-07","end":"22:20","kind":"external","source_event_id":"TU2112226084","start":"21:00"}
+]

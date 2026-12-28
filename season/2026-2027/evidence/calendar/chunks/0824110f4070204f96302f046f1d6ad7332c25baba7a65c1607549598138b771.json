@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kamp 5 div Jutul A - Gamle Oslo","date":"2027-02-20","end":"16:45","kind":"external","source_event_id":"5jqdvkdd0j022gutve521nc240","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"TURNERING U8","date":"2027-02-20","end":"19:30","kind":"external","source_event_id":"3qbd8du8j22vcdinbgptie4cf0","start":"16:55"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses kl. 20:00 lørdager","date":"2027-02-20","end":"23:00","kind":"external","source_event_id":"3ljcjgh6jjoqp03lgi59md54nd","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-02-21","end":"09:20","kind":"external","source_event_id":"3nhhn8ktiabtmm7vgen7jknh2k","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-02-21","end":"13:50","kind":"external","source_event_id":"6nf4h5vhkfvk197artvh0roug9","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp JU14 Jutul - Frisk Asker","date":"2027-02-21","end":"15:30","kind":"external","source_event_id":"540kiim0o8fgflinbupgb2bq5l","start":"14:00"}
+]

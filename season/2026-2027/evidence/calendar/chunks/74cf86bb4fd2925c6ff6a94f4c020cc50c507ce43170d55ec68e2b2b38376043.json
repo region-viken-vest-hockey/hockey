@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-12-10","end":"16:50","kind":"external","source_event_id":"223878","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-10","end":"17:50","kind":"external","source_event_id":"222373","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-10","end":"18:50","kind":"external","source_event_id":"222409","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-10","end":"19:50","kind":"external","source_event_id":"242566","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2026-12-10","end":"22:20","kind":"external","source_event_id":"253736","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-12-11","end":"16:50","kind":"external","source_event_id":"223913","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-11","end":"17:50","kind":"external","source_event_id":"222553","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","date":"2026-12-11","end":"18:50","kind":"external","source_event_id":"223983","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-11","end":"19:50","kind":"external","source_event_id":"222589","start":"19:00"}
+]

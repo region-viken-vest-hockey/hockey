@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Løkkehockey Full is","date":"2026-11-01","end":"10:45","kind":"external","source_event_id":"TU2194091248","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-11-01","end":"12:15","kind":"external","source_event_id":"TU2159524638","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U15 - Lillehammer","date":"2026-11-01","end":"15:00","kind":"external","source_event_id":"TU2153209755","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-11-01","end":"15:50","kind":"external","source_event_id":"TU2159524986","start":"15:00"}
+]

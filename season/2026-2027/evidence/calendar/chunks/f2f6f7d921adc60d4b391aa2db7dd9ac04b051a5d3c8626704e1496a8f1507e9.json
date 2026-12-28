@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU16 - VIF","date":"2026-11-28","end":"18:50","kind":"external","source_event_id":"TU2148413346","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-28","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-29","end":"11:50","kind":"external","source_event_id":"TU2192723995","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U13 Oransje - Frisk Asker Hvit","date":"2026-11-29","end":"13:50","kind":"external","source_event_id":"TU2160267408","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U11 Serierunde","date":"2026-11-29","end":"16:20","kind":"external","source_event_id":"TU2175033088","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Skien/Sandefjord","date":"2026-11-29","end":"16:20","kind":"external","source_event_id":"TU2213363541","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-11-29","end":"16:20","kind":"external","source_event_id":"TU2213364168","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Ringerike","date":"2026-11-29","end":"16:20","kind":"external","source_event_id":"TU2213364300","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-11-29","end":"17:20","kind":"external","source_event_id":"TU2202723100","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2026-11-29","end":"18:50","kind":"external","source_event_id":"TU2202723186","start":"17:30"}
+]

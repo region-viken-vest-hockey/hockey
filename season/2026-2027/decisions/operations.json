@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "07e53b2d968b04b83018d51b21f944a3258ec4928a1ce2a510c2bcbba7b265e3",
+  "canonical_state_revision": "adb615f9946842877db1dba6a8fb7e2b36da0af2301d0e73ea0be65e891b8163",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -90,13 +90,14 @@
       "status": "approved"
     },
     "rvv-0009": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-27T20:08:42.637621+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "f86694b476f3af67dfbe5ed0ddfcff8a580fa22b5225afb798c0ea2315432872",
+      "approved_placement_fingerprint": "d9b88d9ba7bf5f4c8ef69f77d925b7c27f77175abc725861797393a8d3d534a2",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0010": {
       "approved_at": "2026-09-29T17:10:50.718784+00:00",
@@ -242,13 +243,14 @@
       "status": "approved"
     },
     "rvv-0026": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-27T20:08:51.312534+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "641a343c4ee44237cacd1e85eb02f565d0110b97b3c42d82f78ddf9c7cafbff0",
+      "approved_placement_fingerprint": "9c6c6884487e4ba95c5f455b3c5054aeafe56ee875169e4171b45d262c0b1750",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0027": {
       "approved_at": null,
@@ -290,13 +292,14 @@
       "status": "approved"
     },
     "rvv-0031": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-27T20:08:59.658177+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "256a0d3b3e41de48cf76f5b4cdf5bff7b49e585e21c6236adcc4b2b7bcece9b4",
+      "approved_placement_fingerprint": "6b81e7f4944c337b44ae8139624f9f8b0c4477ed7d946c5f611ee4d5b31b81a1",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0032": {
       "approved_at": "2026-09-29T17:11:06.373663+00:00",
@@ -1391,13 +1394,14 @@
       "status": "approved"
     },
     "rvv-0153": {
-      "approved_at": null,
-      "approved_by": null,
-      "approved_fingerprint": null,
-      "note": "",
+      "approved_at": "2026-12-27T20:08:34.177167+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "d04630f7c2d0d6414dafccce3d60369697c519d592e45f2a84a8167edfbec48a",
+      "approved_placement_fingerprint": "0b3778bbcc0be789e0b08184b36f86c06ba73bc073747789e713690efb6fde4c",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
       "participants_locked": false,
-      "placement_locked": false,
-      "status": "pending_review"
+      "placement_locked": true,
+      "status": "approved"
     },
     "rvv-0154": {
       "approved_at": "2026-09-22T14:08:44.943687+00:00",
@@ -1759,16 +1763,12 @@
     }
   },
   "export_state": {
-    "calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
-    "export_dir": "export/2026-12-20T2214",
-    "fresh_at": "2026-12-20T22:16:56.339736+00:00",
-    "fresh_by": "niclas-lindgren",
-    "fresh_canonical_revision": "a9ffd05e4b52b4acdf7c3548a7244890ca42e89e745fe41e3c75b8c332b1ea02",
+    "calendar_fingerprint": "0088177b40b6475ec9672cc7b14137f7f0a2526f94ec5b255d45ed0d49d5608d",
     "requires_fresh_audit": true,
-    "requires_fresh_export": false,
-    "stale_at": "2026-12-20T16:06:14.598648+00:00",
+    "requires_fresh_export": true,
+    "stale_at": "2026-12-27T20:05:42.446062+00:00",
     "stale_reason": "calendar_evidence_refreshed",
-    "status": "fresh"
+    "status": "stale"
   },
   "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
   "schema_version": 1,
@@ -207593,5 +207593,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-25T19:59:34.793364+00:00"
+  "updated_at": "2026-12-27T20:08:59.658177+00:00"
 }

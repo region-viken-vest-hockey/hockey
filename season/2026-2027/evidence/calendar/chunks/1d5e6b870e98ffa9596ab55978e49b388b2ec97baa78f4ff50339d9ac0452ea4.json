@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-12-02","end":"22:20","kind":"external","source_event_id":"223841","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-12-03","end":"08:50","kind":"external","source_event_id":"251709","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Vettre Skole","date":"2026-12-03","end":"12:00","kind":"external","source_event_id":"277298","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-12-03","end":"14:20","kind":"external","source_event_id":"251642","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-12-03","end":"16:50","kind":"external","source_event_id":"223877","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-03","end":"17:50","kind":"external","source_event_id":"222372","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-03","end":"18:50","kind":"external","source_event_id":"284517","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-03","end":"19:50","kind":"external","source_event_id":"284518","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-03","end":"21:20","kind":"external","source_event_id":"284519","start":"20:00"}
+]

@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-27","end":"18:30","kind":"external","source_event_id":"TU2104773256","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-11-27","end":"19:30","kind":"external","source_event_id":"TU2159538337","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U15 - Tønsberg","date":"2026-11-27","end":"22:00","kind":"external","source_event_id":"TU2153210448","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-28","end":"09:50","kind":"external","source_event_id":"TU2173422746","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-11-28","end":"11:45","kind":"external","source_event_id":"TU2107265772","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Lökkehockey (U+JU) 8-12","date":"2026-11-28","end":"14:00","kind":"external","source_event_id":"TU2212265662","start":"12:45"}
+]

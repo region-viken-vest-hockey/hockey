@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-10-10","end":"08:20","kind":"external","source_event_id":"TU2173422430","start":"07:30"},
+{"availability":"fixed_busy","calendar_event":"A-lag Pregameskate","date":"2026-10-10","end":"09:50","kind":"external","source_event_id":"TU2184181786","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-10-10","end":"11:45","kind":"external","source_event_id":"TU2107265772","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U18 - Comet","date":"2026-10-10","end":"14:30","kind":"external","source_event_id":"TU2153205704","start":"12:00"}
+]

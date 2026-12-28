@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-07","end":"18:20","kind":"external","source_event_id":"246466","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2027-03-07","end":"19:50","kind":"external","source_event_id":"247668","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","date":"2027-03-07","end":"21:20","kind":"external","source_event_id":"247703","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","date":"2027-03-07","end":"22:50","kind":"external","source_event_id":"247773","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2027-03-08","end":"16:30","kind":"external","source_event_id":"264472","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-08","end":"17:50","kind":"external","source_event_id":"223640","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-03-08","end":"18:50","kind":"external","source_event_id":"220034","start":"18:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU14/JU16","date":"2026-12-29","end":"16:20","kind":"external","source_event_id":"TU2221420846","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-12-29","end":"17:20","kind":"external","source_event_id":"TU2224132222","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2026-12-29","end":"23:50","kind":"external","source_event_id":"TU2224106408","start":"19:30"}
+]

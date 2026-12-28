@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-12-08","end":"20:50","kind":"external","source_event_id":"TU2155983946","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2026-12-08","end":"22:20","kind":"external","source_event_id":"TU2155984036","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-09","end":"09:30","kind":"external","source_event_id":"TU1935005261","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-12-09","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-09","end":"15:50","kind":"external","source_event_id":"TU2112223567","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-09","end":"16:50","kind":"external","source_event_id":"TU2160237412","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","date":"2026-12-09","end":"17:50","kind":"external","source_event_id":"TU2112223693","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-12-09","end":"18:50","kind":"external","source_event_id":"TU2160237497","start":"18:00"}
+]

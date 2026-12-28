@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Old Boys","date":"2026-11-04","end":"22:20","kind":"external","source_event_id":"TU2112225202","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-05","end":"08:50","kind":"external","source_event_id":"TU2150356155","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-11-05","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-05","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Asker skøyteklubb - kortbane","date":"2026-11-05","end":"19:50","kind":"external","source_event_id":"TU2160237624","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2026-11-05","end":"20:50","kind":"external","source_event_id":"TU2112225510","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","date":"2026-11-05","end":"22:20","kind":"external","source_event_id":"TU2112226084","start":"21:00"}
+]

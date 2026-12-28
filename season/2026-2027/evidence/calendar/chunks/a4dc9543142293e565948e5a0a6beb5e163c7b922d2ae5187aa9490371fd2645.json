@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-05","end":"09:50","kind":"external","source_event_id":"TU2159508691","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"U13 - Sparta","date":"2026-12-05","end":"11:30","kind":"external","source_event_id":"TU2164583212","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Lillehammer","date":"2026-12-05","end":"23:00","kind":"external","source_event_id":"TU2153204210","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-12-06","end":"11:15","kind":"external","source_event_id":"TU2173491549","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U13 - Stjernen","date":"2026-12-06","end":"13:30","kind":"external","source_event_id":"TU2164583330","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-06","end":"14:50","kind":"external","source_event_id":"TU2203297596","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-06","end":"15:50","kind":"external","source_event_id":"TU2104776201","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-12-06","end":"15:50","kind":"external","source_event_id":"TU2104776735","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-12-06","end":"17:15","kind":"external","source_event_id":"TU2104776018","start":"16:00"}
+]

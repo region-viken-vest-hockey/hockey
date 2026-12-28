@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU12 Serierunde","date":"2026-11-28","end":"14:20","kind":"external","source_event_id":"TU2175032360","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul/Jar","date":"2026-11-28","end":"14:20","kind":"external","source_event_id":"TU2213361721","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Ringerike/Skien","date":"2026-11-28","end":"14:20","kind":"external","source_event_id":"TU2213361778","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U11 Serierunde","date":"2026-11-28","end":"16:50","kind":"external","source_event_id":"TU2175032571","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Tønsberg/Ringerike","date":"2026-11-28","end":"16:50","kind":"external","source_event_id":"TU2213362044","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-11-28","end":"16:50","kind":"external","source_event_id":"TU2213362277","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"Holmen","date":"2026-11-28","end":"16:50","kind":"external","source_event_id":"TU2213362670","start":"14:30"}
+]

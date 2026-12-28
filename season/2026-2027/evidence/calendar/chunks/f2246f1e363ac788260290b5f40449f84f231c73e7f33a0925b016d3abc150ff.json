@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-11-11","end":"18:50","kind":"external","source_event_id":"221614","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-11-11","end":"19:50","kind":"external","source_event_id":"221651","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-11-11","end":"19:50","kind":"external","source_event_id":"221688","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-11","end":"20:50","kind":"external","source_event_id":"221725","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-11-11","end":"22:20","kind":"external","source_event_id":"223838","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-11-12","end":"08:50","kind":"external","source_event_id":"251706","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-11-12","end":"14:20","kind":"external","source_event_id":"251639","start":"13:00"}
+]

@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-10-21","end":"18:50","kind":"external","source_event_id":"221611","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-10-21","end":"19:50","kind":"external","source_event_id":"221648","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-21","end":"19:50","kind":"external","source_event_id":"221685","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-21","end":"20:50","kind":"external","source_event_id":"221722","start":"20:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-12-28","end":"15:50","kind":"external","source_event_id":"TU2224123870","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-12-28","end":"17:50","kind":"external","source_event_id":"TU2224131881","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2026-12-28","end":"23:50","kind":"external","source_event_id":"TU2224106364","start":"19:30"}
+]

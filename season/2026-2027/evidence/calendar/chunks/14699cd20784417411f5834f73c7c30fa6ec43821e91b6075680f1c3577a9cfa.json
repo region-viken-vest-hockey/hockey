@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2027-02-03","end":"17:30","kind":"external","source_event_id":"TU2104760462","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-03","end":"18:30","kind":"external","source_event_id":"TU2174178322","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-03","end":"18:30","kind":"external","source_event_id":"TU2174178470","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"Keepertrening","date":"2027-02-03","end":"19:30","kind":"external","source_event_id":"TU2174177882","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-02-03","end":"19:30","kind":"external","source_event_id":"TU2116157143","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U15 - Vålerenga","date":"2027-02-03","end":"22:00","kind":"external","source_event_id":"TU2153211288","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-04","end":"11:15","kind":"external","source_event_id":"TU2104737572","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2027-02-04","end":"16:15","kind":"external","source_event_id":"TU2159507665","start":"14:00"}
+]

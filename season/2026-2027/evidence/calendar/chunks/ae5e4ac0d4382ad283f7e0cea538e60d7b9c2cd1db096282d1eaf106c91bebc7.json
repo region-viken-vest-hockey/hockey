@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-28","end":"11:15","kind":"external","source_event_id":"TU2104737375","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Isbilkurs Håkon","date":"2026-10-28","end":"12:20","kind":"external","source_event_id":"TU2186513421","start":"11:20"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-10-28","end":"16:15","kind":"external","source_event_id":"TU2159507942","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2026-10-28","end":"17:30","kind":"external","source_event_id":"TU2104760462","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-10-28","end":"18:30","kind":"external","source_event_id":"TU2104759445","start":"17:40"}
+]

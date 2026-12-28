@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-12","end":"08:50","kind":"external","source_event_id":"TU2150356155","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-12","end":"10:00","kind":"external","source_event_id":"TU2204586376","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-11-12","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-12","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-12","end":"18:50","kind":"external","source_event_id":"TU2202752583","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2026-11-12","end":"20:50","kind":"external","source_event_id":"TU2202568093","start":"20:00"}
+]

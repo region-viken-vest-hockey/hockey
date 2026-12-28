@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-06","end":"09:50","kind":"external","source_event_id":"TU2159508691","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2027-02-06","end":"11:45","kind":"external","source_event_id":"TU2107265772","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U14 - Kongsvinger","date":"2027-02-06","end":"15:00","kind":"external","source_event_id":"TU2153215199","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-02-06","end":"16:40","kind":"external","source_event_id":"TU2177088278","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18 - Nidaros","date":"2027-02-06","end":"19:30","kind":"external","source_event_id":"TU2153208785","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U13 - Lørenskog","date":"2027-02-07","end":"12:30","kind":"external","source_event_id":"TU2164583975","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-02-07","end":"15:50","kind":"external","source_event_id":"TU2104776201","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-02-07","end":"15:50","kind":"external","source_event_id":"TU2104776735","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-02-07","end":"17:15","kind":"external","source_event_id":"TU2104776018","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Rik2 - Stange","date":"2027-02-07","end":"19:30","kind":"external","source_event_id":"TU2161055232","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2027-02-07","end":"20:50","kind":"external","source_event_id":"TU2174186278","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2027-02-07","end":"21:50","kind":"external","source_event_id":"TU2174186373","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-02-08","end":"09:45","kind":"external","source_event_id":"TU2104736429","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-08","end":"11:15","kind":"external","source_event_id":"TU2104737134","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-02-08","end":"16:15","kind":"external","source_event_id":"TU2185709128","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2027-02-08","end":"17:30","kind":"external","source_event_id":"TU2116142334","start":"16:40"}
+]

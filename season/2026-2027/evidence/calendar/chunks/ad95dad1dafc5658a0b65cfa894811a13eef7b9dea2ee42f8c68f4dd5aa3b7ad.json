@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Supercup","date":"2027-02-14","end":"19:00","kind":"external","source_event_id":"TU2162147760","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-02-14","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-15","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"}
+]

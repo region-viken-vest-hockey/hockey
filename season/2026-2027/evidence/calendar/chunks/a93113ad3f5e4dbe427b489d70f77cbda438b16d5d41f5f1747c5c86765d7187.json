@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-12-17","end":"08:50","kind":"external","source_event_id":"251711","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-12-17","end":"14:20","kind":"external","source_event_id":"251644","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-12-17","end":"16:50","kind":"external","source_event_id":"223879","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-17","end":"17:50","kind":"external","source_event_id":"222374","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-17","end":"18:50","kind":"external","source_event_id":"222410","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-17","end":"19:50","kind":"external","source_event_id":"242567","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-17","end":"21:20","kind":"external","source_event_id":"222482","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2026-12-17","end":"22:20","kind":"external","source_event_id":"223949","start":"21:30"}
+]

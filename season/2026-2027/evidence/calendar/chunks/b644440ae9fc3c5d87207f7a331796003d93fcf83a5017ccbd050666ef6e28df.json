@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-12-07","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-07","end":"15:50","kind":"external","source_event_id":"TU2112219498","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2026-12-07","end":"16:50","kind":"external","source_event_id":"TU2112220435","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-12-07","end":"17:50","kind":"external","source_event_id":"TU2112220524","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2026-12-07","end":"18:50","kind":"external","source_event_id":"TU2198373513","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-07","end":"22:20","kind":"external","source_event_id":"TU1896906004","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2026-12-08","end":"09:30","kind":"external","source_event_id":"TU2145865173","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-12-08","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-12-08","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"}
+]

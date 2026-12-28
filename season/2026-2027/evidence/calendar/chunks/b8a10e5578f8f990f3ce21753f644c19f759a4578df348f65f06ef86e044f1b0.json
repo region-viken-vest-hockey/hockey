@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-02-22","end":"18:50","kind":"external","source_event_id":"220032","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-22","end":"19:50","kind":"external","source_event_id":"220107","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-22","end":"19:50","kind":"external","source_event_id":"222779","start":"19:00"}
+]

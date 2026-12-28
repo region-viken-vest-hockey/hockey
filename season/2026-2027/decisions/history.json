@@ -63403,6 +63403,278 @@
       "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
       "tournament_fingerprint": "30c4d74de5f084edb4e488534260d039bd96df2095bcbd1b0008235ad7574d69",
       "tournament_id": "rvv-0128"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:05:42.446062+00:00",
+      "details": {
+        "blocked_sources": [],
+        "calendar_event_ids_recorded": 84,
+        "calendar_fingerprint": "0088177b40b6475ec9672cc7b14137f7f0a2526f94ec5b255d45ed0d49d5608d",
+        "planned_tournament_reconciliation": {
+          "Kongsberg": {
+            "count": 8,
+            "requires_review_count": 8
+          },
+          "Ringerike": {
+            "count": 22,
+            "requires_review_count": 0
+          }
+        },
+        "previous_calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
+        "previous_snapshot": {
+          "calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
+          "captured_at": "2026-12-27T20:05:42.446062+00:00",
+          "had_prior_calendar_evidence": true,
+          "had_prior_source_policy": true,
+          "path": "evidence/calendar/snapshots/42c32cd33a1726484f91c9328396e4be2565bbd6fefe26955fedefbf22149f9f.json",
+          "sha256": "42c32cd33a1726484f91c9328396e4be2565bbd6fefe26955fedefbf22149f9f",
+          "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
+        },
+        "source_count": 9,
+        "source_policy_changes": [],
+        "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
+        "stage2_fingerprint": "c6a35f271d6be75339ea6709308d00456e450dad4686257991ed8d2ab4f5ea99",
+        "target_club": null
+      },
+      "event": "refresh_calendar_evidence",
+      "note": "",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:34.177167+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:ebcbb7e28fa56382",
+        "reference": "Booking - Serieturnering U10",
+        "request_id": "calendar-booking:73d52dc6682f855d8c52365d91555a82f273bb143de42315a78a35083b98701f",
+        "supersedes": "ice-time-override:3a0c7da1d97a8062"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0153"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:34.177167+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "Booking - Serieturnering U10",
+        "event_fingerprint": "73d52dc6682f855d8c52365d91555a82f273bb143de42315a78a35083b98701f",
+        "ice_time_override_id": "ice-time-override:ebcbb7e28fa56382",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2027-02-20",
+            "duration_minutes": 140,
+            "end_time": "19:20",
+            "start_time": "17:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U10",
+            "date": "2027-02-20",
+            "duration_minutes": "140",
+            "end_time": "19:20",
+            "round_count": "5",
+            "start_time": "17:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "d04630f7c2d0d6414dafccce3d60369697c519d592e45f2a84a8167edfbec48a",
+      "tournament_id": "rvv-0153"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:42.637621+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 100,
+        "minimum_minutes": 60,
+        "minutes": 100,
+        "override_id": "ice-time-override:c323fbc0f263c9de",
+        "reference": "Booking - Seerieturnering U12",
+        "request_id": "calendar-booking:d10885a6d6158d754d9b17b7cf56ab22ceed80b06750194d3414f9d09b07364d",
+        "supersedes": "ice-time-override:9501894ff30911d6"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0009"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:42.637621+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "Booking - Seerieturnering U12",
+        "event_fingerprint": "d10885a6d6158d754d9b17b7cf56ab22ceed80b06750194d3414f9d09b07364d",
+        "ice_time_override_id": "ice-time-override:c323fbc0f263c9de",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2026-12-19",
+            "duration_minutes": 100,
+            "end_time": "13:40",
+            "start_time": "12:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U12",
+            "date": "2026-12-19",
+            "duration_minutes": "100",
+            "end_time": "13:40",
+            "round_count": "3",
+            "start_time": "12:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "f86694b476f3af67dfbe5ed0ddfcff8a580fa22b5225afb798c0ea2315432872",
+      "tournament_id": "rvv-0009"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:51.312534+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:106f8423e12a5af2",
+        "reference": "Booking - Serieturnering U10",
+        "request_id": "calendar-booking:b539f8ae3b6fbdc735c9eda26185eb5461ec9ee4d4b314bb433133f2a7322d1a",
+        "supersedes": "ice-time-override:ad504c5c65be44ba"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0026"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:51.312534+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "Booking - Serieturnering U10",
+        "event_fingerprint": "b539f8ae3b6fbdc735c9eda26185eb5461ec9ee4d4b314bb433133f2a7322d1a",
+        "ice_time_override_id": "ice-time-override:106f8423e12a5af2",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2026-12-19",
+            "duration_minutes": 140,
+            "end_time": "16:20",
+            "start_time": "14:00"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U10",
+            "date": "2026-12-19",
+            "duration_minutes": "140",
+            "end_time": "16:20",
+            "round_count": "5",
+            "start_time": "14:00"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "641a343c4ee44237cacd1e85eb02f565d0110b97b3c42d82f78ddf9c7cafbff0",
+      "tournament_id": "rvv-0026"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:59.658177+00:00",
+      "details": {
+        "authority": "calendar_event_association",
+        "default_minutes": 140,
+        "minimum_minutes": 120,
+        "minutes": 140,
+        "override_id": "ice-time-override:0dce8fbac05855bb",
+        "reference": "Booking - Serieturnering U11",
+        "request_id": "calendar-booking:8b70f6a02196d165da217bb7126ec7391b4ff50cff6ea31692c177ed692a8ad0",
+        "supersedes": "ice-time-override:22ecffbe0cc5d05d"
+      },
+      "event": "set_ice_time_minutes",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": "rvv-0031"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-27T20:08:59.658177+00:00",
+      "details": {
+        "booking_feasibility_warnings": [],
+        "calendar_event": "Booking - Serieturnering U11",
+        "event_fingerprint": "8b70f6a02196d165da217bb7126ec7391b4ff50cff6ea31692c177ed692a8ad0",
+        "ice_time_override_id": "ice-time-override:0dce8fbac05855bb",
+        "interval_alignment": {
+          "accepted_calendar_interval": {
+            "date": "2026-12-19",
+            "duration_minutes": 140,
+            "end_time": "18:50",
+            "start_time": "16:30"
+          },
+          "changed": true,
+          "previous_interval": {
+            "age_group": "U11",
+            "date": "2026-12-19",
+            "duration_minutes": "140",
+            "end_time": "18:50",
+            "round_count": "5",
+            "start_time": "16:30"
+          }
+        },
+        "participants_lock": {
+          "locked": false,
+          "previously_locked": false,
+          "reason": "not_locked"
+        }
+      },
+      "event": "confirm_calendar_booking",
+      "note": "The club calendar is the source of truth for a booked tournament's time",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": "256a0d3b3e41de48cf76f5b4cdf5bff7b49e585e21c6236adcc4b2b7bcece9b4",
+      "tournament_id": "rvv-0031"
     }
   ]
 }

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-21","end":"22:20","kind":"external","source_event_id":"222474","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-10-21","end":"22:20","kind":"external","source_event_id":"223835","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-10-22","end":"08:50","kind":"external","source_event_id":"251703","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2026-10-22","end":"14:20","kind":"external","source_event_id":"251636","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2026-10-22","end":"16:50","kind":"external","source_event_id":"223871","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-10-22","end":"17:50","kind":"external","source_event_id":"222366","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-22","end":"18:50","kind":"external","source_event_id":"222402","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-10-22","end":"19:50","kind":"external","source_event_id":"242559","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-22","end":"21:20","kind":"external","source_event_id":"269612","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2026-10-22","end":"22:20","kind":"external","source_event_id":"223941","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-10-23","end":"17:50","kind":"external","source_event_id":"222546","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","date":"2026-10-23","end":"18:50","kind":"external","source_event_id":"223976","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-23","end":"19:50","kind":"external","source_event_id":"222582","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-10-23","end":"21:20","kind":"external","source_event_id":"233786","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-10-24","end":"09:20","kind":"external","source_event_id":"222833","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-10-24","end":"10:50","kind":"external","source_event_id":"222939","start":"09:30"}
+]

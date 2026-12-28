@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-02-18","end":"18:20","kind":"external","source_event_id":"222383","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-18","end":"18:50","kind":"external","source_event_id":"285158","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Asker Kunstløp","date":"2027-02-18","end":"20:20","kind":"external","source_event_id":"242605","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-18","end":"19:50","kind":"external","source_event_id":"285138","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-18","end":"21:20","kind":"external","source_event_id":"285118","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-18","end":"21:20","kind":"external","source_event_id":"222491","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-02-18","end":"22:20","kind":"external","source_event_id":"223958","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-02-19","end":"16:50","kind":"external","source_event_id":"223923","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-02-19","end":"17:50","kind":"external","source_event_id":"222563","start":"17:00"}
+]

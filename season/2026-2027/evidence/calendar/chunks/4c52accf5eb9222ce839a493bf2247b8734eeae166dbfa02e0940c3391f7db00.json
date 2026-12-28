@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-29","end":"17:45","kind":"external","source_event_id":"292140","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-29","end":"18:50","kind":"external","source_event_id":"221400","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-29","end":"19:50","kind":"external","source_event_id":"221474","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-29","end":"20:50","kind":"external","source_event_id":"265263","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-30","end":"14:45","kind":"external","source_event_id":"292139","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"Frigåing","date":"2026-12-30","end":"17:45","kind":"external","source_event_id":"292141","start":"15:00"}
+]

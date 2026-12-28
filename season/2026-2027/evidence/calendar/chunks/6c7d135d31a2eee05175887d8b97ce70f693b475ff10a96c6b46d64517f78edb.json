@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-24","end":"19:50","kind":"external","source_event_id":"221707","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-24","end":"20:50","kind":"external","source_event_id":"221744","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-03-24","end":"22:20","kind":"external","source_event_id":"223857","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-03-25","end":"16:50","kind":"external","source_event_id":"223893","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-25","end":"17:50","kind":"external","source_event_id":"222388","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-25","end":"18:50","kind":"external","source_event_id":"222424","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-25","end":"18:50","kind":"external","source_event_id":"285163","start":"18:00"}
+]

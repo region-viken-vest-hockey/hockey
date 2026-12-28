@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2027-01-14","end":"16:15","kind":"external","source_event_id":"TU2159507665","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Sparta","date":"2027-01-14","end":"20:45","kind":"external","source_event_id":"TU2153204678","start":"16:15"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2027-01-14","end":"22:15","kind":"external","source_event_id":"TU2170554778","start":"21:10"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-01-15","end":"07:50","kind":"external","source_event_id":"TU2104740303","start":"06:30"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-01-15","end":"09:45","kind":"external","source_event_id":"TU2107261690","start":"08:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-01-24","end":"15:50","kind":"external","source_event_id":"TU2104776201","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-01-24","end":"15:50","kind":"external","source_event_id":"TU2104776735","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2027-01-24","end":"17:15","kind":"external","source_event_id":"TU2104776018","start":"16:00"}
+]

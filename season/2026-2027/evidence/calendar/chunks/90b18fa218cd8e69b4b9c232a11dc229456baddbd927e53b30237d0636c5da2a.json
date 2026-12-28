@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-02-03","end":"18:50","kind":"external","source_event_id":"221626","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-03","end":"19:50","kind":"external","source_event_id":"221663","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-03","end":"19:50","kind":"external","source_event_id":"221700","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-02-03","end":"20:50","kind":"external","source_event_id":"221737","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-02-03","end":"22:20","kind":"external","source_event_id":"223850","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2027-02-04","end":"08:50","kind":"external","source_event_id":"251718","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2027-02-04","end":"14:20","kind":"external","source_event_id":"251651","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-02-04","end":"16:50","kind":"external","source_event_id":"223886","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-02-04","end":"17:50","kind":"external","source_event_id":"222381","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-04","end":"18:50","kind":"external","source_event_id":"222417","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-04","end":"18:50","kind":"external","source_event_id":"285156","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-04","end":"19:50","kind":"external","source_event_id":"242574","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-04","end":"19:50","kind":"external","source_event_id":"285136","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-04","end":"21:20","kind":"external","source_event_id":"222489","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-04","end":"21:20","kind":"external","source_event_id":"285116","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-02-04","end":"22:20","kind":"external","source_event_id":"223956","start":"21:30"}
+]

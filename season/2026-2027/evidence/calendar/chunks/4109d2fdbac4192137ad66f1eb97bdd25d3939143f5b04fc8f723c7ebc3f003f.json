@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-30","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14/JU16","date":"2026-10-30","end":"18:50","kind":"external","source_event_id":"TU2174130143","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-10-30","end":"19:50","kind":"external","source_event_id":"TU2160237762","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14","date":"2026-10-30","end":"21:20","kind":"external","source_event_id":"TU2186323312","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-31","end":"10:50","kind":"external","source_event_id":"TU2111445073","start":"08:00"}
+]

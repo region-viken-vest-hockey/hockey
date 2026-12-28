@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-10-11","end":"17:15","kind":"external","source_event_id":"TU2104776018","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Norsewomen","date":"2026-10-11","end":"18:35","kind":"external","source_event_id":"TU2116156056","start":"17:25"},
+{"availability":"fixed_busy","calendar_event":"Hockey4fun","date":"2026-10-11","end":"19:25","kind":"external","source_event_id":"TU2173475858","start":"18:35"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2026-10-11","end":"20:50","kind":"external","source_event_id":"TU2173471965","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-10-11","end":"21:50","kind":"external","source_event_id":"TU2116154837","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-10-12","end":"09:45","kind":"external","source_event_id":"TU2104736429","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-12","end":"11:15","kind":"external","source_event_id":"TU2104737134","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-10-12","end":"16:15","kind":"external","source_event_id":"TU2185709440","start":"14:00"}
+]

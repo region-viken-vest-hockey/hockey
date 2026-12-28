@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-16","end":"16:30","kind":"external","source_event_id":"TU2104737885","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-10-16","end":"17:30","kind":"external","source_event_id":"TU2104772958","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-10-16","end":"19:30","kind":"external","source_event_id":"TU2104773976","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-10-16","end":"20:30","kind":"external","source_event_id":"TU2104775178","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen / Norsewomen","date":"2026-10-16","end":"22:00","kind":"external","source_event_id":"TU2104774734","start":"20:40"}
+]

@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"U13 - Hasle-Løren","date":"2027-02-13","end":"18:30","kind":"external","source_event_id":"TU2158033092","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2027-02-14","end":"08:20","kind":"external","source_event_id":"TU2173423698","start":"07:30"},
+{"availability":"fixed_busy","calendar_event":"U9 Turnering","date":"2027-02-14","end":"12:05","kind":"external","source_event_id":"TU2177093342","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-02-14","end":"14:50","kind":"external","source_event_id":"TU2174186712","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2027-02-14","end":"14:50","kind":"external","source_event_id":"TU2174186735","start":"14:00"}
+]

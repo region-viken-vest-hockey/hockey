@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-11","end":"21:20","kind":"external","source_event_id":"285121","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-03-11","end":"22:20","kind":"external","source_event_id":"223961","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-03-12","end":"16:50","kind":"external","source_event_id":"223926","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-03-12","end":"17:50","kind":"external","source_event_id":"222566","start":"17:00"}
+]

@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-02-11","end":"17:50","kind":"external","source_event_id":"222382","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-11","end":"18:50","kind":"external","source_event_id":"222418","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-02-11","end":"18:50","kind":"external","source_event_id":"285157","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-11","end":"19:50","kind":"external","source_event_id":"242575","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-02-11","end":"19:50","kind":"external","source_event_id":"285137","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-11","end":"21:20","kind":"external","source_event_id":"222490","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-02-11","end":"21:20","kind":"external","source_event_id":"285117","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-02-11","end":"22:20","kind":"external","source_event_id":"223957","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-02-12","end":"16:50","kind":"external","source_event_id":"223922","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-02-12","end":"17:50","kind":"external","source_event_id":"222562","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","date":"2027-02-12","end":"18:50","kind":"external","source_event_id":"223992","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Team 2021","date":"2027-02-12","end":"18:50","kind":"external","source_event_id":"271890","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-02-12","end":"19:50","kind":"external","source_event_id":"222598","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2027-02-12","end":"21:50","kind":"external","source_event_id":"253754","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-02-13","end":"09:20","kind":"external","source_event_id":"222955","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-02-13","end":"10:50","kind":"external","source_event_id":"222849","start":"09:30"}
+]

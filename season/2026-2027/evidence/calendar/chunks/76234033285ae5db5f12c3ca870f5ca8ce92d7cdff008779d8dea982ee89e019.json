@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2027-03-22","end":"22:20","kind":"external","source_event_id":"223785","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-03-23","end":"17:50","kind":"external","source_event_id":"220423","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-03-23","end":"18:50","kind":"external","source_event_id":"221375","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-23","end":"18:50","kind":"external","source_event_id":"221412","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-03-23","end":"19:50","kind":"external","source_event_id":"221449","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-23","end":"20:50","kind":"external","source_event_id":"221486","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-23","end":"20:50","kind":"external","source_event_id":"269431","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-23","end":"22:20","kind":"external","source_event_id":"265275","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-24","end":"17:50","kind":"external","source_event_id":"223678","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","date":"2027-03-24","end":"17:50","kind":"external","source_event_id":"223821","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-03-24","end":"18:50","kind":"external","source_event_id":"221633","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-24","end":"19:50","kind":"external","source_event_id":"221670","start":"19:00"}
+]

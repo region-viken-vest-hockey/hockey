@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-16","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U15C - Sparta","date":"2026-10-16","end":"19:50","kind":"external","source_event_id":"TU2155970928","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U15A - VIF","date":"2026-10-16","end":"21:50","kind":"external","source_event_id":"TU2151138117","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-17","end":"10:50","kind":"external","source_event_id":"TU2111445073","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","date":"2026-10-17","end":"11:50","kind":"external","source_event_id":"TU2188445610","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2026-10-17","end":"13:20","kind":"external","source_event_id":"TU2178570216","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U13 Oransje - Tønsberg","date":"2026-10-17","end":"14:50","kind":"external","source_event_id":"TU2160265501","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2026-10-17","end":"16:20","kind":"external","source_event_id":"TU2178570601","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U16 - Jar","date":"2026-10-17","end":"18:50","kind":"external","source_event_id":"TU2145196950","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-10-17","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-18","end":"11:50","kind":"external","source_event_id":"TU2175531816","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U18B - Nidaros","date":"2026-10-18","end":"14:50","kind":"external","source_event_id":"TU2148422759","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-10-18","end":"15:50","kind":"external","source_event_id":"TU2178572614","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U9 Serierunde","date":"2026-10-18","end":"17:50","kind":"external","source_event_id":"TU2175009080","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul","date":"2026-10-18","end":"17:50","kind":"external","source_event_id":"TU2188459704","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jar","date":"2026-10-18","end":"17:50","kind":"external","source_event_id":"TU2188459738","start":"16:00"}
+]

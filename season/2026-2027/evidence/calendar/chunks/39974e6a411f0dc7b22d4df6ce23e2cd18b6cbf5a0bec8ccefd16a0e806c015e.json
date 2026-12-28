@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2026-10-13","end":"09:30","kind":"external","source_event_id":"TU2145865173","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-13","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-13","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U16 - Ullensaker","date":"2026-10-13","end":"22:20","kind":"external","source_event_id":"TU2145196581","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-14","end":"09:30","kind":"external","source_event_id":"TU1935005261","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2026-10-14","end":"13:30","kind":"external","source_event_id":"TU1564805207","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-10-14","end":"15:50","kind":"external","source_event_id":"TU2112223567","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-14","end":"16:50","kind":"external","source_event_id":"TU2160237412","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hockeyskolen","date":"2026-10-14","end":"17:50","kind":"external","source_event_id":"TU2112223693","start":"17:00"}
+]

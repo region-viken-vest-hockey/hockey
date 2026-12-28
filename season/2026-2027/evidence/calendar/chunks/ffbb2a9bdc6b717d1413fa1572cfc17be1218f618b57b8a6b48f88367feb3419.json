@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU10 Turnering","date":"2026-12-12","end":"12:20","kind":"external","source_event_id":"TU2177081267","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"U11 Turnering","date":"2026-12-12","end":"14:45","kind":"external","source_event_id":"TU2177082105","start":"12:45"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-12-12","end":"15:45","kind":"external","source_event_id":"TU2218770337","start":"14:55"},
+{"availability":"fixed_busy","calendar_event":"U14 - Hasle Løren","date":"2026-12-12","end":"18:00","kind":"external","source_event_id":"TU2153214813","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U10 Turnering","date":"2026-12-13","end":"12:20","kind":"external","source_event_id":"TU2177079507","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Lars","date":"2026-12-13","end":"14:30","kind":"external","source_event_id":"TU2221349863","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-13","end":"15:50","kind":"external","source_event_id":"TU2104776201","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-12-13","end":"15:50","kind":"external","source_event_id":"TU2104776735","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-12-13","end":"17:15","kind":"external","source_event_id":"TU2104776018","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Rik2 - Bøler","date":"2026-12-13","end":"19:30","kind":"external","source_event_id":"TU2161054364","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2026-12-13","end":"20:50","kind":"external","source_event_id":"TU2221362523","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-12-13","end":"21:50","kind":"external","source_event_id":"TU2221362637","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-12-14","end":"09:45","kind":"external","source_event_id":"TU2104736429","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-14","end":"11:15","kind":"external","source_event_id":"TU2104737134","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-12-14","end":"16:15","kind":"external","source_event_id":"TU2185709128","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-12-14","end":"17:30","kind":"external","source_event_id":"TU2116142334","start":"16:40"}
+]

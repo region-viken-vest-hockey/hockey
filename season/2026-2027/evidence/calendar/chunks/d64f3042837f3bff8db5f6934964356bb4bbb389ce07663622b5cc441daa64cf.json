@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U13","date":"2027-02-12","end":"19:50","kind":"external","source_event_id":"TU2160237762","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2027-02-12","end":"22:20","kind":"external","source_event_id":"TU2143241606","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Supercup","date":"2027-02-13","end":"20:00","kind":"external","source_event_id":"TU2162147722","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-02-13","end":"23:50","kind":"external","source_event_id":"TU2221315076","start":"20:00"}
+]

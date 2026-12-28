@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-18","end":"11:20","kind":"external","source_event_id":"TU2159517562","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U18 - TFF Viking/Bergen","date":"2026-10-18","end":"14:30","kind":"external","source_event_id":"TU2153206764","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-10-18","end":"16:30","kind":"external","source_event_id":"TU2159517291","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-10-18","end":"16:30","kind":"external","source_event_id":"TU2159517476","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"U15 - Stjernen","date":"2026-10-18","end":"19:00","kind":"external","source_event_id":"TU2153209639","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2026-10-18","end":"20:50","kind":"external","source_event_id":"TU2159522688","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-10-18","end":"21:50","kind":"external","source_event_id":"TU2159522874","start":"21:00"}
+]

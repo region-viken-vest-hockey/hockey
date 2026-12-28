@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul","date":"2026-11-14","end":"18:50","kind":"external","source_event_id":"TU2205411197","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Tønsberg","date":"2026-11-14","end":"18:50","kind":"external","source_event_id":"TU2205411286","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-14","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2026-11-15","end":"11:50","kind":"external","source_event_id":"TU2192723995","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U13 Oransje - Lørenskog","date":"2026-11-15","end":"13:50","kind":"external","source_event_id":"TU2160266385","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-11-15","end":"16:20","kind":"external","source_event_id":"TU2194816365","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Lillehammer","date":"2026-11-15","end":"18:50","kind":"external","source_event_id":"TU2159578070","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2026-11-15","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"}
+]

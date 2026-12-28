@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-11-15","end":"16:30","kind":"external","source_event_id":"TU2202593433","start":"15:40"},
+{"availability":"fixed_busy","calendar_event":"U15 - Storhamar","date":"2026-11-15","end":"19:00","kind":"external","source_event_id":"TU2153210312","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Norsemen Hvit","date":"2026-11-15","end":"20:50","kind":"external","source_event_id":"TU2173484273","start":"19:35"},
+{"availability":"fixed_busy","calendar_event":"Oldboys","date":"2026-11-15","end":"21:50","kind":"external","source_event_id":"TU2173484524","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Wang","date":"2026-11-16","end":"09:45","kind":"external","source_event_id":"TU2104736429","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-16","end":"11:15","kind":"external","source_event_id":"TU2104737134","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-11-16","end":"16:15","kind":"external","source_event_id":"TU2185709128","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U14/15","date":"2026-11-16","end":"17:30","kind":"external","source_event_id":"TU2116142334","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-11-16","end":"18:30","kind":"external","source_event_id":"TU2104746044","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-11-16","end":"18:30","kind":"external","source_event_id":"TU2104747034","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-11-16","end":"19:50","kind":"external","source_event_id":"TU2199762337","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-16","end":"21:00","kind":"external","source_event_id":"TU2153318494","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Brann","date":"2026-11-17","end":"09:40","kind":"external","source_event_id":"TU2159505790","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-17","end":"11:15","kind":"external","source_event_id":"TU2104737279","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2026-11-17","end":"16:15","kind":"external","source_event_id":"TU2104741995","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-17","end":"17:20","kind":"external","source_event_id":"TU2155551026","start":"16:30"}
+]

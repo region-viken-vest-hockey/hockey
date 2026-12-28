@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-25","end":"19:50","kind":"external","source_event_id":"242581","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-03-25","end":"19:50","kind":"external","source_event_id":"285143","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-25","end":"21:20","kind":"external","source_event_id":"222496","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-25","end":"21:20","kind":"external","source_event_id":"285123","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-03-25","end":"22:20","kind":"external","source_event_id":"223963","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-03-26","end":"16:50","kind":"external","source_event_id":"223928","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-03-26","end":"17:50","kind":"external","source_event_id":"222568","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","date":"2027-03-26","end":"18:50","kind":"external","source_event_id":"223998","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Team 2021","date":"2027-03-26","end":"18:50","kind":"external","source_event_id":"271896","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-03-26","end":"19:50","kind":"external","source_event_id":"222604","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-03-26","end":"21:20","kind":"external","source_event_id":"233808","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-03-27","end":"09:20","kind":"external","source_event_id":"222961","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-03-27","end":"10:50","kind":"external","source_event_id":"222855","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-03-27","end":"11:50","kind":"external","source_event_id":"232476","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2027-03-27","end":"13:20","kind":"external","source_event_id":"265988","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2027-03-27","end":"14:50","kind":"external","source_event_id":"223365","start":"13:30"}
+]
