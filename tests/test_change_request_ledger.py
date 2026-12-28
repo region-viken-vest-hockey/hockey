@@ -10,6 +10,7 @@ from tournament_scheduler.application.canonical_season.changes import (
 from tournament_scheduler.season.state import canonical_state_revision, schedule_fingerprint
 from tournament_scheduler.cli.rvv_cli import _cmd_season
 from tournament_scheduler.html import SEASON_CHANGES_FILENAME
+from tournament_scheduler.pipeline.season_changes_sections import overview_rows
 from tournament_scheduler.pipeline.season_changes_view import (
     render_html,
     request_label,
@@ -225,6 +226,8 @@ def test_structured_outcome_marks_unresolved_legacy_move_as_needing_action(
     assert result["changed"] is True
     assert result["canonical_state_revision"] == before_ledger["canonical_state_revision"]
     assert by_tournament["rvv-0152"]["status"] == "resolved"
+    assert by_tournament["rvv-0152"]["created_at"] == "2026-09-26T19:00:00+00:00"
+    assert "<td>2026-09-26</td>" in overview_rows([by_tournament["rvv-0152"]])
     assert by_tournament["rvv-0153"]["status"] == "needs_action"
     assert ledger["unresolved_count"] == 1
     unresolved_row = next(

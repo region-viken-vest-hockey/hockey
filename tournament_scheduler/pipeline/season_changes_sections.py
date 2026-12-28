@@ -40,6 +40,10 @@ def _text(value: Any) -> str:
     return str(value or "")
 
 
+def _day(value: Any) -> str:
+    return _e(_text(value)[:10])
+
+
 def _e(value: Any) -> str:
     return _html.escape(_text(value))
 
@@ -127,7 +131,7 @@ def overview_rows(requests: list[Mapping[str, Any]]) -> str:
         rows.append(
             "<tr>"
             f'<td><code>{_e(request_label(item))}</code></td>'
-            f"<td>{_e(item.get('created_at')) or '—'}</td>"
+            f"<td>{_day(item.get('created_at')) or '—'}</td>"
             f"<td>{_join(item.get('types'))}</td>"
             f"<td>{_join(item.get('affected_tournaments'))}</td>"
             f"<td>{_join(item.get('affected_teams'))}</td>"
@@ -189,7 +193,7 @@ def _mutation_rows(item: Mapping[str, Any]) -> list[list[str]]:
         inferred = " (utledet)" if mutation.get("request_id_inferred") else ""
         rows.append(
             [
-                _e(mutation.get("timestamp")) or "—",
+                _day(mutation.get("timestamp")) or "—",
                 f"{_e(mutation.get('event'))}{inferred}",
                 f"<code>{_e(mutation.get('tournament_id'))}</code>" if mutation.get("tournament_id") else "—",
                 _mutation_detail(mutation),
@@ -284,12 +288,11 @@ def details_html(item: Mapping[str, Any]) -> str:
         )
     )
 
-    created = _e(item.get("created_at")) or "ukjent"
+    created = _day(item.get("created_at")) or "ukjent"
     return (
         '<details class="report-section report-section--collapsible">'
         '<summary class="section-head"><div>'
-        f'<p class="eyebrow">Forespørsel</p><h2><code>{_e(request_label(item))}</code></h2>'
-        "</div>"
+        f'<p class="eyebrow">Forespørsel</p><h2><code>{_e(request_label(item))}</code></h2></div>'
         f'<p class="section-note">{status_badge(item.get("status"))}<br>Opprettet: {created}</p>'
         "</summary>"
         + "".join(sections)

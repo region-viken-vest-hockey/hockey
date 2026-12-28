@@ -51,7 +51,7 @@ def _teams(entry: Mapping[str, Any]) -> list[str]:
 
 
 def _row(entry: Mapping[str, Any]) -> dict[str, Any]:
-    times = [m["recorded_at"] for m in entry["mutations"] if m.get("recorded_at")]
+    times = [m["timestamp"] for m in entry["mutations"] if m["timestamp"]]
     row = {
         "request_id": entry["request_id"],
         "recorded_at": max(times, default=entry["created_at"]),

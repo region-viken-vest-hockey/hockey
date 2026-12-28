@@ -102,6 +102,11 @@ def _touch_created(bucket: dict[str, Any], timestamp: Any) -> None:
         bucket["created_at"] = text
 
 
+def _event_time(event: Mapping[str, Any]) -> Any:
+    """When a history event happened; newer events store it as ``at``."""
+    return event.get("timestamp") or event.get("created_at") or event.get("at")
+
+
 def _index_protections(decisions: Mapping[str, Any]) -> dict[tuple[str, str, str], set[str]]:
     index: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     for protection in decisions.get("change_protections", []) or []:
@@ -150,8 +155,7 @@ def _mutation_from_history(
     details = raw if isinstance(raw := event.get("details"), Mapping) else {}
     mutation = {
         "event": _text(event.get("event")),
-        "timestamp": event.get("timestamp") or event.get("created_at"),
-        "recorded_at": event.get("at"),
+        "timestamp": _event_time(event),
         "actor": event.get("actor"),
         "note": event.get("note") or details.get("note"),
         "tournament_id": event.get("tournament_id") or None,
@@ -310,7 +314,7 @@ def change_request_ledger(service, season: str) -> dict[str, Any]:
         if event_name not in tracked_events:
             continue
         request_id, inferred = _history_request_id(event, protection_index)
-        timestamp = event.get("timestamp") or event.get("created_at")
+        timestamp = _event_time(event)
         tournament_id = _text(event.get("tournament_id")) or "season"
         bucket_key = None
         if request_id == UNKNOWN_REQUEST_ID:
