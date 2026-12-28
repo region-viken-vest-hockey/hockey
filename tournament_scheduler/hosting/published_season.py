@@ -5,7 +5,8 @@ team joins or retires after publication, the shares shift although no host has
 changed, and the clubs have already booked the published plan. Two things are
 therefore not open work in a published season:
 
-* a club without a home tournament in an age group where all its teams joined late;
+* a club without a home tournament in an age group where all its teams joined late
+  and it hosted none when published;
 * a club above its share, in an age group where teams joined or retired, that hosts
   no more than it did when published.
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Iterable, Mapping, MutableMapping
 
+from tournament_scheduler.hosting.representation import clubs_represent_same_club
 from tournament_scheduler.hosting.responsibility import RESPONSIBILITY_TRANSFER_CODE
 from tournament_scheduler.participation.targets import LATE_ENTRY_KEY
 from tournament_scheduler.participation.withdrawals import eligible_hosting_teams
@@ -41,14 +43,18 @@ def mark_settled_hosting(
         return
     late = _late_only_groups(problem)
     changed = _changed_age_groups(problem)
-    published = _hosted(baseline_projection(baseline).values())
-    current = _hosted(plan.get("tournaments") or [])
+    published = list(baseline_projection(baseline).values())
+    current = list(plan.get("tournaments") or [])
     for finding in findings:
         key = (str(finding.get("club") or ""), str(finding.get("age_group") or ""))
         code = finding.get("code")
-        if code == "unresolved_hosting_obligation" and key in late:
+        if code == "unresolved_hosting_obligation" and key in late and not _hosted(published, *key):
             finding[HOSTING_SETTLED_KEY] = LATE_REGISTRATION
-        elif code == RESPONSIBILITY_TRANSFER_CODE and key[1] in changed and current[key] <= published[key]:
+        elif (
+            code == RESPONSIBILITY_TRANSFER_CODE
+            and key[1] in changed
+            and _hosted(current, *key) <= _hosted(published, *key)
+        ):
             finding[HOSTING_SETTLED_KEY] = HOSTS_AS_PUBLISHED
 
 
@@ -74,11 +80,15 @@ def _changed_age_groups(problem: Mapping[str, Any]) -> set[str]:
     return joined | {group for group, retired in sizes.items() if retired}
 
 
-def _hosted(tournaments: Iterable[Mapping[str, Any]]) -> Counter[tuple[str, str]]:
-    return Counter(
-        (str(row.get("host_club") or ""), str(row.get("age_group") or ""))
+def _hosted(tournaments: Iterable[Mapping[str, Any]], club: str, age_group: str) -> int:
+    """Home tournaments in the age group; a joint registration counts those of each of its clubs."""
+
+    return sum(
+        1
         for row in tournaments
         if not row.get("cancelled")
+        and str(row.get("age_group") or "") == age_group
+        and clubs_represent_same_club(str(row.get("host_club") or ""), club)
     )
 
 

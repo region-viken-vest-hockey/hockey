@@ -34,7 +34,8 @@ def _tournaments(*hosts: str) -> list[dict]:
 def _statuses(teams, hosts, published, state=STATE_PUBLISHED_SEALED) -> dict[str, str]:
     lifecycle = {"state": state, "published_baseline": {"tournaments": _tournaments(*published)}}
     decisions = {SEASON_LIFECYCLE_KEY: lifecycle}
-    plan, problem = {"tournaments": _tournaments(*hosts)}, {"teams": teams, "age_groups": ["U7"]}
+    rows = hosts if isinstance(hosts[0], dict) else _tournaments(*hosts)
+    plan, problem = {"tournaments": rows}, {"teams": teams, "age_groups": ["U7"]}
     _violations, findings, covered, _incomplete = _audit_owner_evidence(plan, problem, decisions)
     annotate_findings(findings)
     annotate_resolutions(findings)
@@ -58,6 +59,27 @@ def test_a_late_club_and_the_shifted_shares_are_settled():
 def test_an_extra_home_tournament_after_publication_still_fails():
     statuses = _statuses(WITH_KONGSBERG, ["Holmen", "Holmen"], ["Jar", "Holmen"])
     assert statuses == dict.fromkeys(RULES, "finding")
+
+
+@pytest.mark.parametrize("change", ["cancelled", "moved"])
+def test_a_late_club_that_loses_its_published_home_tournament_still_fails(change):
+    teams = [_team("Jar"), _late("Kongsberg")]
+    hosts = _tournaments("Jar", "Kongsberg" if change == "cancelled" else "Jar")
+    hosts[1]["cancelled"] = change == "cancelled"
+    assert _statuses(teams, hosts, ["Jar", "Kongsberg"])["hosting_age_group_coverage"] == "finding"
+
+
+JOINT = [*BIG_AND_SMALL[:3], _team("Kongsberg/Tønsberg"), _late("Holmen")]
+
+
+def test_a_joint_registration_given_an_extra_home_tournament_still_fails():
+    statuses = _statuses(JOINT, ["Kongsberg", "Tønsberg", "Holmen"], ["Kongsberg", "Jar", "Holmen"])
+    assert statuses["hosting_responsibility"] == "finding"
+
+
+def test_a_joint_registration_that_hosts_as_published_is_settled():
+    hosts = ["Kongsberg", "Tønsberg", "Holmen"]
+    assert _statuses(JOINT, hosts, hosts)["hosting_responsibility"] == "accepted_exception"
 
 
 def test_a_club_that_was_there_from_the_start_still_needs_a_home_tournament():
