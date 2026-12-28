@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"U10 Serierunde","date":"2027-03-07","end":"13:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U11 Serierunde","date":"2027-03-07","end":"16:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-03-07","end":"23:50","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-03-08","end":"13:30","kind":"external","start":"10:00"}
+]

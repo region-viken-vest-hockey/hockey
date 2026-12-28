@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Veteran 18:45-19:45","date":"2027-01-31","end":"19:45","kind":"external","order_id":"1171510","resources":["bane-1","bane-2"],"start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"Skien fritidspark KF - Vedlikehold 08:00-10:00","date":"2027-02-01","end":"10:00","kind":"external","order_id":"1194481","resources":["bane-1","bane-2"],"start":"08:00"}
+]

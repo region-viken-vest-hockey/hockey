@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2027-03-07","end":"18:35","kind":"external","source_event_id":"5nvg3o8ig45rls68dho5dmruss_20270307T171500Z","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2027-03-07","end":"19:50","kind":"external","source_event_id":"6ph6at7cj6a3tkmgiockspc2id_20270307T183000Z","start":"18:45"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-07","end":"20:50","kind":"external","source_event_id":"117n3drl24gep9uk6t24l4lquc_20270307T194500Z","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jutul Old Timers - [skjult] Boys","date":"2027-03-07","end":"22:20","kind":"external","source_event_id":"08n1crmkjfram52cfp7t4bh13i_20270307T204500Z","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2027-03-08","end":"15:50","kind":"external","source_event_id":"7jraek7mvitssqs58cnc89fjt7","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","date":"2027-03-08","end":"17:20","kind":"external","source_event_id":"2ve4h9g9ik9jebv2cpbno6pr77_R20261005T143000","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2027-03-08","end":"18:20","kind":"external","source_event_id":"326g88h7onqikrimciognrg3m1","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11-12-13","date":"2027-03-08","end":"19:20","kind":"external","source_event_id":"3f4pkaqeopt8vmfft2kmkkcikg","start":"18:30"}
+]

@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2026-11-20","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2026-11-20","end":"19:30","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp u18. Kongsberg vs. Skedsmo","date":"2026-11-20","end":"22:15","kind":"external","start":"19:45"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - [skjult]","date":"2026-11-21","end":"10:30","kind":"external","start":"09:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-11-21","end":"14:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - kamp JU14. Kongsberg vs. Frisk Asker","date":"2026-11-21","end":"15:30","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-22","end":"12:30","kind":"external","start":"10:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall","date":"2026-11-22","end":"14:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-23","end":"11:00","kind":"external","start":"10:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-11-23","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2026-11-23","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2026-11-23","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-11-24","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"}
+]

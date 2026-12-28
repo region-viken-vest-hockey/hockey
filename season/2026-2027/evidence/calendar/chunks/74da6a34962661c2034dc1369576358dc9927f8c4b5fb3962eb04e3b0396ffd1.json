@@ -1,8 +1,0 @@
-[
-{"availability":"fixed_busy","calendar_event":"U14 - Storhamar","date":"2026-10-10","end":"18:00","kind":"external","source_event_id":"TU2153212737","start":"16:00"},
-{"availability":"fixed_busy","calendar_event":"Drammen Ballklub","date":"2026-10-11","end":"10:15","kind":"external","source_event_id":"TU2173436785","start":"09:00"},
-{"availability":"fixed_busy","calendar_event":"Jevnaker Bandy","date":"2026-10-11","end":"11:45","kind":"external","source_event_id":"TU2173439234","start":"10:30"},
-{"availability":"fixed_busy","calendar_event":"U12 Turnering","date":"2026-10-11","end":"15:00","kind":"external","source_event_id":"TU2177069785","start":"12:20"},
-{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-11","end":"15:50","kind":"external","source_event_id":"TU2182745073","start":"15:00"},
-{"availability":"fixed_busy","calendar_event":"U12","date":"2026-10-11","end":"15:50","kind":"external","source_event_id":"TU2182747818","start":"15:00"}
-]

@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-03-27","end":"10:50","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Trening","club":"Holmen","date":"2027-03-28","end":"19:50","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-09","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-09","end":"12:00","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2026-10-09","end":"13:00","start":"12:00"}
+]

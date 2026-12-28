@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-13","end":"14:50","kind":"external","source_event_id":"276778","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Region Viken Vest","date":"2026-12-13","end":"16:20","kind":"external","source_event_id":"263325","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2026-12-13","end":"18:20","kind":"external","source_event_id":"253751","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 2 - [skjult]","date":"2026-12-13","end":"19:50","kind":"external","source_event_id":"247656","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Oldboys 1 - [skjult]","date":"2026-12-13","end":"21:20","kind":"external","source_event_id":"247691","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Kittens","date":"2026-12-13","end":"22:50","kind":"external","source_event_id":"247761","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] barnehage","date":"2026-12-14","end":"13:00","kind":"external","source_event_id":"285283","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-12-14","end":"16:30","kind":"external","source_event_id":"264460","start":"15:00"}
+]

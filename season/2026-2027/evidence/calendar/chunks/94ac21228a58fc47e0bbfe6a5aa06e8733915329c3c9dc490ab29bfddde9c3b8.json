@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-12","end":"10:50","kind":"external","source_event_id":"222840","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2026-12-12","end":"11:50","kind":"external","source_event_id":"232461","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-12","end":"13:20","kind":"external","source_event_id":"265973","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-12","end":"14:50","kind":"external","source_event_id":"223350","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-12","end":"15:50","kind":"external","source_event_id":"223322","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-13","end":"13:20","kind":"external","source_event_id":"285106","start":"11:30"}
+]

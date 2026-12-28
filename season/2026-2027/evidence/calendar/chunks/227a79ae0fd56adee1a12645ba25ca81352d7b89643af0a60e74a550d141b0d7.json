@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stengt julaften","club":"Jutul","date":"2026-12-24","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 1. juledag","club":"Jutul","date":"2026-12-25","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 2. juledag","club":"Jutul","date":"2026-12-26","end":"23:45","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","club":"Jutul","date":"2026-12-26","end":"23:00","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","club":"Jutul","date":"2026-12-27","end":"10:20","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","club":"Jutul","date":"2026-12-27","end":"13:50","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","club":"Jutul","date":"2026-12-27","end":"16:50","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","club":"Jutul","date":"2026-12-27","end":"18:05","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","club":"Jutul","date":"2026-12-27","end":"19:20","start":"18:15"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","club":"Jutul","date":"2026-12-27","end":"20:20","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"BSK","club":"Jutul","date":"2026-12-28","end":"13:50","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","club":"Jutul","date":"2026-12-28","end":"20:50","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","club":"Jutul","date":"2026-12-29","end":"13:00","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"BSK kunstløp","club":"Jutul","date":"2026-12-29","end":"15:00","start":"13:00"}
+]

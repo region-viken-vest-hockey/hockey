@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] SK: Smågutt","date":"2026-09-20","end":"17:49","kind":"external","start":"16:00"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-09-21","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2026-09-21","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2026-09-21","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","date":"2026-09-21","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-09-22","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U8/U9","date":"2026-09-22","end":"18:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U10/U11","date":"2026-09-22","end":"20:00","kind":"external","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-09-22","end":"21:30","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","date":"2026-09-23","end":"12:30","kind":"external","start":"11:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-09-23","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU16","date":"2026-09-23","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2026-09-23","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-09-24","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U10/U11","date":"2026-09-24","end":"18:00","kind":"external","start":"17:00"}
+]

@@ -1,0 +1,16 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-12-08","end":"18:50","kind":"external","source_event_id":"221360","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-12-08","end":"18:50","kind":"external","source_event_id":"221397","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-08","end":"19:50","kind":"external","source_event_id":"221434","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-12-08","end":"20:50","kind":"external","source_event_id":"269416","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-08","end":"22:20","kind":"external","source_event_id":"265260","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] skole og [skjult]","date":"2026-12-09","end":"12:00","kind":"external","source_event_id":"271714","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-12-09","end":"16:00","kind":"external","source_event_id":"259927","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skills Academy","date":"2026-12-09","end":"16:50","kind":"external","source_event_id":"257944","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-12-09","end":"17:50","kind":"external","source_event_id":"223663","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","date":"2026-12-09","end":"17:50","kind":"external","source_event_id":"223806","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-12-09","end":"18:50","kind":"external","source_event_id":"221618","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-12-09","end":"20:30","kind":"external","source_event_id":"221655","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-12-09","end":"20:30","kind":"external","source_event_id":"221692","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-12-09","end":"22:20","kind":"external","source_event_id":"223842","start":"21:00"}
+]

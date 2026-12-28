@@ -1,0 +1,17 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2026-11-30","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11-12-13","date":"2026-11-30","end":"19:20","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-11-30","end":"20:50","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]-kamper","date":"2026-11-30","end":"22:50","kind":"external","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Dønski vgs. Hockey/Viken 0730-0820. Bandy 0830-1000","date":"2026-12-01","end":"10:00","kind":"external","start":"07:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] og [skjult]","date":"2026-12-01","end":"13:00","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"NTG [skjult]/[skjult]","date":"2026-12-01","end":"14:30","kind":"external","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2026-12-01","end":"15:50","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-01","end":"17:20","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2026-12-01","end":"18:20","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","date":"2026-12-01","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jar/Jutul U16-Storhamar","date":"2026-12-01","end":"22:05","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-01","end":"23:05","kind":"external","start":"22:15"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2026-12-02","end":"08:20","kind":"external","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-02","end":"11:30","kind":"external","start":"10:00"}
+]

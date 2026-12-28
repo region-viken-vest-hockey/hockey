@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] skole","date":"2027-01-14","end":"12:30","kind":"external","source_event_id":"288988","start":"09:30"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey Ungdomskole","date":"2027-01-14","end":"14:20","kind":"external","source_event_id":"251648","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-01-14","end":"16:50","kind":"external","source_event_id":"223883","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-01-14","end":"18:20","kind":"external","source_event_id":"222378","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-01-14","end":"18:50","kind":"external","source_event_id":"285153","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Asker Kunstløp","date":"2027-01-14","end":"20:20","kind":"external","source_event_id":"242603","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-01-14","end":"19:50","kind":"external","source_event_id":"285133","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-14","end":"21:20","kind":"external","source_event_id":"285113","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-14","end":"21:20","kind":"external","source_event_id":"222486","start":"20:30"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-01-14","end":"22:20","kind":"external","source_event_id":"223953","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"Frisk Asker","date":"2027-01-15","end":"16:50","kind":"external","source_event_id":"223918","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-01-15","end":"17:50","kind":"external","source_event_id":"222558","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Jenter","date":"2027-01-15","end":"18:50","kind":"external","source_event_id":"223988","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Team 2021","date":"2027-01-15","end":"18:50","kind":"external","source_event_id":"271886","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-01-15","end":"19:50","kind":"external","source_event_id":"222594","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-01-15","end":"21:20","kind":"external","source_event_id":"233798","start":"20:00"}
+]

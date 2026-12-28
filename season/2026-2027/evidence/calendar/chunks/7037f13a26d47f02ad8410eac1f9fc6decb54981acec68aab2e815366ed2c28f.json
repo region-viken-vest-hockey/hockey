@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU18","date":"2026-10-17","end":"11:45","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"U18 - TFF Viking/Bergen","date":"2026-10-17","end":"14:30","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U14 - Ullensaker","date":"2026-10-17","end":"18:00","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-10-18","end":"07:50","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-10-18","end":"11:50","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Bandy","date":"2026-10-18","end":"13:50","kind":"external","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Bandy","date":"2026-10-18","end":"15:15","kind":"external","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU12","date":"2026-10-18","end":"16:40","kind":"external","start":"15:50"}
+]

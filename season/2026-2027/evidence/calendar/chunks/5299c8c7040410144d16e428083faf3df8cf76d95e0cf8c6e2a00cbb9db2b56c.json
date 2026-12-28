@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-30","end":"17:00","kind":"external","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-02","end":"10:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Skøyteskole","date":"2027-01-02","end":"12:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-03","end":"20:00","kind":"external","start":"19:00"}
+]

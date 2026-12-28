@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-22","end":"17:20","kind":"external","source_event_id":"0t2it73pmpr01fs8sll9ep2q07","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14 + KVINNER","date":"2026-12-22","end":"19:50","kind":"external","source_event_id":"1udl042vivdetvubbm8mm14sp8","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-22","end":"21:20","kind":"external","source_event_id":"0urujll98rv3cajnonv0rtpkeb","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2026-12-23","end":"08:20","kind":"external","source_event_id":"560th14mbarojk6s3aacf09u87","start":"07:20"},
+{"availability":"fixed_busy","calendar_event":"[skjult] SFO","date":"2026-12-23","end":"13:00","kind":"external","source_event_id":"2c7rpcjcona6t73353kesh5k9u","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"STENGER FOR JULEN","date":"2026-12-23","end":"23:45","kind":"external","source_event_id":"1f1fbq2vv00bf3app3j86a4emp","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt julaften","date":"2026-12-24","end":"23:45","kind":"external","source_event_id":"458353n9imuse3rm037g5bosg7","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 1. juledag","date":"2026-12-25","end":"23:45","kind":"external","source_event_id":"4g7kcakvouiqe3s9irlbsvb6gi","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt 2. juledag","date":"2026-12-26","end":"23:45","kind":"external","source_event_id":"5hm03d5ne9ogljaoub2rrveqjm","start":"08:00"}
+]

@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
+  "canonical_state_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -1773,18 +1773,18 @@
     }
   },
   "export_state": {
-    "calendar_fingerprint": "0088177b40b6475ec9672cc7b14137f7f0a2526f94ec5b255d45ed0d49d5608d",
+    "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
     "export_dir": "export/2026-12-28T0834",
     "fresh_at": "2026-12-28T08:35:08.742311+00:00",
     "fresh_by": "niclas-lindgren",
     "fresh_canonical_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
     "requires_fresh_audit": true,
-    "requires_fresh_export": false,
-    "stale_at": "2026-12-27T20:05:42.446062+00:00",
-    "stale_reason": "calendar_evidence_refreshed",
-    "status": "fresh"
+    "requires_fresh_export": true,
+    "stale_at": "2026-12-28T10:10:21.139512+00:00",
+    "stale_reason": "private_details_removed",
+    "status": "stale"
   },
-  "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+  "schedule_fingerprint": "b21318b5620cf42162634eff2a11cf43facf6df8af493d7945319f8dfff91b20",
   "schema_version": 1,
   "season": "2026-2027",
   "season_lifecycle": {
@@ -207607,5 +207607,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-28T08:35:08.742311+00:00"
+  "updated_at": "2026-12-28T10:10:21.139512+00:00"
 }

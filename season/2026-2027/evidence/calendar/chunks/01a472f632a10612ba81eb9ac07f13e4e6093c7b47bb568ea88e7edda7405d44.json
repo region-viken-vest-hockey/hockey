@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Hockeytrim","date":"2026-09-24","end":"21:30","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-09-24","end":"23:00","kind":"external","start":"21:30"},
+{"availability":"movable_busy","calendar_event":"Åpen ishall","date":"2026-09-25","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2026-09-25","end":"18:30","kind":"external","start":"17:00"}
+]

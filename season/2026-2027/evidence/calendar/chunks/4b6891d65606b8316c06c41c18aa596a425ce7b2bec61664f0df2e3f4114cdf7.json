@@ -1,0 +1,6 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] 16:00-17:00","date":"2026-11-21","end":"17:00","kind":"external","order_id":"1196953","resources":["bane-1","bane-2"],"start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Målvakt 10:15-11:15","date":"2026-11-22","end":"11:15","kind":"external","order_id":"1171511","resources":["bane-1","bane-2"],"start":"10:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8: Skien, Jutul Grønn, Frisk Asker 4, Holmen Hockey Sort, Jar Hvit, Jar Blå, Frisk Asker 11:15-13:50","date":"2026-11-22","end":"13:50","kind":"external","order_id":"1194498","resources":["bane-1","bane-2"],"start":"11:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - Målvakt 14:00-15:00","date":"2026-11-22","end":"15:00","kind":"external","order_id":"1195292","resources":["bane-1","bane-2"],"start":"14:00"}
+]

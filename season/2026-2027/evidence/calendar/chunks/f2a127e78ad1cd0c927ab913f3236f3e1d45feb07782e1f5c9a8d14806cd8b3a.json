@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 09:00-10:00","date":"2027-01-10","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 09:00-10:00","date":"2027-01-10","end":"10:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 10:15-11:15","date":"2027-01-10","end":"11:15","kind":"external","start":"10:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 10:15-11:15","date":"2027-01-10","end":"11:15","kind":"external","start":"10:15"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 11:30-13:15","date":"2027-01-10","end":"13:15","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 11:30-13:15","date":"2027-01-10","end":"13:15","kind":"external","start":"11:30"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb 15:15-16:15","date":"2027-01-10","end":"16:15","kind":"external","start":"15:15"}
+]

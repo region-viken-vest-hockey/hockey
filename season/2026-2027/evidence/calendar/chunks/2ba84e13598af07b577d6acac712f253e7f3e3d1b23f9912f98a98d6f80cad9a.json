@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2026-10-27","end":"18:50","kind":"external","source_event_id":"221354","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2026-10-27","end":"18:50","kind":"external","source_event_id":"221391","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-27","end":"19:50","kind":"external","source_event_id":"221428","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-27","end":"20:50","kind":"external","source_event_id":"221465","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-10-27","end":"22:20","kind":"external","source_event_id":"265254","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-10-28","end":"16:00","kind":"external","source_event_id":"259921","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skills Academy","date":"2026-10-28","end":"16:50","kind":"external","source_event_id":"257938","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-10-28","end":"17:50","kind":"external","source_event_id":"223657","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","date":"2026-10-28","end":"17:50","kind":"external","source_event_id":"223800","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-10-28","end":"18:50","kind":"external","source_event_id":"221612","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-10-28","end":"19:50","kind":"external","source_event_id":"221649","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-10-28","end":"19:50","kind":"external","source_event_id":"221686","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-10-28","end":"20:50","kind":"external","source_event_id":"221723","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2026-10-28","end":"22:20","kind":"external","source_event_id":"223836","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"U18 - 1 (09/10)","date":"2026-10-28","end":"22:20","kind":"external","source_event_id":"271545","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Skolehockey VGS","date":"2026-10-29","end":"08:50","kind":"external","source_event_id":"251704","start":"08:00"}
+]

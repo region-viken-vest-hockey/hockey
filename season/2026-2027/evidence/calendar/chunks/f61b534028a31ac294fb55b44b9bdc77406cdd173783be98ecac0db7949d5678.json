@@ -1,7 +1,0 @@
-[
-{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2027-01-30","end":"15:50","kind":"external","source_event_id":"223329","start":"15:00"},
-{"availability":"fixed_busy","calendar_event":"Nesøya 1","date":"2027-01-31","end":"18:20","kind":"external","source_event_id":"253744","start":"16:00"},
-{"availability":"fixed_busy","calendar_event":"Oldboys 2 - Vollan","date":"2027-01-31","end":"19:50","kind":"external","source_event_id":"247663","start":"18:30"},
-{"availability":"fixed_busy","calendar_event":"Oldboys 1 - Gullhav","date":"2027-01-31","end":"21:20","kind":"external","source_event_id":"247698","start":"20:00"},
-{"availability":"fixed_busy","calendar_event":"Ridderkleiva Kittens","date":"2027-01-31","end":"22:50","kind":"external","source_event_id":"247768","start":"21:30"}
-]

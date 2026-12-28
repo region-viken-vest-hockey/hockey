@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-03","end":"11:15","kind":"external","source_event_id":"TU2104737279","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers Ispass","date":"2026-11-03","end":"16:15","kind":"external","source_event_id":"TU2104741995","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U13","date":"2026-11-03","end":"17:30","kind":"external","source_event_id":"TU2104754101","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"Hockey 4 [skjult]","date":"2026-11-03","end":"18:30","kind":"external","source_event_id":"TU2104744809","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"JU10","date":"2026-11-03","end":"18:30","kind":"external","source_event_id":"TU2104745228","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2026-11-03","end":"18:30","kind":"external","source_event_id":"TU2104745852","start":"17:40"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-11-03","end":"19:30","kind":"external","source_event_id":"TU2104753221","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-11-03","end":"19:30","kind":"external","source_event_id":"TU2104753697","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-11-03","end":"20:30","kind":"external","source_event_id":"TU2104755835","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-11-03","end":"21:30","kind":"external","source_event_id":"TU2104756672","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2026-11-03","end":"22:30","kind":"external","source_event_id":"TU2104751957","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-11-04","end":"09:45","kind":"external","source_event_id":"TU2104736746","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-04","end":"11:15","kind":"external","source_event_id":"TU2104737375","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2026-11-04","end":"16:15","kind":"external","source_event_id":"TU2159507942","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2026-11-04","end":"17:30","kind":"external","source_event_id":"TU2104760462","start":"16:40"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2026-11-04","end":"18:30","kind":"external","source_event_id":"TU2104759445","start":"17:40"}
+]

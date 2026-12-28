@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-02","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-03","end":"19:50","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-04","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-05","end":"17:50","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp","date":"2027-01-05","end":"22:20","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-06","end":"18:50","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Trening","date":"2027-01-07","end":"18:20","kind":"external","start":"17:00"}
+]

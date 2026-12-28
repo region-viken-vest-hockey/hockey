@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-01-11","end":"21:20","kind":"external","source_event_id":"223739","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Nesøya 2","date":"2027-01-11","end":"22:20","kind":"external","source_event_id":"223775","start":"21:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult] barnehage","date":"2027-01-12","end":"11:30","kind":"external","source_event_id":"269223","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2027-01-12","end":"16:30","kind":"external","source_event_id":"222700","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skøyte og hockeyskolen","date":"2027-01-12","end":"17:50","kind":"external","source_event_id":"220413","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U7 (2020)","date":"2027-01-12","end":"18:50","kind":"external","source_event_id":"221365","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U8 (2019)","date":"2027-01-12","end":"18:50","kind":"external","source_event_id":"221402","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2027-01-12","end":"19:50","kind":"external","source_event_id":"221439","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U20","date":"2027-01-12","end":"22:20","kind":"external","source_event_id":"247787","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2027-01-12","end":"20:50","kind":"external","source_event_id":"269421","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-01-12","end":"22:20","kind":"external","source_event_id":"265265","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Skole","date":"2027-01-13","end":"11:00","kind":"external","source_event_id":"270247","start":"08:30"}
+]

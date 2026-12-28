@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-11-24","end":"22:20","kind":"external","source_event_id":"265258","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] skole","date":"2026-11-25","end":"13:00","kind":"external","source_event_id":"279480","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-11-25","end":"16:00","kind":"external","source_event_id":"259925","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Skills Academy","date":"2026-11-25","end":"16:50","kind":"external","source_event_id":"257942","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-11-25","end":"17:50","kind":"external","source_event_id":"223661","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Målvaktstrening","date":"2026-11-25","end":"17:50","kind":"external","source_event_id":"223804","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-11-25","end":"18:50","kind":"external","source_event_id":"221616","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-11-25","end":"19:50","kind":"external","source_event_id":"221653","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-11-25","end":"19:50","kind":"external","source_event_id":"221690","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-25","end":"20:50","kind":"external","source_event_id":"221727","start":"20:00"}
+]

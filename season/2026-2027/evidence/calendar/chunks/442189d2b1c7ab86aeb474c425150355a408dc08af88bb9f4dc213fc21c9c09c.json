@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"TURNERING U9","date":"2026-12-19","end":"18:36","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2026-12-19","end":"23:00","kind":"external","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2026-12-20","end":"09:20","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-12-20","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"Oppv brukt is. Kjøre 14:10. Kamp U18 Elite Jar/Jutul.Stjernen","date":"2026-12-20","end":"16:35","kind":"external","start":"13:50"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2026-12-20","end":"18:05","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-20","end":"19:20","kind":"external","start":"18:15"}
+]

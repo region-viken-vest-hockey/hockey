@@ -1,0 +1,9 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-30","end":"23:00","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - STENGT","date":"2027-01-02","end":"11:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Pay&Play [skjult] 100 til #[skjult] FØR [skjult] på isen","date":"2027-01-02","end":"16:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - STENGT","date":"2027-01-03","end":"11:00","kind":"external","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Pay&Play [skjult] 100 til #[skjult] FØR [skjult] på isen","date":"2027-01-03","end":"16:00","kind":"external","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-03","end":"20:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2027-01-04","end":"08:00","kind":"external","start":"07:00"}
+]

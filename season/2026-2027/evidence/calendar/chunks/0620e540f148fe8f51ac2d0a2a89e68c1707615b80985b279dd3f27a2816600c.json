@@ -1,0 +1,4 @@
+[
+{"availability":"fixed_busy","calendar_event":"Grenland Seahawks - Julecup 09:00-17:00","date":"2026-12-31","end":"17:00","kind":"external","order_id":"225721","resources":["bane-1","bane-2"],"start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Skien Ishockeyklubb - U8/9 17:15-18:15","date":"2026-12-31","end":"18:15","kind":"external","order_id":"1195273","resources":["bane-1"],"start":"17:15"}
+]

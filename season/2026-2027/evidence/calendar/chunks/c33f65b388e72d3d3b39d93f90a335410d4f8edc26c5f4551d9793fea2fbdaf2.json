@@ -1,0 +1,15 @@
+[
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-03-14","end":"09:50","kind":"external","source_event_id":"3nhhn8ktiabtmm7vgen7jknh2k_20270314T070000Z","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-14","end":"13:50","kind":"external","source_event_id":"6nf4h5vhkfvk197artvh0roug9","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-14","end":"15:20","kind":"external","source_event_id":"4gpefj9mlhgu1rb3sj3n9q3406","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp U13 Jutul - Ski gul","date":"2027-03-14","end":"17:35","kind":"external","source_event_id":"5ugap19f8rl538014m4q9t7hiq","start":"16:15"},
+{"availability":"fixed_busy","calendar_event":"Jutul A","date":"2027-03-14","end":"18:50","kind":"external","source_event_id":"3nl7l5m5r2uk4778pp33ej9ctf_20270314T160000Z","start":"17:45"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2027-03-14","end":"19:50","kind":"external","source_event_id":"5nvg3o8ig45rls68dho5dmruss_20270314T171500Z","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Team [skjult]","date":"2027-03-14","end":"20:50","kind":"external","source_event_id":"6ph6at7cj6a3tkmgiockspc2id_20270314T183000Z","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"Kamp Jutul Old Timers - [skjult] Boys","date":"2027-03-14","end":"22:20","kind":"external","source_event_id":"08n1crmkjfram52cfp7t4bh13i_20270314T204500Z","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2027-03-15","end":"15:50","kind":"external","source_event_id":"7jraek7mvitssqs58cnc89fjt7","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul målv","date":"2027-03-15","end":"17:20","kind":"external","source_event_id":"2ve4h9g9ik9jebv2cpbno6pr77_R20261005T143000","start":"16:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U9+U10","date":"2027-03-15","end":"18:20","kind":"external","source_event_id":"326g88h7onqikrimciognrg3m1","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U11-12-13","date":"2027-03-15","end":"19:20","kind":"external","source_event_id":"3f4pkaqeopt8vmfft2kmkkcikg","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2027-03-15","end":"20:50","kind":"external","source_event_id":"4t43234h0fg4gp55jq4gdan0t0","start":"19:30"}
+]

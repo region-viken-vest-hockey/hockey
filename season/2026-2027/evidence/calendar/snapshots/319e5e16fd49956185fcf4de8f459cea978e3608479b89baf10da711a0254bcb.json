@@ -1,0 +1,271 @@
+{
+  "schema_version": 2,
+  "sequences": [
+    {
+      "index": "6be71fd251fa6e4e418970e6d5d44b3b4ff655a5686a3025cd307b7462ccd605",
+      "key": "unclassified_calendar_events"
+    },
+    {
+      "club": "Frisk Asker",
+      "index": "ef76e87fe31ea863313e81e67032fcc8343ce809295d5f8195698d1e474a001f",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Holmen",
+      "index": "33e8fee7c1cfddf8965010b908c113ce471deb50e939142e3e7806cc0e1f8904",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Jar",
+      "index": "9d09fb99b30197650176b4ce7717d1d77a9bd31a4df6157c954d88d32c9eb742",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Jutul",
+      "index": "46af6526df5853e6c04b49a241d0732bebb4cb887fb38dce65664e82f6551978",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Kongsberg",
+      "index": "89231f92d4b2b05dd3d42aaf0e7d36fc319db13623cb37fc4c4a059b22e3ea95",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Ringerike",
+      "index": "ef76e87fe31ea863313e81e67032fcc8343ce809295d5f8195698d1e474a001f",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Sandefjord Penguins",
+      "index": "ef76e87fe31ea863313e81e67032fcc8343ce809295d5f8195698d1e474a001f",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Skien",
+      "index": "742f6ebefcc8c06883be83164104aa234f6d43fd3c8e73bab8b2edbe89749fa2",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Tønsberg",
+      "index": "ef76e87fe31ea863313e81e67032fcc8343ce809295d5f8195698d1e474a001f",
+      "key": "club_busy_dates"
+    },
+    {
+      "club": "Frisk Asker",
+      "index": "e114d9f7be368dd8bfca8575d3497787357b92ca195baa2cbefb25bdf281901e",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Holmen",
+      "index": "05dbf885f1beff4a541dc4ba6bccd01ecadfa502662da69200db2447631bb0f3",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Jar",
+      "index": "2c7fb3f81cb8e10b4b02808e3a902adf66951adec1d76affa537e425fe6ca353",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Jutul",
+      "index": "1b0056ae4d1ac059fc0b0e3745cd8ff6ee67511cb6b41b09176d92d363a452c3",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Kongsberg",
+      "index": "fc0beb9a69a70bf7eb9304b5201795fad414860dafb621bdd98e24d22e089a7e",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Ringerike",
+      "index": "277926b011e3f5f6aeaafcd696193e4a647b10e5be482d421df24995e6181f21",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Sandefjord Penguins",
+      "index": "4ca7133030be569894756d42c060fd74806ef6a84186a217d28570c79eec1079",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Skien",
+      "index": "80ef81827bbf0a316a95264ac94c001117cb3a288a35ec4c1f54cb5a88cf3909",
+      "key": "club_busy_intervals"
+    },
+    {
+      "club": "Tønsberg",
+      "index": "ff2af5689ed7dd61d2ecf64be0dc52c25d5dba3967b70422f3b1ec47f8e22191",
+      "key": "club_busy_intervals"
+    }
+  ],
+  "snapshot": {
+    "calendar_fingerprint": "0e5fc723790d28ad9660eaeedc63837f11349369c7995d9d8921134c8503983a",
+    "calendar_payload": {
+      "club_busy_dates": {},
+      "club_busy_intervals": {},
+      "club_calendar_status": {
+        "Frisk Asker": "known",
+        "Holmen": "known",
+        "Jar": "known",
+        "Jutul": "known",
+        "Kongsberg": "known",
+        "Ringerike": "known",
+        "Sandefjord Penguins": "known",
+        "Skien": "known",
+        "Tønsberg": "untrusted"
+      },
+      "club_coverage_proven": null,
+      "club_source_integrity": null,
+      "club_source_integrity_details": null
+    },
+    "captured_at": "2026-09-28T06:32:21.272892+00:00",
+    "prior_calendar_evidence": {
+      "blocked_sources": [],
+      "calendar_fingerprint": "31a509fc3ff90bde901016101f502fce4afce8ee4542e9b2530a062eccacd792",
+      "dry_run": false,
+      "empty_sources": [],
+      "input_path": "input.xlsx",
+      "note": "Refresh calendar evidence after interval-preserving BookUp parser fix",
+      "previous_calendar_fingerprint": "0714269b73aa66ebec29353c4c7d99c6122eb91db979e7f9ef479e46698a612f",
+      "refreshed_at": "2026-09-24T16:48:48.804495+00:00",
+      "refreshed_by": "niclasl",
+      "schema_version": 1,
+      "source_count": 9,
+      "sources": [
+        {
+          "blocked": false,
+          "event_count": 1146,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "f27378ab83ecc7f07695b6769666cba7cc35a9be25bf0e06613776ed9519b842",
+          "name": "Frisk Asker",
+          "type": "ical",
+          "url": "https://ics.teamup.com/feed/ksdwpwxysmxwnuftoy/0.ics"
+        },
+        {
+          "blocked": false,
+          "event_count": 212,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "14e4b152a2f7ea115b82597c474b641a3859d22fc88a3fe499a56f3d0f36219d",
+          "name": "Holmen",
+          "type": "outlook",
+          "url": "https://kalender.sportello.no/booking/11055"
+        },
+        {
+          "blocked": false,
+          "event_count": 1287,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "dc5989f1543f4ed86d7f55cec4c8c173556b662e3d4cb4111fdc9f3dbc275b95",
+          "name": "Jar",
+          "type": "outlook",
+          "url": "https://www.forumbooking.no/schema.aspx?obj=2&schema=Jarhallen%20(ishall)&kalender=true&safarifix=true"
+        },
+        {
+          "blocked": false,
+          "event_count": 1298,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "af32a55a9d9c96ab6c721cf6e8cc3943ec2a7aa53a18bbc78303f65340b03829",
+          "name": "Jutul",
+          "type": "outlook",
+          "url": "https://baerumishall.no/kalender/"
+        },
+        {
+          "blocked": false,
+          "event_count": 596,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "2d76f0db1d2027c8abeddbddaf36d54dbf169e5e8886e98fca20733f07c5cd9e",
+          "name": "Kongsberg",
+          "type": "outlook",
+          "url": "https://kongsberghallen.no/webkalender/ishall/"
+        },
+        {
+          "blocked": false,
+          "event_count": 1309,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "52ccdbe9dd00092fe7f1473e8f707e92d4abcc8e6f596dbd3642fc2f18d08a26",
+          "name": "Ringerike",
+          "type": "ical",
+          "url": "https://ics.teamup.com/feed/ksr8bg1tpn5s3npskw/0.ics"
+        },
+        {
+          "blocked": false,
+          "event_count": 221,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "b10293bc0f02dadf9a329e38a7fe43783cc6a3522173e277d9e2e149aa45e74a",
+          "name": "Sandefjord Penguins",
+          "type": "fixed_allocation",
+          "url": ""
+        },
+        {
+          "blocked": false,
+          "event_count": 1383,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "55e6613688b012a85973d80a23637d53c511ca0d1e6021091897a0f23beaf09e",
+          "name": "Skien",
+          "type": "outlook",
+          "url": "https://skienfritidspark.brp.exigo.no/ishallen"
+        },
+        {
+          "blocked": false,
+          "event_count": 944,
+          "fetched_at": "2026-09-24T16:48:48.804495+00:00",
+          "fingerprint": "ff430670ff3e8f9abc5865d29728ef732013b950a1bd6105ece584881cc3de51",
+          "name": "Tønsberg",
+          "type": "outlook",
+          "url": "https://www.bookup.no/utleie/Index/860#___/view:item/id:860/part:/r:8/mod:book"
+        }
+      ],
+      "stage2_fingerprint": "2fc28e286ffca13dd53c4d3ea271dac44bfb6abbf23e68bd6bb6bc8c2aa888a0"
+    },
+    "schema_version": 1,
+    "source_policy": {
+      "schema_version": 1,
+      "sources": [
+        {
+          "name": "Frisk Asker",
+          "type": "ical",
+          "url": "https://ics.teamup.com/feed/ksdwpwxysmxwnuftoy/0.ics"
+        },
+        {
+          "name": "Holmen",
+          "type": "outlook",
+          "url": "https://kalender.sportello.no/booking/11055"
+        },
+        {
+          "name": "Jar",
+          "type": "outlook",
+          "url": "https://www.forumbooking.no/schema.aspx?obj=2&schema=Jarhallen%20(ishall)&kalender=true&safarifix=true"
+        },
+        {
+          "name": "Jutul",
+          "type": "outlook",
+          "url": "https://baerumishall.no/kalender/"
+        },
+        {
+          "name": "Kongsberg",
+          "type": "outlook",
+          "url": "https://kongsberghallen.no/webkalender/ishall/"
+        },
+        {
+          "name": "Ringerike",
+          "type": "ical",
+          "url": "https://ics.teamup.com/feed/ksr8bg1tpn5s3npskw/0.ics"
+        },
+        {
+          "name": "Sandefjord Penguins",
+          "type": "fixed_allocation",
+          "url": ""
+        },
+        {
+          "name": "Skien",
+          "type": "outlook",
+          "url": "https://skienfritidspark.brp.exigo.no/ishallen"
+        },
+        {
+          "name": "Tønsberg",
+          "type": "outlook",
+          "url": "https://www.bookup.no/utleie/Index/860#___/view:item/id:860/part:/r:8/mod:book"
+        }
+      ]
+    },
+    "source_policy_fingerprint": "fa631dab5038976f6f9b93b6d14afc8f050ac324cc600bdd08e12f64febf219d"
+  },
+  "snapshot_hash": "319e5e16fd49956185fcf4de8f459cea978e3608479b89baf10da711a0254bcb"
+}

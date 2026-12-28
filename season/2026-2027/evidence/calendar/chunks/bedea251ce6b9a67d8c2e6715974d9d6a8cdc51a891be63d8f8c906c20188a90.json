@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"TURNERING JU12","date":"2027-03-13","end":"20:10","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2027-03-13","end":"23:15","kind":"external","start":"20:15"},
+{"availability":"fixed_busy","calendar_event":"NBIL","date":"2027-03-14","end":"09:50","kind":"external","start":"08:30"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2027-03-14","end":"13:50","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2027-03-14","end":"15:20","kind":"external","start":"14:00"}
+]

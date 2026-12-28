@@ -1,0 +1,14 @@
+[
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-22","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul A-lag","date":"2026-12-22","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] B.IL","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U12+13","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U8+9","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U10+11","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul Viken Elite","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul OB","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] Penguins","date":"2026-12-23","end":"01:00","kind":"external","start":"00:00"},
+{"availability":"fixed_busy","calendar_event":"Hallen låses [skjult]. 20:00 lørdager","date":"2026-12-26","end":"01:00","kind":"external","start":"00:00"}
+]

@@ -1,9 +1,0 @@
-[
-{"availability":"fixed_busy","calendar_event":"Wang","date":"2027-03-10","end":"09:45","kind":"external","source_event_id":"TU2104736746","start":"08:00"},
-{"availability":"fixed_busy","calendar_event":"A-lag","date":"2027-03-10","end":"11:15","kind":"external","source_event_id":"TU2104737375","start":"10:00"},
-{"availability":"fixed_busy","calendar_event":"Panthers UNG","date":"2027-03-10","end":"16:15","kind":"external","source_event_id":"TU2159507942","start":"14:00"},
-{"availability":"fixed_busy","calendar_event":"Sköyteskole","date":"2027-03-10","end":"17:30","kind":"external","source_event_id":"TU2104760462","start":"16:40"},
-{"availability":"fixed_busy","calendar_event":"U7","date":"2027-03-10","end":"18:30","kind":"external","source_event_id":"TU2104759445","start":"17:40"},
-{"availability":"fixed_busy","calendar_event":"U8","date":"2027-03-10","end":"18:30","kind":"external","source_event_id":"TU2104759908","start":"17:40"},
-{"availability":"fixed_busy","calendar_event":"U15 - Lørenskog","date":"2027-03-10","end":"21:00","kind":"external","source_event_id":"TU2153212605","start":"19:00"}
-]

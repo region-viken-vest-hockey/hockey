@@ -1,8 +1,0 @@
-[
-{"availability":"fixed_busy","calendar_event":"Hockey Academy","date":"2026-11-23","end":"16:30","kind":"external","source_event_id":"264457","start":"15:00"},
-{"availability":"fixed_busy","calendar_event":"U9 (2018)","date":"2026-11-23","end":"17:50","kind":"external","source_event_id":"223625","start":"17:00"},
-{"availability":"fixed_busy","calendar_event":"U10 (2017)","date":"2026-11-23","end":"18:50","kind":"external","source_event_id":"220019","start":"18:00"},
-{"availability":"fixed_busy","calendar_event":"U12 (2015)","date":"2026-11-23","end":"19:50","kind":"external","source_event_id":"220094","start":"19:00"},
-{"availability":"fixed_busy","calendar_event":"U11 (2016)","date":"2026-11-23","end":"19:50","kind":"external","source_event_id":"222766","start":"19:00"},
-{"availability":"fixed_busy","calendar_event":"U14 (2013)","date":"2026-11-23","end":"21:20","kind":"external","source_event_id":"223732","start":"20:00"}
-]

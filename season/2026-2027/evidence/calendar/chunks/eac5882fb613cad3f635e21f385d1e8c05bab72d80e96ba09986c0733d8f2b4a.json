@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-28","end":"15:00","kind":"external","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-28","end":"22:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","date":"2026-12-29","end":"07:15","kind":"external","start":"06:15"}
+]

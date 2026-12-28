@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"[skjult] Bandy","date":"2026-11-17","end":"12:00","kind":"external","source_event_id":"084he9bhfb3inu8nv8q03blrhj","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult] og [skjult]","date":"2026-11-17","end":"13:00","kind":"external","source_event_id":"3dhdafm88f51v9uujlp5gbgugl","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"NTG [skjult]/[skjult]","date":"2026-11-17","end":"14:30","kind":"external","source_event_id":"2kgtbl33899q3k2d4l8ubnkifu","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul [skjult]","date":"2026-11-17","end":"15:50","kind":"external","source_event_id":"7jraek7mvitssqs58cnc89fjt7","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Bærum Skøyteklubb","date":"2026-11-17","end":"17:20","kind":"external","source_event_id":"0t2it73pmpr01fs8sll9ep2q07","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Jutul ishockeyskole","date":"2026-11-17","end":"18:20","kind":"external","source_event_id":"57gh0f93a9ukgrcdd4p53dj5h2_R20261110T163000","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U14+kvinner","date":"2026-11-17","end":"19:50","kind":"external","source_event_id":"5bo6q66vjvqsu7iqjo0s3kkabr","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"Jutul U16","date":"2026-11-17","end":"21:20","kind":"external","source_event_id":"0urujll98rv3cajnonv0rtpkeb","start":"20:00"}
+]
