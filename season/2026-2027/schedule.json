@@ -1,8 +1,165 @@
 {
   "applied_from": {
-    "actor": "Niclas Lindgren",
-    "operation": "team_identity_rename",
-    "previous_revision": "1b8cdeae5e15ce035589cca222ac683d4b34b1746c772a4ea3b4e0c9ebe419e6"
+    "actor": "niclas-lindgren",
+    "operational_acceptability": {
+      "added_by_category": {},
+      "after_counts": {
+        "fixed_busy_placement": 17,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 33,
+        "unresolved_placement_obligation": 9
+      },
+      "after_profile": {
+        "fixed_busy_placement": [
+          "rvv-0001",
+          "rvv-0002",
+          "rvv-0019",
+          "rvv-0023",
+          "rvv-0035",
+          "rvv-0039",
+          "rvv-0042",
+          "rvv-0046",
+          "rvv-0048",
+          "rvv-0055",
+          "rvv-0063",
+          "rvv-0065",
+          "rvv-0070",
+          "rvv-0071",
+          "rvv-0075",
+          "rvv-0087",
+          "rvv-0088"
+        ],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [
+          "mp_unplaced_placement_U11_2026_10_18_1",
+          "rvv-0005",
+          "rvv-0007",
+          "rvv-0008",
+          "rvv-0013",
+          "rvv-0018",
+          "rvv-0020",
+          "rvv-0029",
+          "rvv-0030",
+          "rvv-0041",
+          "rvv-0045",
+          "rvv-0050",
+          "rvv-0053",
+          "rvv-0062",
+          "rvv-0066",
+          "rvv-0076",
+          "rvv-0091",
+          "rvv-0094",
+          "rvv-0108",
+          "rvv-0109",
+          "rvv-0113",
+          "rvv-0115",
+          "rvv-0124",
+          "rvv-0132",
+          "rvv-0141",
+          "rvv-0156",
+          "rvv-0158",
+          "rvv-0159",
+          "rvv-0162",
+          "rvv-0172",
+          "rvv-0176",
+          "rvv-0183",
+          "rvv-0184"
+        ],
+        "unresolved_placement_obligation": [
+          "unplaced_placement:U10:2026-12-26:1",
+          "unplaced_placement:U10:2026-12-27:1",
+          "unplaced_placement:U11:2026-11-07:1",
+          "unplaced_placement:U11:2026-12-06:1",
+          "unplaced_placement:U11:2027-02-20:1",
+          "unplaced_placement:U12:2026-10-17:1",
+          "unplaced_placement:U12:2026-12-27:1",
+          "unplaced_placement:U12:2027-03-14:1",
+          "unplaced_placement:U9:2026-11-28:1"
+        ]
+      },
+      "allowed": {
+        "allow_host_confirmation": false,
+        "allow_manual_placement": false
+      },
+      "before_counts": {
+        "fixed_busy_placement": 17,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 33,
+        "unresolved_placement_obligation": 9
+      },
+      "before_profile": {
+        "fixed_busy_placement": [
+          "rvv-0001",
+          "rvv-0002",
+          "rvv-0019",
+          "rvv-0023",
+          "rvv-0035",
+          "rvv-0039",
+          "rvv-0042",
+          "rvv-0046",
+          "rvv-0048",
+          "rvv-0055",
+          "rvv-0063",
+          "rvv-0065",
+          "rvv-0070",
+          "rvv-0071",
+          "rvv-0075",
+          "rvv-0087",
+          "rvv-0088"
+        ],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [
+          "mp_unplaced_placement_U11_2026_10_18_1",
+          "rvv-0005",
+          "rvv-0007",
+          "rvv-0008",
+          "rvv-0013",
+          "rvv-0018",
+          "rvv-0020",
+          "rvv-0029",
+          "rvv-0030",
+          "rvv-0041",
+          "rvv-0045",
+          "rvv-0050",
+          "rvv-0053",
+          "rvv-0062",
+          "rvv-0066",
+          "rvv-0076",
+          "rvv-0091",
+          "rvv-0094",
+          "rvv-0108",
+          "rvv-0109",
+          "rvv-0113",
+          "rvv-0115",
+          "rvv-0124",
+          "rvv-0132",
+          "rvv-0141",
+          "rvv-0156",
+          "rvv-0158",
+          "rvv-0159",
+          "rvv-0162",
+          "rvv-0172",
+          "rvv-0176",
+          "rvv-0183",
+          "rvv-0184"
+        ],
+        "unresolved_placement_obligation": [
+          "unplaced_placement:U10:2026-12-26:1",
+          "unplaced_placement:U10:2026-12-27:1",
+          "unplaced_placement:U11:2026-11-07:1",
+          "unplaced_placement:U11:2026-12-06:1",
+          "unplaced_placement:U11:2027-02-20:1",
+          "unplaced_placement:U12:2026-10-17:1",
+          "unplaced_placement:U12:2026-12-27:1",
+          "unplaced_placement:U12:2027-03-14:1",
+          "unplaced_placement:U9:2026-11-28:1"
+        ]
+      },
+      "ok": true,
+      "regressions": [],
+      "schema_version": 1
+    },
+    "previous_revision": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e"
   },
   "arena_normalization": {
     "changed": true,
@@ -126,7 +283,7 @@
     ]
   },
   "created_at": "2026-09-18T19:44:06.643372+00:00",
-  "fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "fingerprint": "1bbf1c0ee26c2856de4a865c3c5e15b7ace451e2d9476d70c1c020564530cc46",
   "plan": {
     "arena_counts": {
       "Askerhallen": 44,
@@ -6452,8 +6609,8 @@
         "age_group": "U12",
         "classification": "minor_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 32,
-        "club_pool_deviation": -4,
+        "club_pool_actual": 33,
+        "club_pool_deviation": -3,
         "club_pool_target": 36,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 6,
@@ -6463,7 +6620,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 12,
+            "actual": 13,
             "target": 12,
             "team": "Frisk Asker 1"
           },
@@ -6514,8 +6671,8 @@
         "age_group": "U12",
         "classification": "minor_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 16,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 17,
+        "club_pool_deviation": -1,
         "club_pool_target": 18,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 3,
@@ -6525,7 +6682,7 @@
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 5,
+            "actual": 6,
             "target": 6,
             "team": "Frisk Asker 1"
           },
@@ -9116,8 +9273,8 @@
         "age_group": "U12",
         "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 10,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 9,
+        "club_pool_deviation": -3,
         "club_pool_target": 12,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -9127,7 +9284,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 10,
+            "actual": 9,
             "target": 12,
             "team": "Kongsberg"
           }
@@ -9156,20 +9313,20 @@
       },
       {
         "age_group": "U12",
-        "classification": "complete",
+        "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 6,
-        "club_pool_deviation": 0,
+        "club_pool_actual": 5,
+        "club_pool_deviation": -1,
         "club_pool_target": 6,
-        "counts_as_unresolved_shortfall": false,
+        "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
         "nominal_target_per_team": 6,
-        "planning_significance": "resolved",
+        "planning_significance": "material",
         "registered_team_count": 1,
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 6,
+            "actual": 5,
             "target": 6,
             "team": "Kongsberg"
           }
@@ -10983,15 +11140,19 @@
           "count": 17
         },
         {
+          "code": "stale_approvals",
+          "count": 2
+        },
+        {
           "by_avoidability": {
-            "bounded_search_exhausted": 62
+            "bounded_search_exhausted": 63
           },
           "code": "participation_shortfalls",
-          "count": 62
+          "count": 63
         },
         {
           "code": "participation_target_deviation",
-          "count": 22
+          "count": 23
         },
         {
           "code": "tournament_placement_shortfall",
@@ -22362,20 +22523,20 @@
         "date": "2027-02-13",
         "games": [
           {
-            "away": "Jutul Grønn",
-            "home": "Frisk Asker 3",
+            "away": "Tønsberg Grå",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 1
           },
           {
-            "away": "Tønsberg Grå",
-            "home": "Kongsberg",
+            "away": "Jutul Grønn",
+            "home": "Frisk Asker 3",
             "parallel_slot": 1,
             "round_number": 1
           },
           {
             "away": "Frisk Asker 3",
-            "home": "Kongsberg",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 2
           },
@@ -22386,14 +22547,14 @@
             "round_number": 2
           },
           {
-            "away": "Tønsberg Grå",
-            "home": "Frisk Asker 3",
+            "away": "Jutul Grønn",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 3
           },
           {
-            "away": "Jutul Grønn",
-            "home": "Kongsberg",
+            "away": "Tønsberg Grå",
+            "home": "Frisk Asker 3",
             "parallel_slot": 1,
             "round_number": 3
           }
@@ -22404,8 +22565,8 @@
         "teams": [
           {
             "age_group": "U12",
-            "club": "Kongsberg",
-            "label": "Kongsberg"
+            "club": "Frisk Asker",
+            "label": "Frisk Asker 1"
           },
           {
             "age_group": "U12",
@@ -33262,52 +33423,6 @@
         "target": "5"
       },
       {
-        "actual": "5",
-        "age_group": "U12",
-        "avoidability": "bounded_search_exhausted",
-        "category": "participation_under_target",
-        "club": "Frisk Asker",
-        "club_pool": {
-          "age_group": "U12",
-          "classification": "minor_club_pool_shortfall",
-          "club": "Frisk Asker",
-          "club_pool_actual": 16,
-          "club_pool_deviation": -2,
-          "club_pool_target": 18,
-          "counts_as_unresolved_shortfall": true,
-          "minor_shortfall_threshold": 3,
-          "nominal_target_per_team": 6,
-          "planning_significance": "minor",
-          "registered_team_count": 3,
-          "scope": "after_christmas",
-          "team_distribution": [
-            {
-              "actual": 5,
-              "target": 6,
-              "team": "Frisk Asker 1"
-            },
-            {
-              "actual": 6,
-              "target": 6,
-              "team": "Frisk Asker 2"
-            },
-            {
-              "actual": 5,
-              "target": 6,
-              "team": "Frisk Asker 3"
-            }
-          ]
-        },
-        "club_pool_classification": "minor_club_pool_shortfall",
-        "club_pool_significance": "minor",
-        "counts_as_unresolved_shortfall": true,
-        "half": "after_christmas",
-        "label": "Frisk Asker 1 (Frisk Asker, U12)",
-        "last_playable_date": "2027-03-14",
-        "reason": "Frisk Asker 2 (Frisk Asker, U12) deltar 5 ganger i after_christmas -- ikke nok ledige turneringsplasser ble funnet i denne halvdelen av sesongen.",
-        "target": "6"
-      },
-      {
         "actual": "2",
         "age_group": "U8",
         "avoidability": "bounded_search_exhausted",
@@ -34040,8 +34155,8 @@
           "age_group": "U12",
           "classification": "minor_club_pool_shortfall",
           "club": "Frisk Asker",
-          "club_pool_actual": 16,
-          "club_pool_deviation": -2,
+          "club_pool_actual": 17,
+          "club_pool_deviation": -1,
           "club_pool_target": 18,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 3,
@@ -34051,7 +34166,7 @@
           "scope": "after_christmas",
           "team_distribution": [
             {
-              "actual": 5,
+              "actual": 6,
               "target": 6,
               "team": "Frisk Asker 1"
             },
@@ -38100,6 +38215,42 @@
         "target": "6"
       },
       {
+        "actual": "5",
+        "age_group": "U12",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Kongsberg",
+        "club_pool": {
+          "age_group": "U12",
+          "classification": "single_team_deviation",
+          "club": "Kongsberg",
+          "club_pool_actual": 5,
+          "club_pool_deviation": -1,
+          "club_pool_target": 6,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": null,
+          "nominal_target_per_team": 6,
+          "planning_significance": "material",
+          "registered_team_count": 1,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 5,
+              "target": 6,
+              "team": "Kongsberg"
+            }
+          ]
+        },
+        "club_pool_classification": "single_team_deviation",
+        "club_pool_significance": "material",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Kongsberg (Kongsberg, U12)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "6"
+      },
+      {
         "actual": "2",
         "age_group": "U8",
         "avoidability": "bounded_search_exhausted",
@@ -40916,10 +41067,10 @@
     "verification_context_verified_ok": true,
     "work_dir": ".pipeline"
   },
-  "revision": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "revision": "1bbf1c0ee26c2856de4a865c3c5e15b7ace451e2d9476d70c1c020564530cc46",
   "schema_version": 1,
   "season": "2026-2027",
-  "updated_at": "2026-12-28T11:53:45.134415+00:00",
+  "updated_at": "2026-12-28T12:16:36.421816+00:00",
   "verification_context": {
     "calendar_evidence": {
       "blocked_sources": [],
