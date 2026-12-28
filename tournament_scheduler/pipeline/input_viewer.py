@@ -14,16 +14,10 @@ import html as _html
 from pathlib import Path
 from typing import Any
 
-from tournament_scheduler.html.templates import INPUT_VIEWER
+from tournament_scheduler.html.navigation import build_menu
+from tournament_scheduler.html.templates import INPUT_VIEWER, MENU_CSS
 
 from .input_workbook import read_public_teams
-
-# Inline SVG icons (14x14 viewBox, currentColor stroke, 1.5px stroke-width) —
-# kept consistent with calendar_viewer.py's icon set.
-_ICON_CALENDAR = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="7" x2="14" y2="7"/><line x1="5" y1="1" x2="5" y2="5"/><line x1="11" y1="1" x2="11" y2="5"/></svg>'
-_ICON_CLIPBOARD = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5h5a1 1 0 011 1v1h-7v-1a1 1 0 011-1z"/><rect x="3" y="3.5" width="10" height="11" rx="1.5"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="6" y1="10" x2="10" y2="10"/></svg>'
-_ICON_USERS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r="2.5"/><path d="M1.5 14v-1.5a4 4 0 014-4h1a4 4 0 014 4V14"/><circle cx="12" cy="5" r="1.5"/><path d="M12 11.5a3 3 0 012.5 2.5"/></svg>'
-_ICON_BAR_CHART = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="14" x2="2" y2="6"/><line x1="6" y1="14" x2="6" y2="10"/><line x1="10" y1="14" x2="10" y2="4"/><line x1="14" y1="14" x2="14" y2="8"/></svg>'
 
 
 def _age_group_sort_key(age_group: str) -> tuple[int, str]:
@@ -113,18 +107,20 @@ def generate_html(
     groups_section_html = "".join(groups_html)
 
     calendars_href = "calendars.html" if calendars_path and Path(calendars_path).exists() else ""
-    calendars_nav = (
-        f'<a href="{calendars_href}"><span class="nav-icon">{_ICON_CALENDAR}</span> Skrapede kalendere</a>'
-        if calendars_href
-        else ""
+    menu = build_menu(
+        {
+            "season": "season_plan.html",
+            "input": "input.html",
+            "report": "season_plan_report.html",
+            "calendars": calendars_href,
+        },
+        active="input",
     )
 
     template = INPUT_VIEWER
     replacements = {
-        "@@CALENDARS_NAV@@": calendars_nav,
-        "@@ICON_CLIPBOARD@@": _ICON_CLIPBOARD,
-        "@@ICON_BAR_CHART@@": _ICON_BAR_CHART,
-        "@@ICON_USERS@@": _ICON_USERS,
+        "@@MENU_STYLES@@": MENU_CSS,
+        "@@MENU@@": menu,
         "@@SEASON_LABEL@@": f" &mdash; {_html.escape(season_label)}" if season_label else "",
         "@@TOTAL_CLUBS@@": str(total_clubs),
         "@@TOTAL_TEAMS@@": str(total_teams),

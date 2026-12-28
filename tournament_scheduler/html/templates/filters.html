@@ -1,20 +1,33 @@
 <!-- Filters -->
 <div class="filters">
-  <select id="filterClub" class="filter-select">
-    <option value="">Alle klubber</option>
-  </select>
-  <select id="filterAge" class="filter-select">
-    <option value="">Alle ($AGE_GROUPS$)</option>
-    $AGE_GROUP_OPTIONS$
-  </select>
-  <select id="filterArena" class="filter-select">
-    <option value="">Alle arenaer</option>
-  </select>
-  $APPROVAL_FILTER$
-  <label class="filter-toggle" style="display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border:1px solid var(--border-dim);border-radius:8px;color:var(--text-muted);font-size:12px;white-space:nowrap;cursor:pointer">
-    <input type="checkbox" id="filterUpcoming" checked>
-    Kun kommende
-  </label>
-  <input type="text" id="filterSearch" class="filter-input" placeholder="Søk etter lag…">
-  <button type="button" id="filterClear" class="filter-clear">Nullstill filtre</button>
+  <div class="filter-main">
+    <label class="filter-field" for="filterClub">Velg klubb
+      <select id="filterClub" class="filter-select">
+        <option value="">Alle klubber</option>
+      </select>
+    </label>
+    <label class="filter-field" for="filterAge">Velg aldersgruppe
+      <select id="filterAge" class="filter-select">
+        <option value="">Alle aldersgrupper</option>
+        $AGE_GROUP_OPTIONS$
+      </select>
+    </label>
+    <button type="button" id="filterClear" class="filter-clear">Vis alle turneringer</button>
+  </div>
+  <details class="filter-more">
+    <summary>Flere valg</summary>
+    <div class="filter-more-body">
+      <label class="filter-toggle"><input type="checkbox" id="filterUpcoming" checked> Vis bare kommende turneringer</label>
+      <label class="filter-field" for="filterArena">Arena
+        <select id="filterArena" class="filter-select">
+          <option value="">Alle arenaer</option>
+        </select>
+      </label>
+      <label class="filter-field" for="filterSearch">Søk etter lag
+        <input type="text" id="filterSearch" class="filter-input">
+      </label>
+      $APPROVAL_FILTER$
+      $SPOND_LINKS$
+    </div>
+  </details>
 </div>

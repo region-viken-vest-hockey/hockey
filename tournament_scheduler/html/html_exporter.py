@@ -25,15 +25,12 @@ from tournament_scheduler.shape.occupancy import tournament_end_time
 
 from . import CANCELLED_TOURNAMENTS_FILENAME, SEASON_CHANGES_FILENAME
 
+from .cancellation_reasons import public_cancellation_reason
 from .cancelled_notices import cancelled_notices_json
 from .data_computation import (
-    ICON_CALENDAR,
-    ICON_CLIPBOARD,
-    ICON_USERS,
     ICON_TARGET,
     ICON_TRAVEL,
     ICON_WARNING,
-    ICON_BAR_CHART,
     season_label,
     fmt_date,
     timestamp_string,
@@ -45,6 +42,7 @@ from .data_computation import (
     build_export_links_html,
     compute_display_age_groups,
 )
+from .navigation import build_menu
 from .renderers.heatmap import build_club_color_maps
 from .script_json import script_json as _script_json
 from .renderers.rules_table import render_rules_sections_html
@@ -301,7 +299,16 @@ class HtmlExporter:
         dest = Path(path)
         season_plan_href = dest.name
         report_href = f"{dest.stem}_report{dest.suffix}"
-        cancelled_href = CANCELLED_TOURNAMENTS_FILENAME if cancelled_tournaments else ""
+        menu_hrefs = {
+            "season": season_plan_href,
+            "cancelled": CANCELLED_TOURNAMENTS_FILENAME if cancelled_tournaments else "",
+            "input": input_href,
+            "report": report_href,
+            "changes": changes_href,
+            "manual": manual_href,
+            "calendars": calendars_href,
+            "history": history_url or "",
+        }
 
         def _render_page(
             *,
@@ -333,7 +340,7 @@ class HtmlExporter:
                 "$METRICS$": "",
                 "$FAIRNESS_ADJUSTMENTS$": "",
                 "$REVIEW_SUMMARY$": "",
-                "$EXPORT_LINKS$": export_links_html,
+                "$EXPORT_LINKS$": export_links_html if include_diagnostics else "",
                 "$CLUB_DASHBOARD$": "",
                 "$TEAM_STATS$": "",
                 "$TRAVEL_STATS$": "",
@@ -352,48 +359,16 @@ class HtmlExporter:
             }
 
             replacements = {
-                "$ICON_CALENDAR$": ICON_CALENDAR,
-                "$ICON_CLIPBOARD$": ICON_CLIPBOARD,
-                "$ICON_USERS$": ICON_USERS,
                 "$ICON_TARGET$": ICON_TARGET,
                 "$ICON_TRAVEL$": ICON_TRAVEL,
                 "$ICON_WARNING$": ICON_WARNING,
-                "$ICON_BAR_CHART$": ICON_BAR_CHART,
-                "$CALENDARS_HREF$": calendars_href,
-                "$CALENDARS_NAV_ITEM$": (
-                    f'<a href="{calendars_href}" class="{"active" if active_page == "calendars" else ""}"><span class="nav-icon">{ICON_CALENDAR}</span> Skrapede kalendere</a>'
-                    if calendars_href else ""
-                ),
-                "$SEASON_PLAN_HREF$": season_plan_href,
-                "$REPORT_HREF$": report_href,
-                "$CANCELLED_NAV_ITEM$": (
-                    f'<a href="{cancelled_href}" class="{"active" if active_page == "cancelled" else ""}"><span class="nav-icon">{ICON_WARNING}</span> Avlyste turneringer</a>'
-                    if cancelled_href else ""
-                ),
-                "$HISTORY_NAV_ITEM$": (
-                    f'<a href="{_html_escape(history_url, quote=True)}"><span class="nav-icon">{ICON_CLIPBOARD}</span> Publiseringshistorikk</a>'
-                    if history_url else ""
-                ),
-                "$CHANGES_NAV_ITEM$": (
-                    f'<a href="{changes_href}" class="{"active" if active_page == "changes" else ""}"><span class="nav-icon">{ICON_CLIPBOARD}</span> Forespurte endringer</a>'
-                    if changes_href else ""
-                ),
-                "$INPUT_NAV_ITEM$": (
-                    f'<a href="{input_href}" class="{"active" if active_page == "input" else ""}"><span class="nav-icon">{ICON_USERS}</span> Påmeldte lag</a>'
-                    if input_href else ""
-                ),
-                "$MANUAL_NAV_ITEM$": (
-                    f'<a href="{manual_href}" class="{"active" if active_page == "manual" else ""}"><span class="nav-icon">{ICON_WARNING}</span> Må planlegges manuelt</a>'
-                    if manual_href else ""
-                ),
-                "$CALENDARS_ACTIVE$": "active" if active_page == "calendars" else "",
-                "$SEASON_PLAN_ACTIVE$": "active" if active_page == "season" else "",
-                "$REPORT_ACTIVE$": "active" if active_page == "report" else "",
+                "$MENU$": build_menu(menu_hrefs, active=active_page, status_html=scrape_meta),
+                "$ACTIVE_PAGE$": active_page,
                 "$PAGE_TITLE$": page_title,
                 "$PAGE_SUBTITLE$": page_subtitle,
                 "$SEASON_LABEL$": season_label_str,
                 "$SEASON_REVISION_META$": season_revision_meta,
-                "$SCRAPE_META$": scrape_meta,
+                "$SPOND_LINKS$": export_links_html,
                 "$AGE_GROUPS$": " + ".join(page_age_groups),
                 "$TOURNAMENT_COUNT$": str(page_tournament_count),
                 "$GAME_COUNT$": str(page_game_count),
@@ -597,6 +572,7 @@ class HtmlExporter:
             if t.cancelled:
                 entry["cx"] = True
                 entry["cr"] = t.cancellation_reason or ""
+                entry["crp"] = public_cancellation_reason(t.cancellation_reason)
             if t.manual_booking_reason:
                 entry["mb"] = t.manual_booking_reason
             # A placement in a host-controlled movable interval is a real

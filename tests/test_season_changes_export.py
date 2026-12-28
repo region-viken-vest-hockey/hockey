@@ -171,3 +171,17 @@ def test_export_omits_change_page_and_nav_when_ledger_is_empty(tmp_path, monkeyp
     assert not (Path(result["export_dir"]) / SEASON_CHANGES_FILENAME).exists()
     season_html = Path(result["output_files"]["html"]).read_text(encoding="utf-8")
     assert SEASON_CHANGES_FILENAME not in season_html
+
+
+def test_public_change_page_never_names_who_recorded_a_request():
+    from tournament_scheduler.pipeline.season_changes_view import render_html
+
+    ledger = _ledger()
+    ledger["requests"][0].update(sources=["private-source"], actors=["private-actor"])
+
+    page = render_html(ledger)
+
+    assert "club-feedback:frisk:u10" in page
+    assert "private-source" not in page
+    assert "private-actor" not in page
+    assert page.count("<th>") == page.split("<tbody>", 1)[1].split("</tbody>", 1)[0].count("<td>")

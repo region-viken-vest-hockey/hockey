@@ -93,6 +93,7 @@ def _exercise(frame, original, embedded):
     assert frame.locator("#timeline").count() == int(schedule)
     if schedule:
         if original == "season_plan.html":
+            frame.locator(".filter-more > summary").click()
             frame.locator("#filterUpcoming").uncheck()
         else:
             assert frame.locator("#filterUpcoming").count() == 0

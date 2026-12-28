@@ -23,7 +23,8 @@ from typing import Any
 from tournament_scheduler.booking.public_titles import public_title
 from tournament_scheduler.clubs.registry import club_for_source_name
 from tournament_scheduler.html.data_computation import timestamp_string
-from tournament_scheduler.html.templates import CALENDAR_VIEWER
+from tournament_scheduler.html.navigation import build_menu
+from tournament_scheduler.html.templates import CALENDAR_VIEWER, MENU_CSS
 from tournament_scheduler.models_calendar import minute_duration_from_hours
 
 from .cache_manager import ScrapedDataCache
@@ -73,7 +74,6 @@ def _timestamp_string(iso_str: str) -> str:
 _TEAMUP_FEED = re.compile(r"https?://ics\.teamup\.com/feed/(?P<key>[^/]+)/[^/]*\.ics")
 
 _ICON_CALENDAR = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><line x1="2" y1="7" x2="14" y2="7"/><line x1="5" y1="1" x2="5" y2="5"/><line x1="11" y1="1" x2="11" y2="5"/></svg>'
-_ICON_CLIPBOARD = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5h5a1 1 0 011 1v1h-7v-1a1 1 0 011-1z"/><rect x="3" y="3.5" width="10" height="11" rx="1.5"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="6" y1="10" x2="10" y2="10"/></svg>'
 _ICON_USERS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r="2.5"/><path d="M1.5 14v-1.5a4 4 0 014-4h1a4 4 0 014 4V14"/><circle cx="12" cy="5" r="1.5"/><path d="M12 11.5a3 3 0 012.5 2.5"/></svg>'
 _ICON_ARROW_UP = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="14" x2="8" y2="2"/><polyline points="3 7 8 2 13 7"/></svg>'
 _ICON_EXTERNAL = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-3"/><polyline points="10 2 14 2 14 6"/><line x1="7" y1="9" x2="14" y2="2"/></svg>'
@@ -81,7 +81,6 @@ _ICON_REFRESH = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" str
 _ICON_SEARCH = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14.5" y2="14.5"/></svg>'
 _ICON_CLOCK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><polyline points="8 4 8 8 11 10"/></svg>'
 _ICON_TERMINAL = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 6.5 8.5 4 11"/><line x1="8" y1="11" x2="12" y2="11"/><rect x="1" y="2" width="14" height="12" rx="2"/></svg>'
-_ICON_BAR_CHART = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="14" x2="2" y2="6"/><line x1="6" y1="14" x2="6" y2="10"/><line x1="10" y1="14" x2="10" y2="4"/><line x1="14" y1="14" x2="14" y2="8"/></svg>'
 
 
 def _cache_status(entry: dict[str, Any], ttl_hours: float = 6.0) -> str:
@@ -396,14 +395,14 @@ def generate_html(
     source_count = data.get("source_count", 0)
     age_all = _timestamp_string(updated_at)
 
-    # Check if season plan / input overview exist alongside
-    season_plan_path = Path(export_dir) / "season_plan.html"
-    has_season_plan = season_plan_path.exists()
-    input_html_path = Path(export_dir) / "input.html"
-    input_nav = (
-        f'<a href="input.html"><span class="nav-icon">{_ICON_USERS}</span> Påmeldte lag</a>'
-        if input_html_path.exists()
-        else ""
+    menu = build_menu(
+        {
+            "season": "season_plan.html",
+            "input": "input.html" if (Path(export_dir) / "input.html").exists() else "",
+            "report": "season_plan_report.html",
+            "calendars": "calendars.html",
+        },
+        active="calendars",
     )
 
     # Scraping confidence assessment (Stage 2 checkpoint, or a frozen snapshot)
@@ -449,11 +448,9 @@ def generate_html(
     html = CALENDAR_VIEWER
     replacements = {
         "@@ICON_CALENDAR@@": _ICON_CALENDAR,
-        "@@ICON_CLIPBOARD@@": _ICON_CLIPBOARD,
-        "@@ICON_BAR_CHART@@": _ICON_BAR_CHART,
         "@@ICON_ARROW_UP@@": _ICON_ARROW_UP,
-        "@@INPUT_NAV@@": input_nav,
-        "@@SEASON_PLAN_ACTIVE@@": "active" if not has_season_plan else "",
+        "@@MENU_STYLES@@": MENU_CSS,
+        "@@MENU@@": menu,
         "@@ICON_USERS@@": _ICON_USERS,
         "@@ICON_SEARCH@@": _ICON_SEARCH,
         "@@ICON_CLOCK@@": _ICON_CLOCK,
