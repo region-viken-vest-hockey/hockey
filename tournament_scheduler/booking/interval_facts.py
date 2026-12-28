@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, Mapping
 
+from tournament_scheduler.booking.public_titles import public_title
 from tournament_scheduler.pipeline.fingerprints import stable_payload_sha256
 
 
@@ -26,7 +27,8 @@ def _event_fingerprint_payload(event: Mapping[str, Any]) -> dict[str, str]:
         "date": str(event.get("date") or ""),
         "start": str(event.get("start") or ""),
         "end": str(event.get("end") or ""),
-        "calendar_event": str(event.get("calendar_event") or event.get("title") or ""),
+        # The public title, so an event keeps its identity whether or not it was read before titles were cleaned.
+        "calendar_event": public_title(str(event.get("calendar_event") or event.get("title") or "")),
         "availability": str(event.get("availability") or ""),
     }
     # Two same-titled bookings on different resources are separate occupancies.

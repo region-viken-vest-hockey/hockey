@@ -68,6 +68,7 @@ Publication creates a separate public snapshot from the export directory. The pu
 - rejects unknown/unapproved file types;
 - checks included text for likely sensitive material;
 - redacts local paths/contact data where supported;
+- never needs to recognise a private name: calendar event titles are cleaned before they reach any export. `booking/public_titles.py` keeps only known sports, booking and club words and replaces the rest with `[skjult]`, both when calendars are read and when stored evidence is used. To show a hidden word, such as a new opponent, add it to the list there, but never a word that can be a personal name;
 - records a privacy report;
 - blocks publication when a finding requires human review.
 

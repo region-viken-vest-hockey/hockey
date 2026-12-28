@@ -1218,3 +1218,26 @@ def test_refresh_archive_survives_interleaved_writer(tmp_path: Path, monkeypatch
     snapshot = load_calendar_snapshot("2026-2027", result["previous_snapshot"], root=root)
     assert snapshot["calendar_fingerprint"] == result["previous_calendar_fingerprint"]
     assert (root / "2026-2027" / result["previous_snapshot"]["path"]).exists()
+
+
+def test_refresh_stores_and_archives_no_private_name(tmp_path: Path, monkeypatch) -> None:
+    """Also when the evidence it replaces was stored before titles were cleaned."""
+
+    from tournament_scheduler.application.canonical_season.calendars import refresh
+    from tournament_scheduler.pipeline import stage3_helpers
+
+    root = _promote(tmp_path)
+    event = {"date": "12.09.2026", "datetime": "2026-09-12T10:00:00", "duration_hours": 2.0}
+    _patch_refresh_inputs(monkeypatch, busy=True, events_override=[{**event, "name": "Bursdag Testine Eksempelsen"}])
+    with monkeypatch.context() as before_cleaning:
+        before_cleaning.setattr(stage3_helpers, "public_title", str)
+        before_cleaning.setattr(refresh, "with_public_titles", dict)
+        refresh_calendars(season="2026-2027", root=root, input_path="input.xlsx", actor="tester")
+    assert "Testine" in json.dumps(load_schedule("2026-2027", root=root))
+
+    result = refresh_calendars(season="2026-2027", root=root, input_path="input.xlsx", actor="tester")
+
+    archived = load_calendar_snapshot("2026-2027", result["previous_snapshot"], root=root)
+    for stored in (load_schedule("2026-2027", root=root), archived):
+        assert "Bursdag [skjult]" in json.dumps(stored)
+        assert "Testine" not in json.dumps(stored)

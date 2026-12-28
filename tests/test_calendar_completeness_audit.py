@@ -178,12 +178,12 @@ def test_event_whose_only_counterpart_is_cancelled_is_not_a_match():
 
 
 def test_association_left_on_a_cancelled_tournament_is_surfaced():
-    event, tournament = _event("Ice"), _tournament("t1")
+    event, tournament = _event("Istid"), _tournament("t1")
     report = _audit(
         [{**tournament, "cancelled": True}], [event],
         decisions={"calendar_booking_associations": [_association(event, tournament)]},
     )
-    assert _row(report, "Ice")["cancelled_tournament_ids"] == ["t1"]
+    assert _row(report, "Istid")["cancelled_tournament_ids"] == ["t1"]
     assert report["exit_code"] == 1
 
 

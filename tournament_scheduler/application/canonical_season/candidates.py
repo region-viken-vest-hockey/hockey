@@ -81,7 +81,7 @@ def _with_released_records(
     if not wanted_withdrawals and not wanted_protections:
         return dict(decisions)
 
-    resolved_actor = actor or os.environ.get("RVV_OPERATOR") or os.environ.get("USER") or "operator"
+    resolved_actor = _operator_identity(actor)
     working: dict[str, Any] = dict(decisions)
     if wanted_withdrawals:
         records: list[Any] = []

@@ -262,7 +262,7 @@ def test_store_create_is_narrow_idempotent_and_audited(tmp_path):
     assert created is True
     assert record["active"] is True
     assert record["configured_value"] == 3 and record["allowed_value"] == 4
-    assert record["created_by"] == "operator@example"
+    assert record["created_by"] == "operator", "an email address is not stored"
     assert record["scope_fingerprint"]
 
     again, created_again = create_waiver(

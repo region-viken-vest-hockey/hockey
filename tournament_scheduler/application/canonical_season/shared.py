@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from datetime import date as _date, datetime, timezone
 from typing import Any, Mapping
 
@@ -10,9 +9,11 @@ from tournament_scheduler.booking.calendar_bookings import (
     project_associations_into_problem,
     project_manual_assertions_into_problem,
 )
+from tournament_scheduler.booking.public_titles import with_public_titles
 from tournament_scheduler.season.baseline_overlay import resolve_approval
 from tournament_scheduler.season.banned_dates import project_banned_dates_into_problem
 from tournament_scheduler.season.holiday_exceptions import project_exceptions_into_problem
+from tournament_scheduler.season.operator_identity import operator_identity as _operator_identity
 from tournament_scheduler.season.ice_time_overrides import project_overrides_into_problem
 from tournament_scheduler.shape.guest_slots import GUEST_SLOT_OPEN, active_guest_slots
 from tournament_scheduler.participation.late_entry import project_late_entries_into_problem
@@ -124,10 +125,6 @@ def published_baseline_reconciliation(
         current_projection=current_projection,
     )
     return published, additions
-
-
-def _operator_identity(actor: str | None) -> str:
-    return actor or os.environ.get("RVV_OPERATOR") or os.environ.get("USER") or "operator"
 
 
 def _now_iso() -> str:
@@ -302,7 +299,7 @@ def _resolve_plan_problem(
         resolved = dict(candidate_problem) if isinstance(candidate_problem, Mapping) else None
     if resolved is None:
         return None
-    resolved = project_late_entries_into_problem(resolved, schedule)
+    resolved = project_late_entries_into_problem(with_public_titles(resolved), schedule)
     if decisions is not None:
         resolved = project_exceptions_into_problem(resolved, decisions)
         resolved = project_banned_dates_into_problem(resolved, decisions)

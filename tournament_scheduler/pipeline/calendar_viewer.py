@@ -20,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from tournament_scheduler.booking.public_titles import public_title
 from tournament_scheduler.clubs.registry import club_for_source_name
 from tournament_scheduler.html.data_computation import timestamp_string
 from tournament_scheduler.html.templates import CALENDAR_VIEWER
@@ -312,9 +313,9 @@ def generate_html(
                         src = ev.get("_source", "?")
                         human_url, _machine_url = _source_urls(src, sources.get(src, {}))
                         color = color_map.get(src, CLUB_COLORS[-1])
-                        name = _escape_html(ev.get("name", "?"))
+                        name = _escape_html(public_title(str(ev.get("name", "?"))))
                         time_str = _format_time(ev)
-                        location = str(ev.get("location", "") or "").strip()
+                        location = public_title(str(ev.get("location", "") or "").strip())
                         location_title = f" — {_escape_html(location)}" if location else ""
                         link = (
                             f'<a class="ev-ext-link" href="{_escape_html(human_url)}" target="_blank" '

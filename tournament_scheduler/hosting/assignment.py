@@ -20,6 +20,7 @@ from tournament_scheduler.booking.calendar_availability import (
     CalendarAvailability,
     classify_club_event,
 )
+from tournament_scheduler.booking.public_titles import public_title
 from tournament_scheduler.clubs.distances import furthest_traveling_team
 from tournament_scheduler.hosting.hosting_pool import hosting_club_team_counts, hosting_teams
 from tournament_scheduler.hosting.coverage import (
@@ -300,7 +301,7 @@ def _movable_slot_evidence(
             availability, reason = classify_club_event(club, getattr(event, "name", ""))
             return {
                 "availability": availability.value,
-                "calendar_event": getattr(event, "name", ""),
+                "calendar_event": public_title(getattr(event, "name", "")),
                 "reason": reason
                 or "host-controlled interval may be moved or replaced for an RVV tournament",
                 "requires_host_confirmation": True,
