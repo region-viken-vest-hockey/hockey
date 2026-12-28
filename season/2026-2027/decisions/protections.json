@@ -6075,6 +6075,102 @@
       },
       "tournament_id": "rvv-0173",
       "value": "18:15"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:688b8b8fa746ffb1",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:e2486f2a66e581e3",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:18230ab67afea1a5",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Ringerike",
+        "label": "Ringerike 1"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:4482f8f3cd18a1ca",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:6f71d92d06c70ee4",
+      "kind": "must_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0189"
+    },
+    {
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:d22c2a656447c5d8",
+      "kind": "must_not_participate",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "source_event": "team_retirement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_id": "rvv-0189"
     }
   ],
   "holiday_date_exceptions": [
@@ -9355,6 +9451,30 @@
         "rvv-0072",
         "rvv-0121",
         "rvv-0152"
+      ]
+    },
+    {
+      "age_group": "U7",
+      "created_at": "2026-12-28T12:38:22.251263+00:00",
+      "created_by": "niclas-lindgren",
+      "effective_from": "2027-01-10",
+      "id": "withdrawal:3e3563e188d37d66",
+      "kind": "participation_withdrawal",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+      "scope": "age_group",
+      "source_event": "participant_removal",
+      "source_revision": "b7027ab5314b533f90f3c84d3d6f2fa08a048d322999daf6c7a28e1ae9230a4e",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Grønn"
+      },
+      "tournament_ids": [
+        "rvv-0102",
+        "rvv-0134",
+        "rvv-0189"
       ]
     }
   ],

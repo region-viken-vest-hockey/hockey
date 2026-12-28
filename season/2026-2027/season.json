@@ -1,21 +1,21 @@
 {
-  "canonical_state_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+  "canonical_state_revision": "307d991355c8607621c33afbdf420061c06344673b017d755f5b81f153910a04",
   "layout_version": 2,
   "partitions": [
     {
       "name": "schedule",
       "path": "schedule.json",
-      "sha256": "eaa2e75e66276b714966e60ca910785f9abc0ecbf9d24f5780e17be9f0fe2ea0"
+      "sha256": "e9a1e197afe60b0b331c351be4be60b3f1fc63d11c9fc73dfecb51cd43ff3944"
     },
     {
       "name": "operations",
       "path": "decisions/operations.json",
-      "sha256": "51f5d1d974ceb048f0ee6812041694c0237911062391eeebb61286c5b95f84c1"
+      "sha256": "5f073ca5683b6c8c2f1dc3132eaafd913ba1187750c3ecd8701fee16c822cf6a"
     },
     {
       "name": "history",
       "path": "decisions/history.json",
-      "sha256": "5b5dccbdac930676281fbfc2333a8e6e23b670e92f09ae9ed3c1d89fc97c60ee"
+      "sha256": "30bcbe88d75b62e4826a02a86689d80e6d87f30112f2a4ff5f0b5a6bab080442"
     },
     {
       "name": "booking_evidence",
@@ -25,9 +25,9 @@
     {
       "name": "protections",
       "path": "decisions/protections.json",
-      "sha256": "002c4214adcca2978c05a120a6c7cdd276a0a47315cf3a4fdf3b5ad308a41129"
+      "sha256": "a66bd20e3632f96fa7c50121f4b073e4c216bb5f36bf9d58ef4e7dcec050847a"
     }
   ],
-  "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "schedule_fingerprint": "1e93f2ba36ea2b2b56530a26cf62c86648923a23ad5fab68d22cab29f2ddc6c9",
   "season": "2026-2027"
 }

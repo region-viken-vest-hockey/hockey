@@ -64514,6 +64514,361 @@
       "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T12:37:30.326562+00:00",
+      "details": {
+        "actor": "niclas-lindgren",
+        "age_group": "U7",
+        "before_canonical_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+        "club": "Ringerike",
+        "effective_from": "2026-12-28",
+        "label": "Ringerike 1",
+        "recorded_at": "2026-12-28T12:37:30.326562+00:00",
+        "registration_input": ".pipeline/registration-input-u7-2026-12-28.csv",
+        "registration_input_fingerprint": "3ef538940a99f7dc4938e7d998103b934d3559134ad8923f99859e72f39cac3c",
+        "request_id": "club-feedback:ringerike:u7:late-registration-2026-12-28"
+      },
+      "event": "registered_team_added",
+      "note": "Ringerike U7 ønsker melde seg på",
+      "previous_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T12:37:43.474817+00:00",
+      "details": {
+        "actor": "niclas-lindgren",
+        "age_group": "U7",
+        "before_canonical_revision": "588504fd8ab23a2a3348287cc7f77d2ded027e22adf6cc7b36d4ed3c0cd9687d",
+        "club": "Kongsberg",
+        "effective_from": "2026-12-28",
+        "label": "Kongsberg",
+        "recorded_at": "2026-12-28T12:37:43.474817+00:00",
+        "registration_input": ".pipeline/registration-input-u7-2026-12-28.csv",
+        "registration_input_fingerprint": "3ef538940a99f7dc4938e7d998103b934d3559134ad8923f99859e72f39cac3c",
+        "request_id": "club-feedback:kongsberg:u7:late-registration-2026-12-28"
+      },
+      "event": "registered_team_added",
+      "note": "Kongsberg U7 har meldt seg på",
+      "previous_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T12:38:27.270124+00:00",
+      "change_evidence": {
+        "after_revision": "307d991355c8607621c33afbdf420061c06344673b017d755f5b81f153910a04",
+        "before_revision": "b7027ab5314b533f90f3c84d3d6f2fa08a048d322999daf6c7a28e1ae9230a4e",
+        "findings": {
+          "digest": "223172631aad867b",
+          "improved": [
+            {
+              "after": 1.0,
+              "before": 3.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U7:after_christmas"
+            },
+            {
+              "after": 1.0,
+              "before": 3.0,
+              "id": "participation_deviation:Kongsberg:Kongsberg:U7:season"
+            },
+            {
+              "after": 2.0,
+              "before": 3.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U7:after_christmas"
+            },
+            {
+              "after": 2.0,
+              "before": 3.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U7:season"
+            }
+          ],
+          "open": [
+            382,
+            382
+          ],
+          "unchanged": 407
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [
+          {
+            "booked": [
+              "3/0/3",
+              "0/0/0"
+            ],
+            "planned": [
+              "3/0/3",
+              "0/0/0"
+            ],
+            "team": "Jutul|Jutul Grønn|U7"
+          },
+          {
+            "booked": [
+              "0/0/0",
+              "2/0/2"
+            ],
+            "planned": [
+              "0/0/0",
+              "2/0/2"
+            ],
+            "team": "Kongsberg|Kongsberg|U7"
+          },
+          {
+            "booked": [
+              "0/0/0",
+              "1/0/1"
+            ],
+            "planned": [
+              "0/0/0",
+              "1/0/1"
+            ],
+            "team": "Ringerike|Ringerike 1|U7"
+          }
+        ],
+        "tournaments": {
+          "rvv-0102": "511da37cc5250330",
+          "rvv-0134": "66b8cf04a1e54605",
+          "rvv-0189": "6cae073527aef482"
+        },
+        "verification_ok": true
+      },
+      "details": {
+        "affected_tournament_ids": [
+          "rvv-0102",
+          "rvv-0134",
+          "rvv-0189"
+        ],
+        "after_records": {
+          "rvv-0102": {
+            "age_group": "U7",
+            "arena": "Bugården ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-10",
+            "duration_minutes": 150,
+            "end_time": "18:00",
+            "guest_slots": [],
+            "host_club": "Sandefjord Penguins",
+            "id": "rvv-0102",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Rød\u001fU7",
+              "Jar\u001fJar Svart\u001fU7",
+              "Jutul\u001fJutul Rød\u001fU7",
+              "Kongsberg\u001fKongsberg\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "15:30"
+          },
+          "rvv-0134": {
+            "age_group": "U7",
+            "arena": "Askerhallen",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-06",
+            "duration_minutes": 110,
+            "end_time": "14:50",
+            "guest_slots": [],
+            "host_club": "Frisk Asker",
+            "id": "rvv-0134",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 1\u001fU7",
+              "Holmen\u001fHolmen Hockey Hvit\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jar\u001fJar Hvit\u001fU7",
+              "Ringerike\u001fRingerike 1\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "13:00"
+          },
+          "rvv-0189": {
+            "age_group": "U7",
+            "arena": "Jar Isforum",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-24",
+            "duration_minutes": 155,
+            "end_time": "16:50",
+            "guest_slots": [],
+            "host_club": "Jar",
+            "id": "rvv-0189",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 2\u001fU7",
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jutul\u001fJutul Hvit\u001fU7",
+              "Kongsberg\u001fKongsberg\u001fU7",
+              "Tønsberg\u001fTønsberg\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "14:15"
+          }
+        },
+        "before_records": {
+          "rvv-0102": {
+            "age_group": "U7",
+            "arena": "Bugården ishall",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-10",
+            "duration_minutes": 150,
+            "end_time": "18:00",
+            "guest_slots": [],
+            "host_club": "Sandefjord Penguins",
+            "id": "rvv-0102",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Rød\u001fU7",
+              "Jar\u001fJar Svart\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Jutul\u001fJutul Rød\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "15:30"
+          },
+          "rvv-0134": {
+            "age_group": "U7",
+            "arena": "Askerhallen",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-02-06",
+            "duration_minutes": 110,
+            "end_time": "14:50",
+            "guest_slots": [],
+            "host_club": "Frisk Asker",
+            "id": "rvv-0134",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 1\u001fU7",
+              "Holmen\u001fHolmen Hockey Hvit\u001fU7",
+              "Holmen\u001fHolmen Hockey Rød\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jar\u001fJar Hvit\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Sandefjord Penguins\u001fSandefjord\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "13:00"
+          },
+          "rvv-0189": {
+            "age_group": "U7",
+            "arena": "Jar Isforum",
+            "cancellation_reason": "",
+            "cancelled": false,
+            "date": "2027-01-24",
+            "duration_minutes": 155,
+            "end_time": "16:50",
+            "guest_slots": [],
+            "host_club": "Jar",
+            "id": "rvv-0189",
+            "participants": [
+              "Frisk Asker\u001fFrisk Asker 2\u001fU7",
+              "Frisk Asker\u001fFrisk Asker 3\u001fU7",
+              "Holmen\u001fHolmen Hockey Sort\u001fU7",
+              "Jar\u001fJar Blå\u001fU7",
+              "Jar\u001fJar Grønn\u001fU7",
+              "Jutul\u001fJutul Grønn\u001fU7",
+              "Jutul\u001fJutul Hvit\u001fU7",
+              "Tønsberg\u001fTønsberg\u001fU7"
+            ],
+            "projection_schema": "rvv.operational_tournament_projection",
+            "projection_schema_version": 2,
+            "start_time": "14:15"
+          }
+        },
+        "cancelled_hosted": [],
+        "effective_from": "2027-01-01",
+        "expected_canonical_revision": "b7027ab5314b533f90f3c84d3d6f2fa08a048d322999daf6c7a28e1ae9230a4e",
+        "rebalance_applied": [
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Kongsberg",
+              "guest": false,
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0102"
+          },
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Ringerike",
+              "guest": false,
+              "label": "Ringerike 1"
+            },
+            "tournament_id": "rvv-0134"
+          },
+          {
+            "added_team": {
+              "age_group": "U7",
+              "club": "Kongsberg",
+              "guest": false,
+              "label": "Kongsberg"
+            },
+            "tournament_id": "rvv-0189"
+          }
+        ],
+        "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
+        "retiring_team": {
+          "age_group": "U7",
+          "club": "Jutul",
+          "label": "Jutul Grønn"
+        },
+        "withdrawn_away": [
+          {
+            "arena": "Bugården ishall",
+            "before_fingerprint": "4f64bdb605dfff9b50308db5b3e56f05854d6f6e8f3806d0959e1f94f92a9f28",
+            "date": "2027-01-10",
+            "host_club": "Sandefjord Penguins",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0102"
+          },
+          {
+            "arena": "Askerhallen",
+            "before_fingerprint": "fdc286f698aded01da14e3926de2eb067eb7880f74cc428e719db7dab2df6a28",
+            "date": "2027-02-06",
+            "host_club": "Frisk Asker",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0134"
+          },
+          {
+            "arena": "Jar Isforum",
+            "before_fingerprint": "9eb131387699843931f99e29077dd25dfbff239bddf88989df9201b3e166aad7",
+            "date": "2027-01-24",
+            "host_club": "Jar",
+            "regenerated_games": 15,
+            "tournament_id": "rvv-0189"
+          }
+        ]
+      },
+      "event": "team_retirement",
+      "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Ringerike U7 ønsker melde seg på; Kongsberg U7 har meldt seg på.",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "1e93f2ba36ea2b2b56530a26cf62c86648923a23ad5fab68d22cab29f2ddc6c9",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }
