@@ -9,7 +9,7 @@ from tournament_scheduler.hosting.representation import (
     host_eligible_teams as _host_eligible_teams,
     host_represented_in as _host_represented_in,
 )
-from tournament_scheduler.participation.tournament_shape import tournament_shape
+from tournament_scheduler.participation.tournament_shape import guest_field_size, tournament_shape
 from tournament_scheduler.participation.withdrawals import (
     withdrawn_team_identities_for_tournament as _withdrawn_team_identities_for_tournament,
 )
@@ -129,6 +129,7 @@ def _check_shape(
         registered_count=facts.registered_count.get(shape_age_group, 0),
         configured_rounds=facts.of("rounds_per_tournament").get(shape_age_group),
         parallel_game_capacity=facts.of("parallel_games").get(shape_age_group),
+        field_with_guests=guest_field_size(t),
     )
     actual_team_count = _capacity_places(t)
     if shape_violation(shape, actual_team_count, rest_rounds):

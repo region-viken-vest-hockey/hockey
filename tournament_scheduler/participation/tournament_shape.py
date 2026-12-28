@@ -9,13 +9,22 @@ Two teams must be left, or there is no game to play.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from tournament_scheduler.participation.withdrawals import teams_away_from_tournament
 from tournament_scheduler.shape.effective_shape import EffectiveTournamentShape, compute_effective_tournament_shape
+from tournament_scheduler.shape.guest_slots import active_guest_slot_count, capacity_places, guest_teams
 
 #: With fewer teams there is no game to play, so the tournament has to be cancelled instead.
 MIN_TEAMS = 2
+
+
+def guest_field_size(tournament: Mapping[str, Any]) -> int:
+    """The places of a field that holds guests or guest reservations, and 0 for any other field."""
+    if not (guest_teams(tournament) or active_guest_slot_count(tournament)):
+        return 0
+    return max(capacity_places(tournament), len(tournament.get("teams") or []))
 
 
 def tournament_shape(
@@ -31,8 +40,9 @@ def tournament_shape(
 ) -> EffectiveTournamentShape:
     """The effective shape of *tournament_id*; ``registered_count`` is the whole registered pool.
 
-    Guests are not registered. ``field_with_guests`` is the size of a field that holds guests, so
-    that a field larger than the registered pool plays the rounds its own size supports.
+    Guests are not registered. ``field_with_guests`` (see :func:`guest_field_size`) is the field as
+    it stands, after any absent team has left it. When guests make it larger than the registered
+    teams can, the shape is the one the field itself supports.
     """
 
     left, absent = teams_away_from_tournament(problem, tournament_id, age_group, day)
@@ -45,10 +55,12 @@ def tournament_shape(
             parallel_game_capacity=parallel_game_capacity,
         )
 
-    full = shape(max(registered_count - left, field_with_guests))
-    if not absent:
-        return full
-    return shape(max(full.effective_team_count - absent, min(full.effective_team_count, MIN_TEAMS)))
+    result = shape(registered_count - left)
+    if absent:
+        result = shape(max(result.effective_team_count - absent, min(result.effective_team_count, MIN_TEAMS)))
+    if field_with_guests <= result.effective_team_count:
+        return result
+    return replace(shape(field_with_guests), registered_team_count=max(0, registered_count - left))
 
 
-__all__ = ["MIN_TEAMS", "tournament_shape"]
+__all__ = ["MIN_TEAMS", "guest_field_size", "tournament_shape"]
