@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "audit_id": "01bdb4e6ed617e59",
+  "generated_at": "2026-12-28T08:39:59+00:00",
+  "run_id": "legacy",
+  "export_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+  "audit_context_fingerprint": "f6ab2b8e5b4bd4e032846d04769189cd4045f557df26d72c9414a7d8abf73afa",
+  "status": "REVIEW_REQUIRED",
+  "operator_assessment": {
+    "operator_summary": "The export matches the plan and the four changed intervals are booked, but known season-wide gaps remain: two upcoming tournaments without ice time, participation shortfalls and hosting imbalance.",
+    "remaining_actions": [
+      {
+        "title": "Place two Jar-responsible tournaments",
+        "summary": "U11 2027-02-20 and U12 2027-03-14 have no verified arena or time."
+      }
+    ],
+    "limitations": [
+      "Participation and hosting evidence was sampled, not reviewed record by record.",
+      "Checklist items 5-7 rely on the absence of recorded findings."
+    ]
+  },
+  "checklist_findings": [
+    {
+      "item_id": 1,
+      "question": "Antall cuper pr lag?",
+      "finding": "Participation is short of target in places: publication readiness lists 62 shortfalls as bounded_search_exhausted (not proven infeasible) and 22 target deviations. Sampled records only.",
+      "severity": "major",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 2,
+      "question": "Antall hjemmeturneringer pr lag?",
+      "finding": "9 unresolved tournament placements in the planning evidence, some for past dates. The exported follow-up page lists two upcoming ones, both with Jar responsible: U11 2027-02-20 and U12 2027-03-14. 16 hosting balance imbalances remain.",
+      "severity": "major",
+      "confidence": "high"
+    },
+    {
+      "item_id": 3,
+      "question": "Lengde på turneringer?",
+      "finding": "The four interval changes since the last publication (rvv-0024, 0037, 0102: 155 to 150 min; rvv-0089: 150 to 120 min) are reflected in the exports; 0024 and 0102 have durations equal to their computed requirement.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 4,
+      "question": "Er det faktisk ledig tid på is?",
+      "finding": "85 of 97 upcoming tournaments were found in the club calendar; 12 (Tonsberg and Sandefjord) cannot be confirmed there and rest on manual club confirmation. Calendar agreement found no contradiction. External-conflict markers sampled are on past tournaments.",
+      "severity": "minor",
+      "confidence": "high"
+    },
+    {
+      "item_id": 5,
+      "question": "Deltar vertsklubben i samme turnering?",
+      "finding": "No host-participation findings in the evidence; not independently recomputed.",
+      "severity": "info",
+      "confidence": "low"
+    },
+    {
+      "item_id": 6,
+      "question": "Deltar hvert lag maksimalt én gang per dag?",
+      "finding": "No findings about a team playing twice on a day; not independently recomputed.",
+      "severity": "info",
+      "confidence": "low"
+    },
+    {
+      "item_id": 7,
+      "question": "Er det normalt maks 2 lag fra samme klubb, med 3 kun som synlig unntak?",
+      "finding": "No findings about the club-team maximum per tournament; not independently recomputed.",
+      "severity": "info",
+      "confidence": "low"
+    },
+    {
+      "item_id": 8,
+      "question": "Er eksportformatene konsistente?",
+      "finding": "Export consistency checks report CSV games, CSV overview, team counts, iCal and Excel all matching the plan.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 9,
+      "question": "Ser harnesset andre materielle problemer eller manglende regler vi ikke allerede har tenkt på?",
+      "finding": "The audit context reports 0 calendar sources scanned in its calendar evidence summary, although canonical evidence covers 9 sources, so that summary is not informative for this export. publication_readiness is REVIEW_REQUIRED while publication scope is ELIGIBLE.",
+      "severity": "minor",
+      "confidence": "medium"
+    }
+  ],
+  "artifact_type": "semantic_audit",
+  "selected_candidate_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+  "publication_gate_status": "operator_review_required"
+}

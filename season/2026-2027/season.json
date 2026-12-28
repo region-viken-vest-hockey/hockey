@@ -5,17 +5,17 @@
     {
       "name": "schedule",
       "path": "schedule.json",
-      "sha256": "5c70d5ec8baa0673733e0585a1a10295c854648281e1392b3050506cafe7ab54"
+      "sha256": "04964246ccfde726d03cf3101c294513b811a4405a08336bdd5d4aafbe506bd7"
     },
     {
       "name": "operations",
       "path": "decisions/operations.json",
-      "sha256": "6555e96bef3ac34bbcda1527b4af24ce684ccec422a9a407d28e3a18e8295789"
+      "sha256": "c2719ee1c94b0cf7cbc5e3afe2c1d0869a69bfd470dd32eda58c63ae521dc486"
     },
     {
       "name": "history",
       "path": "decisions/history.json",
-      "sha256": "f27b139565c3074fb9fd723ec04a682ac7a4032d0a04fcf8dfa60d90fd462426"
+      "sha256": "cace94140ba2995e506c86631ba2fe6d0f056ba8018c61794f5208407f4c79aa"
     },
     {
       "name": "booking_evidence",

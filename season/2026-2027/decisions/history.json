@@ -64255,6 +64255,22 @@
       "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
       "tournament_fingerprint": "33c5742d0fe7ac88207aea6d09bc91a7ca900bbf410ee51890654e49a020f42a",
       "tournament_id": "rvv-0177"
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-28T08:35:08.742311+00:00",
+      "details": {
+        "canonical_state_revision": "4eede2a41b7bc2d74db6aa9e020e3d1a59657dc937d8c89166265a2bcdbc8539",
+        "export_dir": "export/2026-12-28T0834",
+        "previous_export_status": "stale",
+        "previous_requires_fresh_export": true
+      },
+      "event": "mark_export_fresh",
+      "note": "canonical export",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "834a463504cd4c5cd971ba4228e8846600e448b3fac446a73772e6f9077da482",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }
