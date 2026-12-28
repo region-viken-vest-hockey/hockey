@@ -465,7 +465,8 @@ def test_html_projection_escapes_hostile_provenance(tmp_path: Path) -> None:
     assert "<script>alert(2)</script>" not in html
     assert "<img src=x onerror=alert(1)>" not in html
     assert "&lt;script&gt;alert(2)&lt;/script&gt;" in html
-    assert "&lt;img src=x onerror=alert(1)&gt;" in html
+    # Who recorded the request is never on the public page, escaped or not.
+    assert "onerror=alert(1)" not in html
 
 
 def test_write_html_writes_shared_canonical_filename(tmp_path: Path) -> None:

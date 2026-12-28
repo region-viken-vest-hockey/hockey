@@ -29,8 +29,11 @@ def _load_script(name: str) -> str:
     return _load(name).replace("$CLUB_NAMES_JSON$", names_json)
 
 
+# The menu's own rules, also used by the viewers that carry their own stylesheet
+MENU_CSS = _load("menu.css")
+
 # Shared CSS for dark theme
-STYLES_CSS = _load("styles.css")
+STYLES_CSS = _load("styles.css") + MENU_CSS
 
 # Navbar fragment (shared across pages)
 NAVBAR = _load("navbar.html")
