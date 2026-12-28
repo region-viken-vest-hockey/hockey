@@ -1,6 +1,7 @@
 // Schedule-only helpers and rendering
 const MONTHS = ["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
-const WEEKDAYS = ["son","man","tir","ons","tor","fre","lor"];
+const MONTH_NAMES = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+const WEEKDAY_NAMES = ["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"];
 
 // The exporter serializes tournaments in canonical chronological order, but
 // sort defensively so the timeline never depends on the JSON array order.
@@ -33,7 +34,7 @@ function parseDate(s) {
 
 function formatDateInfo(dateStr) {
   const d = parseDate(dateStr);
-  return { day: d.getDate(), month: MONTHS[d.getMonth()], weekday: WEEKDAYS[d.getDay()] };
+  return { full: WEEKDAY_NAMES[d.getDay()] + ' ' + d.getDate() + '. ' + MONTH_NAMES[d.getMonth()] };
 }
 
 function slotLabel(n) {
@@ -56,6 +57,22 @@ function tournamentHasClub(t, club) {
   if (!club) return true;
   if (t.h === club) return true;
   return tournamentTeams(t).some(function(team) { return team.c === club; });
+}
+
+// The team names on a card, with the chosen club's own teams marked.
+function teamListHtml(t, club) {
+  return tournamentTeams(t).map(function(team) {
+    var name = escapeHtml(team.l);
+    return club && team.c === club ? '<strong>' + name + '</strong>' : name;
+  }).join(', ') || 'ikke bestemt';
+}
+
+function toggleCard(card) {
+  var open = card.classList.toggle('expanded');
+  var button = card.querySelector('.tournament-toggle');
+  if (!button) return;
+  button.setAttribute('aria-expanded', String(open));
+  button.textContent = open ? 'Skjul kampene' : 'Vis kampene';
 }
 
 // Populate filter selects
@@ -174,11 +191,11 @@ function render() {
     var di = formatDateInfo(t.d);
     var timeRangeHtml = '';
     if (manual) {
-      timeRangeHtml = '<div class="time-range time-range--unconfirmed">Tid ikke bekreftet</div>';
+      timeRangeHtml = '<span class="time-range time-range--unconfirmed">Tid ikke bekreftet</span>';
     } else if (t.ts) {
       var timeLabel = t.te ? (t.ts + '–' + t.te) : t.ts;
       if (confirmationRequired) timeLabel += ' · krever bekreftelse';
-      timeRangeHtml = '<div class="time-range">' + escapeHtml(timeLabel) + '</div>';
+      timeRangeHtml = '<span class="time-range">kl. ' + escapeHtml(timeLabel) + '</span>';
     }
     var arenaTag = escapeHtml(t.a || '');
     if (manual) {
@@ -189,7 +206,7 @@ function render() {
     var cancelledClass = t.cx ? ' cancelled' : '';
     var manualClass = manual ? ' manual' : '';
     var cancelledBadge = t.cx
-      ? '<div class="cancelled-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>AVLYST' + (t.cr ? ': ' + escapeHtml(t.cr) : '') + '</div>'
+      ? '<div class="cancelled-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>AVLYST' + (t.crp ? ': ' + escapeHtml(t.crp) : '') + '</div>'
       : '';
     var guestBadge = '';
     if (t.gs && (t.gs.o || t.gs.f)) {
@@ -203,22 +220,22 @@ function render() {
     var publicBooking = publicBookingStateOf(t);
     var bookingBadge = t.cx ? ''
       : '<div class="booking-badge booking-badge--' + publicBooking + '">' + publicBookingStateLabel(publicBooking) + '</div>';
-    html += '<div class="tournament-card' + cancelledClass + manualClass + '" onclick="this.classList.toggle(\'expanded\')">' +
-      bookingBadge +
-      guestBadge +
-      cancelledBadge +
+    html += '<div class="tournament-card' + cancelledClass + manualClass + '" onclick="toggleCard(this)">' +
       '<div class="tournament-card-header">' +
-        '<div class="tournament-date"><div class="day">' + di.day + '</div><div class="month">' + di.month + '</div><div class="weekday">' + di.weekday + '</div>' + timeRangeHtml + '</div>' +
-        '<div class="tournament-info"><h3>' + escapeHtml(t.h) + ' <span>&middot;</span> ' + arenaTag + '</h3>' +
+        '<div class="tournament-info">' +
+          cancelledBadge +
+          '<p class="tournament-when"><span class="tournament-day">' + di.full + '</span>' + timeRangeHtml + '</p>' +
+          '<h3>' + escapeHtml(t.g) + ' <span>&middot;</span> ' + arenaTag + '</h3>' +
+          '<p class="tournament-host">Vertskap: ' + escapeHtml(t.h || 'ikke bestemt') + '</p>' +
+          '<p class="tournament-teams">Lag: ' + teamListHtml(t, club) + '</p>' +
           '<div class="tournament-meta">' +
             (t.cx ? '<span class="tag tag--id">ID: ' + escapeHtml(t.id) + '</span>' : '') +
-            '<span class="tag tag--age"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' + escapeHtml(t.g) + '</span>' +
-            '<span class="tag tag--arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>' + arenaTag + '</span>' +
-            '<span class="tag tag--teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' + t.m.length + ' kamper</span>' +
-            (t.tr ? '<span class="tag tag--travel">' + escapeHtml(t.tr) + '</span>' : '') +
+            bookingBadge +
+            guestBadge +
+            (t.tr ? '<span class="tag tag--travel">Lengst reise: ' + escapeHtml(t.tr) + '</span>' : '') +
           '</div></div>' +
-        '<div class="tournament-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>' +
       '</div>' +
+      '<button type="button" class="tournament-toggle" aria-expanded="false">Vis kampene</button>' +
       '<div class="matches"><div class="matches-inner">' +
         '<div class="matches-header"><h4>Kamper per runde</h4><span class="count">' + t.m.length + ' stk</span></div>' +
         buildMatchHTML(t.m, t.b) +
@@ -238,7 +255,7 @@ function render() {
 
   if (!timeline) return;
   timeline.innerHTML = html ||
-    '<div class="no-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Ingen turneringer matcher filteret</p></div>';
+    '<div class="no-results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Fant ingen turneringer. Trykk på «Vis alle turneringer» for å se alle.</p></div>';
 }
 
 var ageFilter = document.getElementById('filterAge');
@@ -248,6 +265,29 @@ var searchFilter = document.getElementById('filterSearch');
 var clearFilter = document.getElementById('filterClear');
 var upcomingFilter = document.getElementById('filterUpcoming');
 var clubDashboard = document.getElementById('clubDashboard');
+
+// Remember club and age group on this device, so a returning visitor sees their own list.
+// Storage can be blocked, for example in an embedded page; the filters then work as before.
+var CHOICE_KEY = 'rvv-season-choice';
+function saveChoice() {
+  try {
+    localStorage.setItem(CHOICE_KEY, JSON.stringify({ club: clubFilter.value, age: ageFilter.value }));
+  } catch (error) { /* not remembered */ }
+}
+function restoreChoice() {
+  if (!clubFilter || !ageFilter) return;
+  try {
+    var saved = JSON.parse(localStorage.getItem(CHOICE_KEY)) || {};
+    [[clubFilter, saved.club], [ageFilter, saved.age]].forEach(function(pair) {
+      // A club or age group that has left the season must not hide every tournament.
+      var known = Array.from(pair[0].options).some(function(option) { return option.value === pair[1]; });
+      if (known) pair[0].value = pair[1];
+    });
+  } catch (error) { /* nothing to restore */ }
+  clubFilter.addEventListener('change', saveChoice);
+  ageFilter.addEventListener('change', saveChoice);
+  if (clearFilter) clearFilter.addEventListener('click', saveChoice);
+}
 
 function applyUpcomingFilter() {
   var source = upcomingFilter && upcomingFilter.checked
@@ -290,5 +330,5 @@ if (clearFilter) clearFilter.addEventListener('click', function() {
   applyUpcomingFilter();
 });
 
-
+restoreChoice();
 applyUpcomingFilter();

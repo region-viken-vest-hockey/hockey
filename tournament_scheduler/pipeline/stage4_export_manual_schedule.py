@@ -6,14 +6,8 @@ import html as _html
 from typing import Any
 
 from ..models import SeasonPlan
-from ..html.data_computation import (
-    ICON_BAR_CHART,
-    ICON_CALENDAR,
-    ICON_CLIPBOARD,
-    ICON_USERS,
-    ICON_WARNING,
-    season_label,
-)
+from ..html.data_computation import ICON_WARNING, season_label
+from ..html.navigation import build_menu
 from ..html.templates import MANUAL_SCHEDULE, STYLES_CSS
 from .manual_schedule_sections import _participation_section_html, _waiver_section_html
 from .manual_work_items import (
@@ -144,18 +138,6 @@ def _manual_schedule_html(
 
     rows_html = "".join(rows)
 
-    def _nav_link(href: str, label: str, icon: str, active: bool = False) -> str:
-        cls = "active" if active else ""
-        return f'<a href="{_html.escape(href)}" class="{cls}"><span class="nav-icon">{icon}</span> {_html.escape(label)}</a>'
-
-    calendar_nav = _nav_link(calendars_href, "Skrapede kalendere", ICON_CALENDAR) if calendars_href else ""
-    season_plan_nav = (
-        _nav_link(season_plan_href, "Sesongplan", ICON_CLIPBOARD) if season_plan_href else ""
-    )
-    report_nav = _nav_link(report_href, "Regler", ICON_BAR_CHART) if report_href else ""
-    manual_nav = _nav_link(MANUAL_SCHEDULE_FILENAME, "Må planlegges manuelt", ICON_WARNING, active=True)
-    input_nav = _nav_link(input_href, "Påmeldte lag", ICON_USERS) if input_href else ""
-
     scrape_meta = build_nav_status(
         tournament_count=len(plan.tournaments),
         game_count=sum(len(t.games) for t in plan.tournaments),
@@ -167,8 +149,17 @@ def _manual_schedule_html(
         event_count=event_count,
         timestamp=f"Data: {scrape_age}" if scrape_age else "",
     )
-    if scrape_meta:
-        scrape_meta = f'<span class="meta-nav">{scrape_meta}</span>'
+    menu = build_menu(
+        {
+            "season": season_plan_href,
+            "input": input_href,
+            "report": report_href,
+            "manual": MANUAL_SCHEDULE_FILENAME,
+            "calendars": calendars_href,
+        },
+        active="manual",
+        status_html=scrape_meta,
+    )
 
     subtitle = "RVV Hockey &mdash; manuelt behov"
     if season_label(plan):
@@ -212,12 +203,7 @@ def _manual_schedule_html(
     finding_count = str(sum(len(item.get("findings") or []) for item in work_items))
     parts = {
         "$STYLES$": STYLES_CSS,
-        "$CALENDAR_NAV$": calendar_nav,
-        "$SEASON_PLAN_NAV$": season_plan_nav,
-        "$REPORT_NAV$": report_nav,
-        "$MANUAL_NAV$": manual_nav,
-        "$INPUT_NAV$": input_nav,
-        "$SCRAPE_META$": scrape_meta,
+        "$MENU$": menu,
         "$ICON_WARNING$": ICON_WARNING,
         "$SUBTITLE$": subtitle,
         "$ENTRY_COUNT$": entry_count,

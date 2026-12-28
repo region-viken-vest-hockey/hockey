@@ -109,6 +109,7 @@ def test_season_plan_has_no_page_level_horizontal_overflow(chromium, tmp_path, w
     page = chromium.new_page(viewport={"width": width, "height": 800})
     try:
         page.goto(season_plan.as_uri())
+        page.click(".nav-more-toggle")
         layout = page.evaluate(_LAYOUT_JS)
     finally:
         page.close()
@@ -121,3 +122,45 @@ def test_season_plan_has_no_page_level_horizontal_overflow(chromium, tmp_path, w
         assert link["left"] >= 0 and link["right"] <= layout["viewport"], (
             f"navbar link {link['text']!r} is outside the {layout['viewport']}px viewport"
         )
+
+
+def test_club_and_age_group_are_remembered_and_unknown_values_ignored(chromium, tmp_path):
+    season_plan = _export_season_plan(tmp_path)
+    club = "Kongsberg Ishockeyklubb Ungdom"
+
+    def chosen(page):
+        return page.input_value("#filterClub"), page.input_value("#filterAge")
+
+    page = chromium.new_page()
+    try:
+        page.goto(season_plan.as_uri())
+        page.select_option("#filterClub", club)
+        page.select_option("#filterAge", "U10")
+        page.reload()
+        assert chosen(page) == (club, "U10")
+
+        page.click("#filterClear")
+        page.reload()
+        assert chosen(page) == ("", "")
+
+        # A club that has left the season must not leave the page empty.
+        page.evaluate("localStorage.setItem('rvv-season-choice', JSON.stringify({club: 'Borte', age: 'U99'}))")
+        page.reload()
+        assert chosen(page) == ("", "")
+    finally:
+        page.close()
+
+
+def test_matches_open_with_the_keyboard(chromium, tmp_path):
+    page = chromium.new_page()
+    try:
+        page.goto(_export_season_plan(tmp_path).as_uri())
+        page.click(".filter-more > summary")
+        page.uncheck("#filterUpcoming")
+        toggle = page.locator(".tournament-toggle").first
+        toggle.focus()
+        page.keyboard.press("Enter")
+        assert toggle.get_attribute("aria-expanded") == "true"
+        assert page.locator(".tournament-card.expanded").count() == 1
+    finally:
+        page.close()

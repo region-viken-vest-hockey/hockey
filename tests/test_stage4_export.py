@@ -1331,7 +1331,7 @@ class TestRunStage4:
         assert '<option value="U10">U10</option>' in html
         assert '<option value="JU11">JU11</option>' in html
         assert '<option value="U12">U12</option>' in html
-        assert 'Alle (U10 + U11 + U12 + JU11)' in html
+        assert '<option value="">Alle aldersgrupper</option>' in html
         assert 'id="themeToggle"' in html
         assert 'class="theme-toggle"' in html
         # The HTML report includes links to the Spond workbooks and the main HTML pages.
@@ -1342,9 +1342,9 @@ class TestRunStage4:
         assert 'href="input.html"' in html
         assert Path(files["spond"]).exists()
         assert Path(files["spond_games"]).exists()
-        assert html.index('class="export-links"') < html.index('class="header-main"')
+        # Parents choose club and age group first; the Spond files sit under "Flere valg".
+        assert html.index('id="filterClub"') < html.index('class="filter-more"') < html.index('class="export-links"')
         assert report_html.index('class="export-links"') < report_html.index('class="header-main"')
-        assert html.index('class="export-links"') < html.index('class="stat-badge"')
         assert report_html.index('class="export-links"') < report_html.index('class="stat-badge"')
         old_gate_label = 'Rettferdighets' + 'gate'
         old_adjustment_label = 'Fairness' + '-justeringer'
@@ -1383,10 +1383,10 @@ class TestRunStage4:
         # concern now, not repeated on the report by default.
         assert 'id="heatmapSection"' not in report_html
         assert 'id="heatmapSection"' in html
-        # Heatmap must appear near the top of the schedule page, before the
-        # filters/timeline detailed view.
-        assert html.index('id="heatmapSection"') < html.index('class="filters"')
-        assert html.index('id="heatmapSection"') < html.index('id="timeline"')
+        # The tournaments come first on the schedule page; the overview of all weeks
+        # follows them, with a link to it among the filters.
+        assert html.index('class="filters"') < html.index('id="timeline"') < html.index('id="heatmapSection"')
+        assert 'href="#heatmapSection"' in html
         # A first-class canonical Rules table is the report's only section.
         assert 'id="rulesTable"' in report_html
         assert 'rules-table' in report_html
@@ -1520,7 +1520,7 @@ class TestRunStage4:
 
         assert '<option value="U10">U10</option>' in html
         assert '<option value="JU11">JU11</option>' in html
-        assert 'Alle (JU11 + U10)' in html or 'Alle (U10 + JU11)' in html
+        assert '<option value="">Alle aldersgrupper</option>' in html
 
     def test_html_tournament_details_group_matches_by_round(self, tmp_path):
         state = PipelineState(tmp_path / "pipeline")

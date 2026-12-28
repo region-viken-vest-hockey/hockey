@@ -942,6 +942,13 @@ class TestBookingStatusRendering:
         assert "Autoritet:" not in manual
         assert "manuell klubbekreftelse" not in manual
 
+    def test_closed_card_shows_date_time_arena_and_teams(self):
+        card = _render_schedule_cards([self._booked_card(d="2027-01-09", ts="12:00", te="14:35")])
+        closed = card[: card.index('class="matches"')]
+        for text in ("Lørdag 9. januar", "kl. 12:00–14:35", "U10", "Holmen ishall", "Vertskap: Holmen", "Lag: Holmen U10A, Jar U10A"):
+            assert text in closed, text
+        assert '<button type="button" class="tournament-toggle" aria-expanded="false">Vis kampene</button>' in closed
+
     def test_cancelled_notice_is_struck_through_on_its_date_and_escaped(self):
         def entry(tournament_id: str, day: str, host: str) -> dict:
             return {
@@ -956,15 +963,17 @@ class TestBookingStatusRendering:
         assert cards.index("First") < cards.index("Called off") < cards.index("Last")
         assert cards.count("AVLYST") == 1
         assert "<s>Called off &middot; Hall</s>" in cards
+        assert "Tirsdag 6. oktober" in cards
         assert "Lag som skulle ha spilt: Jar &lt;b&gt;" in cards
 
     def test_cancelled_card_keeps_cancellation_only_without_booking_badge(self):
         """A cancelled card must not also carry a public booking status."""
 
         cancelled = _render_schedule_cards(
-            [self._booked_card(cx=True, cr="Arena stengt", obs="not_booked", bs="unknown", bauth=None)]
+            [self._booked_card(cx=True, cr="operator note", crp="Vinterferie", obs="not_booked", bs="unknown", bauth=None)]
         )
-        assert "AVLYST" in cancelled
+        assert "AVLYST: Vinterferie" in cancelled
+        assert "operator note" not in cancelled
         assert 'class="booking-badge' not in cancelled
         assert "IKKE BEKREFTET" not in cancelled
         assert "BOOKET · LÅST" not in cancelled
@@ -1407,7 +1416,7 @@ class TestCancelledTournamentSplit:
         assert [t["id"] for t in cancelled] == ["cancelled-1"]
         assert cancelled[0]["cx"] is True
         assert cancelled[0]["cr"] == "Regionalt sperret helg"
-        assert "Regionalt sperret helg" in cancelled_html
+        assert cancelled[0]["crp"] == "Ingen turneringer denne helgen"
         assert 'href="season_plan.html"' in cancelled_html
 
         html = out_path.read_text(encoding="utf-8")

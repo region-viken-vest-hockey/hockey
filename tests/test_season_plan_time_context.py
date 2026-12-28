@@ -8,7 +8,7 @@ from tournament_scheduler.html.templates import (
 
 def test_upcoming_filter_is_enabled_by_default():
     assert 'id="filterUpcoming" checked' in FILTERS
-    assert "Kun kommende" in FILTERS
+    assert "Vis bare kommende turneringer" in FILTERS
     assert "t.d >= localIsoDate()" in SCHEDULE_JAVASCRIPT
 
 
