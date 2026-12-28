@@ -42,6 +42,7 @@ def apply_batch_replacement(
         "added_team": result["added_team"],
         "removed_identity": list(removed),
         "added_identity": list(added),
+        **({"removal_reason": operation["removal_reason"]} if operation.get("removal_reason") else {}),
     }
 
 

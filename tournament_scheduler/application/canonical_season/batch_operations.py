@@ -93,11 +93,13 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             raise SeasonStateError(
                 "A batch replace_participant operation requires tournament_id, remove_team and add_team"
             )
+        removal_reason = str(raw.get("removal_reason") or "").strip()
         return {
             "op": "replace_participant",
             "tournament_id": tournament_id,
             "remove_team": remove_team,
             "add_team": add_team,
+            **({"removal_reason": removal_reason} if removal_reason else {}),
         }
     if op == "add_participant":
         tournament_id = str(raw.get("tournament_id") or "").strip()

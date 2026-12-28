@@ -29,6 +29,11 @@ def _only(result):
     return row
 
 
+def _decided(changes):
+    """The proposal after a person said why each team may leave."""
+    return [{**change, "removal_reason": "decided"} if "remove_team" in change else change for change in changes]
+
+
 def test_a_team_without_a_tournament_takes_the_place_of_one_that_has_too_many(tmp_path):
     service = make_season(tmp_path, "E")
     before = files(service)
@@ -43,7 +48,7 @@ def test_a_team_without_a_tournament_takes_the_place_of_one_that_has_too_many(tm
         {"club": "E", "age_group": "U10", "scope": "before_christmas", "missing_before": 1, "missing_after": 0}]
     assert _search(service) == result
 
-    direct = batch_maintenance(service, season=SEASON, operations=result["changes"], scope=[FIRST], request_id="check",
+    direct = batch_maintenance(service, season=SEASON, operations=_decided(result["changes"]), scope=[FIRST], request_id="check",
                                actor="tester", dry_run=True, expected_revision=result["canonical_state_revision"])
     assert direct["verdict"]["applicable"] is True
 
@@ -61,7 +66,7 @@ def test_all_proposed_changes_pass_together(tmp_path):
     assert result["counts"] == {"solved": 2}
     assert len(result["changes"]) == 2
     scope = sorted({change["tournament_id"] for change in result["changes"]})
-    report = batch_maintenance(service, season=SEASON, operations=result["changes"], scope=scope, request_id="check",
+    report = batch_maintenance(service, season=SEASON, operations=_decided(result["changes"]), scope=scope, request_id="check",
                                actor="tester", dry_run=True)
     assert report["verdict"]["applicable"] is True
 

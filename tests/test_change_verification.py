@@ -205,7 +205,8 @@ def test_a_change_undone_later_is_not_in_effect(root: Path) -> None:
             request_id="op", accept_regression_reason="reviewed",
         ),
         lambda service: service.replace_participant(
-            season=SEASON, tournament_id=A, remove_team_label="X1", add_team_label="D2", request_id="op"
+            season=SEASON, tournament_id=A, remove_team_label="X1", add_team_label="D2", request_id="op",
+            note="X asked to leave",
         ),
         lambda service: service.batch_maintenance(
             season=SEASON, scope=[A, C], request_id="op",

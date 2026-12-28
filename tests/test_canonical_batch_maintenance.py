@@ -1034,8 +1034,10 @@ _ACCEPT_SINGLE_APPEARANCE = ["W1=temporal_coverage_materially_worse"]
 
 def _replace_ops() -> list[dict]:
     return [
-        {"op": "replace_participant", "tournament_id": "u10-a-20260912", "remove_team": "Y1", "add_team": "C1"},
-        {"op": "replace_participant", "tournament_id": "u10-b-20260920", "remove_team": "W1", "add_team": "D1"},
+        {"op": "replace_participant", "tournament_id": "u10-a-20260912", "remove_team": "Y1", "add_team": "C1",
+         "removal_reason": "Y asked to leave"},
+        {"op": "replace_participant", "tournament_id": "u10-b-20260920", "remove_team": "W1", "add_team": "D1",
+         "removal_reason": "W asked to leave"},
     ]
 
 

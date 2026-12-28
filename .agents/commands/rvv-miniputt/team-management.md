@@ -31,4 +31,10 @@ scripts/rvv-miniputt season add-registered-team ... --apply \
 
 Apply requires both values, copied from the dry-run JSON (`before_canonical_revision` and `registration_input_fingerprint`); it refuses with `expected_revision_required` / `expected_registration_fingerprint_required` without them, and with `stale_revision` / `registration_input_changed` if the season or registration CSV changed since the dry-run.
 
-It adds only that team (placements, approvals, bookings, locks and other participants are untouched; the dry-run reports a before/after preservation proof), records the effective date in the decision history and the promoted context, and refuses with typed codes: `unknown_club`, `unknown_age_group`, `duplicate_label`, `not_in_registration_input`, `stale_revision`. Re-adding an existing team is a no-op. Assign the team to tournaments afterwards with the normal replace/guest procedures.
+It adds only that team (placements, approvals, bookings, locks and other participants are untouched; the dry-run reports a before/after preservation proof), records the effective date in the decision history and the promoted context, and refuses with typed codes: `unknown_club`, `unknown_age_group`, `duplicate_label`, `not_in_registration_input`, `stale_revision`. Re-adding an existing team is a no-op. Then find it places, in this order:
+
+1. an open place (`vacancies` in `season inspect slots`);
+2. a place that a club has given up, or that another team of the same club can give;
+3. an extra tournament (`season extra-tournament-candidates`).
+
+If none of these is enough, stop and ask the operator. Name each team that would lose a place, the tournament, and its count before and after. A request to add a team is not a request to remove another one, also when that team is above its target. Never choose the team yourself.

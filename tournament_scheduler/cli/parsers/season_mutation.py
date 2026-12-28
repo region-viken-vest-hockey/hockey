@@ -50,7 +50,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_replace.add_argument("--add-team", required=True, help="Registered same-age participant label to add")
     season_replace.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
     season_replace.add_argument("--actor", default=None, help="Operator identity")
-    season_replace.add_argument("--note", default="", help="Replacement note/reason for decisions history")
+    season_replace.add_argument("--note", default="", help="Who decided the replacement and why; required when a club loses a place")
     season_replace.add_argument("--request-id", default=None, help="Stable source/request id recorded on automatic change protections")
     season_replace.add_argument(
         "--dry-run",

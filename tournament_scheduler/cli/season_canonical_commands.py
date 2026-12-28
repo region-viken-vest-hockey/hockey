@@ -80,6 +80,7 @@ def _cmd_season_move(args: argparse.Namespace) -> int:
 
 def _cmd_season_replace_participant(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season replace-participant``."""
+    from ..application.canonical_season.places_lost import describe_places_lost
     from ..application.canonical_season.store_facade import replace_participant
 
     result = replace_participant(
@@ -101,6 +102,8 @@ def _cmd_season_replace_participant(args: argparse.Namespace) -> int:
             f"[green]✓[/green] {_dry_run_label(args)} replacement in {args.tournament_id}: "
             f"{args.remove_team} -> {args.add_team}"
         )
+        if lost := (result.get("replacement") or {}).get("places_lost"):
+            _console.print(f"  {describe_places_lost(lost)}. Say in --note who decided it.")
     blocked = (result.get("verdict") or {}).get("status") == "blocked"
     if args.dry_run and args.fail_on_blocked and blocked:
         return 3

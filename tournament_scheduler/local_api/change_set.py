@@ -16,7 +16,7 @@ MAX_TEXT = 200
 CHANGE_FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "move": (("tournament_id",), MOVE_DIMENSIONS),
     "swap_participants": (("tournament_a", "team_a", "tournament_b", "team_b"), ()),
-    "replace_participant": (("tournament_id", "remove_team", "add_team"), ()),
+    "replace_participant": (("tournament_id", "remove_team", "add_team"), ("removal_reason",)),
     "add_participant": (("tournament_id", "add_team"), ()),
     "remove_participant": (("tournament_id", "remove_team"), ()),
     "cancel": (("tournament_id",), ("reason",)),
