@@ -31,9 +31,11 @@ app="$build_root/dist/rvv-miniputt.app"
   --app-dir "$app" --version-json "$build_root/version-built.json" --out-dir "$release_dir"
 
 # Everything below runs the extracted artifact, with no Python or Git on PATH.
-artifacts=("$release_dir"/rvv-miniputt-*-macos-arm64.zip)
-[[ ${#artifacts[@]} -eq 1 && -f "${artifacts[0]}" ]] || fail "expected exactly one macOS archive in $release_dir"
-ditto -x -k "${artifacts[0]}" "$smoke/app"
+# The release directory may still hold archives of earlier versions.
+version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$build_root/version-built.json")"
+artifact="$release_dir/rvv-miniputt-$version-macos-arm64.zip"
+[[ -n "$version" && -f "$artifact" ]] || fail "the archive of the version just built is missing: $artifact"
+ditto -x -k "$artifact" "$smoke/app"
 extracted="$smoke/app/rvv-miniputt.app"
 codesign --verify --deep --strict "$extracted" || fail "the bundle seal did not survive archiving"
 mkdir -p "$smoke/data/season" "$smoke/home"
@@ -51,4 +53,4 @@ cmp -s "$build_root/version-built.json" "$release_dir/smoke-version.json" \
 cp -R "season/$season" "$smoke/data/season/"
 run_app season status --season "$season" | tee "$release_dir/smoke-season.txt"
 diff -r "season/$season" "$smoke/data/season/$season" || fail "a read-only command changed the season"
-echo "Smoke test passed: $(du -sh "$extracted" | cut -f1) unpacked, $(du -h "${artifacts[0]}" | cut -f1) zipped"
+echo "Smoke test passed: $(du -sh "$extracted" | cut -f1) unpacked, $(du -h "$artifact" | cut -f1) zipped"
