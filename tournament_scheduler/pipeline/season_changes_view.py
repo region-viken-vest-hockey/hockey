@@ -10,8 +10,9 @@ schedule data; the per-request fragments come from
 and ``make season-changes-markdown`` can never disagree about a request's
 identity or status.
 
-Provenance policy: the fields rendered here (request id, created/actor, types,
-statuses, notes, affected teams/tournaments, protections, withdrawals and
+Provenance policy: who recorded a request stays in the canonical ledger and is
+never rendered, because this page is public. The other fields (request id,
+created, types, statuses, notes, affected teams/tournaments, protections, withdrawals and
 before/after mutations) are the same canonical provenance facts already exposed
 by the published ``manual_schedule.html`` view and the generated
 ``change-log.md``. The public-bundle sanitizer remains the final gate for
