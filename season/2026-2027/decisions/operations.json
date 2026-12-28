@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+  "canonical_state_revision": "9b816fabf9d8b771480a466327a3599ccce3bf60dfce73c283185b879dabb450",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -140,7 +140,7 @@
     "rvv-0015": {
       "approved_at": "2026-10-31T08:36:31.832325+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "cd33de551fe3d409f2f335eb03a3639a2d2ed12903f44a773c11466d48e63b7a",
+      "approved_fingerprint": "7b43a80df5db8025a7c22c4da51b1be0ca66a4c27a775021a49e4db1b04ae188",
       "approved_placement_fingerprint": "3b7a821ef05ce7b729530e91bdbe20306110a54a27daeec14c2ea2aeba46843b",
       "note": "Calendar is the authority; the manual stated interval was copied from the calendar scrape, not stated by the club. Provenance only: the interval is unchanged",
       "participants_locked": false,
@@ -698,7 +698,7 @@
     "rvv-0076": {
       "approved_at": "2026-09-22T14:20:23.469096+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "9e0795e339ce35d662ddc6673b60deeaf7ce9762350efafb07535d84df131222",
+      "approved_fingerprint": "82a1542a24f3b611620b436fda373a2fb2e70bcf298964e183f60d9e0eba88b7",
       "note": "Tønsberg confirmed this updated schedule",
       "participants_locked": false,
       "placement_locked": true,
@@ -863,7 +863,7 @@
     "rvv-0096": {
       "approved_at": "2026-09-22T14:08:31.645214+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "040229df48548fa4d88b5546a8b23027728d439585655566200c57024f99dd98",
+      "approved_fingerprint": "db7445dae7aad13f84b5260aec4cb56630757fbcdcfd38b14f19d05dd826a307",
       "note": "Jar confirmed this booking in their own calendar",
       "participants_locked": true,
       "placement_locked": true,
@@ -1228,7 +1228,7 @@
     "rvv-0134": {
       "approved_at": "2026-10-31T07:42:19.256302+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "4bbd1fe67aeda334f7e810d5819d3683a08ac8e6ea51b3b8a9666d0e410e4019",
+      "approved_fingerprint": "2b33d45cbd40dab45153f7ab60161fc8d643a7282345e943b93d351ea962a709",
       "approved_placement_fingerprint": "bba107890a6787b43c22150863dcb900e85d7adb7c6542fee5284dd6bc3f925a",
       "note": "Maintainer decision: the calendar is authoritative for the booked start; adopting the calendar block",
       "participants_locked": false,
@@ -1256,10 +1256,11 @@
       "status": "approved"
     },
     "rvv-0137": {
-      "approved_at": "2026-09-30T18:10:40.117763+00:00",
-      "approved_by": "niclasl",
-      "approved_fingerprint": "7d679a738ba16b45fa94839a77918f01f0fafd1ea476ed3a125349a2b7a9031c",
-      "note": "Bærum Ishall calendar reconciliation: confirm scraped Jutul event to canonical tournament",
+      "approved_at": "2026-12-28T18:56:46.330282+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "766c7c620af0345596d57ca8b653eea96872289dba51f9d56fd55a1cab83ace2",
+      "approved_placement_fingerprint": "52f08f002790c2c78f7a9e4c8a801b0401b73bd1d013200aed1edf07d177d9b9",
+      "note": "Reapproved after Frisk Asker 1 replaced Kongsberg; time and rink unchanged, booking confirmed",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1274,10 +1275,11 @@
       "status": "approved"
     },
     "rvv-0139": {
-      "approved_at": "2026-09-27T19:28:24.907877+00:00",
-      "approved_by": "niclasl",
-      "approved_fingerprint": "11782f87b3f89cc4d086564a3c9499b2df84d07635aa9cfeafe714b9d5af4ef9",
-      "note": "Reapproved: roster/content unaffected by the unrelated Kongsberg U11 (mp_unplaced_placement_U11_2026_10_18_1) move to 2026-11-08; staleness was triggered only by the season-wide schedule fingerprint change.",
+      "approved_at": "2026-12-28T18:54:40.054416+00:00",
+      "approved_by": "niclas-lindgren",
+      "approved_fingerprint": "dc20f6a11103fd9d3e9ddf697fbbdedb92ba62da7dd02d29c5ec16531b5d120e",
+      "approved_placement_fingerprint": "041fec8ca3f26131016278d289f2fa78024d1c29e57ff6f4e47fae20d964f432",
+      "note": "Reapproved after adding Storhamar Gul and Storhamar Blå as guests; time and rink unchanged, host calendar booking matches",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1384,7 +1386,7 @@
     "rvv-0151": {
       "approved_at": "2026-10-31T08:36:35.280810+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "7d1d81e6aff1fead016314d35d5e75a873dec269441cbf0b006223e4a984cc70",
+      "approved_fingerprint": "1f632a84730e09e84f71c329ca1ab597fca186c77df8b87e553638a157ba4b2c",
       "approved_placement_fingerprint": "bc989d1f87beb32ac140ac1e5e850ed5571a0884d8917eb119f9d01afc79d12c",
       "note": "Calendar is the authority; the manual stated interval was copied from the calendar scrape, not stated by the club. Provenance only: the interval is unchanged",
       "participants_locked": false,
@@ -1640,7 +1642,7 @@
     "rvv-0177": {
       "approved_at": "2026-12-28T08:30:54.304161+00:00",
       "approved_by": "niclas-lindgren",
-      "approved_fingerprint": "33c5742d0fe7ac88207aea6d09bc91a7ca900bbf410ee51890654e49a020f42a",
+      "approved_fingerprint": "34952e99ae81a433ac5404154de627148402a0acf6addb5b2b17685b3a17fb43",
       "approved_placement_fingerprint": "1da68544f139dfd12b8cd2ef0f8212f34f62c0ce2ea740b633a1c743c9de5252",
       "note": "Operator approved: host calendar event matches the planned date, time and age group",
       "participants_locked": false,
@@ -1658,11 +1660,11 @@
       "status": "approved"
     },
     "rvv-0179": {
-      "approved_at": "2026-12-20T21:44:07.368044+00:00",
+      "approved_at": "2026-12-28T18:54:47.783992+00:00",
       "approved_by": "niclas-lindgren",
-      "approved_fingerprint": "c1080a01cbe728dd3a15a8e59f77b80ecffe4b9d8218df3fa84d3a7c86e80e89",
-      "approved_placement_fingerprint": "a5cbc9be08ab68aaa90b5fdaed46ab02aa12e5f1de5b57b710a00899b07dda47",
-      "note": "Frisk Asker calendar moved JU8 Serierunde to 12:00-13:50; calendar is the source of truth (operator decision 2026-12-20)",
+      "approved_fingerprint": "5903b31442da0e848e3f2b740e18a70138c310ed54e3cc7fda9366e7c86ce09e",
+      "approved_placement_fingerprint": "4a80bc6298081bb11d10b6cb888fe29a1d09ab079e32d5fd8f4d8a8b86b89bcc",
+      "note": "Reapproved after adding Storhamar Gul and Storhamar Blå as guests; time and rink unchanged, host calendar booking matches",
       "participants_locked": false,
       "placement_locked": true,
       "status": "approved"
@@ -1744,7 +1746,7 @@
     "rvv-0189": {
       "approved_at": "2026-10-30T20:10:38.432349+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "98ac728ccf884cdc9b8cc24eedb87a02711d2faa6b1901ab74e3b09c62badff9",
+      "approved_fingerprint": "77300fca659e2aa8177607d0dda78694c5b4572764bd432d6dbcd119b476e858",
       "approved_placement_fingerprint": "ef657c451f8d2213dea492aa05742ce920305661f4d0318977d14919b682dc81",
       "note": "Calendar booking is the confirmation; adopt the exact booked end (one-minute planning rounding difference)",
       "participants_locked": false,
@@ -1754,7 +1756,7 @@
     "rvv-0190": {
       "approved_at": "2026-10-31T09:01:52.567574+00:00",
       "approved_by": "niclasl",
-      "approved_fingerprint": "666d55b8a14d7af2aa9a5b94ee5d6f5b426f0f1ea5e789e69c90dbd9d9bfe96b",
+      "approved_fingerprint": "f9c233197d1d28f0ebd2c0e393d9dc94335edcf6c3a18aa81ef11536d0b3e235",
       "approved_placement_fingerprint": "5aa21873450b67bee0e52a7e9af121a9ad959357c71537e4ec6e06c72fcd555c",
       "note": "Calendar is the authority; the active worksheet-based manual assertion is stale because the booked interval comes from the accepted calendar association. Provenance only: the interval is unchanged",
       "participants_locked": false,
@@ -1784,7 +1786,7 @@
     "stale_reason": "private_details_removed",
     "status": "fresh"
   },
-  "schedule_fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "schedule_fingerprint": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
   "schema_version": 1,
   "season": "2026-2027",
   "season_lifecycle": {
@@ -1798,5 +1800,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-28T11:53:45.134415+00:00"
+  "updated_at": "2026-12-28T19:22:10.846567+00:00"
 }

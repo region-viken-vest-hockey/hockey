@@ -1,8 +1,165 @@
 {
   "applied_from": {
-    "actor": "Niclas Lindgren",
-    "operation": "team_identity_rename",
-    "previous_revision": "1b8cdeae5e15ce035589cca222ac683d4b34b1746c772a4ea3b4e0c9ebe419e6"
+    "actor": "niclas-lindgren",
+    "operational_acceptability": {
+      "added_by_category": {},
+      "after_counts": {
+        "fixed_busy_placement": 17,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 33,
+        "unresolved_placement_obligation": 9
+      },
+      "after_profile": {
+        "fixed_busy_placement": [
+          "rvv-0001",
+          "rvv-0002",
+          "rvv-0019",
+          "rvv-0023",
+          "rvv-0035",
+          "rvv-0039",
+          "rvv-0042",
+          "rvv-0046",
+          "rvv-0048",
+          "rvv-0055",
+          "rvv-0063",
+          "rvv-0065",
+          "rvv-0070",
+          "rvv-0071",
+          "rvv-0075",
+          "rvv-0087",
+          "rvv-0088"
+        ],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [
+          "mp_unplaced_placement_U11_2026_10_18_1",
+          "rvv-0005",
+          "rvv-0007",
+          "rvv-0008",
+          "rvv-0013",
+          "rvv-0018",
+          "rvv-0020",
+          "rvv-0029",
+          "rvv-0030",
+          "rvv-0041",
+          "rvv-0045",
+          "rvv-0050",
+          "rvv-0053",
+          "rvv-0062",
+          "rvv-0066",
+          "rvv-0076",
+          "rvv-0091",
+          "rvv-0094",
+          "rvv-0108",
+          "rvv-0109",
+          "rvv-0113",
+          "rvv-0115",
+          "rvv-0124",
+          "rvv-0132",
+          "rvv-0141",
+          "rvv-0156",
+          "rvv-0158",
+          "rvv-0159",
+          "rvv-0162",
+          "rvv-0172",
+          "rvv-0176",
+          "rvv-0183",
+          "rvv-0184"
+        ],
+        "unresolved_placement_obligation": [
+          "unplaced_placement:U10:2026-12-26:1",
+          "unplaced_placement:U10:2026-12-27:1",
+          "unplaced_placement:U11:2026-11-07:1",
+          "unplaced_placement:U11:2026-12-06:1",
+          "unplaced_placement:U11:2027-02-20:1",
+          "unplaced_placement:U12:2026-10-17:1",
+          "unplaced_placement:U12:2026-12-27:1",
+          "unplaced_placement:U12:2027-03-14:1",
+          "unplaced_placement:U9:2026-11-28:1"
+        ]
+      },
+      "allowed": {
+        "allow_host_confirmation": false,
+        "allow_manual_placement": false
+      },
+      "before_counts": {
+        "fixed_busy_placement": 17,
+        "host_confirmation_dependency": 0,
+        "manual_calendar_placement": 33,
+        "unresolved_placement_obligation": 9
+      },
+      "before_profile": {
+        "fixed_busy_placement": [
+          "rvv-0001",
+          "rvv-0002",
+          "rvv-0019",
+          "rvv-0023",
+          "rvv-0035",
+          "rvv-0039",
+          "rvv-0042",
+          "rvv-0046",
+          "rvv-0048",
+          "rvv-0055",
+          "rvv-0063",
+          "rvv-0065",
+          "rvv-0070",
+          "rvv-0071",
+          "rvv-0075",
+          "rvv-0087",
+          "rvv-0088"
+        ],
+        "host_confirmation_dependency": [],
+        "manual_calendar_placement": [
+          "mp_unplaced_placement_U11_2026_10_18_1",
+          "rvv-0005",
+          "rvv-0007",
+          "rvv-0008",
+          "rvv-0013",
+          "rvv-0018",
+          "rvv-0020",
+          "rvv-0029",
+          "rvv-0030",
+          "rvv-0041",
+          "rvv-0045",
+          "rvv-0050",
+          "rvv-0053",
+          "rvv-0062",
+          "rvv-0066",
+          "rvv-0076",
+          "rvv-0091",
+          "rvv-0094",
+          "rvv-0108",
+          "rvv-0109",
+          "rvv-0113",
+          "rvv-0115",
+          "rvv-0124",
+          "rvv-0132",
+          "rvv-0141",
+          "rvv-0156",
+          "rvv-0158",
+          "rvv-0159",
+          "rvv-0162",
+          "rvv-0172",
+          "rvv-0176",
+          "rvv-0183",
+          "rvv-0184"
+        ],
+        "unresolved_placement_obligation": [
+          "unplaced_placement:U10:2026-12-26:1",
+          "unplaced_placement:U10:2026-12-27:1",
+          "unplaced_placement:U11:2026-11-07:1",
+          "unplaced_placement:U11:2026-12-06:1",
+          "unplaced_placement:U11:2027-02-20:1",
+          "unplaced_placement:U12:2026-10-17:1",
+          "unplaced_placement:U12:2026-12-27:1",
+          "unplaced_placement:U12:2027-03-14:1",
+          "unplaced_placement:U9:2026-11-28:1"
+        ]
+      },
+      "ok": true,
+      "regressions": [],
+      "schema_version": 1
+    },
+    "previous_revision": "ebd4ef11413dbc1478be2897038ece883fb5a64025b4d781b7e0a1d5d3d6cf36"
   },
   "arena_normalization": {
     "changed": true,
@@ -126,7 +283,7 @@
     ]
   },
   "created_at": "2026-09-18T19:44:06.643372+00:00",
-  "fingerprint": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "fingerprint": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
   "plan": {
     "arena_counts": {
       "Askerhallen": 44,
@@ -4323,19 +4480,19 @@
         "actual": 1,
         "actual_physical_hosting": 1,
         "age_group": "U7",
-        "assigned_responsibility": 1,
+        "assigned_responsibility": 2,
         "club": "Jar",
         "coverage_unresolved": false,
-        "deficit": 0,
-        "delta": 0,
+        "deficit": 1,
+        "delta": -1,
         "excess": 0,
-        "manual_placement_required": 0,
-        "manual_unplaced": 0,
+        "manual_placement_required": 1,
+        "manual_unplaced": 1,
         "placed_automatically": 1,
         "responsibility_deficit": 0,
         "responsibility_delta": 0,
         "responsibility_excess": 0,
-        "target": 1,
+        "target": 2,
         "target_unmet_structural": false,
         "teams": 5
       },
@@ -4357,7 +4514,7 @@
         "responsibility_excess": 0,
         "target": 1,
         "target_unmet_structural": false,
-        "teams": 3
+        "teams": 2
       },
       {
         "actual": 1,
@@ -4367,16 +4524,16 @@
         "club": "Sandefjord Penguins",
         "coverage_unresolved": false,
         "deficit": 0,
-        "delta": 0,
-        "excess": 0,
+        "delta": 1,
+        "excess": 1,
         "manual_placement_required": 0,
         "manual_unplaced": 0,
         "placed_automatically": 1,
         "responsibility_deficit": 0,
-        "responsibility_delta": 0,
-        "responsibility_excess": 0,
-        "target": 1,
-        "target_unmet_structural": false,
+        "responsibility_delta": 1,
+        "responsibility_excess": 1,
+        "target": 0,
+        "target_unmet_structural": true,
         "teams": 1
       },
       {
@@ -4387,16 +4544,16 @@
         "club": "Tønsberg",
         "coverage_unresolved": false,
         "deficit": 0,
-        "delta": 0,
-        "excess": 0,
+        "delta": 1,
+        "excess": 1,
         "manual_placement_required": 0,
         "manual_unplaced": 0,
         "placed_automatically": 1,
         "responsibility_deficit": 0,
-        "responsibility_delta": 0,
-        "responsibility_excess": 0,
-        "target": 1,
-        "target_unmet_structural": false,
+        "responsibility_delta": 1,
+        "responsibility_excess": 1,
+        "target": 0,
+        "target_unmet_structural": true,
         "teams": 1
       },
       {
@@ -4657,7 +4814,7 @@
         "responsibility_excess": 0,
         "target": 1,
         "target_unmet_structural": false,
-        "teams": 1
+        "teams": 2
       },
       {
         "actual": 4,
@@ -4667,17 +4824,17 @@
         "club": "Frisk Asker",
         "coverage_unresolved": false,
         "deficit": 0,
-        "delta": 1,
-        "excess": 1,
+        "delta": 0,
+        "excess": 0,
         "manual_placement_required": 0,
         "manual_unplaced": 0,
         "placed_automatically": 4,
         "responsibility_deficit": 0,
-        "responsibility_delta": 1,
-        "responsibility_excess": 1,
-        "target": 3,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 4,
         "target_unmet_structural": false,
-        "teams": 4
+        "teams": 5
       },
       {
         "actual": 3,
@@ -4687,15 +4844,15 @@
         "club": "Holmen",
         "coverage_unresolved": false,
         "deficit": 0,
-        "delta": 0,
-        "excess": 0,
+        "delta": 1,
+        "excess": 1,
         "manual_placement_required": 0,
         "manual_unplaced": 0,
         "placed_automatically": 3,
         "responsibility_deficit": 0,
-        "responsibility_delta": 0,
-        "responsibility_excess": 0,
-        "target": 3,
+        "responsibility_delta": 1,
+        "responsibility_excess": 1,
+        "target": 2,
         "target_unmet_structural": false,
         "teams": 3
       },
@@ -5458,28 +5615,128 @@
         "target": 8,
         "target_unmet_structural": false,
         "teams": 3
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U7",
+        "assigned_responsibility": 1,
+        "club": "Kongsberg",
+        "coverage_unresolved": true,
+        "deficit": 1,
+        "delta": -1,
+        "excess": 0,
+        "manual_placement_required": 1,
+        "manual_unplaced": 1,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U7",
+        "assigned_responsibility": 0,
+        "club": "Ringerike",
+        "coverage_unresolved": true,
+        "deficit": 0,
+        "delta": 0,
+        "excess": 0,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
       }
     ],
     "hosting_balance_imbalances": [
       {
-        "actual": 4,
-        "actual_physical_hosting": 4,
-        "age_group": "U9",
-        "assigned_responsibility": 4,
-        "club": "Frisk Asker",
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U7",
+        "assigned_responsibility": 2,
+        "club": "Jar",
+        "coverage_unresolved": false,
+        "deficit": 1,
+        "delta": -1,
+        "excess": 0,
+        "manual_placement_required": 1,
+        "manual_unplaced": 1,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 2,
+        "target_unmet_structural": false,
+        "teams": 5
+      },
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U7",
+        "assigned_responsibility": 1,
+        "club": "Sandefjord Penguins",
         "coverage_unresolved": false,
         "deficit": 0,
         "delta": 1,
         "excess": 1,
         "manual_placement_required": 0,
         "manual_unplaced": 0,
-        "placed_automatically": 4,
+        "placed_automatically": 1,
         "responsibility_deficit": 0,
         "responsibility_delta": 1,
         "responsibility_excess": 1,
-        "target": 3,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 1,
+        "actual_physical_hosting": 1,
+        "age_group": "U7",
+        "assigned_responsibility": 1,
+        "club": "Tønsberg",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 1,
+        "excess": 1,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 1,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 1,
+        "responsibility_excess": 1,
+        "target": 0,
+        "target_unmet_structural": true,
+        "teams": 1
+      },
+      {
+        "actual": 3,
+        "actual_physical_hosting": 3,
+        "age_group": "U9",
+        "assigned_responsibility": 3,
+        "club": "Holmen",
+        "coverage_unresolved": false,
+        "deficit": 0,
+        "delta": 1,
+        "excess": 1,
+        "manual_placement_required": 0,
+        "manual_unplaced": 0,
+        "placed_automatically": 3,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 1,
+        "responsibility_excess": 1,
+        "target": 2,
         "target_unmet_structural": false,
-        "teams": 4
+        "teams": 3
       },
       {
         "actual": 1,
@@ -5780,6 +6037,26 @@
         "target": 5,
         "target_unmet_structural": false,
         "teams": 2
+      },
+      {
+        "actual": 0,
+        "actual_physical_hosting": 0,
+        "age_group": "U7",
+        "assigned_responsibility": 1,
+        "club": "Kongsberg",
+        "coverage_unresolved": true,
+        "deficit": 1,
+        "delta": -1,
+        "excess": 0,
+        "manual_placement_required": 1,
+        "manual_unplaced": 1,
+        "placed_automatically": 0,
+        "responsibility_deficit": 0,
+        "responsibility_delta": 0,
+        "responsibility_excess": 0,
+        "target": 1,
+        "target_unmet_structural": false,
+        "teams": 1
       }
     ],
     "identity_registry": {
@@ -6452,8 +6729,8 @@
         "age_group": "U12",
         "classification": "minor_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 32,
-        "club_pool_deviation": -4,
+        "club_pool_actual": 33,
+        "club_pool_deviation": -3,
         "club_pool_target": 36,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 6,
@@ -6463,7 +6740,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 12,
+            "actual": 13,
             "target": 12,
             "team": "Frisk Asker 1"
           },
@@ -6514,8 +6791,8 @@
         "age_group": "U12",
         "classification": "minor_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 16,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 17,
+        "club_pool_deviation": -1,
         "club_pool_target": 18,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 3,
@@ -6525,7 +6802,7 @@
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 5,
+            "actual": 6,
             "target": 6,
             "team": "Frisk Asker 1"
           },
@@ -6761,14 +7038,14 @@
         "age_group": "U9",
         "classification": "material_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 27,
-        "club_pool_deviation": -5,
-        "club_pool_target": 32,
+        "club_pool_actual": 28,
+        "club_pool_deviation": -8,
+        "club_pool_target": 36,
         "counts_as_unresolved_shortfall": true,
-        "minor_shortfall_threshold": 4,
-        "nominal_target_per_team": 8,
+        "minor_shortfall_threshold": 2,
+        "nominal_target_per_team": null,
         "planning_significance": "material",
-        "registered_team_count": 4,
+        "registered_team_count": 5,
         "scope": "season",
         "team_distribution": [
           {
@@ -6790,21 +7067,26 @@
             "actual": 7,
             "target": 8,
             "team": "Frisk Asker 4"
+          },
+          {
+            "actual": 1,
+            "target": 4,
+            "team": "Frisk Asker 5"
           }
         ]
       },
       {
         "age_group": "U9",
-        "classification": "minor_club_pool_shortfall",
+        "classification": "material_club_pool_shortfall",
         "club": "Frisk Asker",
         "club_pool_actual": 14,
         "club_pool_deviation": -2,
         "club_pool_target": 16,
         "counts_as_unresolved_shortfall": true,
-        "minor_shortfall_threshold": 2,
-        "nominal_target_per_team": 4,
-        "planning_significance": "minor",
-        "registered_team_count": 4,
+        "minor_shortfall_threshold": 1,
+        "nominal_target_per_team": null,
+        "planning_significance": "material",
+        "registered_team_count": 5,
         "scope": "before_christmas",
         "team_distribution": [
           {
@@ -6826,6 +7108,11 @@
             "actual": 4,
             "target": 4,
             "team": "Frisk Asker 4"
+          },
+          {
+            "actual": 0,
+            "target": 0,
+            "team": "Frisk Asker 5"
           }
         ]
       },
@@ -6833,14 +7120,14 @@
         "age_group": "U9",
         "classification": "material_club_pool_shortfall",
         "club": "Frisk Asker",
-        "club_pool_actual": 13,
-        "club_pool_deviation": -3,
-        "club_pool_target": 16,
+        "club_pool_actual": 14,
+        "club_pool_deviation": -6,
+        "club_pool_target": 20,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 2,
         "nominal_target_per_team": 4,
         "planning_significance": "material",
-        "registered_team_count": 4,
+        "registered_team_count": 5,
         "scope": "after_christmas",
         "team_distribution": [
           {
@@ -6862,6 +7149,11 @@
             "actual": 3,
             "target": 4,
             "team": "Frisk Asker 4"
+          },
+          {
+            "actual": 1,
+            "target": 4,
+            "team": "Frisk Asker 5"
           }
         ]
       },
@@ -7224,15 +7516,15 @@
       },
       {
         "age_group": "U8",
-        "classification": "intra_club_distribution",
+        "classification": "minor_club_pool_shortfall",
         "club": "Holmen",
-        "club_pool_actual": 24,
-        "club_pool_deviation": 0,
+        "club_pool_actual": 23,
+        "club_pool_deviation": -1,
         "club_pool_target": 24,
-        "counts_as_unresolved_shortfall": false,
+        "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 3,
         "nominal_target_per_team": 6,
-        "planning_significance": "informational",
+        "planning_significance": "minor",
         "registered_team_count": 4,
         "scope": "season",
         "team_distribution": [
@@ -7242,7 +7534,7 @@
             "team": "Holmen Hockey Blå"
           },
           {
-            "actual": 7,
+            "actual": 6,
             "target": 6,
             "team": "Holmen Hockey Hvit"
           },
@@ -7298,8 +7590,8 @@
         "age_group": "U8",
         "classification": "over_target",
         "club": "Holmen",
-        "club_pool_actual": 14,
-        "club_pool_deviation": 2,
+        "club_pool_actual": 13,
+        "club_pool_deviation": 1,
         "club_pool_target": 12,
         "counts_as_unresolved_shortfall": false,
         "minor_shortfall_threshold": 1,
@@ -7314,7 +7606,7 @@
             "team": "Holmen Hockey Blå"
           },
           {
-            "actual": 4,
+            "actual": 3,
             "target": 3,
             "team": "Holmen Hockey Hvit"
           },
@@ -7332,15 +7624,15 @@
       },
       {
         "age_group": "U9",
-        "classification": "minor_club_pool_shortfall",
+        "classification": "material_club_pool_shortfall",
         "club": "Holmen",
-        "club_pool_actual": 20,
-        "club_pool_deviation": -4,
+        "club_pool_actual": 19,
+        "club_pool_deviation": -5,
         "club_pool_target": 24,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 4,
         "nominal_target_per_team": 8,
-        "planning_significance": "minor",
+        "planning_significance": "material",
         "registered_team_count": 3,
         "scope": "season",
         "team_distribution": [
@@ -7350,7 +7642,7 @@
             "team": "Holmen Hockey Hvit"
           },
           {
-            "actual": 7,
+            "actual": 6,
             "target": 8,
             "team": "Holmen Hockey Rød"
           },
@@ -7396,8 +7688,8 @@
         "age_group": "U9",
         "classification": "minor_club_pool_shortfall",
         "club": "Holmen",
-        "club_pool_actual": 11,
-        "club_pool_deviation": -1,
+        "club_pool_actual": 10,
+        "club_pool_deviation": -2,
         "club_pool_target": 12,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 2,
@@ -7412,7 +7704,7 @@
             "team": "Holmen Hockey Hvit"
           },
           {
-            "actual": 4,
+            "actual": 3,
             "target": 4,
             "team": "Holmen Hockey Rød"
           },
@@ -8696,21 +8988,16 @@
         "age_group": "U7",
         "classification": "complete",
         "club": "Jutul",
-        "club_pool_actual": 9,
+        "club_pool_actual": 6,
         "club_pool_deviation": 0,
-        "club_pool_target": 9,
+        "club_pool_target": 6,
         "counts_as_unresolved_shortfall": false,
         "minor_shortfall_threshold": 1,
         "nominal_target_per_team": 3,
         "planning_significance": "resolved",
-        "registered_team_count": 3,
+        "registered_team_count": 2,
         "scope": "season",
         "team_distribution": [
-          {
-            "actual": 3,
-            "target": 3,
-            "team": "Jutul Grønn"
-          },
           {
             "actual": 3,
             "target": 3,
@@ -8734,14 +9021,9 @@
         "minor_shortfall_threshold": 1,
         "nominal_target_per_team": 0,
         "planning_significance": "resolved",
-        "registered_team_count": 3,
+        "registered_team_count": 2,
         "scope": "before_christmas",
         "team_distribution": [
-          {
-            "actual": 0,
-            "target": 0,
-            "team": "Jutul Grønn"
-          },
           {
             "actual": 0,
             "target": 0,
@@ -8758,21 +9040,16 @@
         "age_group": "U7",
         "classification": "complete",
         "club": "Jutul",
-        "club_pool_actual": 9,
+        "club_pool_actual": 6,
         "club_pool_deviation": 0,
-        "club_pool_target": 9,
+        "club_pool_target": 6,
         "counts_as_unresolved_shortfall": false,
         "minor_shortfall_threshold": 1,
         "nominal_target_per_team": 3,
         "planning_significance": "resolved",
-        "registered_team_count": 3,
+        "registered_team_count": 2,
         "scope": "after_christmas",
         "team_distribution": [
-          {
-            "actual": 3,
-            "target": 3,
-            "team": "Jutul Grønn"
-          },
           {
             "actual": 3,
             "target": 3,
@@ -9116,8 +9393,8 @@
         "age_group": "U12",
         "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 10,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 9,
+        "club_pool_deviation": -3,
         "club_pool_target": 12,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -9127,7 +9404,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 10,
+            "actual": 9,
             "target": 12,
             "team": "Kongsberg"
           }
@@ -9156,21 +9433,84 @@
       },
       {
         "age_group": "U12",
-        "classification": "complete",
+        "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 6,
-        "club_pool_deviation": 0,
+        "club_pool_actual": 5,
+        "club_pool_deviation": -1,
         "club_pool_target": 6,
-        "counts_as_unresolved_shortfall": false,
+        "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
         "nominal_target_per_team": 6,
-        "planning_significance": "resolved",
+        "planning_significance": "material",
         "registered_team_count": 1,
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 6,
+            "actual": 5,
             "target": 6,
+            "team": "Kongsberg"
+          }
+        ]
+      },
+      {
+        "age_group": "U7",
+        "classification": "single_team_deviation",
+        "club": "Kongsberg",
+        "club_pool_actual": 2,
+        "club_pool_deviation": -1,
+        "club_pool_target": 3,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 3,
+        "planning_significance": "material",
+        "registered_team_count": 1,
+        "scope": "season",
+        "team_distribution": [
+          {
+            "actual": 2,
+            "target": 3,
+            "team": "Kongsberg"
+          }
+        ]
+      },
+      {
+        "age_group": "U7",
+        "classification": "complete",
+        "club": "Kongsberg",
+        "club_pool_actual": 0,
+        "club_pool_deviation": 0,
+        "club_pool_target": 0,
+        "counts_as_unresolved_shortfall": false,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 0,
+        "planning_significance": "resolved",
+        "registered_team_count": 1,
+        "scope": "before_christmas",
+        "team_distribution": [
+          {
+            "actual": 0,
+            "target": 0,
+            "team": "Kongsberg"
+          }
+        ]
+      },
+      {
+        "age_group": "U7",
+        "classification": "single_team_deviation",
+        "club": "Kongsberg",
+        "club_pool_actual": 2,
+        "club_pool_deviation": -1,
+        "club_pool_target": 3,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 3,
+        "planning_significance": "material",
+        "registered_team_count": 1,
+        "scope": "after_christmas",
+        "team_distribution": [
+          {
+            "actual": 2,
+            "target": 3,
             "team": "Kongsberg"
           }
         ]
@@ -9707,21 +10047,84 @@
         ]
       },
       {
-        "age_group": "U8",
+        "age_group": "U7",
+        "classification": "single_team_deviation",
+        "club": "Ringerike",
+        "club_pool_actual": 1,
+        "club_pool_deviation": -2,
+        "club_pool_target": 3,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 3,
+        "planning_significance": "material",
+        "registered_team_count": 1,
+        "scope": "season",
+        "team_distribution": [
+          {
+            "actual": 1,
+            "target": 3,
+            "team": "Ringerike 1"
+          }
+        ]
+      },
+      {
+        "age_group": "U7",
         "classification": "complete",
         "club": "Ringerike",
-        "club_pool_actual": 12,
+        "club_pool_actual": 0,
         "club_pool_deviation": 0,
-        "club_pool_target": 12,
+        "club_pool_target": 0,
         "counts_as_unresolved_shortfall": false,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 0,
+        "planning_significance": "resolved",
+        "registered_team_count": 1,
+        "scope": "before_christmas",
+        "team_distribution": [
+          {
+            "actual": 0,
+            "target": 0,
+            "team": "Ringerike 1"
+          }
+        ]
+      },
+      {
+        "age_group": "U7",
+        "classification": "single_team_deviation",
+        "club": "Ringerike",
+        "club_pool_actual": 1,
+        "club_pool_deviation": -2,
+        "club_pool_target": 3,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": null,
+        "nominal_target_per_team": 3,
+        "planning_significance": "material",
+        "registered_team_count": 1,
+        "scope": "after_christmas",
+        "team_distribution": [
+          {
+            "actual": 1,
+            "target": 3,
+            "team": "Ringerike 1"
+          }
+        ]
+      },
+      {
+        "age_group": "U8",
+        "classification": "minor_club_pool_shortfall",
+        "club": "Ringerike",
+        "club_pool_actual": 11,
+        "club_pool_deviation": -1,
+        "club_pool_target": 12,
+        "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": 3,
         "nominal_target_per_team": 6,
-        "planning_significance": "resolved",
+        "planning_significance": "minor",
         "registered_team_count": 2,
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 6,
+            "actual": 5,
             "target": 6,
             "team": "Ringerike 1"
           },
@@ -9762,8 +10165,8 @@
         "age_group": "U8",
         "classification": "over_target",
         "club": "Ringerike",
-        "club_pool_actual": 8,
-        "club_pool_deviation": 2,
+        "club_pool_actual": 7,
+        "club_pool_deviation": 1,
         "club_pool_target": 6,
         "counts_as_unresolved_shortfall": false,
         "minor_shortfall_threshold": 1,
@@ -9773,7 +10176,7 @@
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 4,
+            "actual": 3,
             "target": 3,
             "team": "Ringerike 1"
           },
@@ -10791,64 +11194,79 @@
       },
       {
         "age_group": "U8",
+        "classification": "minor_club_pool_shortfall",
+        "club": "Tønsberg",
+        "club_pool_actual": 8,
+        "club_pool_deviation": -1,
+        "club_pool_target": 9,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": 1,
+        "nominal_target_per_team": null,
+        "planning_significance": "minor",
+        "registered_team_count": 2,
+        "scope": "season",
+        "team_distribution": [
+          {
+            "actual": 3,
+            "target": 3,
+            "team": "Tønsberg Hvit"
+          },
+          {
+            "actual": 5,
+            "target": 6,
+            "team": "Tønsberg Rød"
+          }
+        ]
+      },
+      {
+        "age_group": "U8",
+        "classification": "minor_club_pool_shortfall",
+        "club": "Tønsberg",
+        "club_pool_actual": 2,
+        "club_pool_deviation": -1,
+        "club_pool_target": 3,
+        "counts_as_unresolved_shortfall": true,
+        "minor_shortfall_threshold": 1,
+        "nominal_target_per_team": null,
+        "planning_significance": "minor",
+        "registered_team_count": 2,
+        "scope": "before_christmas",
+        "team_distribution": [
+          {
+            "actual": 0,
+            "target": 0,
+            "team": "Tønsberg Hvit"
+          },
+          {
+            "actual": 2,
+            "target": 3,
+            "team": "Tønsberg Rød"
+          }
+        ]
+      },
+      {
+        "age_group": "U8",
         "classification": "complete",
         "club": "Tønsberg",
         "club_pool_actual": 6,
         "club_pool_deviation": 0,
         "club_pool_target": 6,
         "counts_as_unresolved_shortfall": false,
-        "minor_shortfall_threshold": null,
-        "nominal_target_per_team": 6,
+        "minor_shortfall_threshold": 1,
+        "nominal_target_per_team": 3,
         "planning_significance": "resolved",
-        "registered_team_count": 1,
-        "scope": "season",
-        "team_distribution": [
-          {
-            "actual": 6,
-            "target": 6,
-            "team": "Tønsberg"
-          }
-        ]
-      },
-      {
-        "age_group": "U8",
-        "classification": "single_team_deviation",
-        "club": "Tønsberg",
-        "club_pool_actual": 2,
-        "club_pool_deviation": -1,
-        "club_pool_target": 3,
-        "counts_as_unresolved_shortfall": true,
-        "minor_shortfall_threshold": null,
-        "nominal_target_per_team": 3,
-        "planning_significance": "material",
-        "registered_team_count": 1,
-        "scope": "before_christmas",
-        "team_distribution": [
-          {
-            "actual": 2,
-            "target": 3,
-            "team": "Tønsberg"
-          }
-        ]
-      },
-      {
-        "age_group": "U8",
-        "classification": "single_team_deviation",
-        "club": "Tønsberg",
-        "club_pool_actual": 4,
-        "club_pool_deviation": 1,
-        "club_pool_target": 3,
-        "counts_as_unresolved_shortfall": false,
-        "minor_shortfall_threshold": null,
-        "nominal_target_per_team": 3,
-        "planning_significance": "material",
-        "registered_team_count": 1,
+        "registered_team_count": 2,
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 4,
+            "actual": 3,
             "target": 3,
-            "team": "Tønsberg"
+            "team": "Tønsberg Hvit"
+          },
+          {
+            "actual": 3,
+            "target": 3,
+            "team": "Tønsberg Rød"
           }
         ]
       },
@@ -10971,8 +11389,12 @@
       "publishable": false,
       "reasons": [
         {
+          "code": "unresolved_hosting",
+          "count": 2
+        },
+        {
           "code": "hosting_balance_imbalances",
-          "count": 16
+          "count": 20
         },
         {
           "code": "manual_calendar_placements",
@@ -10983,15 +11405,19 @@
           "count": 17
         },
         {
+          "code": "stale_approvals",
+          "count": 2
+        },
+        {
           "by_avoidability": {
-            "bounded_search_exhausted": 62
+            "bounded_search_exhausted": 65
           },
           "code": "participation_shortfalls",
-          "count": 62
+          "count": 65
         },
         {
           "code": "participation_target_deviation",
-          "count": 22
+          "count": 20
         },
         {
           "code": "tournament_placement_shortfall",
@@ -12621,7 +13047,7 @@
           },
           {
             "away": "Jar Blå",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 1
           },
@@ -12645,12 +13071,12 @@
           },
           {
             "away": "Frisk Asker 3",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 2
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 3
@@ -12692,7 +13118,7 @@
             "round_number": 4
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Jutul Hvit",
             "parallel_slot": 3,
             "round_number": 4
@@ -12710,7 +13136,7 @@
             "round_number": 5
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Jutul Grønn",
             "parallel_slot": 2,
             "round_number": 5
@@ -12749,7 +13175,7 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "label": "Tønsberg Rød"
           },
           {
             "age_group": "U8",
@@ -17210,7 +17636,7 @@
           },
           {
             "away": "Holmen Hockey Rød",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 1
           },
@@ -17234,7 +17660,7 @@
           },
           {
             "away": "Kongsberg",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 2
           },
@@ -17258,7 +17684,7 @@
           },
           {
             "away": "Frisk Asker 5",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 3
           },
@@ -17282,7 +17708,7 @@
           },
           {
             "away": "Holmen Hockey Sort",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 4
           },
@@ -17306,7 +17732,7 @@
           },
           {
             "away": "Jutul Gul",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 5
           }
@@ -17318,7 +17744,7 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "label": "Tønsberg Rød"
           },
           {
             "age_group": "U8",
@@ -18485,7 +18911,7 @@
         "date": "2027-01-09",
         "games": [
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Holmen Hockey Blå",
             "parallel_slot": 0,
             "round_number": 1
@@ -18527,7 +18953,7 @@
             "round_number": 2
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Ringerike 2",
             "parallel_slot": 3,
             "round_number": 2
@@ -18545,7 +18971,7 @@
             "round_number": 3
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Jutul Rød",
             "parallel_slot": 2,
             "round_number": 3
@@ -18563,7 +18989,7 @@
             "round_number": 4
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Jar Blå",
             "parallel_slot": 1,
             "round_number": 4
@@ -18581,7 +19007,7 @@
             "round_number": 4
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Rød",
             "home": "Holmen Hockey Rød",
             "parallel_slot": 0,
             "round_number": 5
@@ -18642,7 +19068,7 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "label": "Tønsberg Rød"
           },
           {
             "age_group": "U8",
@@ -19029,7 +19455,7 @@
         "date": "2027-01-10",
         "games": [
           {
-            "away": "Jutul Grønn",
+            "away": "Frisk Asker 3",
             "home": "Holmen Hockey Sort",
             "parallel_slot": 0,
             "round_number": 1
@@ -19041,7 +19467,7 @@
             "round_number": 1
           },
           {
-            "away": "Frisk Asker 3",
+            "away": "Kongsberg",
             "home": "Jar Svart",
             "parallel_slot": 2,
             "round_number": 1
@@ -19053,85 +19479,85 @@
             "round_number": 1
           },
           {
-            "away": "Holmen Hockey Rød",
-            "home": "Jar Rød",
-            "parallel_slot": 0,
-            "round_number": 2
-          },
-          {
-            "away": "Jar Svart",
-            "home": "Jutul Grønn",
-            "parallel_slot": 1,
-            "round_number": 2
-          },
-          {
-            "away": "Frisk Asker 3",
-            "home": "Jutul Rød",
-            "parallel_slot": 2,
-            "round_number": 2
-          },
-          {
-            "away": "Holmen Hockey Sort",
-            "home": "Sandefjord",
-            "parallel_slot": 3,
-            "round_number": 2
-          },
-          {
             "away": "Jar Svart",
             "home": "Holmen Hockey Sort",
             "parallel_slot": 0,
-            "round_number": 3
-          },
-          {
-            "away": "Jutul Grønn",
-            "home": "Jar Rød",
-            "parallel_slot": 1,
-            "round_number": 3
+            "round_number": 2
           },
           {
             "away": "Holmen Hockey Rød",
-            "home": "Jutul Rød",
-            "parallel_slot": 2,
-            "round_number": 3
-          },
-          {
-            "away": "Frisk Asker 3",
-            "home": "Sandefjord",
-            "parallel_slot": 3,
-            "round_number": 3
-          },
-          {
-            "away": "Jutul Grønn",
-            "home": "Holmen Hockey Rød",
-            "parallel_slot": 0,
-            "round_number": 4
-          },
-          {
-            "away": "Frisk Asker 3",
             "home": "Jar Rød",
             "parallel_slot": 1,
-            "round_number": 4
+            "round_number": 2
           },
           {
-            "away": "Holmen Hockey Sort",
+            "away": "Frisk Asker 3",
             "home": "Jutul Rød",
             "parallel_slot": 2,
-            "round_number": 4
+            "round_number": 2
           },
           {
-            "away": "Jar Svart",
+            "away": "Kongsberg",
             "home": "Sandefjord",
             "parallel_slot": 3,
-            "round_number": 4
+            "round_number": 2
           },
           {
             "away": "Frisk Asker 3",
             "home": "Holmen Hockey Rød",
             "parallel_slot": 0,
-            "round_number": 5
+            "round_number": 3
+          },
+          {
+            "away": "Kongsberg",
+            "home": "Jar Rød",
+            "parallel_slot": 1,
+            "round_number": 3
           },
           {
             "away": "Holmen Hockey Sort",
+            "home": "Jutul Rød",
+            "parallel_slot": 2,
+            "round_number": 3
+          },
+          {
+            "away": "Jar Svart",
+            "home": "Sandefjord",
+            "parallel_slot": 3,
+            "round_number": 3
+          },
+          {
+            "away": "Jar Svart",
+            "home": "Holmen Hockey Rød",
+            "parallel_slot": 0,
+            "round_number": 4
+          },
+          {
+            "away": "Holmen Hockey Sort",
+            "home": "Jar Rød",
+            "parallel_slot": 1,
+            "round_number": 4
+          },
+          {
+            "away": "Kongsberg",
+            "home": "Jutul Rød",
+            "parallel_slot": 2,
+            "round_number": 4
+          },
+          {
+            "away": "Frisk Asker 3",
+            "home": "Sandefjord",
+            "parallel_slot": 3,
+            "round_number": 4
+          },
+          {
+            "away": "Kongsberg",
+            "home": "Holmen Hockey Rød",
+            "parallel_slot": 0,
+            "round_number": 5
+          },
+          {
+            "away": "Frisk Asker 3",
             "home": "Jar Rød",
             "parallel_slot": 1,
             "round_number": 5
@@ -19143,7 +19569,7 @@
             "round_number": 5
           },
           {
-            "away": "Jutul Grønn",
+            "away": "Holmen Hockey Sort",
             "home": "Sandefjord",
             "parallel_slot": 3,
             "round_number": 5
@@ -19180,11 +19606,6 @@
           },
           {
             "age_group": "U7",
-            "club": "Jutul",
-            "label": "Jutul Grønn"
-          },
-          {
-            "age_group": "U7",
             "club": "Jar",
             "label": "Jar Svart"
           },
@@ -19192,6 +19613,12 @@
             "age_group": "U7",
             "club": "Frisk Asker",
             "label": "Frisk Asker 3"
+          },
+          {
+            "age_group": "U7",
+            "club": "Kongsberg",
+            "guest": false,
+            "label": "Kongsberg"
           }
         ]
       },
@@ -19797,19 +20224,19 @@
             "round_number": 1
           },
           {
-            "away": "Ringerike 1",
+            "away": "Tønsberg Hvit",
             "home": "Sandefjord",
             "parallel_slot": 3,
             "round_number": 1
           },
           {
-            "away": "Ringerike 1",
+            "away": "Kongsberg",
             "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 2
           },
           {
-            "away": "Kongsberg",
+            "away": "Tønsberg Hvit",
             "home": "Jar Hvit",
             "parallel_slot": 1,
             "round_number": 2
@@ -19827,7 +20254,7 @@
             "round_number": 2
           },
           {
-            "away": "Kongsberg",
+            "away": "Tønsberg Hvit",
             "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 3
@@ -19839,31 +20266,31 @@
             "round_number": 3
           },
           {
-            "away": "Sandefjord",
+            "away": "Kongsberg",
             "home": "Jar Hvit",
             "parallel_slot": 2,
             "round_number": 3
           },
           {
-            "away": "Ringerike 1",
+            "away": "Sandefjord",
             "home": "Jutul Gul",
             "parallel_slot": 3,
             "round_number": 3
           },
           {
-            "away": "Sandefjord",
+            "away": "Jutul Rød",
             "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 4
           },
           {
-            "away": "Ringerike 1",
+            "away": "Tønsberg Hvit",
             "home": "Holmen Hockey Hvit",
             "parallel_slot": 1,
             "round_number": 4
           },
           {
-            "away": "Jutul Rød",
+            "away": "Sandefjord",
             "home": "Jar Hvit",
             "parallel_slot": 2,
             "round_number": 4
@@ -19875,7 +20302,7 @@
             "round_number": 4
           },
           {
-            "away": "Jutul Rød",
+            "away": "Sandefjord",
             "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 5
@@ -19887,13 +20314,13 @@
             "round_number": 5
           },
           {
-            "away": "Ringerike 1",
+            "away": "Jutul Rød",
             "home": "Jar Hvit",
             "parallel_slot": 2,
             "round_number": 5
           },
           {
-            "away": "Sandefjord",
+            "away": "Tønsberg Hvit",
             "home": "Jutul Gul",
             "parallel_slot": 3,
             "round_number": 5
@@ -19930,8 +20357,9 @@
           },
           {
             "age_group": "U8",
-            "club": "Ringerike",
-            "label": "Ringerike 1"
+            "club": "Tønsberg",
+            "entry_effective_from": "2026-12-28",
+            "label": "Tønsberg Hvit"
           },
           {
             "age_group": "U8",
@@ -22064,20 +22492,20 @@
             "round_number": 1
           },
           {
-            "away": "Holmen Hockey Hvit",
-            "home": "Jar Blå",
+            "away": "Ringerike 1",
+            "home": "Holmen Hockey Rød",
             "parallel_slot": 1,
             "round_number": 1
           },
           {
-            "away": "Jutul Grønn",
-            "home": "Jar Hvit",
+            "away": "Holmen Hockey Hvit",
+            "home": "Jar Blå",
             "parallel_slot": 2,
             "round_number": 1
           },
           {
-            "away": "Holmen Hockey Rød",
-            "home": "Sandefjord",
+            "away": "Sandefjord",
+            "home": "Jar Hvit",
             "parallel_slot": 3,
             "round_number": 1
           },
@@ -22088,13 +22516,13 @@
             "round_number": 2
           },
           {
-            "away": "Sandefjord",
+            "away": "Ringerike 1",
             "home": "Holmen Hockey Hvit",
             "parallel_slot": 1,
             "round_number": 2
           },
           {
-            "away": "Jutul Grønn",
+            "away": "Sandefjord",
             "home": "Jar Grønn",
             "parallel_slot": 2,
             "round_number": 2
@@ -22112,7 +22540,7 @@
             "round_number": 3
           },
           {
-            "away": "Jutul Grønn",
+            "away": "Sandefjord",
             "home": "Jar Blå",
             "parallel_slot": 1,
             "round_number": 3
@@ -22124,7 +22552,7 @@
             "round_number": 3
           },
           {
-            "away": "Sandefjord",
+            "away": "Ringerike 1",
             "home": "Jar Hvit",
             "parallel_slot": 3,
             "round_number": 3
@@ -22136,13 +22564,13 @@
             "round_number": 4
           },
           {
-            "away": "Jutul Grønn",
+            "away": "Sandefjord",
             "home": "Holmen Hockey Hvit",
             "parallel_slot": 1,
             "round_number": 4
           },
           {
-            "away": "Sandefjord",
+            "away": "Ringerike 1",
             "home": "Jar Blå",
             "parallel_slot": 2,
             "round_number": 4
@@ -22154,7 +22582,7 @@
             "round_number": 4
           },
           {
-            "away": "Jutul Grønn",
+            "away": "Sandefjord",
             "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 5
@@ -22172,7 +22600,7 @@
             "round_number": 5
           },
           {
-            "away": "Sandefjord",
+            "away": "Ringerike 1",
             "home": "Jar Grønn",
             "parallel_slot": 3,
             "round_number": 5
@@ -22209,11 +22637,6 @@
           },
           {
             "age_group": "U7",
-            "club": "Jutul",
-            "label": "Jutul Grønn"
-          },
-          {
-            "age_group": "U7",
             "club": "Sandefjord Penguins",
             "label": "Sandefjord"
           },
@@ -22221,6 +22644,12 @@
             "age_group": "U7",
             "club": "Holmen",
             "label": "Holmen Hockey Rød"
+          },
+          {
+            "age_group": "U7",
+            "club": "Ringerike",
+            "entry_effective_from": "2026-12-28",
+            "label": "Ringerike 1"
           }
         ]
       },
@@ -22362,20 +22791,20 @@
         "date": "2027-02-13",
         "games": [
           {
-            "away": "Jutul Grønn",
-            "home": "Frisk Asker 3",
+            "away": "Tønsberg Grå",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 1
           },
           {
-            "away": "Tønsberg Grå",
-            "home": "Kongsberg",
+            "away": "Jutul Grønn",
+            "home": "Frisk Asker 3",
             "parallel_slot": 1,
             "round_number": 1
           },
           {
             "away": "Frisk Asker 3",
-            "home": "Kongsberg",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 2
           },
@@ -22386,14 +22815,14 @@
             "round_number": 2
           },
           {
-            "away": "Tønsberg Grå",
-            "home": "Frisk Asker 3",
+            "away": "Jutul Grønn",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 3
           },
           {
-            "away": "Jutul Grønn",
-            "home": "Kongsberg",
+            "away": "Tønsberg Grå",
+            "home": "Frisk Asker 3",
             "parallel_slot": 1,
             "round_number": 3
           }
@@ -22404,8 +22833,8 @@
         "teams": [
           {
             "age_group": "U12",
-            "club": "Kongsberg",
-            "label": "Kongsberg"
+            "club": "Frisk Asker",
+            "label": "Frisk Asker 1"
           },
           {
             "age_group": "U12",
@@ -22602,44 +23031,131 @@
         "date": "2027-02-13",
         "games": [
           {
-            "away": "Wildcats Rosa",
-            "home": "Frisk Asker",
-            "parallel_slot": 0,
-            "round_number": 1
-          },
-          {
-            "away": "Skien",
-            "home": "Wildcats Turkis",
-            "parallel_slot": 1,
-            "round_number": 1
-          },
-          {
-            "away": "Skien",
-            "home": "Frisk Asker",
-            "parallel_slot": 0,
-            "round_number": 2
-          },
-          {
-            "away": "Wildcats Rosa",
-            "home": "Wildcats Turkis",
-            "parallel_slot": 1,
-            "round_number": 2
-          },
-          {
             "away": "Wildcats Turkis",
             "home": "Frisk Asker",
             "parallel_slot": 0,
-            "round_number": 3
+            "round_number": 1
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Storhamar Gul",
+            "parallel_slot": 1,
+            "round_number": 1
           },
           {
             "away": "Skien",
             "home": "Wildcats Rosa",
+            "parallel_slot": 2,
+            "round_number": 1
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 2
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Skien",
+            "parallel_slot": 1,
+            "round_number": 2
+          },
+          {
+            "away": "Wildcats Rosa",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 2
+          },
+          {
+            "away": "Wildcats Rosa",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 3
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Skien",
             "parallel_slot": 1,
             "round_number": 3
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 3
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 4
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Wildcats Rosa",
+            "parallel_slot": 1,
+            "round_number": 4
+          },
+          {
+            "away": "Skien",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 4
+          },
+          {
+            "away": "Skien",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 5
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Wildcats Rosa",
+            "parallel_slot": 1,
+            "round_number": 5
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 5
+          }
+        ],
+        "guest_slots": [
+          {
+            "external_team": {
+              "age_group": "JU8",
+              "club": "Storhamar",
+              "label": "Storhamar Gul"
+            },
+            "filled_at": "2026-12-28T18:51:57.415138+00:00",
+            "filled_by": "niclas-lindgren",
+            "id": "guest:rvv-0139:1",
+            "note": "Storhamar joins JU8 with two teams",
+            "released_at": null,
+            "reserved_at": "2026-12-28T18:51:31.248037+00:00",
+            "reserved_by": "niclas-lindgren",
+            "status": "filled"
+          },
+          {
+            "external_team": {
+              "age_group": "JU8",
+              "club": "Storhamar",
+              "label": "Storhamar Blå"
+            },
+            "filled_at": "2026-12-28T18:52:22.847416+00:00",
+            "filled_by": "niclas-lindgren",
+            "id": "guest:rvv-0139:2",
+            "note": "Storhamar joins JU8 with two teams",
+            "released_at": null,
+            "reserved_at": "2026-12-28T18:51:31.248037+00:00",
+            "reserved_by": "niclas-lindgren",
+            "status": "filled"
           }
         ],
         "host_club": "Jar",
         "id": "rvv-0139",
+        "reserved_guest_slots": 2,
         "start_time": "14:40",
         "teams": [
           {
@@ -22661,6 +23177,18 @@
             "age_group": "JU8",
             "club": "Skien",
             "label": "Skien"
+          },
+          {
+            "age_group": "JU8",
+            "club": "Storhamar",
+            "guest": true,
+            "label": "Storhamar Gul"
+          },
+          {
+            "age_group": "JU8",
+            "club": "Storhamar",
+            "guest": true,
+            "label": "Storhamar Blå"
           }
         ]
       },
@@ -23574,43 +24102,43 @@
         "date": "2027-02-20",
         "games": [
           {
-            "away": "Jar Hvit",
+            "away": "Kongsberg",
             "home": "Jutul Gul",
             "parallel_slot": 0,
             "round_number": 1
           },
           {
-            "away": "Kongsberg",
+            "away": "Jar Hvit",
             "home": "Jutul Hvit",
             "parallel_slot": 1,
             "round_number": 1
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Hvit",
             "home": "Ringerike 2",
             "parallel_slot": 2,
             "round_number": 1
           },
           {
-            "away": "Holmen Hockey Hvit",
-            "home": "Skien",
+            "away": "Skien",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 1
           },
           {
-            "away": "Skien",
+            "away": "Tønsberg Rød",
             "home": "Jar Hvit",
             "parallel_slot": 0,
             "round_number": 2
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Hvit",
             "home": "Jutul Gul",
             "parallel_slot": 1,
             "round_number": 2
           },
           {
-            "away": "Holmen Hockey Hvit",
+            "away": "Skien",
             "home": "Jutul Hvit",
             "parallel_slot": 2,
             "round_number": 2
@@ -23634,25 +24162,25 @@
             "round_number": 3
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Hvit",
             "home": "Jutul Hvit",
             "parallel_slot": 2,
             "round_number": 3
           },
           {
-            "away": "Holmen Hockey Hvit",
+            "away": "Tønsberg Rød",
             "home": "Kongsberg",
             "parallel_slot": 3,
             "round_number": 3
           },
           {
-            "away": "Tønsberg",
+            "away": "Skien",
             "home": "Jar Hvit",
             "parallel_slot": 0,
             "round_number": 4
           },
           {
-            "away": "Holmen Hockey Hvit",
+            "away": "Tønsberg Rød",
             "home": "Jutul Gul",
             "parallel_slot": 1,
             "round_number": 4
@@ -23664,13 +24192,13 @@
             "round_number": 4
           },
           {
-            "away": "Skien",
+            "away": "Tønsberg Hvit",
             "home": "Kongsberg",
             "parallel_slot": 3,
             "round_number": 4
           },
           {
-            "away": "Holmen Hockey Hvit",
+            "away": "Tønsberg Hvit",
             "home": "Jar Hvit",
             "parallel_slot": 0,
             "round_number": 5
@@ -23682,13 +24210,13 @@
             "round_number": 5
           },
           {
-            "away": "Skien",
+            "away": "Tønsberg Rød",
             "home": "Jutul Hvit",
             "parallel_slot": 2,
             "round_number": 5
           },
           {
-            "away": "Tønsberg",
+            "away": "Skien",
             "home": "Kongsberg",
             "parallel_slot": 3,
             "round_number": 5
@@ -23726,7 +24254,7 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "label": "Tønsberg Rød"
           },
           {
             "age_group": "U8",
@@ -23735,8 +24263,9 @@
           },
           {
             "age_group": "U8",
-            "club": "Holmen",
-            "label": "Holmen Hockey Hvit"
+            "club": "Tønsberg",
+            "entry_effective_from": "2026-12-28",
+            "label": "Tønsberg Hvit"
           }
         ]
       },
@@ -25697,7 +26226,7 @@
             "round_number": 1
           },
           {
-            "away": "Tønsberg",
+            "away": "Tønsberg Hvit",
             "home": "Skien",
             "parallel_slot": 3,
             "round_number": 1
@@ -25709,13 +26238,13 @@
             "round_number": 2
           },
           {
-            "away": "Tønsberg",
+            "away": "Jutul Rød",
             "home": "Jar Rød",
             "parallel_slot": 1,
             "round_number": 2
           },
           {
-            "away": "Jutul Rød",
+            "away": "Tønsberg Hvit",
             "home": "Ringerike 1",
             "parallel_slot": 2,
             "round_number": 2
@@ -25727,73 +26256,73 @@
             "round_number": 2
           },
           {
-            "away": "Holmen Hockey Blå",
+            "away": "Jutul Rød",
             "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 3
           },
           {
-            "away": "Jutul Rød",
-            "home": "Holmen Hockey Hvit",
-            "parallel_slot": 1,
-            "round_number": 3
-          },
-          {
-            "away": "Skien",
-            "home": "Jar Rød",
-            "parallel_slot": 2,
-            "round_number": 3
-          },
-          {
-            "away": "Tønsberg",
-            "home": "Ringerike 1",
-            "parallel_slot": 3,
-            "round_number": 3
-          },
-          {
-            "away": "Tønsberg",
-            "home": "Frisk Asker 3",
-            "parallel_slot": 0,
-            "round_number": 4
-          },
-          {
             "away": "Skien",
             "home": "Holmen Hockey Hvit",
             "parallel_slot": 1,
-            "round_number": 4
+            "round_number": 3
           },
           {
-            "away": "Jutul Rød",
+            "away": "Tønsberg Hvit",
             "home": "Jar Rød",
             "parallel_slot": 2,
-            "round_number": 4
+            "round_number": 3
           },
           {
             "away": "Holmen Hockey Blå",
             "home": "Ringerike 1",
             "parallel_slot": 3,
+            "round_number": 3
+          },
+          {
+            "away": "Tønsberg Hvit",
+            "home": "Frisk Asker 3",
+            "parallel_slot": 0,
             "round_number": 4
           },
           {
             "away": "Jutul Rød",
-            "home": "Frisk Asker 3",
-            "parallel_slot": 0,
-            "round_number": 5
-          },
-          {
-            "away": "Tønsberg",
             "home": "Holmen Hockey Hvit",
             "parallel_slot": 1,
-            "round_number": 5
+            "round_number": 4
           },
           {
             "away": "Holmen Hockey Blå",
             "home": "Jar Rød",
             "parallel_slot": 2,
+            "round_number": 4
+          },
+          {
+            "away": "Skien",
+            "home": "Ringerike 1",
+            "parallel_slot": 3,
+            "round_number": 4
+          },
+          {
+            "away": "Holmen Hockey Blå",
+            "home": "Frisk Asker 3",
+            "parallel_slot": 0,
+            "round_number": 5
+          },
+          {
+            "away": "Tønsberg Hvit",
+            "home": "Holmen Hockey Hvit",
+            "parallel_slot": 1,
             "round_number": 5
           },
           {
             "away": "Skien",
+            "home": "Jar Rød",
+            "parallel_slot": 2,
+            "round_number": 5
+          },
+          {
+            "away": "Jutul Rød",
             "home": "Ringerike 1",
             "parallel_slot": 3,
             "round_number": 5
@@ -25836,7 +26365,8 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "entry_effective_from": "2026-12-28",
+            "label": "Tønsberg Hvit"
           },
           {
             "age_group": "U8",
@@ -25851,56 +26381,56 @@
         "date": "2027-02-14",
         "games": [
           {
-            "away": "Holmen Hockey Sort",
-            "home": "Jar Hvit",
+            "away": "Jar Hvit",
+            "home": "Frisk Asker 1",
             "parallel_slot": 0,
             "round_number": 1
           },
           {
-            "away": "Frisk Asker 1",
+            "away": "Holmen Hockey Sort",
             "home": "Jar Rød",
             "parallel_slot": 1,
-            "round_number": 1
-          },
-          {
-            "away": "Holmen Hockey Rød",
-            "home": "Jutul Rød",
-            "parallel_slot": 2,
             "round_number": 1
           },
           {
             "away": "Skien",
+            "home": "Jutul Rød",
+            "parallel_slot": 2,
+            "round_number": 1
+          },
+          {
+            "away": "Frisk Asker 5",
             "home": "Ringerike 1",
             "parallel_slot": 3,
             "round_number": 1
           },
           {
-            "away": "Holmen Hockey Sort",
+            "away": "Frisk Asker 1",
             "home": "Jar Rød",
             "parallel_slot": 0,
             "round_number": 2
           },
           {
-            "away": "Frisk Asker 1",
+            "away": "Jar Hvit",
             "home": "Jutul Rød",
             "parallel_slot": 1,
             "round_number": 2
           },
           {
-            "away": "Jar Hvit",
+            "away": "Holmen Hockey Sort",
             "home": "Ringerike 1",
             "parallel_slot": 2,
             "round_number": 2
           },
           {
-            "away": "Holmen Hockey Rød",
+            "away": "Frisk Asker 5",
             "home": "Skien",
             "parallel_slot": 3,
             "round_number": 2
           },
           {
-            "away": "Frisk Asker 1",
-            "home": "Holmen Hockey Rød",
+            "away": "Jar Hvit",
+            "home": "Frisk Asker 5",
             "parallel_slot": 0,
             "round_number": 3
           },
@@ -25911,44 +26441,44 @@
             "round_number": 3
           },
           {
-            "away": "Holmen Hockey Sort",
+            "away": "Frisk Asker 1",
             "home": "Ringerike 1",
             "parallel_slot": 2,
             "round_number": 3
           },
           {
-            "away": "Jar Hvit",
+            "away": "Holmen Hockey Sort",
             "home": "Skien",
             "parallel_slot": 3,
             "round_number": 3
           },
           {
-            "away": "Jar Rød",
-            "home": "Holmen Hockey Rød",
+            "away": "Holmen Hockey Sort",
+            "home": "Frisk Asker 5",
             "parallel_slot": 0,
             "round_number": 4
           },
           {
-            "away": "Jar Hvit",
+            "away": "Frisk Asker 1",
             "home": "Jutul Rød",
             "parallel_slot": 1,
             "round_number": 4
           },
           {
-            "away": "Frisk Asker 1",
+            "away": "Jar Rød",
             "home": "Ringerike 1",
             "parallel_slot": 2,
             "round_number": 4
           },
           {
-            "away": "Holmen Hockey Sort",
+            "away": "Jar Hvit",
             "home": "Skien",
             "parallel_slot": 3,
             "round_number": 4
           },
           {
-            "away": "Jar Hvit",
-            "home": "Holmen Hockey Rød",
+            "away": "Jar Rød",
+            "home": "Frisk Asker 5",
             "parallel_slot": 0,
             "round_number": 5
           },
@@ -25959,7 +26489,7 @@
             "round_number": 5
           },
           {
-            "away": "Jar Rød",
+            "away": "Jar Hvit",
             "home": "Ringerike 1",
             "parallel_slot": 2,
             "round_number": 5
@@ -25992,8 +26522,9 @@
           },
           {
             "age_group": "U9",
-            "club": "Holmen",
-            "label": "Holmen Hockey Rød"
+            "club": "Frisk Asker",
+            "entry_effective_from": "2027-01-01",
+            "label": "Frisk Asker 5"
           },
           {
             "age_group": "U9",
@@ -26023,44 +26554,131 @@
         "date": "2027-03-13",
         "games": [
           {
-            "away": "Wildcats Rosa",
-            "home": "Frisk Asker",
-            "parallel_slot": 0,
-            "round_number": 1
-          },
-          {
-            "away": "Skien",
-            "home": "Wildcats Turkis",
-            "parallel_slot": 1,
-            "round_number": 1
-          },
-          {
-            "away": "Skien",
-            "home": "Frisk Asker",
-            "parallel_slot": 0,
-            "round_number": 2
-          },
-          {
-            "away": "Wildcats Rosa",
-            "home": "Wildcats Turkis",
-            "parallel_slot": 1,
-            "round_number": 2
-          },
-          {
             "away": "Wildcats Turkis",
             "home": "Frisk Asker",
             "parallel_slot": 0,
-            "round_number": 3
+            "round_number": 1
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Storhamar Gul",
+            "parallel_slot": 1,
+            "round_number": 1
           },
           {
             "away": "Skien",
             "home": "Wildcats Rosa",
+            "parallel_slot": 2,
+            "round_number": 1
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 2
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Skien",
+            "parallel_slot": 1,
+            "round_number": 2
+          },
+          {
+            "away": "Wildcats Rosa",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 2
+          },
+          {
+            "away": "Wildcats Rosa",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 3
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Skien",
             "parallel_slot": 1,
             "round_number": 3
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 3
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 4
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Wildcats Rosa",
+            "parallel_slot": 1,
+            "round_number": 4
+          },
+          {
+            "away": "Skien",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 4
+          },
+          {
+            "away": "Skien",
+            "home": "Frisk Asker",
+            "parallel_slot": 0,
+            "round_number": 5
+          },
+          {
+            "away": "Storhamar Gul",
+            "home": "Wildcats Rosa",
+            "parallel_slot": 1,
+            "round_number": 5
+          },
+          {
+            "away": "Storhamar Blå",
+            "home": "Wildcats Turkis",
+            "parallel_slot": 2,
+            "round_number": 5
+          }
+        ],
+        "guest_slots": [
+          {
+            "external_team": {
+              "age_group": "JU8",
+              "club": "Storhamar",
+              "label": "Storhamar Gul"
+            },
+            "filled_at": "2026-12-28T18:53:30.542537+00:00",
+            "filled_by": "niclas-lindgren",
+            "id": "guest:rvv-0179:1",
+            "note": "Storhamar joins JU8 with two teams",
+            "released_at": null,
+            "reserved_at": "2026-12-28T18:53:04.689632+00:00",
+            "reserved_by": "niclas-lindgren",
+            "status": "filled"
+          },
+          {
+            "external_team": {
+              "age_group": "JU8",
+              "club": "Storhamar",
+              "label": "Storhamar Blå"
+            },
+            "filled_at": "2026-12-28T18:53:55.927285+00:00",
+            "filled_by": "niclas-lindgren",
+            "id": "guest:rvv-0179:2",
+            "note": "Storhamar joins JU8 with two teams",
+            "released_at": null,
+            "reserved_at": "2026-12-28T18:53:04.689632+00:00",
+            "reserved_by": "niclas-lindgren",
+            "status": "filled"
           }
         ],
         "host_club": "Frisk Asker",
         "id": "rvv-0179",
+        "reserved_guest_slots": 2,
         "start_time": "12:00",
         "teams": [
           {
@@ -26082,6 +26700,18 @@
             "age_group": "JU8",
             "club": "Skien",
             "label": "Skien"
+          },
+          {
+            "age_group": "JU8",
+            "club": "Storhamar",
+            "guest": true,
+            "label": "Storhamar Gul"
+          },
+          {
+            "age_group": "JU8",
+            "club": "Storhamar",
+            "guest": true,
+            "label": "Storhamar Blå"
           }
         ]
       },
@@ -26423,116 +27053,116 @@
         "date": "2027-01-24",
         "games": [
           {
-            "away": "Tønsberg",
-            "home": "Frisk Asker 2",
-            "parallel_slot": 0,
-            "round_number": 1
-          },
-          {
             "away": "Holmen Hockey Sort",
             "home": "Frisk Asker 3",
-            "parallel_slot": 1,
+            "parallel_slot": 0,
             "round_number": 1
           },
           {
             "away": "Jutul Hvit",
             "home": "Jar Blå",
+            "parallel_slot": 1,
+            "round_number": 1
+          },
+          {
+            "away": "Frisk Asker 2",
+            "home": "Jar Grønn",
             "parallel_slot": 2,
             "round_number": 1
           },
           {
-            "away": "Jutul Grønn",
-            "home": "Jar Grønn",
+            "away": "Kongsberg",
+            "home": "Tønsberg",
             "parallel_slot": 3,
             "round_number": 1
           },
           {
-            "away": "Tønsberg",
-            "home": "Jar Blå",
+            "away": "Kongsberg",
+            "home": "Frisk Asker 3",
             "parallel_slot": 0,
             "round_number": 2
           },
           {
-            "away": "Holmen Hockey Sort",
-            "home": "Jar Grønn",
-            "parallel_slot": 1,
-            "round_number": 2
-          },
-          {
             "away": "Frisk Asker 2",
-            "home": "Jutul Grønn",
-            "parallel_slot": 2,
-            "round_number": 2
-          },
-          {
-            "away": "Frisk Asker 3",
-            "home": "Jutul Hvit",
-            "parallel_slot": 3,
-            "round_number": 2
-          },
-          {
-            "away": "Frisk Asker 3",
             "home": "Jar Blå",
-            "parallel_slot": 0,
-            "round_number": 3
-          },
-          {
-            "away": "Frisk Asker 2",
-            "home": "Jar Grønn",
             "parallel_slot": 1,
-            "round_number": 3
+            "round_number": 2
           },
           {
             "away": "Tønsberg",
-            "home": "Jutul Grønn",
+            "home": "Jar Grønn",
             "parallel_slot": 2,
-            "round_number": 3
+            "round_number": 2
           },
           {
             "away": "Holmen Hockey Sort",
             "home": "Jutul Hvit",
             "parallel_slot": 3,
-            "round_number": 3
+            "round_number": 2
           },
           {
             "away": "Holmen Hockey Sort",
+            "home": "Frisk Asker 2",
+            "parallel_slot": 0,
+            "round_number": 3
+          },
+          {
+            "away": "Tønsberg",
             "home": "Jar Blå",
+            "parallel_slot": 1,
+            "round_number": 3
+          },
+          {
+            "away": "Kongsberg",
+            "home": "Jar Grønn",
+            "parallel_slot": 2,
+            "round_number": 3
+          },
+          {
+            "away": "Frisk Asker 3",
+            "home": "Jutul Hvit",
+            "parallel_slot": 3,
+            "round_number": 3
+          },
+          {
+            "away": "Tønsberg",
+            "home": "Frisk Asker 2",
             "parallel_slot": 0,
             "round_number": 4
           },
           {
-            "away": "Tønsberg",
-            "home": "Jar Grønn",
+            "away": "Holmen Hockey Sort",
+            "home": "Jar Blå",
             "parallel_slot": 1,
             "round_number": 4
           },
           {
             "away": "Frisk Asker 3",
-            "home": "Jutul Grønn",
+            "home": "Jar Grønn",
             "parallel_slot": 2,
             "round_number": 4
           },
           {
-            "away": "Frisk Asker 2",
+            "away": "Kongsberg",
             "home": "Jutul Hvit",
             "parallel_slot": 3,
             "round_number": 4
           },
           {
-            "away": "Frisk Asker 2",
-            "home": "Jar Blå",
+            "away": "Kongsberg",
+            "home": "Frisk Asker 2",
             "parallel_slot": 0,
             "round_number": 5
           },
           {
             "away": "Frisk Asker 3",
-            "home": "Jar Grønn",
+            "home": "Jar Blå",
             "parallel_slot": 1,
             "round_number": 5
           },
           {
             "away": "Holmen Hockey Sort",
-            "home": "Jutul Grønn",
+            "home": "Jar Grønn",
             "parallel_slot": 2,
             "round_number": 5
           },
@@ -26560,11 +27190,6 @@
           {
             "age_group": "U7",
             "club": "Jutul",
-            "label": "Jutul Grønn"
-          },
-          {
-            "age_group": "U7",
-            "club": "Jutul",
             "label": "Jutul Hvit"
           },
           {
@@ -26586,6 +27211,12 @@
             "age_group": "U7",
             "club": "Tønsberg",
             "label": "Tønsberg"
+          },
+          {
+            "age_group": "U7",
+            "club": "Kongsberg",
+            "guest": false,
+            "label": "Kongsberg"
           }
         ]
       },
@@ -26614,7 +27245,7 @@
           },
           {
             "away": "Jar Hvit",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 1
           },
@@ -26638,7 +27269,7 @@
           },
           {
             "away": "Holmen Hockey Sort",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 2
           },
@@ -26662,7 +27293,7 @@
           },
           {
             "away": "Holmen Hockey Blå",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 3
           },
@@ -26686,7 +27317,7 @@
           },
           {
             "away": "Ringerike 2",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 4
           },
@@ -26710,7 +27341,7 @@
           },
           {
             "away": "Frisk Asker 5",
-            "home": "Tønsberg",
+            "home": "Tønsberg Rød",
             "parallel_slot": 3,
             "round_number": 5
           }
@@ -26727,7 +27358,7 @@
           {
             "age_group": "U8",
             "club": "Tønsberg",
-            "label": "Tønsberg"
+            "label": "Tønsberg Rød"
           },
           {
             "age_group": "U8",
@@ -33172,7 +33803,18 @@
         "tournament_id": "rvv-0075"
       }
     ],
-    "unresolved_hosting_obligations": [],
+    "unresolved_hosting_obligations": [
+      {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "reason": "required hosting obligation has no verified feasible automatic slot"
+      },
+      {
+        "age_group": "U7",
+        "club": "Ringerike",
+        "reason": "required hosting obligation has no verified feasible automatic slot"
+      }
+    ],
     "unresolved_participation_shortfalls": [
       {
         "actual": "2",
@@ -33262,52 +33904,6 @@
         "target": "5"
       },
       {
-        "actual": "5",
-        "age_group": "U12",
-        "avoidability": "bounded_search_exhausted",
-        "category": "participation_under_target",
-        "club": "Frisk Asker",
-        "club_pool": {
-          "age_group": "U12",
-          "classification": "minor_club_pool_shortfall",
-          "club": "Frisk Asker",
-          "club_pool_actual": 16,
-          "club_pool_deviation": -2,
-          "club_pool_target": 18,
-          "counts_as_unresolved_shortfall": true,
-          "minor_shortfall_threshold": 3,
-          "nominal_target_per_team": 6,
-          "planning_significance": "minor",
-          "registered_team_count": 3,
-          "scope": "after_christmas",
-          "team_distribution": [
-            {
-              "actual": 5,
-              "target": 6,
-              "team": "Frisk Asker 1"
-            },
-            {
-              "actual": 6,
-              "target": 6,
-              "team": "Frisk Asker 2"
-            },
-            {
-              "actual": 5,
-              "target": 6,
-              "team": "Frisk Asker 3"
-            }
-          ]
-        },
-        "club_pool_classification": "minor_club_pool_shortfall",
-        "club_pool_significance": "minor",
-        "counts_as_unresolved_shortfall": true,
-        "half": "after_christmas",
-        "label": "Frisk Asker 1 (Frisk Asker, U12)",
-        "last_playable_date": "2027-03-14",
-        "reason": "Frisk Asker 2 (Frisk Asker, U12) deltar 5 ganger i after_christmas -- ikke nok ledige turneringsplasser ble funnet i denne halvdelen av sesongen.",
-        "target": "6"
-      },
-      {
         "actual": "2",
         "age_group": "U8",
         "avoidability": "bounded_search_exhausted",
@@ -33371,16 +33967,16 @@
         "club": "Frisk Asker",
         "club_pool": {
           "age_group": "U9",
-          "classification": "minor_club_pool_shortfall",
+          "classification": "material_club_pool_shortfall",
           "club": "Frisk Asker",
           "club_pool_actual": 14,
           "club_pool_deviation": -2,
           "club_pool_target": 16,
           "counts_as_unresolved_shortfall": true,
-          "minor_shortfall_threshold": 2,
-          "nominal_target_per_team": 4,
-          "planning_significance": "minor",
-          "registered_team_count": 4,
+          "minor_shortfall_threshold": 1,
+          "nominal_target_per_team": null,
+          "planning_significance": "material",
+          "registered_team_count": 5,
           "scope": "before_christmas",
           "team_distribution": [
             {
@@ -33402,11 +33998,16 @@
               "actual": 4,
               "target": 4,
               "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 0,
+              "target": 0,
+              "team": "Frisk Asker 5"
             }
           ]
         },
-        "club_pool_classification": "minor_club_pool_shortfall",
-        "club_pool_significance": "minor",
+        "club_pool_classification": "material_club_pool_shortfall",
+        "club_pool_significance": "material",
         "counts_as_unresolved_shortfall": true,
         "half": "before_christmas",
         "label": "Frisk Asker 1 (Frisk Asker, U9)",
@@ -33424,14 +34025,14 @@
           "age_group": "U9",
           "classification": "material_club_pool_shortfall",
           "club": "Frisk Asker",
-          "club_pool_actual": 13,
-          "club_pool_deviation": -3,
-          "club_pool_target": 16,
+          "club_pool_actual": 14,
+          "club_pool_deviation": -6,
+          "club_pool_target": 20,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 2,
           "nominal_target_per_team": 4,
           "planning_significance": "material",
-          "registered_team_count": 4,
+          "registered_team_count": 5,
           "scope": "after_christmas",
           "team_distribution": [
             {
@@ -33453,6 +34054,11 @@
               "actual": 3,
               "target": 4,
               "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 1,
+              "target": 4,
+              "team": "Frisk Asker 5"
             }
           ]
         },
@@ -33748,16 +34354,16 @@
         "club": "Frisk Asker",
         "club_pool": {
           "age_group": "U9",
-          "classification": "minor_club_pool_shortfall",
+          "classification": "material_club_pool_shortfall",
           "club": "Frisk Asker",
           "club_pool_actual": 14,
           "club_pool_deviation": -2,
           "club_pool_target": 16,
           "counts_as_unresolved_shortfall": true,
-          "minor_shortfall_threshold": 2,
-          "nominal_target_per_team": 4,
-          "planning_significance": "minor",
-          "registered_team_count": 4,
+          "minor_shortfall_threshold": 1,
+          "nominal_target_per_team": null,
+          "planning_significance": "material",
+          "registered_team_count": 5,
           "scope": "before_christmas",
           "team_distribution": [
             {
@@ -33779,11 +34385,16 @@
               "actual": 4,
               "target": 4,
               "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 0,
+              "target": 0,
+              "team": "Frisk Asker 5"
             }
           ]
         },
-        "club_pool_classification": "minor_club_pool_shortfall",
-        "club_pool_significance": "minor",
+        "club_pool_classification": "material_club_pool_shortfall",
+        "club_pool_significance": "material",
         "counts_as_unresolved_shortfall": true,
         "half": "before_christmas",
         "label": "Frisk Asker 2 (Frisk Asker, U9)",
@@ -33801,14 +34412,14 @@
           "age_group": "U9",
           "classification": "material_club_pool_shortfall",
           "club": "Frisk Asker",
-          "club_pool_actual": 13,
-          "club_pool_deviation": -3,
-          "club_pool_target": 16,
+          "club_pool_actual": 14,
+          "club_pool_deviation": -6,
+          "club_pool_target": 20,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 2,
           "nominal_target_per_team": 4,
           "planning_significance": "material",
-          "registered_team_count": 4,
+          "registered_team_count": 5,
           "scope": "after_christmas",
           "team_distribution": [
             {
@@ -33830,6 +34441,11 @@
               "actual": 3,
               "target": 4,
               "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 1,
+              "target": 4,
+              "team": "Frisk Asker 5"
             }
           ]
         },
@@ -34040,8 +34656,8 @@
           "age_group": "U12",
           "classification": "minor_club_pool_shortfall",
           "club": "Frisk Asker",
-          "club_pool_actual": 16,
-          "club_pool_deviation": -2,
+          "club_pool_actual": 17,
+          "club_pool_deviation": -1,
           "club_pool_target": 18,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 3,
@@ -34051,7 +34667,7 @@
           "scope": "after_christmas",
           "team_distribution": [
             {
-              "actual": 5,
+              "actual": 6,
               "target": 6,
               "team": "Frisk Asker 1"
             },
@@ -34198,14 +34814,14 @@
           "age_group": "U9",
           "classification": "material_club_pool_shortfall",
           "club": "Frisk Asker",
-          "club_pool_actual": 13,
-          "club_pool_deviation": -3,
-          "club_pool_target": 16,
+          "club_pool_actual": 14,
+          "club_pool_deviation": -6,
+          "club_pool_target": 20,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 2,
           "nominal_target_per_team": 4,
           "planning_significance": "material",
-          "registered_team_count": 4,
+          "registered_team_count": 5,
           "scope": "after_christmas",
           "team_distribution": [
             {
@@ -34227,6 +34843,11 @@
               "actual": 3,
               "target": 4,
               "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 1,
+              "target": 4,
+              "team": "Frisk Asker 5"
             }
           ]
         },
@@ -34416,6 +35037,62 @@
         "last_playable_date": "2027-03-14",
         "reason": "Frisk Asker 2 (Frisk Asker, U8) deltar 2 ganger i after_christmas, forventet 3 -- klubben har likevel fått sin forholdsmessige andel av deltakelsesplassene i denne halvdelen, og søsken-lagene er jevnt rotert.",
         "target": "3"
+      },
+      {
+        "actual": "1",
+        "age_group": "U9",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Frisk Asker",
+        "club_pool": {
+          "age_group": "U9",
+          "classification": "material_club_pool_shortfall",
+          "club": "Frisk Asker",
+          "club_pool_actual": 14,
+          "club_pool_deviation": -6,
+          "club_pool_target": 20,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": 2,
+          "nominal_target_per_team": 4,
+          "planning_significance": "material",
+          "registered_team_count": 5,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 3,
+              "target": 4,
+              "team": "Frisk Asker 1"
+            },
+            {
+              "actual": 3,
+              "target": 4,
+              "team": "Frisk Asker 2"
+            },
+            {
+              "actual": 4,
+              "target": 4,
+              "team": "Frisk Asker 3"
+            },
+            {
+              "actual": 3,
+              "target": 4,
+              "team": "Frisk Asker 4"
+            },
+            {
+              "actual": 1,
+              "target": 4,
+              "team": "Frisk Asker 5"
+            }
+          ]
+        },
+        "club_pool_classification": "material_club_pool_shortfall",
+        "club_pool_significance": "material",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Frisk Asker 5 (Frisk Asker, U9)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "4"
       },
       {
         "actual": "2",
@@ -35206,6 +35883,52 @@
       },
       {
         "actual": "3",
+        "age_group": "U9",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Holmen",
+        "club_pool": {
+          "age_group": "U9",
+          "classification": "minor_club_pool_shortfall",
+          "club": "Holmen",
+          "club_pool_actual": 10,
+          "club_pool_deviation": -2,
+          "club_pool_target": 12,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": 2,
+          "nominal_target_per_team": 4,
+          "planning_significance": "minor",
+          "registered_team_count": 3,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 4,
+              "target": 4,
+              "team": "Holmen Hockey Hvit"
+            },
+            {
+              "actual": 3,
+              "target": 4,
+              "team": "Holmen Hockey Rød"
+            },
+            {
+              "actual": 3,
+              "target": 4,
+              "team": "Holmen Hockey Sort"
+            }
+          ]
+        },
+        "club_pool_classification": "minor_club_pool_shortfall",
+        "club_pool_significance": "minor",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Holmen Hockey Rød (Holmen, U9)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "4"
+      },
+      {
+        "actual": "3",
         "age_group": "U10",
         "avoidability": "bounded_search_exhausted",
         "category": "participation_under_target",
@@ -35362,8 +36085,8 @@
           "age_group": "U9",
           "classification": "minor_club_pool_shortfall",
           "club": "Holmen",
-          "club_pool_actual": 11,
-          "club_pool_deviation": -1,
+          "club_pool_actual": 10,
+          "club_pool_deviation": -2,
           "club_pool_target": 12,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": 2,
@@ -35378,7 +36101,7 @@
               "team": "Holmen Hockey Hvit"
             },
             {
-              "actual": 4,
+              "actual": 3,
               "target": 4,
               "team": "Holmen Hockey Rød"
             },
@@ -38100,6 +38823,78 @@
         "target": "6"
       },
       {
+        "actual": "5",
+        "age_group": "U12",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Kongsberg",
+        "club_pool": {
+          "age_group": "U12",
+          "classification": "single_team_deviation",
+          "club": "Kongsberg",
+          "club_pool_actual": 5,
+          "club_pool_deviation": -1,
+          "club_pool_target": 6,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": null,
+          "nominal_target_per_team": 6,
+          "planning_significance": "material",
+          "registered_team_count": 1,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 5,
+              "target": 6,
+              "team": "Kongsberg"
+            }
+          ]
+        },
+        "club_pool_classification": "single_team_deviation",
+        "club_pool_significance": "material",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Kongsberg (Kongsberg, U12)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "6"
+      },
+      {
+        "actual": "2",
+        "age_group": "U7",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Kongsberg",
+        "club_pool": {
+          "age_group": "U7",
+          "classification": "single_team_deviation",
+          "club": "Kongsberg",
+          "club_pool_actual": 2,
+          "club_pool_deviation": -1,
+          "club_pool_target": 3,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": null,
+          "nominal_target_per_team": 3,
+          "planning_significance": "material",
+          "registered_team_count": 1,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 2,
+              "target": 3,
+              "team": "Kongsberg"
+            }
+          ]
+        },
+        "club_pool_classification": "single_team_deviation",
+        "club_pool_significance": "material",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Kongsberg (Kongsberg, U7)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "3"
+      },
+      {
         "actual": "2",
         "age_group": "U8",
         "avoidability": "bounded_search_exhausted",
@@ -38380,6 +39175,42 @@
         "last_playable_date": "2027-03-14",
         "reason": "actual participation count does not match target",
         "target": "6"
+      },
+      {
+        "actual": "1",
+        "age_group": "U7",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Ringerike",
+        "club_pool": {
+          "age_group": "U7",
+          "classification": "single_team_deviation",
+          "club": "Ringerike",
+          "club_pool_actual": 1,
+          "club_pool_deviation": -2,
+          "club_pool_target": 3,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": null,
+          "nominal_target_per_team": 3,
+          "planning_significance": "material",
+          "registered_team_count": 1,
+          "scope": "after_christmas",
+          "team_distribution": [
+            {
+              "actual": 1,
+              "target": 3,
+              "team": "Ringerike 1"
+            }
+          ]
+        },
+        "club_pool_classification": "single_team_deviation",
+        "club_pool_significance": "material",
+        "counts_as_unresolved_shortfall": true,
+        "half": "after_christmas",
+        "label": "Ringerike 1 (Ringerike, U7)",
+        "last_playable_date": "2027-03-14",
+        "reason": "actual participation count does not match target",
+        "target": "3"
       },
       {
         "actual": "2",
@@ -39192,42 +40023,6 @@
         "target": "4"
       },
       {
-        "actual": "2",
-        "age_group": "U8",
-        "avoidability": "bounded_search_exhausted",
-        "category": "participation_under_target",
-        "club": "Tønsberg",
-        "club_pool": {
-          "age_group": "U8",
-          "classification": "single_team_deviation",
-          "club": "Tønsberg",
-          "club_pool_actual": 2,
-          "club_pool_deviation": -1,
-          "club_pool_target": 3,
-          "counts_as_unresolved_shortfall": true,
-          "minor_shortfall_threshold": null,
-          "nominal_target_per_team": 3,
-          "planning_significance": "material",
-          "registered_team_count": 1,
-          "scope": "before_christmas",
-          "team_distribution": [
-            {
-              "actual": 2,
-              "target": 3,
-              "team": "Tønsberg"
-            }
-          ]
-        },
-        "club_pool_classification": "single_team_deviation",
-        "club_pool_significance": "material",
-        "counts_as_unresolved_shortfall": true,
-        "half": "before_christmas",
-        "label": "Tønsberg (Tønsberg, U8)",
-        "last_playable_date": "2026-12-20",
-        "reason": "actual participation count does not match target",
-        "target": "3"
-      },
-      {
         "actual": "3",
         "age_group": "U9",
         "avoidability": "bounded_search_exhausted",
@@ -39756,6 +40551,47 @@
         "last_playable_date": "2027-03-14",
         "reason": "Tønsberg Grå (Tønsberg, U12) deltar 5 ganger i after_christmas -- ikke nok ledige turneringsplasser ble funnet i denne halvdelen av sesongen.",
         "target": "6"
+      },
+      {
+        "actual": "2",
+        "age_group": "U8",
+        "avoidability": "bounded_search_exhausted",
+        "category": "participation_under_target",
+        "club": "Tønsberg",
+        "club_pool": {
+          "age_group": "U8",
+          "classification": "minor_club_pool_shortfall",
+          "club": "Tønsberg",
+          "club_pool_actual": 2,
+          "club_pool_deviation": -1,
+          "club_pool_target": 3,
+          "counts_as_unresolved_shortfall": true,
+          "minor_shortfall_threshold": 1,
+          "nominal_target_per_team": null,
+          "planning_significance": "minor",
+          "registered_team_count": 2,
+          "scope": "before_christmas",
+          "team_distribution": [
+            {
+              "actual": 0,
+              "target": 0,
+              "team": "Tønsberg Hvit"
+            },
+            {
+              "actual": 2,
+              "target": 3,
+              "team": "Tønsberg Rød"
+            }
+          ]
+        },
+        "club_pool_classification": "minor_club_pool_shortfall",
+        "club_pool_significance": "minor",
+        "counts_as_unresolved_shortfall": true,
+        "half": "before_christmas",
+        "label": "Tønsberg Rød (Tønsberg, U8)",
+        "last_playable_date": "2026-12-20",
+        "reason": "actual participation count does not match target",
+        "target": "3"
       }
     ],
     "unresolved_tournament_placements": [
@@ -40911,15 +41747,15 @@
     "stage4_export_dir": "/tmp/2026-09-18T1900",
     "stage4_export_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
     "verification_context_candidate_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
-    "verification_context_problem_fingerprint": "8e1c662aba676f594a9941636146e6aa4b2cc947ef69b714120aa3675ece3bbb",
+    "verification_context_problem_fingerprint": "c3089e874844bf64ccfa36a72bd8f3a9ef15ab2b99d6bd3f5137790b96d14867",
     "verification_context_schema_version": 1,
     "verification_context_verified_ok": true,
     "work_dir": ".pipeline"
   },
-  "revision": "51ea1ef5497aa7ec58274a1e71f557da4e1ec555d74bf1d22bef0b5a62a1cd6e",
+  "revision": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
   "schema_version": 1,
   "season": "2026-2027",
-  "updated_at": "2026-12-28T11:53:45.134415+00:00",
+  "updated_at": "2026-12-28T19:22:10.846567+00:00",
   "verification_context": {
     "calendar_evidence": {
       "blocked_sources": [],
@@ -49677,7 +50513,7 @@
         {
           "age_group": "U8",
           "club": "Tønsberg",
-          "label": "Tønsberg"
+          "label": "Tønsberg Rød"
         },
         {
           "age_group": "U9",
@@ -50168,10 +51004,80 @@
           "age_group": "U12",
           "club": "Tønsberg",
           "label": "Tønsberg Rød"
+        },
+        {
+          "age_group": "U7",
+          "club": "Kongsberg",
+          "label": "Kongsberg"
+        },
+        {
+          "age_group": "U7",
+          "club": "Ringerike",
+          "label": "Ringerike 1"
+        },
+        {
+          "age_group": "U8",
+          "club": "Tønsberg",
+          "label": "Tønsberg Hvit"
+        },
+        {
+          "age_group": "U9",
+          "club": "Frisk Asker",
+          "label": "Frisk Asker 5"
         }
       ]
     },
-    "problem_fingerprint": "d57bdad09c32b298142cfc347a64a06f1b6bb85c3039ad3612baf88b82ef2164",
+    "problem_fingerprint": "c3089e874844bf64ccfa36a72bd8f3a9ef15ab2b99d6bd3f5137790b96d14867",
+    "registered_team_additions": [
+      {
+        "actor": "claude-code",
+        "age_group": "U7",
+        "before_canonical_revision": "3fc2b75859553889e1d39a530656f17dd67e09877353c8958511c8488baea63c",
+        "club": "Kongsberg",
+        "effective_from": "2026-12-28",
+        "label": "Kongsberg",
+        "recorded_at": "2026-12-28T15:54:45.540603+00:00",
+        "registration_input": "inputs/registrations/mid-season-2026-2027.csv",
+        "registration_input_fingerprint": "49cd558ab91c1f9ef4612c71fa6b82739c2784bbad2a66e17292a8a245bf1021",
+        "request_id": "club-feedback:kongsberg:u7:late-registration-2026-12-28"
+      },
+      {
+        "actor": "claude-code",
+        "age_group": "U7",
+        "before_canonical_revision": "3473d718a5ea17a7746fe47233657ae7cf4610cb16eab95b7313c78d96482212",
+        "club": "Ringerike",
+        "effective_from": "2026-12-28",
+        "label": "Ringerike 1",
+        "recorded_at": "2026-12-28T15:57:04.485945+00:00",
+        "registration_input": "inputs/registrations/mid-season-2026-2027.csv",
+        "registration_input_fingerprint": "0f9c7b0abfa167e4d09620fd596d06689e1ea915a11c152cd8a24191b4663c65",
+        "request_id": "club-feedback:ringerike:u7:late-registration-2026-12-28"
+      },
+      {
+        "actor": "niclas-lindgren",
+        "age_group": "U8",
+        "before_canonical_revision": "b8ee41fb515f17ce13f27a5340fa2739ffeb3adcd79686a8f67e3e39b659ee1e",
+        "club": "Tønsberg",
+        "effective_from": "2026-12-28",
+        "label": "Tønsberg Hvit",
+        "recorded_at": "2026-12-28T18:47:41.514729+00:00",
+        "registration_input": "inputs/registrations/mid-season-2026-2027.csv",
+        "registration_input_fingerprint": "f6ab3ad3be3960b9441cb9af87cf3bef31e76800f63fb5afebcac4ea5ea41b78",
+        "request_id": "club-feedback:tonsberg:2026-12-28:u8-second-team"
+      },
+      {
+        "actor": "niclas-lindgren",
+        "age_group": "U9",
+        "before_canonical_revision": "5e62dd29b012db84b2632ec23a3da0ae30240b0eb36fe8513acd6406c534d8a5",
+        "club": "Frisk Asker",
+        "effective_from": "2027-01-01",
+        "label": "Frisk Asker 5",
+        "recorded_at": "2026-12-28T19:21:41.518175+00:00",
+        "registration_input": "inputs/registrations/mid-season-2026-2027.csv",
+        "registration_input_fingerprint": "ca268158409d90dbab5d471902e531f69ea7e948cb2ed06a56ec0b598c2191ac",
+        "request_id": "club-feedback:frisk-asker:2026-11-26:u9-fifth-team"
+      }
+    ],
     "run_id": "20260918T135604Z-8d38f146",
     "schema_version": 1,
     "verify_ok": true
