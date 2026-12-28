@@ -27,6 +27,7 @@ SEASON_MODULES = {
     "impact_analysis",
     "maintenance",
     "maintenance_context",
+    "operator_identity",
     "placement_exceptions",
     "replan",
     "request_constraints",

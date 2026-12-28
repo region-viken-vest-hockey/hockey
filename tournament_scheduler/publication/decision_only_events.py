@@ -28,6 +28,7 @@ DECISION_ONLY_EVENTS = frozenset(
         "release_placement_infeasibility",
         "release_request_constraint",
         "review_calendar_event",
+        "remove_private_details",
         "season_baseline_advance",
         "season_baseline_create",
         "season_baseline_replace",

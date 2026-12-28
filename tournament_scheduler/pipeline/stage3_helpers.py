@@ -8,6 +8,7 @@ from typing import Any, Iterable
 
 from tournament_scheduler.booking.calendar_availability import classify_club_event, legacy_kind
 from tournament_scheduler.booking.ice_resources import interval_resource_fields
+from tournament_scheduler.booking.public_titles import public_title
 from ..clubs.registry import CLUB_REGISTRY, canonicalize_club_name
 from ..models import CalendarEvent, Roster, Team
 from tournament_scheduler.planning.config_contract import DEFAULT_MAX_HOSTING_DEVIATION
@@ -258,7 +259,7 @@ def _build_club_busy_intervals(
                     "end": minutes_to_time(end_minutes),
                     "kind": legacy_kind(availability),
                     "availability": availability.value,
-                    "calendar_event": event.name,
+                    "calendar_event": public_title(event.name),
                     **interval_resource_fields(club_name, event.resources),
                 }
                 if event.order_id:

@@ -130,7 +130,7 @@ def test_a_played_tournament_keeps_the_time_it_was_recorded_with(tmp_path, monke
 def test_unstated_end_stops_at_the_next_fixed_event_and_stays_booked(tmp_path) -> None:
     root = _write(tmp_path / "season", [])
     _book(root)
-    _publish(root, [_event("11:55", "24:00", "Club fixed ice")])
+    _publish(root, [_event("11:55", "24:00", "Fast istid")])
     _seal(root)
 
     result = _follow(root)
@@ -140,7 +140,7 @@ def test_unstated_end_stops_at_the_next_fixed_event_and_stays_booked(tmp_path) -
     ]
     assert _facts(root) == ("10:00", "11:55", "manually_booked")
     history = CanonicalSeasonService(root=root).load(SEASON).decisions["history"][-1]
-    assert history["details"]["reference"] == "Club fixed ice 11:55-24:00"
+    assert history["details"]["reference"] == "Fast istid 11:55-24:00"
     assert _follow(root)["adjusted"] == []
 
 

@@ -69,6 +69,20 @@ publication records, and reports each canonical file's size before and after:
 
     python -m tournament_scheduler.infrastructure.canonical_calendar_migration <season> --root season [--dry-run]
 
+## Removing private details
+
+New calendar titles and operator names are cleaned when they are read. To apply the same rules
+to what was stored earlier, or again after a word has left the list of public title words:
+
+    python -m tournament_scheduler.tools.remove_private_details --season <season> --files export [--dry-run]
+    python -m tournament_scheduler.tools.remove_private_details --files <gh-pages checkout> [--dry-run]
+
+This is the one operation that deletes archived evidence. A cleaned snapshot gets a new content
+address, its references follow, and the replaced file is removed. The canonical revision
+advances, so a fresh export and audit are needed. Bookings, verification and earlier
+publication records are unchanged. A cleaned `runs/` page keeps its `_meta.json`, so it can still
+be rolled back to. Earlier Git commits still hold the original files.
+
 ## Deferred
 
 - Whether archived snapshots belong in git at all (or an ignored archive that audit

@@ -24,7 +24,7 @@ EXPECTED = {
     "cancelled": "b504200d75cdb86edd76305bcbe5070d3ee98173e6aaf63df66f238beab871de",
     "changed_interval": "c897494dff811837dc931bc88ab0f1fd6a84ce701c5d6fd03a78c866f430ab2c",
     "complete_empty": "b6ed83ef6ba37b962c043f159ea789236aa38a118d4471b5d2d9e81bfa7f2eb4",
-    "identity_drift": "89bd4dae2b58ac4bec5da090482f70b90c73cc6b5ceeeb1c5336f9af7beceaef",
+    "identity_drift": "fcce5182da2a138d8b916a951c0f14c74fe82248b7221ca677a63d18d4563d2e",
     "manual": "74831b0701cf0cfe01641022270b257c1f1172afa4ec15f1612de66e2b84325f",
     "partial": "880d3ed2cf9623f2b01386503f8024d4fc82f0e986104a74ba5fdec62433981a",
     "unknown": "e9be847eb86dbe2de72ac19aa99c1c073e537b7df5418866a560d68d2047b36b",
@@ -68,7 +68,7 @@ def _inputs(case):
         record["created_at"] = "2026-09-01T00:00:00+00:00"
         decisions[booking.CALENDAR_BOOKING_ASSOCIATIONS_KEY] = [record]
     if case == "identity_drift":
-        event["calendar_event"] = "Retitled miniputt U10"
+        event["calendar_event"] = "Ny miniputt U10"
     if case == "changed_interval":
         event["end"] = "12:10"
     if case == "cancelled":

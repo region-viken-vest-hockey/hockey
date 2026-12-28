@@ -216,7 +216,7 @@ def test_wrong_age_overlap_yields_to_shifted_identity_candidate(tmp_path):
                 "2026-09-14",
                 "16:30",
                 "17:30",
-                title="Recurring U11 16:30",
+                title="Fast U11 16:30",
                 club="Skien",
                 resources=full_footprint,
             ),
@@ -237,7 +237,7 @@ def test_wrong_age_overlap_yields_to_shifted_identity_candidate(tmp_path):
     assert conflicting["overlaps_current_interval"] is True
     assert conflicting["actionable"] is False
     assert "event_title_age_group_differs" in conflicting["counterevidence"]
-    context = next(candidate for candidate in row["candidates"] if candidate["title"] == "Recurring U11 16:30")
+    context = next(candidate for candidate in row["candidates"] if candidate["title"] == "Fast U11 16:30")
     assert context["season_context_only"] is True
     assert context["actionable"] is False
 

@@ -11,6 +11,7 @@ BOOKING_DIR = PACKAGE_ROOT / "booking"
 BOOKING_MODULES = {
     "arena_conflict_decision",
     "accepted_provenance",
+    "public_titles",
     "arena_conflicts",
     "assertion_bridge",
     "assessment_candidates",
