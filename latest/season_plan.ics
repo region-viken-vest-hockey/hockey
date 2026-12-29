@@ -1031,20 +1031,20 @@ BEGIN:VEVENT
 SUMMARY:U7 — Bugården ishall
 DTSTART:20270110T143000Z
 DTEND:20270110T170000Z
-UID:4459e524-a7f3-5c73-a6e1-99259a889467
+UID:864a56b3-724d-563c-88d3-85a1d2aa0d85
 CATEGORIES:U7
 DESCRIPTION:Arena: Bugården ishall\nAldersgruppe: U7\nVert: Sandefjord Pe
  nguins\nDeltakende lag (8): Sandefjord\, Jar Rød\, Jutul Rød\, Holmen Ho
- ckey Rød\, Holmen Hockey Sort\, Jar Svart\, Frisk Asker 3\, Kongsberg\n\n
- Kamper:\n  Holmen Hockey Sort vs Frisk Asker 3\n  Jar Rød vs Jutul Rød\n
-   Jar Svart vs Kongsberg\n  Sandefjord vs Holmen Hockey Rød\n  Holmen Hoc
- key Sort vs Jar Svart\n  Jar Rød vs Holmen Hockey Rød\n  Jutul Rød vs F
- risk Asker 3\n  Sandefjord vs Kongsberg\n  Holmen Hockey Rød vs Frisk Ask
- er 3\n  Jar Rød vs Kongsberg\n  Jutul Rød vs Holmen Hockey Sort\n  Sande
- fjord vs Jar Svart\n  Holmen Hockey Rød vs Jar Svart\n  Jar Rød vs Holme
- n Hockey Sort\n  Jutul Rød vs Kongsberg\n  Sandefjord vs Frisk Asker 3\n 
-  Holmen Hockey Rød vs Kongsberg\n  Jar Rød vs Frisk Asker 3\n  Jutul Rø
- d vs Jar Svart\n  Sandefjord vs Holmen Hockey Sort
+ ckey Rød\, Holmen Hockey Sort\, Jar Svart\, Frisk Asker 3\, Ringerike 1\n
+ \nKamper:\n  Holmen Hockey Sort vs Frisk Asker 3\n  Jar Rød vs Jutul Rød
+ \n  Jar Svart vs Ringerike 1\n  Sandefjord vs Holmen Hockey Rød\n  Holmen
+  Hockey Sort vs Jar Svart\n  Jar Rød vs Holmen Hockey Rød\n  Jutul Rød 
+ vs Frisk Asker 3\n  Sandefjord vs Ringerike 1\n  Holmen Hockey Rød vs Fri
+ sk Asker 3\n  Jar Rød vs Ringerike 1\n  Jutul Rød vs Holmen Hockey Sort
+ \n  Sandefjord vs Jar Svart\n  Holmen Hockey Rød vs Jar Svart\n  Jar Rød
+  vs Holmen Hockey Sort\n  Jutul Rød vs Ringerike 1\n  Sandefjord vs Frisk
+  Asker 3\n  Holmen Hockey Rød vs Ringerike 1\n  Jar Rød vs Frisk Asker 3
+ \n  Jutul Rød vs Jar Svart\n  Sandefjord vs Holmen Hockey Sort
 LOCATION:Bugården ishall
 END:VEVENT
 BEGIN:VEVENT
