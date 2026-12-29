@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-01-28","end":"11:10","kind":"external","source_event_id":"TU2229278556","start":"10:10"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-28","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-28","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-01-28","end":"20:50","kind":"external","source_event_id":"TU2112225510","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"U18B","date":"2027-01-28","end":"22:20","kind":"external","source_event_id":"TU2112226084","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-29","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"}
+]

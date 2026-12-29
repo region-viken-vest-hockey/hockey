@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-02-21","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-22","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-22","end":"15:50","kind":"external","source_event_id":"TU2112219498","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-22","end":"16:50","kind":"external","source_event_id":"TU2112220435","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-22","end":"17:50","kind":"external","source_event_id":"TU2112220524","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-02-22","end":"18:50","kind":"external","source_event_id":"TU2198373513","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-22","end":"22:20","kind":"external","source_event_id":"TU1896906004","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-23","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-23","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU16 - Ullensaker","date":"2027-02-23","end":"21:50","kind":"external","source_event_id":"TU2148419808","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-02-23","end":"20:50","kind":"external","source_event_id":"TU2155983946","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-02-23","end":"22:20","kind":"external","source_event_id":"TU2155984036","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-24","end":"09:30","kind":"external","source_event_id":"TU1935005261","start":"08:15"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-24","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-24","end":"15:50","kind":"external","source_event_id":"TU2112223567","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U11","date":"2027-02-24","end":"16:50","kind":"external","source_event_id":"TU2160237412","start":"16:00"}
+]

@@ -1,0 +1,5 @@
+[
+{"availability":"fixed_busy","calendar_event":"NTG-U","date":"2027-03-04","end":"11:10","kind":"external","source_event_id":"TU2229278556","start":"10:10"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-03-04","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-03-04","end":"17:50","kind":"external","source_event_id":"TU2112220321","start":"14:00"}
+]

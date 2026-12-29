@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-16","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-16","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-02-16","end":"20:50","kind":"external","source_event_id":"TU2155983946","start":"20:00"},
+{"availability":"fixed_busy","calendar_event":"JU16","date":"2027-02-16","end":"22:20","kind":"external","source_event_id":"TU2155984036","start":"21:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-17","end":"09:30","kind":"external","source_event_id":"TU1935005261","start":"08:15"}
+]
