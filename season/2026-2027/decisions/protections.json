@@ -6082,9 +6082,12 @@
       "id": "change:ac1b1312bc8e70a9",
       "kind": "must_participate",
       "note": "Jutul reduserer U7 til 2 lag etter jul; kun 1 lag 10. og 23. januar. Kongsberg U7 har meldt seg på.",
+      "release_reason": "superseded by operator-request:2026-12-29:rvv-0102-replace-kongsberg-ringerike-u7",
+      "released_at": "2026-12-29T12:03:39.735765+00:00",
+      "released_by": "niclas-lindgren",
       "request_id": "club-feedback:jutul:u7:retire-gronn-reduce-to-two-2026-12-28",
       "source_event": "team_retirement",
-      "status": "active",
+      "status": "released",
       "team": {
         "age_group": "U7",
         "club": "Kongsberg",
@@ -6442,6 +6445,38 @@
         "label": "Tønsberg Hvit"
       },
       "tournament_id": "rvv-0151"
+    },
+    {
+      "created_at": "2026-12-29T12:03:54.093640+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:ac9127cd53108076",
+      "kind": "must_participate",
+      "note": "Operator (2026-12-29): Kongsberg U7 cannot participate 10 January; Ringerike U7 takes the place",
+      "request_id": "operator-request:2026-12-29:rvv-0102-replace-kongsberg-ringerike-u7",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Ringerike",
+        "label": "Ringerike 1"
+      },
+      "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2026-12-29T12:03:54.093640+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:8af4363ec04dde9e",
+      "kind": "must_not_participate",
+      "note": "Operator (2026-12-29): Kongsberg U7 cannot participate 10 January; Ringerike U7 takes the place",
+      "request_id": "operator-request:2026-12-29:rvv-0102-replace-kongsberg-ringerike-u7",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Kongsberg",
+        "label": "Kongsberg"
+      },
+      "tournament_id": "rvv-0102"
     }
   ],
   "holiday_date_exceptions": [

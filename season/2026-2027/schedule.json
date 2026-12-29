@@ -159,7 +159,7 @@
       "regressions": [],
       "schema_version": 1
     },
-    "previous_revision": "ebd4ef11413dbc1478be2897038ece883fb5a64025b4d781b7e0a1d5d3d6cf36"
+    "previous_revision": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40"
   },
   "arena_normalization": {
     "changed": true,
@@ -283,7 +283,7 @@
     ]
   },
   "created_at": "2026-09-18T19:44:06.643372+00:00",
-  "fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+  "fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
   "plan": {
     "arena_counts": {
       "Askerhallen": 44,
@@ -9456,8 +9456,8 @@
         "age_group": "U7",
         "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 2,
-        "club_pool_deviation": -1,
+        "club_pool_actual": 1,
+        "club_pool_deviation": -2,
         "club_pool_target": 3,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -9467,7 +9467,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 2,
+            "actual": 1,
             "target": 3,
             "team": "Kongsberg"
           }
@@ -9498,8 +9498,8 @@
         "age_group": "U7",
         "classification": "single_team_deviation",
         "club": "Kongsberg",
-        "club_pool_actual": 2,
-        "club_pool_deviation": -1,
+        "club_pool_actual": 1,
+        "club_pool_deviation": -2,
         "club_pool_target": 3,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -9509,7 +9509,7 @@
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 2,
+            "actual": 1,
             "target": 3,
             "team": "Kongsberg"
           }
@@ -10050,8 +10050,8 @@
         "age_group": "U7",
         "classification": "single_team_deviation",
         "club": "Ringerike",
-        "club_pool_actual": 1,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 2,
+        "club_pool_deviation": -1,
         "club_pool_target": 3,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -10061,7 +10061,7 @@
         "scope": "season",
         "team_distribution": [
           {
-            "actual": 1,
+            "actual": 2,
             "target": 3,
             "team": "Ringerike 1"
           }
@@ -10092,8 +10092,8 @@
         "age_group": "U7",
         "classification": "single_team_deviation",
         "club": "Ringerike",
-        "club_pool_actual": 1,
-        "club_pool_deviation": -2,
+        "club_pool_actual": 2,
+        "club_pool_deviation": -1,
         "club_pool_target": 3,
         "counts_as_unresolved_shortfall": true,
         "minor_shortfall_threshold": null,
@@ -10103,7 +10103,7 @@
         "scope": "after_christmas",
         "team_distribution": [
           {
-            "actual": 1,
+            "actual": 2,
             "target": 3,
             "team": "Ringerike 1"
           }
@@ -11403,6 +11403,10 @@
         {
           "code": "external_calendar_conflicts",
           "count": 17
+        },
+        {
+          "code": "stale_approvals",
+          "count": 2
         },
         {
           "by_avoidability": {
@@ -19463,7 +19467,7 @@
             "round_number": 1
           },
           {
-            "away": "Kongsberg",
+            "away": "Ringerike 1",
             "home": "Jar Svart",
             "parallel_slot": 2,
             "round_number": 1
@@ -19493,7 +19497,7 @@
             "round_number": 2
           },
           {
-            "away": "Kongsberg",
+            "away": "Ringerike 1",
             "home": "Sandefjord",
             "parallel_slot": 3,
             "round_number": 2
@@ -19505,7 +19509,7 @@
             "round_number": 3
           },
           {
-            "away": "Kongsberg",
+            "away": "Ringerike 1",
             "home": "Jar Rød",
             "parallel_slot": 1,
             "round_number": 3
@@ -19535,7 +19539,7 @@
             "round_number": 4
           },
           {
-            "away": "Kongsberg",
+            "away": "Ringerike 1",
             "home": "Jutul Rød",
             "parallel_slot": 2,
             "round_number": 4
@@ -19547,7 +19551,7 @@
             "round_number": 4
           },
           {
-            "away": "Kongsberg",
+            "away": "Ringerike 1",
             "home": "Holmen Hockey Rød",
             "parallel_slot": 0,
             "round_number": 5
@@ -19612,9 +19616,9 @@
           },
           {
             "age_group": "U7",
-            "club": "Kongsberg",
-            "guest": false,
-            "label": "Kongsberg"
+            "club": "Ringerike",
+            "entry_effective_from": "2026-12-28",
+            "label": "Ringerike 1"
           }
         ]
       },
@@ -38853,7 +38857,7 @@
         "target": "6"
       },
       {
-        "actual": "2",
+        "actual": "1",
         "age_group": "U7",
         "avoidability": "bounded_search_exhausted",
         "category": "participation_under_target",
@@ -38862,8 +38866,8 @@
           "age_group": "U7",
           "classification": "single_team_deviation",
           "club": "Kongsberg",
-          "club_pool_actual": 2,
-          "club_pool_deviation": -1,
+          "club_pool_actual": 1,
+          "club_pool_deviation": -2,
           "club_pool_target": 3,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": null,
@@ -38873,7 +38877,7 @@
           "scope": "after_christmas",
           "team_distribution": [
             {
-              "actual": 2,
+              "actual": 1,
               "target": 3,
               "team": "Kongsberg"
             }
@@ -39171,7 +39175,7 @@
         "target": "6"
       },
       {
-        "actual": "1",
+        "actual": "2",
         "age_group": "U7",
         "avoidability": "bounded_search_exhausted",
         "category": "participation_under_target",
@@ -39180,8 +39184,8 @@
           "age_group": "U7",
           "classification": "single_team_deviation",
           "club": "Ringerike",
-          "club_pool_actual": 1,
-          "club_pool_deviation": -2,
+          "club_pool_actual": 2,
+          "club_pool_deviation": -1,
           "club_pool_target": 3,
           "counts_as_unresolved_shortfall": true,
           "minor_shortfall_threshold": null,
@@ -39191,7 +39195,7 @@
           "scope": "after_christmas",
           "team_distribution": [
             {
-              "actual": 1,
+              "actual": 2,
               "target": 3,
               "team": "Ringerike 1"
             }
@@ -41787,10 +41791,10 @@
     "verification_context_verified_ok": true,
     "work_dir": ".pipeline"
   },
-  "revision": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+  "revision": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
   "schema_version": 1,
   "season": "2026-2027",
-  "updated_at": "2026-12-29T09:14:54.967048+00:00",
+  "updated_at": "2026-12-29T12:03:57.985374+00:00",
   "verification_context": {
     "calendar_evidence": {
       "blocked_sources": [],
