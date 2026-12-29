@@ -100,22 +100,22 @@ date,arena,age_group,home,away,parallel_slot
 2026-12-12,Baerum ishall,U8,Jutul Grønn,Frisk Asker 1,0
 2026-12-12,Baerum ishall,U8,Jutul Hvit,Holmen Hockey Hvit,1
 2026-12-12,Baerum ishall,U8,Ringerike 2,Frisk Asker 3,2
-2026-12-12,Baerum ishall,U8,Tønsberg,Jar Blå,3
+2026-12-12,Baerum ishall,U8,Tønsberg Rød,Jar Blå,3
 2026-12-12,Baerum ishall,U8,Frisk Asker 1,Holmen Hockey Hvit,0
 2026-12-12,Baerum ishall,U8,Jutul Grønn,Jar Blå,1
 2026-12-12,Baerum ishall,U8,Jutul Hvit,Ringerike 2,2
-2026-12-12,Baerum ishall,U8,Tønsberg,Frisk Asker 3,3
-2026-12-12,Baerum ishall,U8,Frisk Asker 1,Tønsberg,0
+2026-12-12,Baerum ishall,U8,Tønsberg Rød,Frisk Asker 3,3
+2026-12-12,Baerum ishall,U8,Frisk Asker 1,Tønsberg Rød,0
 2026-12-12,Baerum ishall,U8,Holmen Hockey Hvit,Jar Blå,1
 2026-12-12,Baerum ishall,U8,Jutul Grønn,Ringerike 2,2
 2026-12-12,Baerum ishall,U8,Jutul Hvit,Frisk Asker 3,3
 2026-12-12,Baerum ishall,U8,Frisk Asker 1,Jar Blå,0
 2026-12-12,Baerum ishall,U8,Holmen Hockey Hvit,Ringerike 2,1
 2026-12-12,Baerum ishall,U8,Jutul Grønn,Frisk Asker 3,2
-2026-12-12,Baerum ishall,U8,Jutul Hvit,Tønsberg,3
+2026-12-12,Baerum ishall,U8,Jutul Hvit,Tønsberg Rød,3
 2026-12-12,Baerum ishall,U8,Frisk Asker 1,Ringerike 2,0
 2026-12-12,Baerum ishall,U8,Holmen Hockey Hvit,Frisk Asker 3,1
-2026-12-12,Baerum ishall,U8,Jutul Grønn,Tønsberg,2
+2026-12-12,Baerum ishall,U8,Jutul Grønn,Tønsberg Rød,2
 2026-12-12,Baerum ishall,U8,Jutul Hvit,Jar Blå,3
 2026-10-18,Askerhallen,U9,Frisk Asker 1,Jutul Rød,0
 2026-10-18,Askerhallen,U9,Frisk Asker 2,Jar Blå,1
@@ -604,23 +604,23 @@ date,arena,age_group,home,away,parallel_slot
 2026-12-06,Tonsberghallen,U8,Frisk Asker 3,Jar Svart,0
 2026-12-06,Tonsberghallen,U8,Frisk Asker 5,Kongsberg,1
 2026-12-06,Tonsberghallen,U8,Jutul Gul,Holmen Hockey Sort,2
-2026-12-06,Tonsberghallen,U8,Tønsberg,Holmen Hockey Rød,3
+2026-12-06,Tonsberghallen,U8,Tønsberg Rød,Holmen Hockey Rød,3
 2026-12-06,Tonsberghallen,U8,Frisk Asker 3,Holmen Hockey Rød,0
 2026-12-06,Tonsberghallen,U8,Holmen Hockey Sort,Frisk Asker 5,1
 2026-12-06,Tonsberghallen,U8,Jar Svart,Jutul Gul,2
-2026-12-06,Tonsberghallen,U8,Tønsberg,Kongsberg,3
+2026-12-06,Tonsberghallen,U8,Tønsberg Rød,Kongsberg,3
 2026-12-06,Tonsberghallen,U8,Frisk Asker 3,Kongsberg,0
 2026-12-06,Tonsberghallen,U8,Holmen Hockey Rød,Jutul Gul,1
 2026-12-06,Tonsberghallen,U8,Jar Svart,Holmen Hockey Sort,2
-2026-12-06,Tonsberghallen,U8,Tønsberg,Frisk Asker 5,3
+2026-12-06,Tonsberghallen,U8,Tønsberg Rød,Frisk Asker 5,3
 2026-12-06,Tonsberghallen,U8,Frisk Asker 3,Jutul Gul,0
 2026-12-06,Tonsberghallen,U8,Holmen Hockey Rød,Frisk Asker 5,1
 2026-12-06,Tonsberghallen,U8,Jar Svart,Kongsberg,2
-2026-12-06,Tonsberghallen,U8,Tønsberg,Holmen Hockey Sort,3
+2026-12-06,Tonsberghallen,U8,Tønsberg Rød,Holmen Hockey Sort,3
 2026-12-06,Tonsberghallen,U8,Frisk Asker 3,Holmen Hockey Sort,0
 2026-12-06,Tonsberghallen,U8,Holmen Hockey Rød,Kongsberg,1
 2026-12-06,Tonsberghallen,U8,Jar Svart,Frisk Asker 5,2
-2026-12-06,Tonsberghallen,U8,Tønsberg,Jutul Gul,3
+2026-12-06,Tonsberghallen,U8,Tønsberg Rød,Jutul Gul,3
 2026-12-05,Jar Isforum,JU10,Jar Blå,Frisk Asker Orange,0
 2026-12-05,Jar Isforum,JU10,Jar Hvit,Jar Rød,1
 2026-12-05,Jar Isforum,JU10,Ringerike 1,Skien,2
@@ -745,23 +745,23 @@ date,arena,age_group,home,away,parallel_slot
 2027-01-09,Askerhallen,U12,Jar Rød,Tønsberg Rød,1
 2027-01-09,Askerhallen,U12,Frisk Asker 1,Tønsberg Rød,0
 2027-01-09,Askerhallen,U12,Kongsberg,Jar Rød,1
-2027-01-09,Jar Isforum,U8,Holmen Hockey Blå,Tønsberg,0
+2027-01-09,Jar Isforum,U8,Holmen Hockey Blå,Tønsberg Rød,0
 2027-01-09,Jar Isforum,U8,Jar Blå,Holmen Hockey Rød,1
 2027-01-09,Jar Isforum,U8,Jutul Grønn,Frisk Asker 4,2
 2027-01-09,Jar Isforum,U8,Jutul Rød,Ringerike 2,3
 2027-01-09,Jar Isforum,U8,Jar Blå,Frisk Asker 4,0
 2027-01-09,Jar Isforum,U8,Jutul Grønn,Holmen Hockey Blå,1
 2027-01-09,Jar Isforum,U8,Jutul Rød,Holmen Hockey Rød,2
-2027-01-09,Jar Isforum,U8,Ringerike 2,Tønsberg,3
+2027-01-09,Jar Isforum,U8,Ringerike 2,Tønsberg Rød,3
 2027-01-09,Jar Isforum,U8,Holmen Hockey Rød,Jutul Grønn,0
 2027-01-09,Jar Isforum,U8,Jar Blå,Holmen Hockey Blå,1
-2027-01-09,Jar Isforum,U8,Jutul Rød,Tønsberg,2
+2027-01-09,Jar Isforum,U8,Jutul Rød,Tønsberg Rød,2
 2027-01-09,Jar Isforum,U8,Ringerike 2,Frisk Asker 4,3
 2027-01-09,Jar Isforum,U8,Holmen Hockey Rød,Frisk Asker 4,0
-2027-01-09,Jar Isforum,U8,Jar Blå,Tønsberg,1
+2027-01-09,Jar Isforum,U8,Jar Blå,Tønsberg Rød,1
 2027-01-09,Jar Isforum,U8,Jutul Rød,Holmen Hockey Blå,2
 2027-01-09,Jar Isforum,U8,Ringerike 2,Jutul Grønn,3
-2027-01-09,Jar Isforum,U8,Holmen Hockey Rød,Tønsberg,0
+2027-01-09,Jar Isforum,U8,Holmen Hockey Rød,Tønsberg Rød,0
 2027-01-09,Jar Isforum,U8,Jar Blå,Jutul Grønn,1
 2027-01-09,Jar Isforum,U8,Jutul Rød,Frisk Asker 4,2
 2027-01-09,Jar Isforum,U8,Ringerike 2,Holmen Hockey Blå,3
@@ -806,26 +806,26 @@ date,arena,age_group,home,away,parallel_slot
 2027-01-10,Schjongshallen,JU12,Ringerike 1,Frisk Asker Svart,1
 2027-01-10,Schjongshallen,JU12,Frisk Asker Svart,Jutul/Jar Kittens,0
 2027-01-10,Schjongshallen,JU12,Ringerike 1,Skien,1
-2027-01-10,Bugården ishall,U7,Holmen Hockey Sort,Jutul Grønn,0
+2027-01-10,Bugården ishall,U7,Holmen Hockey Sort,Frisk Asker 3,0
 2027-01-10,Bugården ishall,U7,Jar Rød,Jutul Rød,1
-2027-01-10,Bugården ishall,U7,Jar Svart,Frisk Asker 3,2
+2027-01-10,Bugården ishall,U7,Jar Svart,Kongsberg,2
 2027-01-10,Bugården ishall,U7,Sandefjord,Holmen Hockey Rød,3
-2027-01-10,Bugården ishall,U7,Jar Rød,Holmen Hockey Rød,0
-2027-01-10,Bugården ishall,U7,Jutul Grønn,Jar Svart,1
-2027-01-10,Bugården ishall,U7,Jutul Rød,Frisk Asker 3,2
-2027-01-10,Bugården ishall,U7,Sandefjord,Holmen Hockey Sort,3
 2027-01-10,Bugården ishall,U7,Holmen Hockey Sort,Jar Svart,0
-2027-01-10,Bugården ishall,U7,Jar Rød,Jutul Grønn,1
-2027-01-10,Bugården ishall,U7,Jutul Rød,Holmen Hockey Rød,2
-2027-01-10,Bugården ishall,U7,Sandefjord,Frisk Asker 3,3
-2027-01-10,Bugården ishall,U7,Holmen Hockey Rød,Jutul Grønn,0
-2027-01-10,Bugården ishall,U7,Jar Rød,Frisk Asker 3,1
+2027-01-10,Bugården ishall,U7,Jar Rød,Holmen Hockey Rød,1
+2027-01-10,Bugården ishall,U7,Jutul Rød,Frisk Asker 3,2
+2027-01-10,Bugården ishall,U7,Sandefjord,Kongsberg,3
+2027-01-10,Bugården ishall,U7,Holmen Hockey Rød,Frisk Asker 3,0
+2027-01-10,Bugården ishall,U7,Jar Rød,Kongsberg,1
 2027-01-10,Bugården ishall,U7,Jutul Rød,Holmen Hockey Sort,2
 2027-01-10,Bugården ishall,U7,Sandefjord,Jar Svart,3
-2027-01-10,Bugården ishall,U7,Holmen Hockey Rød,Frisk Asker 3,0
+2027-01-10,Bugården ishall,U7,Holmen Hockey Rød,Jar Svart,0
 2027-01-10,Bugården ishall,U7,Jar Rød,Holmen Hockey Sort,1
+2027-01-10,Bugården ishall,U7,Jutul Rød,Kongsberg,2
+2027-01-10,Bugården ishall,U7,Sandefjord,Frisk Asker 3,3
+2027-01-10,Bugården ishall,U7,Holmen Hockey Rød,Kongsberg,0
+2027-01-10,Bugården ishall,U7,Jar Rød,Frisk Asker 3,1
 2027-01-10,Bugården ishall,U7,Jutul Rød,Jar Svart,2
-2027-01-10,Bugården ishall,U7,Sandefjord,Jutul Grønn,3
+2027-01-10,Bugården ishall,U7,Sandefjord,Holmen Hockey Sort,3
 2027-01-16,Kongsberghallen,JU12,Kongsberg/Tønsberg,Frisk Asker Orange,0
 2027-01-16,Kongsberghallen,JU12,Ringerike 2,Skien,1
 2027-01-16,Kongsberghallen,JU12,Frisk Asker Orange,Skien,0
@@ -889,22 +889,22 @@ date,arena,age_group,home,away,parallel_slot
 2027-01-17,Jar Isforum,U8,Jutul Gul,Jar Hvit,1
 2027-01-17,Jar Isforum,U8,Jutul Rød,Kongsberg,2
 2027-01-17,Jar Isforum,U8,Sandefjord,Ringerike 1,3
-2027-01-17,Jar Isforum,U8,Frisk Asker 3,Ringerike 1,0
-2027-01-17,Jar Isforum,U8,Jar Hvit,Kongsberg,1
+2027-01-17,Jar Isforum,U8,Frisk Asker 3,Kongsberg,0
+2027-01-17,Jar Isforum,U8,Jar Hvit,Ringerike 1,1
 2027-01-17,Jar Isforum,U8,Jutul Gul,Holmen Hockey Hvit,2
 2027-01-17,Jar Isforum,U8,Sandefjord,Jutul Rød,3
-2027-01-17,Jar Isforum,U8,Frisk Asker 3,Kongsberg,0
+2027-01-17,Jar Isforum,U8,Frisk Asker 3,Ringerike 1,0
 2027-01-17,Jar Isforum,U8,Holmen Hockey Hvit,Jutul Rød,1
-2027-01-17,Jar Isforum,U8,Jar Hvit,Sandefjord,2
-2027-01-17,Jar Isforum,U8,Jutul Gul,Ringerike 1,3
-2027-01-17,Jar Isforum,U8,Frisk Asker 3,Sandefjord,0
-2027-01-17,Jar Isforum,U8,Holmen Hockey Hvit,Ringerike 1,1
-2027-01-17,Jar Isforum,U8,Jar Hvit,Jutul Rød,2
-2027-01-17,Jar Isforum,U8,Jutul Gul,Kongsberg,3
-2027-01-17,Jar Isforum,U8,Frisk Asker 3,Jutul Rød,0
-2027-01-17,Jar Isforum,U8,Holmen Hockey Hvit,Kongsberg,1
-2027-01-17,Jar Isforum,U8,Jar Hvit,Ringerike 1,2
+2027-01-17,Jar Isforum,U8,Jar Hvit,Kongsberg,2
 2027-01-17,Jar Isforum,U8,Jutul Gul,Sandefjord,3
+2027-01-17,Jar Isforum,U8,Frisk Asker 3,Jutul Rød,0
+2027-01-17,Jar Isforum,U8,Holmen Hockey Hvit,Ringerike 1,1
+2027-01-17,Jar Isforum,U8,Jar Hvit,Sandefjord,2
+2027-01-17,Jar Isforum,U8,Jutul Gul,Kongsberg,3
+2027-01-17,Jar Isforum,U8,Frisk Asker 3,Sandefjord,0
+2027-01-17,Jar Isforum,U8,Holmen Hockey Hvit,Kongsberg,1
+2027-01-17,Jar Isforum,U8,Jar Hvit,Jutul Rød,2
+2027-01-17,Jar Isforum,U8,Jutul Gul,Ringerike 1,3
 2027-01-23,Jar Isforum,U10,Jar Blå,Frisk Asker 3,0
 2027-01-23,Jar Isforum,U10,Ringerike 2,Jutul Grønn,1
 2027-01-23,Jar Isforum,U10,Ringerike 3,Tønsberg,2
@@ -1137,25 +1137,25 @@ date,arena,age_group,home,away,parallel_slot
 2027-02-06,Jar Isforum,U12,Frisk Asker 2,Tønsberg Rød,0
 2027-02-06,Jar Isforum,U12,Jar Blå,Jutul Rød,1
 2027-02-06,Askerhallen,U7,Frisk Asker 1,Jar Grønn,0
-2027-02-06,Askerhallen,U7,Jar Blå,Holmen Hockey Hvit,1
-2027-02-06,Askerhallen,U7,Jar Hvit,Jutul Grønn,2
-2027-02-06,Askerhallen,U7,Sandefjord,Holmen Hockey Rød,3
+2027-02-06,Askerhallen,U7,Holmen Hockey Rød,Ringerike 1,1
+2027-02-06,Askerhallen,U7,Jar Blå,Holmen Hockey Hvit,2
+2027-02-06,Askerhallen,U7,Jar Hvit,Sandefjord,3
 2027-02-06,Askerhallen,U7,Frisk Asker 1,Jar Blå,0
-2027-02-06,Askerhallen,U7,Holmen Hockey Hvit,Sandefjord,1
-2027-02-06,Askerhallen,U7,Jar Grønn,Jutul Grønn,2
+2027-02-06,Askerhallen,U7,Holmen Hockey Hvit,Ringerike 1,1
+2027-02-06,Askerhallen,U7,Jar Grønn,Sandefjord,2
 2027-02-06,Askerhallen,U7,Jar Hvit,Holmen Hockey Rød,3
 2027-02-06,Askerhallen,U7,Frisk Asker 1,Holmen Hockey Rød,0
-2027-02-06,Askerhallen,U7,Jar Blå,Jutul Grønn,1
+2027-02-06,Askerhallen,U7,Jar Blå,Sandefjord,1
 2027-02-06,Askerhallen,U7,Jar Grønn,Holmen Hockey Hvit,2
-2027-02-06,Askerhallen,U7,Jar Hvit,Sandefjord,3
+2027-02-06,Askerhallen,U7,Jar Hvit,Ringerike 1,3
 2027-02-06,Askerhallen,U7,Frisk Asker 1,Jar Hvit,0
-2027-02-06,Askerhallen,U7,Holmen Hockey Hvit,Jutul Grønn,1
-2027-02-06,Askerhallen,U7,Jar Blå,Sandefjord,2
+2027-02-06,Askerhallen,U7,Holmen Hockey Hvit,Sandefjord,1
+2027-02-06,Askerhallen,U7,Jar Blå,Ringerike 1,2
 2027-02-06,Askerhallen,U7,Jar Grønn,Holmen Hockey Rød,3
-2027-02-06,Askerhallen,U7,Frisk Asker 1,Jutul Grønn,0
+2027-02-06,Askerhallen,U7,Frisk Asker 1,Sandefjord,0
 2027-02-06,Askerhallen,U7,Holmen Hockey Hvit,Jar Hvit,1
 2027-02-06,Askerhallen,U7,Jar Blå,Holmen Hockey Rød,2
-2027-02-06,Askerhallen,U7,Jar Grønn,Sandefjord,3
+2027-02-06,Askerhallen,U7,Jar Grønn,Ringerike 1,3
 2027-02-07,Jar Isforum,U11,Frisk Asker 3,Jar Lilla,0
 2027-02-07,Jar Isforum,U11,Jar Svart,Tønsberg Rød,1
 2027-02-07,Jar Isforum,U11,Sandefjord,Jutul Rød,2
@@ -1171,12 +1171,12 @@ date,arena,age_group,home,away,parallel_slot
 2027-02-07,Jar Isforum,U11,Frisk Asker 3,Sandefjord,0
 2027-02-07,Jar Isforum,U11,Jar Svart,Jar Lilla,1
 2027-02-07,Jar Isforum,U11,Tønsberg Rød,Jutul Rød,2
-2027-02-13,Baerum ishall,U12,Frisk Asker 3,Jutul Grønn,0
-2027-02-13,Baerum ishall,U12,Kongsberg,Tønsberg Grå,1
-2027-02-13,Baerum ishall,U12,Kongsberg,Frisk Asker 3,0
+2027-02-13,Baerum ishall,U12,Frisk Asker 1,Tønsberg Grå,0
+2027-02-13,Baerum ishall,U12,Frisk Asker 3,Jutul Grønn,1
+2027-02-13,Baerum ishall,U12,Frisk Asker 1,Frisk Asker 3,0
 2027-02-13,Baerum ishall,U12,Tønsberg Grå,Jutul Grønn,1
-2027-02-13,Baerum ishall,U12,Frisk Asker 3,Tønsberg Grå,0
-2027-02-13,Baerum ishall,U12,Kongsberg,Jutul Grønn,1
+2027-02-13,Baerum ishall,U12,Frisk Asker 1,Jutul Grønn,0
+2027-02-13,Baerum ishall,U12,Frisk Asker 3,Tønsberg Grå,1
 2027-02-13,Jar Isforum,U8,Frisk Asker 1,Holmen Hockey Blå,0
 2027-02-13,Jar Isforum,U8,Jar Svart,Frisk Asker 4,1
 2027-02-13,Jar Isforum,U8,Jutul Rød,Holmen Hockey Hvit,2
@@ -1197,12 +1197,21 @@ date,arena,age_group,home,away,parallel_slot
 2027-02-13,Jar Isforum,U8,Frisk Asker 4,Jar Rød,1
 2027-02-13,Jar Isforum,U8,Holmen Hockey Blå,Jutul Rød,2
 2027-02-13,Jar Isforum,U8,Jar Svart,Holmen Hockey Hvit,3
-2027-02-13,Jar Isforum,JU8,Frisk Asker,Wildcats Rosa,0
-2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Skien,1
-2027-02-13,Jar Isforum,JU8,Frisk Asker,Skien,0
-2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Wildcats Rosa,1
 2027-02-13,Jar Isforum,JU8,Frisk Asker,Wildcats Turkis,0
-2027-02-13,Jar Isforum,JU8,Wildcats Rosa,Skien,1
+2027-02-13,Jar Isforum,JU8,Storhamar Gul,Storhamar Blå,1
+2027-02-13,Jar Isforum,JU8,Wildcats Rosa,Skien,2
+2027-02-13,Jar Isforum,JU8,Frisk Asker,Storhamar Blå,0
+2027-02-13,Jar Isforum,JU8,Skien,Storhamar Gul,1
+2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Wildcats Rosa,2
+2027-02-13,Jar Isforum,JU8,Frisk Asker,Wildcats Rosa,0
+2027-02-13,Jar Isforum,JU8,Skien,Storhamar Blå,1
+2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Storhamar Gul,2
+2027-02-13,Jar Isforum,JU8,Frisk Asker,Storhamar Gul,0
+2027-02-13,Jar Isforum,JU8,Wildcats Rosa,Storhamar Blå,1
+2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Skien,2
+2027-02-13,Jar Isforum,JU8,Frisk Asker,Skien,0
+2027-02-13,Jar Isforum,JU8,Wildcats Rosa,Storhamar Gul,1
+2027-02-13,Jar Isforum,JU8,Wildcats Turkis,Storhamar Blå,2
 2027-02-13,Schjongshallen,U11,Jar Oransje,Jar Grønn,0
 2027-02-13,Schjongshallen,U11,Ringerike Svart,Ringerike Gul,1
 2027-02-13,Schjongshallen,U11,Tønsberg Rød,Holmen Hockey Rød,2
@@ -1303,24 +1312,24 @@ date,arena,age_group,home,away,parallel_slot
 2027-02-20,Holmen ishall,U7,Jutul Rød,Jar Rød,3
 2027-02-20,Baerum ishall,U8,Jutul Gul,Jar Hvit,0
 2027-02-20,Baerum ishall,U8,Jutul Hvit,Kongsberg,1
-2027-02-20,Baerum ishall,U8,Ringerike 2,Tønsberg,2
-2027-02-20,Baerum ishall,U8,Skien,Holmen Hockey Hvit,3
+2027-02-20,Baerum ishall,U8,Ringerike 2,Skien,2
+2027-02-20,Baerum ishall,U8,Tønsberg Rød,Holmen Hockey Hvit,3
 2027-02-20,Baerum ishall,U8,Jar Hvit,Skien,0
-2027-02-20,Baerum ishall,U8,Jutul Gul,Tønsberg,1
-2027-02-20,Baerum ishall,U8,Jutul Hvit,Holmen Hockey Hvit,2
-2027-02-20,Baerum ishall,U8,Kongsberg,Ringerike 2,3
-2027-02-20,Baerum ishall,U8,Jar Hvit,Ringerike 2,0
-2027-02-20,Baerum ishall,U8,Jutul Gul,Skien,1
-2027-02-20,Baerum ishall,U8,Jutul Hvit,Tønsberg,2
-2027-02-20,Baerum ishall,U8,Kongsberg,Holmen Hockey Hvit,3
-2027-02-20,Baerum ishall,U8,Jar Hvit,Tønsberg,0
 2027-02-20,Baerum ishall,U8,Jutul Gul,Holmen Hockey Hvit,1
 2027-02-20,Baerum ishall,U8,Jutul Hvit,Ringerike 2,2
-2027-02-20,Baerum ishall,U8,Kongsberg,Skien,3
-2027-02-20,Baerum ishall,U8,Jar Hvit,Holmen Hockey Hvit,0
+2027-02-20,Baerum ishall,U8,Kongsberg,Tønsberg Rød,3
+2027-02-20,Baerum ishall,U8,Jar Hvit,Tønsberg Rød,0
 2027-02-20,Baerum ishall,U8,Jutul Gul,Ringerike 2,1
+2027-02-20,Baerum ishall,U8,Jutul Hvit,Holmen Hockey Hvit,2
+2027-02-20,Baerum ishall,U8,Kongsberg,Skien,3
+2027-02-20,Baerum ishall,U8,Jar Hvit,Ringerike 2,0
+2027-02-20,Baerum ishall,U8,Jutul Gul,Tønsberg Rød,1
 2027-02-20,Baerum ishall,U8,Jutul Hvit,Skien,2
-2027-02-20,Baerum ishall,U8,Kongsberg,Tønsberg,3
+2027-02-20,Baerum ishall,U8,Kongsberg,Holmen Hockey Hvit,3
+2027-02-20,Baerum ishall,U8,Jar Hvit,Holmen Hockey Hvit,0
+2027-02-20,Baerum ishall,U8,Jutul Gul,Skien,1
+2027-02-20,Baerum ishall,U8,Jutul Hvit,Tønsberg Rød,2
+2027-02-20,Baerum ishall,U8,Kongsberg,Ringerike 2,3
 2027-02-21,Schjongshallen,JU12,Frisk Asker Svart,Frisk Asker Orange,0
 2027-02-21,Schjongshallen,JU12,Ringerike 2,Skien,1
 2027-02-21,Schjongshallen,JU12,Frisk Asker Orange,Skien,0
@@ -1529,49 +1538,58 @@ date,arena,age_group,home,away,parallel_slot
 2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Jar Rød,0
 2027-03-07,Holmen ishall,U8,Jutul Rød,Holmen Hockey Blå,1
 2027-03-07,Holmen ishall,U8,Ringerike 1,Frisk Asker 3,2
-2027-03-07,Holmen ishall,U8,Skien,Tønsberg,3
+2027-03-07,Holmen ishall,U8,Skien,Tønsberg Hvit,3
 2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Frisk Asker 3,0
-2027-03-07,Holmen ishall,U8,Jar Rød,Tønsberg,1
-2027-03-07,Holmen ishall,U8,Ringerike 1,Jutul Rød,2
+2027-03-07,Holmen ishall,U8,Jar Rød,Jutul Rød,1
+2027-03-07,Holmen ishall,U8,Ringerike 1,Tønsberg Hvit,2
 2027-03-07,Holmen ishall,U8,Skien,Holmen Hockey Blå,3
-2027-03-07,Holmen ishall,U8,Frisk Asker 3,Holmen Hockey Blå,0
-2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Jutul Rød,1
-2027-03-07,Holmen ishall,U8,Jar Rød,Skien,2
-2027-03-07,Holmen ishall,U8,Ringerike 1,Tønsberg,3
-2027-03-07,Holmen ishall,U8,Frisk Asker 3,Tønsberg,0
-2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Skien,1
-2027-03-07,Holmen ishall,U8,Jar Rød,Jutul Rød,2
-2027-03-07,Holmen ishall,U8,Ringerike 1,Holmen Hockey Blå,3
 2027-03-07,Holmen ishall,U8,Frisk Asker 3,Jutul Rød,0
-2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Tønsberg,1
+2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Skien,1
+2027-03-07,Holmen ishall,U8,Jar Rød,Tønsberg Hvit,2
+2027-03-07,Holmen ishall,U8,Ringerike 1,Holmen Hockey Blå,3
+2027-03-07,Holmen ishall,U8,Frisk Asker 3,Tønsberg Hvit,0
+2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Jutul Rød,1
 2027-03-07,Holmen ishall,U8,Jar Rød,Holmen Hockey Blå,2
 2027-03-07,Holmen ishall,U8,Ringerike 1,Skien,3
-2027-02-14,Schjongshallen,U9,Jar Hvit,Holmen Hockey Sort,0
-2027-02-14,Schjongshallen,U9,Jar Rød,Frisk Asker 1,1
-2027-02-14,Schjongshallen,U9,Jutul Rød,Holmen Hockey Rød,2
-2027-02-14,Schjongshallen,U9,Ringerike 1,Skien,3
-2027-02-14,Schjongshallen,U9,Jar Rød,Holmen Hockey Sort,0
-2027-02-14,Schjongshallen,U9,Jutul Rød,Frisk Asker 1,1
-2027-02-14,Schjongshallen,U9,Ringerike 1,Jar Hvit,2
-2027-02-14,Schjongshallen,U9,Skien,Holmen Hockey Rød,3
-2027-02-14,Schjongshallen,U9,Holmen Hockey Rød,Frisk Asker 1,0
-2027-02-14,Schjongshallen,U9,Jutul Rød,Jar Rød,1
-2027-02-14,Schjongshallen,U9,Ringerike 1,Holmen Hockey Sort,2
-2027-02-14,Schjongshallen,U9,Skien,Jar Hvit,3
-2027-02-14,Schjongshallen,U9,Holmen Hockey Rød,Jar Rød,0
+2027-03-07,Holmen ishall,U8,Frisk Asker 3,Holmen Hockey Blå,0
+2027-03-07,Holmen ishall,U8,Holmen Hockey Hvit,Tønsberg Hvit,1
+2027-03-07,Holmen ishall,U8,Jar Rød,Skien,2
+2027-03-07,Holmen ishall,U8,Ringerike 1,Jutul Rød,3
+2027-02-14,Schjongshallen,U9,Frisk Asker 1,Jar Hvit,0
+2027-02-14,Schjongshallen,U9,Jar Rød,Holmen Hockey Sort,1
+2027-02-14,Schjongshallen,U9,Jutul Rød,Skien,2
+2027-02-14,Schjongshallen,U9,Ringerike 1,Frisk Asker 5,3
+2027-02-14,Schjongshallen,U9,Jar Rød,Frisk Asker 1,0
 2027-02-14,Schjongshallen,U9,Jutul Rød,Jar Hvit,1
+2027-02-14,Schjongshallen,U9,Ringerike 1,Holmen Hockey Sort,2
+2027-02-14,Schjongshallen,U9,Skien,Frisk Asker 5,3
+2027-02-14,Schjongshallen,U9,Frisk Asker 5,Jar Hvit,0
+2027-02-14,Schjongshallen,U9,Jutul Rød,Jar Rød,1
 2027-02-14,Schjongshallen,U9,Ringerike 1,Frisk Asker 1,2
 2027-02-14,Schjongshallen,U9,Skien,Holmen Hockey Sort,3
-2027-02-14,Schjongshallen,U9,Holmen Hockey Rød,Jar Hvit,0
-2027-02-14,Schjongshallen,U9,Jutul Rød,Holmen Hockey Sort,1
+2027-02-14,Schjongshallen,U9,Frisk Asker 5,Holmen Hockey Sort,0
+2027-02-14,Schjongshallen,U9,Jutul Rød,Frisk Asker 1,1
 2027-02-14,Schjongshallen,U9,Ringerike 1,Jar Rød,2
+2027-02-14,Schjongshallen,U9,Skien,Jar Hvit,3
+2027-02-14,Schjongshallen,U9,Frisk Asker 5,Jar Rød,0
+2027-02-14,Schjongshallen,U9,Jutul Rød,Holmen Hockey Sort,1
+2027-02-14,Schjongshallen,U9,Ringerike 1,Jar Hvit,2
 2027-02-14,Schjongshallen,U9,Skien,Frisk Asker 1,3
-2027-03-13,Askerhallen,JU8,Frisk Asker,Wildcats Rosa,0
-2027-03-13,Askerhallen,JU8,Wildcats Turkis,Skien,1
-2027-03-13,Askerhallen,JU8,Frisk Asker,Skien,0
-2027-03-13,Askerhallen,JU8,Wildcats Turkis,Wildcats Rosa,1
 2027-03-13,Askerhallen,JU8,Frisk Asker,Wildcats Turkis,0
-2027-03-13,Askerhallen,JU8,Wildcats Rosa,Skien,1
+2027-03-13,Askerhallen,JU8,Storhamar Gul,Storhamar Blå,1
+2027-03-13,Askerhallen,JU8,Wildcats Rosa,Skien,2
+2027-03-13,Askerhallen,JU8,Frisk Asker,Storhamar Blå,0
+2027-03-13,Askerhallen,JU8,Skien,Storhamar Gul,1
+2027-03-13,Askerhallen,JU8,Wildcats Turkis,Wildcats Rosa,2
+2027-03-13,Askerhallen,JU8,Frisk Asker,Wildcats Rosa,0
+2027-03-13,Askerhallen,JU8,Skien,Storhamar Blå,1
+2027-03-13,Askerhallen,JU8,Wildcats Turkis,Storhamar Gul,2
+2027-03-13,Askerhallen,JU8,Frisk Asker,Storhamar Gul,0
+2027-03-13,Askerhallen,JU8,Wildcats Rosa,Storhamar Blå,1
+2027-03-13,Askerhallen,JU8,Wildcats Turkis,Skien,2
+2027-03-13,Askerhallen,JU8,Frisk Asker,Skien,0
+2027-03-13,Askerhallen,JU8,Wildcats Rosa,Storhamar Gul,1
+2027-03-13,Askerhallen,JU8,Wildcats Turkis,Storhamar Blå,2
 2027-03-13,Askerhallen,U11,Frisk Asker 2,Kongsberg,0
 2027-03-13,Askerhallen,U11,Holmen Hockey Rød,Jar Hvit,1
 2027-03-13,Askerhallen,U11,Jar Grønn,Holmen Hockey Hvit,2
@@ -1608,46 +1626,46 @@ date,arena,age_group,home,away,parallel_slot
 2027-02-20,Jar Isforum,JU10,Frisk Asker Orange,Frisk Asker Svart,0
 2027-02-20,Jar Isforum,JU10,Jar Hvit,Ringerike 1,1
 2027-02-20,Jar Isforum,JU10,Jar Rød,Skien,2
-2027-01-24,Jar Isforum,U7,Frisk Asker 2,Tønsberg,0
-2027-01-24,Jar Isforum,U7,Frisk Asker 3,Holmen Hockey Sort,1
-2027-01-24,Jar Isforum,U7,Jar Blå,Jutul Hvit,2
-2027-01-24,Jar Isforum,U7,Jar Grønn,Jutul Grønn,3
-2027-01-24,Jar Isforum,U7,Jar Blå,Tønsberg,0
-2027-01-24,Jar Isforum,U7,Jar Grønn,Holmen Hockey Sort,1
-2027-01-24,Jar Isforum,U7,Jutul Grønn,Frisk Asker 2,2
-2027-01-24,Jar Isforum,U7,Jutul Hvit,Frisk Asker 3,3
-2027-01-24,Jar Isforum,U7,Jar Blå,Frisk Asker 3,0
-2027-01-24,Jar Isforum,U7,Jar Grønn,Frisk Asker 2,1
-2027-01-24,Jar Isforum,U7,Jutul Grønn,Tønsberg,2
+2027-01-24,Jar Isforum,U7,Frisk Asker 3,Holmen Hockey Sort,0
+2027-01-24,Jar Isforum,U7,Jar Blå,Jutul Hvit,1
+2027-01-24,Jar Isforum,U7,Jar Grønn,Frisk Asker 2,2
+2027-01-24,Jar Isforum,U7,Tønsberg,Kongsberg,3
+2027-01-24,Jar Isforum,U7,Frisk Asker 3,Kongsberg,0
+2027-01-24,Jar Isforum,U7,Jar Blå,Frisk Asker 2,1
+2027-01-24,Jar Isforum,U7,Jar Grønn,Tønsberg,2
 2027-01-24,Jar Isforum,U7,Jutul Hvit,Holmen Hockey Sort,3
-2027-01-24,Jar Isforum,U7,Jar Blå,Holmen Hockey Sort,0
-2027-01-24,Jar Isforum,U7,Jar Grønn,Tønsberg,1
-2027-01-24,Jar Isforum,U7,Jutul Grønn,Frisk Asker 3,2
-2027-01-24,Jar Isforum,U7,Jutul Hvit,Frisk Asker 2,3
-2027-01-24,Jar Isforum,U7,Jar Blå,Frisk Asker 2,0
-2027-01-24,Jar Isforum,U7,Jar Grønn,Frisk Asker 3,1
-2027-01-24,Jar Isforum,U7,Jutul Grønn,Holmen Hockey Sort,2
+2027-01-24,Jar Isforum,U7,Frisk Asker 2,Holmen Hockey Sort,0
+2027-01-24,Jar Isforum,U7,Jar Blå,Tønsberg,1
+2027-01-24,Jar Isforum,U7,Jar Grønn,Kongsberg,2
+2027-01-24,Jar Isforum,U7,Jutul Hvit,Frisk Asker 3,3
+2027-01-24,Jar Isforum,U7,Frisk Asker 2,Tønsberg,0
+2027-01-24,Jar Isforum,U7,Jar Blå,Holmen Hockey Sort,1
+2027-01-24,Jar Isforum,U7,Jar Grønn,Frisk Asker 3,2
+2027-01-24,Jar Isforum,U7,Jutul Hvit,Kongsberg,3
+2027-01-24,Jar Isforum,U7,Frisk Asker 2,Kongsberg,0
+2027-01-24,Jar Isforum,U7,Jar Blå,Frisk Asker 3,1
+2027-01-24,Jar Isforum,U7,Jar Grønn,Holmen Hockey Sort,2
 2027-01-24,Jar Isforum,U7,Jutul Hvit,Tønsberg,3
 2027-01-23,Askerhallen,U8,Frisk Asker 1,Jar Rød,0
 2027-01-23,Askerhallen,U8,Holmen Hockey Blå,Ringerike 2,1
 2027-01-23,Askerhallen,U8,Holmen Hockey Sort,Frisk Asker 5,2
-2027-01-23,Askerhallen,U8,Tønsberg,Jar Hvit,3
+2027-01-23,Askerhallen,U8,Tønsberg Rød,Jar Hvit,3
 2027-01-23,Askerhallen,U8,Frisk Asker 1,Jar Hvit,0
 2027-01-23,Askerhallen,U8,Holmen Hockey Blå,Frisk Asker 5,1
 2027-01-23,Askerhallen,U8,Jar Rød,Ringerike 2,2
-2027-01-23,Askerhallen,U8,Tønsberg,Holmen Hockey Sort,3
+2027-01-23,Askerhallen,U8,Tønsberg Rød,Holmen Hockey Sort,3
 2027-01-23,Askerhallen,U8,Frisk Asker 1,Ringerike 2,0
 2027-01-23,Askerhallen,U8,Jar Hvit,Holmen Hockey Sort,1
 2027-01-23,Askerhallen,U8,Jar Rød,Frisk Asker 5,2
-2027-01-23,Askerhallen,U8,Tønsberg,Holmen Hockey Blå,3
+2027-01-23,Askerhallen,U8,Tønsberg Rød,Holmen Hockey Blå,3
 2027-01-23,Askerhallen,U8,Frisk Asker 1,Holmen Hockey Blå,0
 2027-01-23,Askerhallen,U8,Jar Hvit,Frisk Asker 5,1
 2027-01-23,Askerhallen,U8,Jar Rød,Holmen Hockey Sort,2
-2027-01-23,Askerhallen,U8,Tønsberg,Ringerike 2,3
+2027-01-23,Askerhallen,U8,Tønsberg Rød,Ringerike 2,3
 2027-01-23,Askerhallen,U8,Frisk Asker 1,Holmen Hockey Sort,0
 2027-01-23,Askerhallen,U8,Jar Hvit,Ringerike 2,1
 2027-01-23,Askerhallen,U8,Jar Rød,Holmen Hockey Blå,2
-2027-01-23,Askerhallen,U8,Tønsberg,Frisk Asker 5,3
+2027-01-23,Askerhallen,U8,Tønsberg Rød,Frisk Asker 5,3
 2027-02-20,Kongsberghallen,U9,Frisk Asker 2,Jutul Rød,0
 2027-02-20,Kongsberghallen,U9,Holmen Hockey Hvit,Jar Hvit,1
 2027-02-20,Kongsberghallen,U9,Jutul Hvit,Ringerike 1,2
