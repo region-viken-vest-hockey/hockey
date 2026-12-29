@@ -1,5 +1,5 @@
 {
-  "canonical_state_revision": "11c8efd8d018be8332c97e7efbb298f46b47a9741f91277798ab9eae0eb0d5ef",
+  "canonical_state_revision": "d11980b730ed64b2eb654b36695b42a6c4d7171142eae349fccc6e599ea643dd",
   "layout_version": 2,
   "partitions": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "operations",
       "path": "decisions/operations.json",
-      "sha256": "019762b0210acc64b83686d342775201f6ca49552e27a88d0648ff01c281889d"
+      "sha256": "d7869061b00191494c80501037d49ac1b5616e5fa48a17314cda2ab20a14958b"
     },
     {
       "name": "history",

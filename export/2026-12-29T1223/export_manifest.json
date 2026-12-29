@@ -6,12 +6,12 @@
   "export_content_sha256": "28ede2a3676761febf7b22e3e9fd697b2a1bb8832f05464dbc2a1295d41dc602",
   "canonical_season": "2026-2027",
   "canonical_revision": "11c8efd8d018be8332c97e7efbb298f46b47a9741f91277798ab9eae0eb0d5ef",
-  "lifecycle_status": "draft",
-  "published_at": null,
-  "pages_commit": null,
-  "pages_branch": null,
-  "pages_run_id": null,
-  "pages_bundle_fingerprint": null,
+  "lifecycle_status": "published",
+  "published_at": "2026-12-29T12:39:23+00:00",
+  "pages_commit": "34e613a671343a30b656acd182ab88e0dccbdf01",
+  "pages_branch": "gh-pages",
+  "pages_run_id": "run-2026-12-29T12-23",
+  "pages_bundle_fingerprint": "a55e75cad5c81853d93a17f78222391ca675a0d1f7b5c7f7412164a5dd9145d1",
   "source_run_id": "legacy",
   "supersedes": null,
   "schedule_projection": {
@@ -4234,5 +4234,6 @@
       ],
       "guest_slots": []
     }
-  }
+  },
+  "audit_id": "7b548c3296103121"
 }
