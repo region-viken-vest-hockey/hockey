@@ -13,6 +13,7 @@ from typing import Any
 
 from ..models import CalendarEvent
 from ..utils.calendar_cache import CalendarCache
+from ..utils.chromium import launch_chromium, open_page
 from .scraper_outlook_coverage import _outlook_coverage_record
 from .source_integrity import with_coverage
 
@@ -58,8 +59,8 @@ def _run_outlook_scraper(
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
+            browser = launch_chromium(p)
+            page = open_page(browser)
             page.goto(url, timeout=30000)
             page.wait_for_timeout(2000)
 

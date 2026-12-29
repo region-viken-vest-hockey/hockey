@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from ..models import CalendarEvent
+from ..utils.chromium import launch_chromium, open_page
 from .date_coverage import missing_date_ranges, summarize_ranges
 from .source_integrity import INTEGRITY_COMPLETE, INTEGRITY_PARTIAL, with_coverage
 
@@ -66,8 +67,8 @@ def _run_bookup_scraper(
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
+            browser = launch_chromium(p)
+            page = open_page(browser, locale="nb-NO")
             page.goto(url, timeout=30_000)
             page.wait_for_timeout(3_000)
 

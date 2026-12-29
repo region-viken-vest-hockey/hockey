@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from ..data_sources.calendar_scraper import OutlookCalendarScraper
 from ..models import CalendarEvent
 from ..utils.calendar_cache import CalendarCache
+from ..utils.chromium import launch_chromium, open_page
 from .scraper_outlook import _parse_date_param_calendar, _parse_outlook_calendar
 from .source_capability import resolve_source_capability
 
@@ -83,8 +84,8 @@ def _run_credentialed_browser(
 
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
-            page = browser.new_page()
+            browser = launch_chromium(playwright)
+            page = open_page(browser)
             page.goto(url, timeout=30_000)
             page.wait_for_timeout(3_000)
 
