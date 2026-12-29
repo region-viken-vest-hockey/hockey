@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 from tournament_scheduler.models import CalendarEvent
 from tournament_scheduler.interfaces import CalendarScraper as BaseCalendarScraper
 from tournament_scheduler.utils.calendar_cache import CalendarCache
+from tournament_scheduler.utils.chromium import launch_chromium, open_page
 from rich.console import Console
 
 # Scrape progress and failures go to stderr: scrapers run under machine-readable
@@ -66,8 +67,8 @@ class OutlookCalendarScraper(BaseCalendarScraper):
         try:
             with sync_playwright() as p:
                 console.print(f"  [dim]Starter nettleser for {calendar_name}...[/dim]")
-                browser = p.chromium.launch(headless=True)
-                page = browser.new_page()
+                browser = launch_chromium(p)
+                page = open_page(browser)
 
                 console.print(f"  [dim]Laster {calendar_name} kalenderside...[/dim]")
                 page.goto(url, timeout=30000)

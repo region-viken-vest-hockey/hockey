@@ -55,6 +55,22 @@ refreshed output was written and surface every `warning`/`blocked` result
 that requires follow-up. Source-validity policy belongs in
 `.agents/skills/rvv/SKILL.md` and repository code, not in a harness adapter.
 
+## Refresh from a cloud session
+
+A refresh, export and publish can run in a cloud session without the operator's computer:
+
+- Install as in `docs/ci.md`: a `venv` with `requirements.lock`, then the repository with
+  `--no-deps -e .`. Run `git fetch --unshallow origin main` in a shallow clone, because an
+  export needs the full history.
+- A missing Playwright browser is not a problem when the machine provides Chromium under
+  `PLAYWRIGHT_BROWSERS_PATH`.
+- The network must allow the host of every source URL and the hosts those pages load the
+  calendar from: `embed.styledcalendar.com` for Jutul, and `outlook.office365.com`,
+  `outlook.cloud.microsoft` and `res.public.onecdn.static.microsoft` for Kongsberg. If a
+  source is `BLOCKED`, check for refused hosts first.
+- Export and publish in the same session. Git ignores some exported pages, so a clone does
+  not have the complete export.
+
 ## Resume `operate` after a refresh
 
 A real `season refresh-calendars` records a new canonical revision and can

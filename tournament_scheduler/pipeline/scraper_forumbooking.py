@@ -17,6 +17,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 from ..models import CalendarEvent
+from ..utils.chromium import launch_chromium, open_page
 from .date_coverage import delivered_days_coverage, iter_days
 from .source_integrity import with_coverage
 
@@ -55,9 +56,9 @@ def _run_forumbooking_scraper(
     max_weeks = max(1, ((end_ref.date() - start_ref.date()).days // 7) + 4)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = launch_chromium(p)
         try:
-            page = browser.new_page(viewport={"width": 375, "height": 900})
+            page = open_page(browser, locale="nb-NO", viewport={"width": 375, "height": 900})
             page.goto(url, timeout=30_000, wait_until="domcontentloaded")
             page.wait_for_timeout(2_000)
 

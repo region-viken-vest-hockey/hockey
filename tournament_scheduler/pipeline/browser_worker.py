@@ -104,10 +104,12 @@ class BrowserWorker:
             return
         from playwright.sync_api import sync_playwright
 
+        from tournament_scheduler.utils.chromium import launch_chromium, open_page
+
         self._playwright = sync_playwright()
         p = self._playwright.__enter__()
-        browser = self._browser = p.chromium.launch(headless=True)
-        page = self._page = browser.new_page()
+        browser = self._browser = launch_chromium(p)
+        page = self._page = open_page(browser)
         page.set_default_timeout(15_000)
 
     def _active_page(self) -> Page:

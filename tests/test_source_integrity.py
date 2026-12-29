@@ -362,7 +362,7 @@ def test_outlook_iframe_records_only_rendered_dates(monkeypatch):
             return _FakeIframe()
 
     class _FakeBrowser:
-        def new_page(self):
+        def new_page(self, **_kwargs):
             return _FakePage()
 
         def close(self):
@@ -484,7 +484,7 @@ def test_outlook_iframe_aligns_to_requested_start_month(monkeypatch, unloaded_mo
             return _Iframe()
 
     class _Browser:
-        def new_page(self):
+        def new_page(self, **_kwargs):
             return _Page()
 
         def close(self):
