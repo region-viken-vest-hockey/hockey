@@ -1,0 +1,10 @@
+[
+{"availability":"fixed_busy","calendar_event":"Booking - Pay&Play [skjult] 100 til #[skjult] FØR [skjult] på isen","club":"Jar","date":"2027-01-03","end":"18:00","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-03","end":"20:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-04","end":"08:00","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - Pay&Play [skjult] 100 til #[skjult] FØR [skjult] på isen","club":"Jar","date":"2027-01-04","end":"14:30","start":"09:00"},
+{"availability":"fixed_busy","calendar_event":"Booking","club":"Jar","date":"2027-01-04","end":"17:00","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U12","club":"Jar","date":"2027-01-04","end":"18:00","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U13","club":"Jar","date":"2027-01-04","end":"19:00","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Booking - U14","club":"Jar","date":"2027-01-04","end":"20:00","start":"19:00"}
+]

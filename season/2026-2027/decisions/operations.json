@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "15af1135dd759ce2aae7a0f3555e85098b5cff80e944c281e0ce7c45bda2fbd8",
+  "canonical_state_revision": "d5189b671e378be9b3b38be2eddacfb53b8d276306d776ebe07f643cf01e7183",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -1775,15 +1775,15 @@
     }
   },
   "export_state": {
-    "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
-    "export_dir": "export/2026-12-28T1024",
-    "fresh_at": "2026-12-28T10:25:01.066929+00:00",
+    "calendar_fingerprint": "1a935c26a00d74050e30e1d1b90451b10c48d9215c16e41794f2f83e33521228",
+    "export_dir": "export/2026-12-29T0919",
+    "fresh_at": "2026-12-29T09:21:31.534114+00:00",
     "fresh_by": "niclas-lindgren",
-    "fresh_canonical_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+    "fresh_canonical_revision": "367944a2d89851d22f4e081826a417a381a589b522f13dd55154e3714e91a672",
     "requires_fresh_audit": true,
     "requires_fresh_export": false,
-    "stale_at": "2026-12-28T10:10:21.139512+00:00",
-    "stale_reason": "private_details_removed",
+    "stale_at": "2026-12-29T09:14:54.967048+00:00",
+    "stale_reason": "calendar_evidence_refreshed",
     "status": "fresh"
   },
   "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
@@ -1791,14 +1791,14 @@
   "season": "2026-2027",
   "season_lifecycle": {
     "publication_history": {
-      "$rows": "ec51b4f95d03441908769b548284c26db82cc4852749fbe02f141a105a9a821a"
+      "$rows": "941e87f1e7638a35ba2f9afe911efa1781331a9cd3eb0625162afd79fbd8b76e"
     },
     "published_baseline": {
-      "$items": "2905455e06c72bbdf86e4b9dd09e06a57668a932c537fbf64ee0a48f70f99d9b"
+      "$items": "f22c14f731effcb67499165dd4314ceb6e12e71ec3a8b23415f9779028c03a62"
     },
     "sealed_at": "2026-09-23T19:57:43.995590+00:00",
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-29T06:12:26.517654+00:00"
+  "updated_at": "2026-12-29T09:50:21.349342+00:00"
 }

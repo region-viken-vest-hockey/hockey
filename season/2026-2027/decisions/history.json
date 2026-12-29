@@ -72932,6 +72932,62 @@
       "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-29T09:14:54.967048+00:00",
+      "details": {
+        "blocked_sources": [],
+        "calendar_event_ids_recorded": 0,
+        "calendar_fingerprint": "1a935c26a00d74050e30e1d1b90451b10c48d9215c16e41794f2f83e33521228",
+        "planned_tournament_reconciliation": {
+          "Kongsberg": {
+            "count": 8,
+            "requires_review_count": 8
+          },
+          "Ringerike": {
+            "count": 22,
+            "requires_review_count": 0
+          }
+        },
+        "previous_calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
+        "previous_snapshot": {
+          "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
+          "captured_at": "2026-12-29T09:14:54.967048+00:00",
+          "had_prior_calendar_evidence": true,
+          "had_prior_source_policy": true,
+          "path": "evidence/calendar/snapshots/82878fe0bc4a4302f028723d3710774db4e9e3c581c2c1e0872cfc0255d20eea.json",
+          "sha256": "82878fe0bc4a4302f028723d3710774db4e9e3c581c2c1e0872cfc0255d20eea",
+          "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
+        },
+        "source_count": 9,
+        "source_policy_changes": [],
+        "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
+        "stage2_fingerprint": "6136a547e7274a898801a9352762d84b1f1613ec499720f1ec3b7a3c13e4838c",
+        "target_club": null
+      },
+      "event": "refresh_calendar_evidence",
+      "note": "Refresh before republish 2026-12-29",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2026-12-29T09:21:31.534114+00:00",
+      "details": {
+        "canonical_state_revision": "367944a2d89851d22f4e081826a417a381a589b522f13dd55154e3714e91a672",
+        "export_dir": "export/2026-12-29T0919",
+        "previous_export_status": "stale",
+        "previous_requires_fresh_export": true
+      },
+      "event": "mark_export_fresh",
+      "note": "canonical export",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }
