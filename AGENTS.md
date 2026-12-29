@@ -71,6 +71,8 @@ reproduce exact failure
 -> run relevant broader verification
 ```
 
+Changes only to non-code (`season/`, `export/`, inputs, docs, agent files, `*.md`; see `docs/ci.md`) never require code tests or `make check`.
+
 Parallel semantic fixes in unrelated layers are a warning that ownership is wrong. Do not encode domain/lifecycle fixes in CLI or harness prose when deterministic repository code can own them.
 
 ## Scheduling-rule ownership

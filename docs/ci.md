@@ -8,8 +8,14 @@ passed" claim in a commit message.
 
 ## Required-fast tier
 
-`.github/workflows/ci.yml` runs the full fast tier when its code, test,
-workflow, or documentation path filters match. The small
+`.github/workflows/ci.yml` runs the full fast tier when its code, test or
+workflow path filters match. Season data, exports, inputs, documentation and
+agent instructions match none of them, so a change limited to those runs no code
+tests, lint, type checks or `make check`, from any agent, hook, workflow or
+PR. Non-code means `season/`, `export/`, `changes_and_confirmations/`,
+`existing_schedule/`, `inputs/`, `input.xlsx`, `docs/`, `.agents/`, `.claude/`,
+`.chatgpt/`, `.codex/`, `.opencode/`, `.pi/` and `*.md`. Season audit and
+publication gates still apply. A change that also touches code is a code change. The small
 `.github/workflows/tracked-path-portability.yml` companion runs on every pull
 request and every push to `main`, including data-only changes. Every job in
 this tier makes **no live external calendar/network call** — all fixtures are
@@ -199,11 +205,13 @@ Also recommended: **Require branches to be up to date before merging**, so
 a stale PR can't merge past a check that has since caught a regression on
 `main`. The slower/optional workflows above should **not** be added as
 required checks — they're not triggered on every PR and would permanently
-block merging.
+block merging. The same holds for the path-filtered jobs in `ci.yml`: a
+required job that never starts leaves a non-code PR pending. Require one
+summary check that always runs, not the filtered jobs themselves.
 
 ## Local pre-push gate and sandboxed harnesses
 
-A global pre-push hook runs `scripts/check lint` on every push, which takes about a minute. It does not run the full PR gate. The full quick PR tier, `make check` (dependency lock, lint, file length, tracked-path portability, quick tests, rules report, CLI contracts, secret scan), belongs to PR creation and CI, not to each push. The rules report is the expensive phase, about two and a half minutes. Run `make check` locally before opening a PR. Run `git push` in the foreground, because the lint gate still runs in the push. Never background it.
+A global pre-push hook, where installed, runs `scripts/check lint` on every push, which takes about a minute. It does not run the full PR gate. It should skip a push that changes only non-code paths. The full quick PR tier, `make check` (dependency lock, lint, file length, tracked-path portability, quick tests, rules report, CLI contracts, secret scan), belongs to PR creation and CI, not to each push. The rules report is the expensive phase, about two and a half minutes. Run `make check` locally before opening a PR that changes code, and never for a non-code change. Run `git push` in the foreground, because the lint gate still runs in the push. Never background it.
 
 - **Network:** the `dependency-lock` phase needs `pypi.org` and `files.pythonhosted.org`. Pushes and PR creation need `github.com`. Declare these hosts in the harness's network allowlist for the push command. Do not work around the hook.
 - **Caches:** the hook defaults `PIP_TOOLS_CACHE_DIR`, `PIP_CACHE_DIR` and `MISE_CACHE_DIR` to a writable scratch directory when they are unset. A sandbox that mounts the home cache read-only needs nothing more. Set them yourself only to choose a different location.

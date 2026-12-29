@@ -77,6 +77,23 @@ def test_full_lane_provisions_chromium_before_browser_backed_checks() -> None:
     assert install_index < check_index
 
 
+def test_non_code_paths_never_trigger_the_code_test_workflow() -> None:
+    yaml = pytest.importorskip("yaml")
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    triggers = workflow.get("on") or workflow.get(True)
+    non_code = (
+        "season/", "export/", "changes_and_confirmations/", "existing_schedule/",
+        "inputs/", "input.xlsx", "docs/", ".agents/", ".claude/", ".chatgpt/",
+        ".codex/", ".opencode/", ".pi/",
+    )
+    for event in ("pull_request", "push"):
+        offending = [
+            path for path in triggers[event]["paths"]
+            if path.startswith(non_code) or path.endswith(".md") or path.startswith("**")
+        ]
+        assert not offending, f"{event} runs code tests for non-code paths: {offending}"
+
+
 def test_ci_documents_quick_versus_full_verification() -> None:
     text = CI_DOC.read_text(encoding="utf-8")
     assert "scripts/check full" in text
