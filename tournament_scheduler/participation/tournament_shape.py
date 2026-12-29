@@ -14,17 +14,22 @@ from typing import Any
 
 from tournament_scheduler.participation.withdrawals import teams_away_from_tournament
 from tournament_scheduler.shape.effective_shape import EffectiveTournamentShape, compute_effective_tournament_shape
-from tournament_scheduler.shape.guest_slots import active_guest_slot_count, capacity_places, guest_teams
+from tournament_scheduler.shape.guest_slots import active_guest_slot_count, guest_teams, rvv_team_count
 
 #: With fewer teams there is no game to play, so the tournament has to be cancelled instead.
 MIN_TEAMS = 2
 
 
+def field_with_guest_places(registered: int, guest_places: int, guests: int) -> int:
+    """The places of a field with *guests* or *guest_places* (reserved), and 0 when it has neither."""
+    return registered + max(guest_places, guests) if guest_places or guests else 0
+
+
 def guest_field_size(tournament: Mapping[str, Any]) -> int:
     """The places of a field that holds guests or guest reservations, and 0 for any other field."""
-    if not (guest_teams(tournament) or active_guest_slot_count(tournament)):
-        return 0
-    return max(capacity_places(tournament), len(tournament.get("teams") or []))
+    return field_with_guest_places(
+        rvv_team_count(tournament), active_guest_slot_count(tournament), len(guest_teams(tournament))
+    )
 
 
 def tournament_shape(
@@ -63,4 +68,4 @@ def tournament_shape(
     return replace(shape(field_with_guests), registered_team_count=max(0, registered_count - left))
 
 
-__all__ = ["MIN_TEAMS", "guest_field_size", "tournament_shape"]
+__all__ = ["MIN_TEAMS", "field_with_guest_places", "guest_field_size", "tournament_shape"]

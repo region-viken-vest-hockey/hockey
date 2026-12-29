@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
-from tournament_scheduler.participation.tournament_shape import tournament_shape
+from tournament_scheduler.participation.tournament_shape import field_with_guest_places, tournament_shape
 from tournament_scheduler.participation.withdrawals import (
     withdrawn_team_identities_for_tournament,
 )
@@ -42,6 +42,7 @@ def shape_refusal(
         registered_count=registered_count,
         configured_rounds=((problem or {}).get("rounds_per_tournament") or {}).get(slot.age_group),
         parallel_game_capacity=((problem or {}).get("parallel_games") or {}).get(slot.age_group),
+        field_with_guests=field_with_guest_places(slot.roster_size, slot.guest_places, len(slot.guests)),
     )
     places = slot.roster_size + slot.guest_places
     if not shape_violation(shape, places, 0):

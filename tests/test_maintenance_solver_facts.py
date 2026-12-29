@@ -171,6 +171,21 @@ def test_guest_place_counts_as_a_place_and_the_guest_stays_put(filled: bool) -> 
     assert {t["id"]: len(t["teams"]) for t in result.candidate["tournaments"]} == places
 
 
+@pytest.mark.parametrize("filled", [False, True])
+def test_guest_beside_the_whole_registered_pool_is_a_legal_field(filled: bool) -> None:
+    """Four registered teams, which is the whole pool, and one guest: the verifier accepts five."""
+    candidate, problem = _scenario(rounds_per_tournament={U11: 5}, parallel_games={U11: 4})
+    problem["teams"] = [team for team in problem["teams"] if team["club"] != "E"]
+    tournament = _tournament(candidate, "t1")
+    candidate["tournaments"] = [tournament]
+    tournament["guest_slots"] = [{"id": "guest:1", "status": "filled" if filled else "open"}]
+    if filled:
+        tournament["teams"].append({"club": "Guest", "label": "Guest 1", "age_group": U11, "guest": True})
+
+    assert "bye_team_not_allowed" not in _codes(candidate, problem)
+    assert _solve(candidate, problem).status == "unchanged"
+
+
 def test_irregular_fixed_roster_does_not_block_the_rest_of_the_age_group() -> None:
     """A three-team tournament that is over is history; the solver must work around it."""
     candidate, problem = _scenario(manual_adjustments={"pinned_tournament_ids": ["t0"]})
