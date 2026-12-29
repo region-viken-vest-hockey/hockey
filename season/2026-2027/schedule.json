@@ -41774,8 +41774,8 @@
   },
   "plan_schema_version": 1,
   "promoted_from": {
-    "export_fresh_at": "2026-12-28T10:25:01.066929+00:00",
-    "export_fresh_revision": "ec62b83b81ed3116eff9f89768b6087d821a7ab393701e97f8578a2f61ffe796",
+    "export_fresh_at": "2026-12-29T09:21:31.534114+00:00",
+    "export_fresh_revision": "367944a2d89851d22f4e081826a417a381a589b522f13dd55154e3714e91a672",
     "public_export_context_fingerprint": "cdf64c62d0f102608273493c93c46c70ee38d6cfc44dcf799b77b6b22203217a",
     "run_id": "20260918T135604Z-8d38f146",
     "stage3_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
@@ -41790,15 +41790,15 @@
   "revision": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
   "schema_version": 1,
   "season": "2026-2027",
-  "updated_at": "2026-12-29T06:12:26.517654+00:00",
+  "updated_at": "2026-12-29T09:14:54.967048+00:00",
   "verification_context": {
     "calendar_evidence": {
       "blocked_sources": [],
-      "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
+      "calendar_fingerprint": "1a935c26a00d74050e30e1d1b90451b10c48d9215c16e41794f2f83e33521228",
       "dry_run": false,
       "empty_sources": [],
       "input_path": "input.xlsx",
-      "note": "",
+      "note": "Refresh before republish 2026-12-29",
       "planned_tournament_reconciliation": {
         "clubs": {
           "Kongsberg": {
@@ -42191,21 +42191,21 @@
           }
         }
       },
-      "previous_calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
+      "previous_calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
       "previous_snapshot": {
-        "calendar_fingerprint": "4298c9a3f21fa129bfd2e8e54b32dba2b3d70d9fed191e47cc587a78d2d8b71b",
-        "captured_at": "2026-12-27T20:05:42.446062+00:00",
+        "calendar_fingerprint": "836665a474ffde4c4cbef91be9ab482a0f8da532ed0748d2cafa9a80ae56e8f4",
+        "captured_at": "2026-12-29T09:14:54.967048+00:00",
         "had_prior_calendar_evidence": true,
         "had_prior_source_policy": true,
-        "path": "evidence/calendar/snapshots/ab4dcae6c906ec0c67baa96bc6290d13f7f89b0a2c52994580a89afe0d1e7cb1.json",
-        "sha256": "ab4dcae6c906ec0c67baa96bc6290d13f7f89b0a2c52994580a89afe0d1e7cb1",
+        "path": "evidence/calendar/snapshots/82878fe0bc4a4302f028723d3710774db4e9e3c581c2c1e0872cfc0255d20eea.json",
+        "sha256": "82878fe0bc4a4302f028723d3710774db4e9e3c581c2c1e0872cfc0255d20eea",
         "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
       },
       "previous_source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
       "refresh_scope": {
         "club": null
       },
-      "refreshed_at": "2026-12-27T20:05:42.446062+00:00",
+      "refreshed_at": "2026-12-29T09:14:54.967048+00:00",
       "refreshed_by": "niclas-lindgren",
       "schema_version": 1,
       "source_count": 9,
@@ -42386,7 +42386,7 @@
         {
           "blocked": false,
           "event_count": 1136,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "1e4f53e418dff2bb1f3dd2578996a824584b7387c7122d0505971e7198195e53",
           "name": "Frisk Asker",
           "type": "ical",
@@ -42395,7 +42395,7 @@
         {
           "blocked": false,
           "event_count": 1160,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "e0a326fab57b1ffb7ffe25cc83c018c315cf8431fa68e32d01e4f0ce2281c3dc",
           "name": "Holmen",
           "type": "outlook",
@@ -42403,9 +42403,9 @@
         },
         {
           "blocked": false,
-          "event_count": 1279,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
-          "fingerprint": "3e1c4782980882b953df2eed0415caa62d4794ec557ed4ecc86242de439e5ce8",
+          "event_count": 1280,
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
+          "fingerprint": "632bb05fb8a58afad5920dece2695174d74efd1a24213d4d8c8ff7192f96be08",
           "name": "Jar",
           "type": "outlook",
           "url": "https://www.forumbooking.no/schema.aspx?obj=2&schema=Jarhallen%20(ishall)&kalender=true&safarifix=true"
@@ -42413,17 +42413,17 @@
         {
           "blocked": false,
           "event_count": 1264,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
-          "fingerprint": "849047a4f046549f0069dc423903dc648e76982d3cd9ae8e6866697563b3f6c4",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
+          "fingerprint": "1c435f00b21211550a265c1830123b52e5a62602764b06d5ea2f6e60711d4bd1",
           "name": "Jutul",
           "type": "outlook",
           "url": "https://baerumishall.no/kalender/"
         },
         {
           "blocked": false,
-          "event_count": 594,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
-          "fingerprint": "bfbb9f1c9f3b912419255f825569c973450be06dfb93ea9ee74b079e181d18ec",
+          "event_count": 584,
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
+          "fingerprint": "fd04dec9023e0cce9854e9a69d156e17ae41546af5499350103bc9aaa347c036",
           "name": "Kongsberg",
           "type": "outlook",
           "url": "https://kongsberghallen.no/webkalender/ishall/"
@@ -42431,7 +42431,7 @@
         {
           "blocked": false,
           "event_count": 1267,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "ce3a1dab7e57189318f7962a6202f4c5bc13155af6f3340f1030fa920a3549ec",
           "name": "Ringerike",
           "type": "ical",
@@ -42440,7 +42440,7 @@
         {
           "blocked": false,
           "event_count": 221,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "b03c28163174af411e80696368e41d9e35520d606c4e0b0b0acf1cd82175df16",
           "name": "Sandefjord Penguins",
           "type": "fixed_allocation",
@@ -42449,7 +42449,7 @@
         {
           "blocked": false,
           "event_count": 957,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "e885d0ce26483998cb53a5343841dfe47e0efdc8ca03cbeef3529317bd18abfd",
           "name": "Skien",
           "type": "outlook",
@@ -42458,16 +42458,16 @@
         {
           "blocked": false,
           "event_count": 930,
-          "fetched_at": "2026-12-27T20:05:42.446062+00:00",
+          "fetched_at": "2026-12-29T09:14:54.967048+00:00",
           "fingerprint": "846cf474cf2ecd837d303ca653e497e2f93f45d85bbdbce5df3aba9eefb44da2",
           "name": "Tønsberg",
           "type": "outlook",
           "url": "https://www.bookup.no/utleie/Index/860#___/view:item/id:860/part:/r:8/mod:book"
         }
       ],
-      "stage2_fingerprint": "c6a35f271d6be75339ea6709308d00456e450dad4686257991ed8d2ab4f5ea99"
+      "stage2_fingerprint": "6136a547e7274a898801a9352762d84b1f1613ec499720f1ec3b7a3c13e4838c"
     },
-    "calendar_evidence_history_index": "a3e2c80ec096e7ab908c782b66f57b8e1e4417f1f1c648c6b294d8b62aabebc6",
+    "calendar_evidence_history_index": "1711190f8ab31a73590eb91bf1fa1a76a84f7a04d617668ca0755012a6d3120f",
     "candidate_fingerprint": "17b91a521c5715f23441e008b858457421cda3538d79907eb2ab1373dfa8377a",
     "config_reconciliation": {
       "after_problem_fingerprint": "1e6c7400f5d674b50cfbb6104d21f9999b54674122bf45e7654cc69a44169137",
@@ -42542,7 +42542,7 @@
       "allow_cross_half_moves": false,
       "calendar_sequences": [
         {
-          "index": "43b943184c48a6d81edbc192d174b619b66e6a20d6991201a0900a865b65c9b4",
+          "index": "48ef1a7bdae368327c5651a2e1364a75893c98cd81fb61a5dd4304c0c689ad8a",
           "key": "unclassified_calendar_events"
         },
         {
@@ -42567,7 +42567,7 @@
         },
         {
           "club": "Kongsberg",
-          "index": "8d874418fd785edd28ca63e4fc2e615ca582d7ba12702e10f18d2a686ba44733",
+          "index": "57f1567ebf36e140a42419e51b1d1cd68af94cd0fd5bf294a70c94e0f093474a",
           "key": "club_busy_dates"
         },
         {
@@ -42602,17 +42602,17 @@
         },
         {
           "club": "Jar",
-          "index": "50db99c1b8f22039808f6760f126202779539c6f8b9239e2c94ad85ec1d72355",
+          "index": "3572675f713bd73d6ccc2708cc5e33eaf8f8dfac3d60bb910fdc74cdfe43b866",
           "key": "club_busy_intervals"
         },
         {
           "club": "Jutul",
-          "index": "0581e47d1918411260cae87f24e0641711f255322e194d8a497ddce34ef64254",
+          "index": "7cc40f00782755d084dbebe7f58a170830f1b46083211d692091eb84ef65df16",
           "key": "club_busy_intervals"
         },
         {
           "club": "Kongsberg",
-          "index": "538e58c009e93ca4ec804fa121114a4d4534b9ea50b17a0fdb772c5e069944ad",
+          "index": "0648c0800c032556d615c625ca3a4cf8127f3cbe23ba9ce7d6d6bd11b174a18b",
           "key": "club_busy_intervals"
         },
         {
@@ -50038,11 +50038,11 @@
           "event_observed_end": "2027-03-28",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "38f02e1ed9f09978ea76b0e0280e3a6d19a9a2428a45067fcfd529a1cb87f55a",
+          "fingerprint": "6032a13955953daf5f359ddbc9e47d4c55ae74ac82742e292e602de26fcec0e8",
           "navigation_complete": null,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 1134,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50058,11 +50058,11 @@
           "event_observed_end": "2027-03-28",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "ac97be8548052bac024a3ac487a478549133d75b5768b29e0ca5c39b2427ae6f",
+          "fingerprint": "99a71e38d9b2ad9bb01401d1bde823d8edd7346f66ebe88da2de75934e30ea58",
           "navigation_complete": true,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 1161,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50074,15 +50074,15 @@
         },
         "Jar": {
           "coverage_proven": true,
-          "event_count": 1279,
+          "event_count": 1280,
           "event_observed_end": "2027-03-27",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "dbebac47b48bb13188dd4f7358716d53635be5647ff17933790ce91f542860c0",
+          "fingerprint": "56194d8c603d73f17b065fb165e092c07af312ae645ce1104aa2936841c170c5",
           "navigation_complete": true,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 1279,
+          "previous_event_count": 0,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50098,11 +50098,11 @@
           "event_observed_end": "2027-03-27",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "810dd3cf2e00fbcb0376afc783beb61224eb0be7168adda3afad7e309e752621",
+          "fingerprint": "2524fb565b75724b1aecc877380125c503f9e50a1e1df79ed0cedb70586f384a",
           "navigation_complete": true,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 1260,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50114,20 +50114,20 @@
         },
         "Kongsberg": {
           "coverage_proven": false,
-          "event_count": 594,
+          "event_count": 584,
           "event_observed_end": "2027-03-23",
           "event_observed_start": "2026-10-01",
           "exceptions": [
-            "Outlook month 2026-11 was still changing after load; event data not verified."
+            "Outlook-månedene er navigert og stabile, men kilden har ingen uavhengig bekreftelse på at hele månedens hendelsesdata er lastet; dekningen er ikke bevist."
           ],
-          "fingerprint": "338b31461dfc3a596b6f402bc6b8f25e8d9486261635b9c898d35b6240ee9404",
+          "fingerprint": "e53898d98cbd222aed4175164a64771e9c994b4b850bc2e7cd945424d89450a7",
           "navigation_complete": false,
           "observed_end": null,
           "observed_start": null,
-          "previous_event_count": 599,
+          "previous_event_count": null,
           "reasons": [
             "Skraperen rapporterte ufullstendig dekning eller en delvis feil.",
-            "Outlook month 2026-11 was still changing after load; event data not verified."
+            "Outlook-månedene er navigert og stabile, men kilden har ingen uavhengig bekreftelse på at hele månedens hendelsesdata er lastet; dekningen er ikke bevist."
           ],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50143,11 +50143,11 @@
           "event_observed_end": "2027-03-28",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "6c40be592ffef3960bac59603db1fd1da6f73f7a43600a8fbe991108c5adb73b",
+          "fingerprint": "f45c1b501202038114f24c10faf043039ced1456d6117b0d0048bcdfe80b42e1",
           "navigation_complete": null,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 1270,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50163,11 +50163,11 @@
           "event_observed_end": "2027-03-28",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "b19b98d0cb5d0000473a95e8acac9913b9dcaad3e316a17c6371a825f8b64f35",
+          "fingerprint": "5a88ed9811193c3b5ec593c239594b11e7a8fc0243d57dcf395db8845d4c7743",
           "navigation_complete": null,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 221,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -50185,11 +50185,11 @@
           "exceptions": [
             "BRP/Exigo-skraping feilet for 2026-11-04: BrpExigoMessageError: Én BRP/Exigo-bestilling har ulike meldinger per ressurs og kan ikke slås sammen."
           ],
-          "fingerprint": "acf464b4c07479301a50630c75b5090713c76fb0c368165c6355b05f80b68e5c",
+          "fingerprint": "c79462f0b71d76d877a38b1059dc185dddb781cf41d70efe63e08e1c7647e1e6",
           "navigation_complete": false,
           "observed_end": "2027-03-28",
           "observed_start": "2026-10-09",
-          "previous_event_count": 953,
+          "previous_event_count": null,
           "reasons": [
             "Skraperen rapporterte ufullstendig dekning eller en delvis feil.",
             "BRP/Exigo-skraping feilet for 2026-11-04: BrpExigoMessageError: Én BRP/Exigo-bestilling har ulike meldinger per ressurs og kan ikke slås sammen."
@@ -50208,11 +50208,11 @@
           "event_observed_end": "2027-03-28",
           "event_observed_start": "2026-10-09",
           "exceptions": [],
-          "fingerprint": "15a0337d4f8eb3ee630123864038390e41c644477d07fa1b8c95a48cd7975300",
+          "fingerprint": "6c187c212a7c6149aed0591c9fe1d5996490d85fa56b4a48675a2f8ecdc7e168",
           "navigation_complete": true,
           "observed_end": null,
           "observed_start": null,
-          "previous_event_count": 930,
+          "previous_event_count": null,
           "reasons": [],
           "requested_end": "2027-03-28",
           "requested_start": "2026-10-09",
@@ -51062,7 +51062,7 @@
         }
       ]
     },
-    "problem_fingerprint": "c3089e874844bf64ccfa36a72bd8f3a9ef15ab2b99d6bd3f5137790b96d14867",
+    "problem_fingerprint": "3fa39b80982c3bdb13ed1566b3759431c90fd38076e18eb12c3993ae73ba8d19",
     "registered_team_additions": [
       {
         "actor": "claude-code",
