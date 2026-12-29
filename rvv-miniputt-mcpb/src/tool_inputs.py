@@ -77,6 +77,7 @@ class ChangeInput(ToolInput):
     remove_team: Text | None = None
     add_team: Text | None = None
     reason: Text | None = None
+    removal_reason: Text | None = None
 
 
 class ChangePreviewInput(SeasonInput):
@@ -133,7 +134,8 @@ DESCRIPTIONS = {
                            "Never writes.",
     "change_preview": "Preview up to 10 changes together: move, swap_participants (tournament_a, team_a, tournament_b, "
                       "team_b), add_participant (tournament_id, add_team), replace_participant (tournament_id, "
-                      "remove_team, add_team), remove_participant, cancel, restore. Never writes.",
+                      "remove_team, add_team), remove_participant, cancel, restore. In a published season each team that leaves "
+                      "needs removal_reason: who approved it. Never invent one; ask. Never writes.",
     "request_preview": "Show which tournaments a new request would affect: team_unavailable (one team, dates), "
                        "minimum_gap (one team, min_days), opponent_avoidance (two teams, dates). Never records it.",
     "change_history": "Show what was changed, when, by whom and why, for a team, a tournament or the season; "

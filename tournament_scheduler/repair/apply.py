@@ -13,6 +13,7 @@ from tournament_scheduler.application.canonical_season.placement_authorization i
     evaluate_scoped_placement,
     reproduction_opt_ins,
 )
+from tournament_scheduler.application.canonical_season.removal_approval import removal_facts
 from tournament_scheduler.application.canonical_season.scoped_mutation import authorization_history_details
 from tournament_scheduler.application.canonical_season.scoped_mutation import authorize_bounded_repair
 from tournament_scheduler.season.baseline_overlay import build_canonical_baseline
@@ -86,6 +87,7 @@ def apply_repair(
     accept_regressions: Any = (),
     regression_reason: Optional[str] = None,
     as_of: str | None = None,
+    note: str = "",
 ) -> Dict[str, Any]:
     """Atomically apply one verified option to canonical state and return the delta.
 
@@ -100,6 +102,9 @@ def apply_repair(
 
     Tournaments dated before *as_of* are locked as played, as they were in the
     search that offered the option.
+
+    In a published season *note* must say who approved each team that the option
+    takes out of a tournament. The dry-run names those teams.
     """
     resolved_dimensions = tuple(sorted({str(dimension) for dimension in dimensions}))
     # A bounded search result is reproduced from the dimensions that produced
@@ -254,8 +259,10 @@ def apply_repair(
         as_of=as_of,
         **reproduction_opt_ins(acceptability),
     )
+    removals = removal_facts(plan, result_candidate, decisions)
     if dry_run:
         return {
+            **removals,
             "season": season,
             "ok": True,
             "dry_run": True,
@@ -268,6 +275,9 @@ def apply_repair(
             "operational_acceptability": acceptability,
             "adoption": adoption,
         }
+
+    if removals["approval_required"] and not note.strip():
+        return _rejected_delta(season, revision, "removal_not_approved", option_id=option_id, **removals)
 
     changed_tournament_ids = list(scoped_authorization.affected_tournament_ids)
     updated_schedule, updated_decisions, cost = apply_candidate(
@@ -282,7 +292,7 @@ def apply_repair(
         _history_event={
             "event": "repair_option_applied",
             "tournament_id": str(changed_tournament_ids[0] if changed_tournament_ids else ""),
-            "note": f"Applied repair option {option_id}",
+            "note": note.strip() or f"Applied repair option {option_id}",
             "details": {
                 "option_id": option_id,
                 "finding_id": finding_id,

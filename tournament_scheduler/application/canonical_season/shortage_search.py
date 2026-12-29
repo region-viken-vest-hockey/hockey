@@ -117,7 +117,11 @@ class _Search:
     def _check(self, change: RosterChange) -> list[str]:
         """The rules that refuse the proposal with this change added; empty when all pass."""
         self.checks += 1
-        operations: list[Mapping[str, Any]] = [*self.operations, change.operation]
+        # In a published season the operator approves each team that leaves before the proposal is applied.
+        operations: list[Mapping[str, Any]] = [
+            {**operation, "removal_reason": "proposal"} if "remove_team" in operation else operation
+            for operation in (*self.operations, change.operation)
+        ]
         try:
             report = batch_maintenance(
                 self._pinned, season=self._season, operations=operations,

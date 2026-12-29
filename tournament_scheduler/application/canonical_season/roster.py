@@ -22,6 +22,7 @@ from tournament_scheduler.infrastructure.canonical_season_store import (
 )
 from tournament_scheduler.planning.derived_state import reconcile_plan_derived_state
 
+from .removal_approval import removal_facts, require_removal_note
 from .single_operation_gate import refuse_on_verification, verify_single_operation_candidate
 from .swap_plan import _apply_swap_to_plan
 from .shared import (
@@ -229,6 +230,7 @@ def swap_participants(
         "before_fingerprint_b": before_fingerprint_b,
         "candidate_revision": candidate_revision,
         "team_consequences": team_consequences,
+        **removal_facts(schedule.get("plan") or {}, plan, decisions),
         "consequence_acceptable": consequence_acceptable,
         "regression_acceptance": regression_acceptance,
         "existing_change_protection_violations": existing_protection_violations,
@@ -275,6 +277,7 @@ def swap_participants(
             + "; ".join(regression_acceptance_refusals(regression_acceptance))
         )
 
+    require_removal_note(schedule.get("plan") or {}, plan, decisions, note, "swap")
     from .scoped_mutation import authorize_participant_swap
 
     scoped_authorization = authorize_participant_swap(

@@ -33,6 +33,7 @@ from .replacement_refusals import (
     blocked_replacement_preview,
     verification_refusals,
 )
+from .removal_approval import removal_facts, require_removal_note
 from .replacement_regressions import replacement_regressions
 from .shared import (
     _operator_identity,
@@ -465,6 +466,7 @@ def replace_participant(
         "hosting_responsibility_ok": not transfers,
         "team_consequences": team_consequences,
         "participation_counts": participation_counts,
+        **removal_facts(before_plan, plan, decisions),
         "consequence_acceptable": consequence_acceptable,
         "existing_change_protection_violations": existing_protection_violations,
         "change_protection_acceptable": not existing_protection_violations,
@@ -533,6 +535,8 @@ def replace_participant(
             "Refusing canonical participant replacement: it materially worsens an affected "
             "team's schedule: " + ", ".join(regressions)
         )
+
+    require_removal_note(before_plan, plan, decisions, note, "replacement")
 
     from .scoped_mutation import authorize_participant_replacement
 

@@ -107,6 +107,7 @@ def test_cup_weekend_is_handled_from_inspection_to_verified_change(
                 "tournament_id": tournament_id,
                 "remove_team": absent,
                 "add_team": best["add_team"]["label"],
+                "removal_reason": "the club plays an external cup",
             }
         )
     assert [operation["op"] for operation in operations] == ["replace_participant", "cancel", "cancel"]

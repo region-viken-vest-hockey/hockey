@@ -75,6 +75,7 @@ from tournament_scheduler.booking.calendar_bookings import (
 )
 from .attendance_approvals import absent_teams, open_team_lists, renew_approvals
 from .cancellation import _apply_cancel_to_plan, final_cancellation_ids, held_back_ids, withdraw_cancelled_approvals
+from .removal_approval import batch_removals
 from .cancel_restore_consequences import (
     _cancelled_appearances,
     _participation_acceptance_scope,
@@ -739,6 +740,8 @@ def batch_maintenance(
         f"final candidate {reason}" if reason.startswith("materially") else reason
         for reason in regression_acceptance_refusals(regression_acceptance)
     )
+    removed_teams, unapproved_removals = batch_removals(before_plan, candidate_plan, decisions, normalized_operations)
+    refusal_reasons.extend(unapproved_removals)
 
     updated_schedule = {
         **schedule,
@@ -801,6 +804,7 @@ def batch_maintenance(
         "request_constraint_unchanged_violations": constraint_comparison["unchanged"],
         "request_constraint_acceptable": constraint_comparison["acceptable"],
         "team_consequences": team_consequences,
+        "teams_removed": removed_teams,
         "consequence_acceptable": consequence_acceptable,
         "regression_acceptance": regression_acceptance,
         "change_cost": candidate_cost,
@@ -820,6 +824,7 @@ def batch_maintenance(
             "hosting_responsibility_acceptable": not hosting_transfers,
             "request_constraints_acceptable": bool(constraint_comparison["acceptable"]),
             "consequences_acceptable": bool(consequence_acceptable),
+            "removals_approved": not unapproved_removals,
             "played_tournaments_unchanged": bool(correction) or not played_tournament_changes,
             "scope_respected": not (referenced_outside_scope or changed_outside_scope),
         },

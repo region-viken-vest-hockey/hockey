@@ -29,10 +29,22 @@ def make_season(tmp_path: Path, *waiting: str | dict) -> CanonicalSeasonService:
 def leave_open_place(service: CanonicalSeasonService, tournament_id: str, label: str) -> None:
     """Take one team out of the stored plan, as in a season with an open place."""
     snapshot = service.load(SEASON)
-    schedule, decisions = snapshot.schedule, snapshot.decisions
-    target = next(t for t in schedule["plan"]["tournaments"] if t["id"] == tournament_id)
+    target = next(t for t in snapshot.schedule["plan"]["tournaments"] if t["id"] == tournament_id)
     target["teams"] = [team for team in target["teams"] if team["label"] != label]
     target["games"] = [game for game in target["games"] if label not in (game["home"], game["away"])]
+    _store(service, snapshot)
+
+
+def add_fifth_team(service: CanonicalSeasonService, tournament_id: str, club: str) -> None:
+    """Put one more team in the stored plan, so that a team can leave a full tournament behind."""
+    snapshot = service.load(SEASON)
+    target = next(t for t in snapshot.schedule["plan"]["tournaments"] if t["id"] == tournament_id)
+    target["teams"].append({"club": club, "label": f"{club}1", "age_group": "U10"})
+    _store(service, snapshot)
+
+
+def _store(service: CanonicalSeasonService, snapshot) -> None:
+    schedule, decisions = snapshot.schedule, snapshot.decisions
     schedule["fingerprint"] = schedule["revision"] = schedule_fingerprint(schedule["plan"])
     decisions["schedule_fingerprint"] = schedule["fingerprint"]
     decisions["canonical_state_revision"] = canonical_state_revision(schedule, decisions)

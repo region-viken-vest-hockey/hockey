@@ -43,8 +43,11 @@ Apply exactly one verified option from the current canonical revision:
 scripts/rvv-miniputt season apply-repair --season <season> \
   --option-id <id> \
   --expected-revision <revision> \
-  [--finding <finding-id>]
+  [--finding <finding-id>] \
+  [--note "<approval>"]
 ```
+
+In a published season, ask before a team leaves (`tournament-changes.md`): the dry-run lists `teams_removed`, and `--note` must name the approval.
 
 Repairs never change a tournament that has been played: `repair-options`, `search`, `apply-repair` and `season preview --operation repair` lock every tournament dated before `--as-of` (default: today). When you pass `--as-of`, pass the same day to all of them.
 

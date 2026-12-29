@@ -80,6 +80,7 @@ def _cmd_season_repair_options(args: argparse.Namespace) -> int:
 def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
     """Handle ``rvv-miniputt season apply-repair`` — apply a repair option."""
     from ..season.maintenance import apply_repair
+    from ..application.canonical_season.removal_approval import describe_removed
     from .placement_exception_input import placement_exceptions_from_args, print_required_exceptions
 
     result = apply_repair(
@@ -100,6 +101,7 @@ def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
         accept_regressions=getattr(args, "accept_regressions", None),
         regression_reason=getattr(args, "accept_regression_reason", None),
         as_of=args.as_of or date.today().isoformat(),
+        note=args.note,
     )
     if args.json:
         import json as _json
@@ -119,6 +121,8 @@ def _cmd_season_apply_repair(args: argparse.Namespace) -> int:
                 f"[red]✗[/red] Avvist ({result.get('reason')}); kanonisk revisjon uendret"
             )
             print_required_exceptions(result.get("operational_acceptability"))
+        if result.get("approval_required"):
+            _console.print(f"  {describe_removed(result['teams_removed'])}. --note must say who approved it.")
     return 0
 
 
