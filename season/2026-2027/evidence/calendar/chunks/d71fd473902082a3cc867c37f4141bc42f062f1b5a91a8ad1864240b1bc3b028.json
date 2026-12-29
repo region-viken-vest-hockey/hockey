@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U12 Serierunde","date":"2027-01-30","end":"15:50","kind":"external","source_event_id":"TU2175046414","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"U8 Serierunde","date":"2027-01-30","end":"18:50","kind":"external","source_event_id":"TU2175046727","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-01-30","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-31","end":"11:50","kind":"external","source_event_id":"TU2192723995","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"U15A - Stavanger","date":"2027-01-31","end":"14:20","kind":"external","source_event_id":"TU2151143425","start":"12:30"},
+{"availability":"fixed_busy","calendar_event":"JU10 Serierunde","date":"2027-01-31","end":"16:50","kind":"external","source_event_id":"TU2175047048","start":"14:30"},
+{"availability":"fixed_busy","calendar_event":"JU14 - Ski","date":"2027-01-31","end":"18:50","kind":"external","source_event_id":"TU2159589598","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-01-31","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-01","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-01","end":"15:50","kind":"external","source_event_id":"TU2112219498","start":"14:00"},
+{"availability":"fixed_busy","calendar_event":"U8","date":"2027-02-01","end":"16:50","kind":"external","source_event_id":"TU2112220435","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"U7","date":"2027-02-01","end":"17:50","kind":"external","source_event_id":"TU2112220524","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"U9","date":"2027-02-01","end":"18:50","kind":"external","source_event_id":"TU2198373513","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-01","end":"22:20","kind":"external","source_event_id":"TU1896906004","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-02-02","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-02-02","end":"19:50","kind":"external","source_event_id":"TU2112219645","start":"14:00"}
+]

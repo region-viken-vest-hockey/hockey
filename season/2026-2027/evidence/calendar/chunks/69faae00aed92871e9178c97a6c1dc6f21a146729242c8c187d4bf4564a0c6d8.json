@@ -1,0 +1,18 @@
+[
+{"availability":"fixed_busy","calendar_event":"U11","date":"2026-12-22","end":"19:30","kind":"external","source_event_id":"TU2104753221","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U12","date":"2026-12-22","end":"19:30","kind":"external","source_event_id":"TU2104753697","start":"18:40"},
+{"availability":"fixed_busy","calendar_event":"U18","date":"2026-12-22","end":"20:30","kind":"external","source_event_id":"TU2104755835","start":"19:40"},
+{"availability":"fixed_busy","calendar_event":"RIK2","date":"2026-12-22","end":"21:30","kind":"external","source_event_id":"TU2104756672","start":"20:40"},
+{"availability":"fixed_busy","calendar_event":"Norsemen","date":"2026-12-22","end":"22:30","kind":"external","source_event_id":"TU2104751957","start":"21:40"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2026-12-24","end":"23:45","kind":"external","source_event_id":"TU2207338801","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"STENGT","date":"2026-12-25","end":"23:45","kind":"external","source_event_id":"TU2207338846","start":"07:00"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-12-26","end":"14:30","kind":"external","source_event_id":"TU2227811889","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"u18","date":"2026-12-26","end":"16:15","kind":"external","source_event_id":"TU2227811500","start":"15:15"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-26","end":"18:15","kind":"external","source_event_id":"TU2207344060","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-27","end":"12:15","kind":"external","source_event_id":"TU2207339212","start":"11:00"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-27","end":"13:50","kind":"external","source_event_id":"TU2221377083","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"U10","date":"2026-12-27","end":"15:30","kind":"external","source_event_id":"TU2227811691","start":"14:15"},
+{"availability":"fixed_busy","calendar_event":"A-lag","date":"2026-12-28","end":"11:00","kind":"external","source_event_id":"TU2173497468","start":"10:00"},
+{"availability":"fixed_busy","calendar_event":"Rik - Stjernen","date":"2026-12-28","end":"21:00","kind":"external","source_event_id":"TU2153204441","start":"12:15"},
+{"availability":"fixed_busy","calendar_event":"[skjult]","date":"2026-12-29","end":"09:40","kind":"external","source_event_id":"TU2229434797","start":"08:00"}
+]
