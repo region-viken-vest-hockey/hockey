@@ -165,7 +165,10 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
         call("request_preview", {"season": SEASON, "type": "team_unavailable", "date_from": "2026-09-12",
                                  "teams": [{"club": "A", "label": "A1"}]}),
         call("change_history", {"season": SEASON, "tournament_id": TID}),
-        call("shortage_candidates", {"season": SEASON, "age_group": "U10"})], before_season=True)
+        call("shortage_candidates", {"season": SEASON, "age_group": "U10"}),
+        call("change_preview", {"season": SEASON, "expected_revision": revision, "changes": [
+            {"op": "remove_participant", "tournament_id": TID, "remove_team": "A1",
+             "removal_reason": "the club asked"}]})], before_season=True)
     assert result.returncode == 0, result.stderr
     assert payload(replies[1])["result"]["revision"] == revision
     assert "result" in payload(replies[2])
@@ -181,6 +184,7 @@ def test_calls_preview_and_inspections_preserve_all_canonical_bytes(staged, tmp_
     assert payload(replies[12])["result"]["satisfied"] is False
     assert payload(replies[13])["result"]["season"] == SEASON
     assert payload(replies[14])["result"]["shortage_count"] == 0
+    assert payload(replies[15])["result"]["changed_tournament_ids"] == [TID]
     _, denied = exchange(staged, workspace, [initialize(), call("apply_move", {
         **move, "digest": preview["after_fingerprint"], "confirmed": True})])
     assert payload(denied[1])["error"]["code"] == "unsupported"

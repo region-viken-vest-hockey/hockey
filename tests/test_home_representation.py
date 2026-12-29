@@ -34,7 +34,9 @@ from tournament_scheduler.season.maintenance import (
     list_findings,
     repair_options,
 )
-from tournament_scheduler.application.canonical_season.store_facade import schedule_fingerprint
+from tournament_scheduler.application.canonical_season.store_facade import canonical_state_revision, schedule_fingerprint
+from tournament_scheduler.application.canonical_season_service import CanonicalSeasonService
+from tournament_scheduler.publication.baseline import projection_from_canonical_schedule
 
 YEAR = "2026-2027"
 
@@ -595,3 +597,38 @@ def test_home_representation_is_projected_into_audit_evidence() -> None:
     assert "Ringerike U12" in records[0]["summary"]
     assert records[0]["club"] == "Ringerike"
     assert records[0]["age_group"] == "U12"
+
+
+def test_a_repair_in_a_published_season_needs_an_approval_when_a_team_leaves(tmp_path: Path) -> None:
+    root = tmp_path / "season"
+    _write_season(root, _simple_rotation_plan(), _problem())
+    service = CanonicalSeasonService(root=root)
+    snapshot = service.load(YEAR)
+    projection = projection_from_canonical_schedule(snapshot.schedule)
+    service.seal_published_season(
+        season=YEAR, publication_id="first", published_at="2026-09-01T10:00:00+00:00", actor="tester",
+        canonical_revision=canonical_state_revision(snapshot.schedule, snapshot.decisions),
+        published_projection=projection, publication_canonical_projection=projection, materializations=[],
+    )
+    finding_id = home_representation_finding_id("U10", "Ringerike")
+    options = repair_options(YEAR, finding_id, root=root)
+
+    def apply(**options_):
+        return apply_repair(
+            YEAR, options["options"][0]["option_id"], options["revision"], root=root, finding_id=finding_id, **options_
+        )
+
+    before = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+    preview = apply(dry_run=True)
+    assert preview["ok"] is True, preview
+    assert preview["approval_required"] is True
+    assert [team["label"] for team in preview["teams_removed"]] == ["Ringerike 2"]
+    for note in ("", "  "):
+        refused = apply(note=note)
+        assert (refused["ok"], refused["reason"]) == (False, "removal_not_approved")
+        assert refused["teams_removed"] == preview["teams_removed"]
+    assert {path: path.read_bytes() for path in root.rglob("*") if path.is_file()} == before
+
+    assert apply(note="the operator approved it")["ok"] is True
+    assert service.load(YEAR).decisions["history"][-1]["note"] == "the operator approved it"
+    assert service.verify_sealed_reconciliation(YEAR)["ok"] is True

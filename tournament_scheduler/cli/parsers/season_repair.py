@@ -187,6 +187,9 @@ def add_season_repair_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_apply_repair.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
     season_apply_repair.add_argument("--actor", default=None, help="Operator identity for the apply record")
     season_apply_repair.add_argument(
+        "--note", default="", help="Repair note/reason; required in a published season when a team leaves: who approved it"
+    )
+    season_apply_repair.add_argument(
         "--dry-run", action="store_true", help="Validate and preview the repair without writing canonical state"
     )
     season_apply_repair.add_argument("--json", action="store_true", help="Print the apply result/delta as JSON")
