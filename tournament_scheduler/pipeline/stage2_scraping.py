@@ -224,6 +224,9 @@ def run(
     # --- Split sources into cache hits and sources that need (re-)scraping ---
     cache = ScrapedDataCache(work_dir=state.work_dir)
     calendar_cache = CalendarCache(work_dir=state.work_dir)
+    if force_refresh:
+        # The scrapers read this cache themselves, for up to a week after a read.
+        calendar_cache.clear()
     cache_data = cache.read()
     cache_meta = cache_data.get("_meta", {})
     cache_sources = cache_data.get("sources", {})

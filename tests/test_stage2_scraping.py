@@ -610,6 +610,26 @@ class TestUnifiedCache:
         assert "from_cache" not in src
         assert src["events"][0]["name"] == "Fresh event"
 
+    def test_force_refresh_never_reuses_the_scrapers_own_cache(self, tmp_path):
+        state = PipelineState(tmp_path / "pipeline")
+        cfg = _make_config_with_sources([
+            {"name": "Kongsberg", "type": SOURCE_OUTLOOK, "url": "https://example.com"},
+        ])
+        start, end = datetime(2025, 9, 1), datetime(2025, 12, 1)
+        key = ("https://example.com", "Kongsberg", start, end)
+        CalendarCache(work_dir=state.work_dir).set(*key, [_make_event("Old event")])
+        seen = []
+
+        def scrape(url, name, start_date, end_date, cache):
+            seen.append(cache.get(url, name, start_date, end_date))
+            return [_make_event("Fresh event")], ""
+
+        with patch("tournament_scheduler.pipeline.stage2_scraping._run_outlook_scraper", side_effect=scrape):
+            run(cfg, state, start, end, strict=False)
+            run(cfg, state, start, end, strict=False, force_refresh=True)
+
+        assert [events and events[0].name for events in seen] == ["Old event", None]
+
     def test_force_refresh_bypasses_fresh_cache(self, tmp_path):
         work_dir = tmp_path / "pipeline"
         state = PipelineState(work_dir)
