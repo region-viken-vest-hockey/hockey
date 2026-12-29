@@ -72671,6 +72671,267 @@
       "schedule_fingerprint": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
       "tournament_fingerprint": "4bb96e2da670dde564974ff367f586ae64cc2066de447378bd91954e02f2bcce",
       "tournament_id": "rvv-0178"
+    },
+    {
+      "actor": "claude-code",
+      "at": "2026-12-29T06:11:42.867950+00:00",
+      "details": {
+        "released_protection_ids": [
+          "change:1fd04717fbe0e02d",
+          "change:72115cf03729f29a",
+          "change:3ef9b44786671bb6",
+          "change:92180fd6e67d74da"
+        ],
+        "request_id": ""
+      },
+      "event": "release_change_protection",
+      "note": "Niclas 2026-12-29: Ringerike 1 and Holmen Hockey Hvit get back the planned tournaments they lost without a request",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "claude-code",
+      "at": "2026-12-29T06:12:26.517654+00:00",
+      "change_evidence": {
+        "after_revision": "15af1135dd759ce2aae7a0f3555e85098b5cff80e944c281e0ce7c45bda2fbd8",
+        "before_revision": "23b294186866180fea5551725e723bcb76223735b96124979b1ee619e36a2986",
+        "findings": {
+          "digest": "48b65a9f6ad9f104",
+          "introduced": [
+            {
+              "after": 6.0,
+              "id": "intra_club_participation_distribution:Holmen:U8:season"
+            },
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Holmen:Holmen Hockey Hvit:U8:after_christmas"
+            },
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U8:after_christmas"
+            },
+            {
+              "after": 2.0,
+              "id": "participation_deviation:Tønsberg:Tønsberg Hvit:U8:after_christmas"
+            },
+            {
+              "after": 2.0,
+              "id": "participation_deviation:Tønsberg:Tønsberg Hvit:U8:season"
+            }
+          ],
+          "open": [
+            384,
+            387
+          ],
+          "resolved": [
+            {
+              "before": 1.0,
+              "id": "participation_deviation:Holmen:Holmen Hockey Sort:U8:season"
+            },
+            {
+              "before": 1.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U8:season"
+            }
+          ],
+          "unchanged": 410
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [
+          {
+            "booked": [
+              "6/3/3",
+              "7/3/4"
+            ],
+            "planned": [
+              "6/3/3",
+              "7/3/4"
+            ],
+            "team": "Holmen|Holmen Hockey Hvit|U8"
+          },
+          {
+            "booked": [
+              "5/2/3",
+              "6/2/4"
+            ],
+            "planned": [
+              "5/2/3",
+              "6/2/4"
+            ],
+            "team": "Ringerike|Ringerike 1|U8"
+          },
+          {
+            "booked": [
+              "3/0/3",
+              "1/0/1"
+            ],
+            "planned": [
+              "3/0/3",
+              "1/0/1"
+            ],
+            "team": "Tønsberg|Tønsberg Hvit|U8"
+          }
+        ],
+        "tournaments": {
+          "rvv-0111": "e38cdf6593a201b5",
+          "rvv-0151": "6c06db858997296b"
+        },
+        "verification_ok": true
+      },
+      "details": {
+        "accepted_regressions": [
+          {
+            "age_group": "U8",
+            "club": "Holmen",
+            "code": "more_gaps_under_14_days",
+            "consequence": "Holmen|Holmen Hockey Hvit|U8",
+            "reason": "Niclas 2026-12-29: both teams return to the schedule they already had planned; Tønsberg Hvit keeps 7 March",
+            "regression": {
+              "after": 1,
+              "before": 0,
+              "code": "more_gaps_under_14_days",
+              "delta": 1
+            },
+            "team": "Holmen Hockey Hvit"
+          },
+          {
+            "age_group": "U8",
+            "club": "Ringerike",
+            "code": "more_gaps_under_14_days",
+            "consequence": "Ringerike|Ringerike 1|U8",
+            "reason": "Niclas 2026-12-29: both teams return to the schedule they already had planned; Tønsberg Hvit keeps 7 March",
+            "regression": {
+              "after": 1,
+              "before": 0,
+              "code": "more_gaps_under_14_days",
+              "delta": 1
+            },
+            "team": "Ringerike 1"
+          },
+          {
+            "age_group": "U8",
+            "club": "Tønsberg",
+            "code": "temporal_coverage_materially_worse",
+            "consequence": "Tønsberg|Tønsberg Hvit|U8",
+            "reason": "Niclas 2026-12-29: both teams return to the schedule they already had planned; Tønsberg Hvit keeps 7 March",
+            "regression": {
+              "after": 149,
+              "before": 100,
+              "code": "temporal_coverage_materially_worse",
+              "delta": 49,
+              "threshold_days": 60
+            },
+            "team": "Tønsberg Hvit"
+          }
+        ],
+        "additions": [],
+        "after_schedule_revision": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+        "before_canonical_revision": "23b294186866180fea5551725e723bcb76223735b96124979b1ee619e36a2986",
+        "before_schedule_revision": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
+        "cancellations": [],
+        "changed_tournament_ids": [
+          "rvv-0111",
+          "rvv-0151"
+        ],
+        "declared_scope": [
+          "rvv-0111",
+          "rvv-0151"
+        ],
+        "moves": [],
+        "new_tournaments": [],
+        "operational_acceptable": true,
+        "operations": [
+          {
+            "add_team": "Ringerike 1",
+            "op": "replace_participant",
+            "removal_reason": "Niclas 2026-12-29: give Ringerike 1 back the place it lost without a request",
+            "remove_team": "Tønsberg Hvit",
+            "tournament_id": "rvv-0111"
+          },
+          {
+            "add_team": "Holmen Hockey Hvit",
+            "op": "replace_participant",
+            "removal_reason": "Niclas 2026-12-29: give Holmen Hockey Hvit back the place it lost without a request",
+            "remove_team": "Tønsberg Hvit",
+            "tournament_id": "rvv-0151"
+          }
+        ],
+        "protections_added": [
+          "change:c3f983568facda17",
+          "change:065a326aa43f73d0",
+          "change:b344c8fb2116c321",
+          "change:c6605a8939656be1"
+        ],
+        "removals": [],
+        "replacements": [
+          {
+            "added_identity": [
+              "Ringerike",
+              "Ringerike 1",
+              "U8"
+            ],
+            "added_team": {
+              "age_group": "U8",
+              "club": "Ringerike",
+              "label": "Ringerike 1"
+            },
+            "age_group": "U8",
+            "date": "2027-01-17",
+            "removal_reason": "Niclas 2026-12-29: give Ringerike 1 back the place it lost without a request",
+            "removed_identity": [
+              "Tønsberg",
+              "Tønsberg Hvit",
+              "U8"
+            ],
+            "removed_team": {
+              "age_group": "U8",
+              "club": "Tønsberg",
+              "entry_effective_from": "2026-12-28",
+              "label": "Tønsberg Hvit"
+            },
+            "tournament_id": "rvv-0111"
+          },
+          {
+            "added_identity": [
+              "Holmen",
+              "Holmen Hockey Hvit",
+              "U8"
+            ],
+            "added_team": {
+              "age_group": "U8",
+              "club": "Holmen",
+              "label": "Holmen Hockey Hvit"
+            },
+            "age_group": "U8",
+            "date": "2027-02-20",
+            "removal_reason": "Niclas 2026-12-29: give Holmen Hockey Hvit back the place it lost without a request",
+            "removed_identity": [
+              "Tønsberg",
+              "Tønsberg Hvit",
+              "U8"
+            ],
+            "removed_team": {
+              "age_group": "U8",
+              "club": "Tønsberg",
+              "entry_effective_from": "2026-12-28",
+              "label": "Tønsberg Hvit"
+            },
+            "tournament_id": "rvv-0151"
+          }
+        ],
+        "request_id": "operator-request:2026-12-29:restore-ringerike-1-holmen-hvit-u8",
+        "restorations": [],
+        "reviewed_token": "rs-f6b82deecac9633ba4151b965317ef2329e7832d22e832760031dd587acc6c04",
+        "swaps": [],
+        "verification_ok": true
+      },
+      "event": "batch_maintenance",
+      "note": "Niclas 2026-12-29: give Ringerike 1 and Holmen Hockey Hvit back their planned U8 tournaments",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }

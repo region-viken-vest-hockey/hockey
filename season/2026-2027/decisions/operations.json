@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "9b816fabf9d8b771480a466327a3599ccce3bf60dfce73c283185b879dabb450",
+  "canonical_state_revision": "15af1135dd759ce2aae7a0f3555e85098b5cff80e944c281e0ce7c45bda2fbd8",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -1786,7 +1786,7 @@
     "stale_reason": "private_details_removed",
     "status": "fresh"
   },
-  "schedule_fingerprint": "f4d79a82832f1d8d7a2c97e094c3a0b720aff5a3f302edd70a04812049373f55",
+  "schedule_fingerprint": "6bb878d9d5cf39743526bb9210de70ac0496a7d16dbf5b765a0d19db9df5df40",
   "schema_version": 1,
   "season": "2026-2027",
   "season_lifecycle": {
@@ -1800,5 +1800,5 @@
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-28T19:22:10.846567+00:00"
+  "updated_at": "2026-12-29T06:12:26.517654+00:00"
 }
