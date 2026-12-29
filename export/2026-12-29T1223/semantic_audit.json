@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "audit_id": "7b548c3296103121",
+  "generated_at": "2026-12-29T12:28:24+00:00",
+  "run_id": "legacy",
+  "export_fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
+  "audit_context_fingerprint": "adb1031727fa17f6884c633134ebf2d08483bfa16653d906796536562c5bf61b",
+  "status": "REVIEW_REQUIRED",
+  "operator_assessment": {
+    "operator_summary": "One change since the last publication: Ringerike U7 replaces Kongsberg U7 in rvv-0102. Older season-wide gaps remain.",
+    "remaining_actions": [
+      {
+        "title": "Decide on U7 hosting for Kongsberg and Ringerike",
+        "summary": "Both late U7 registrations have an unresolved hosting obligation."
+      }
+    ],
+    "limitations": [
+      "Participation evidence was not reviewed record by record outside Kongsberg and Ringerike U7.",
+      "Items 5 and 6 rely on recorded audit findings, not an independent recomputation."
+    ]
+  },
+  "checklist_findings": [
+    {
+      "item_id": 1,
+      "question": "Antall cuper pr lag?",
+      "finding": "Participation is short of target season-wide (bounded_search_exhausted, not proven infeasible). In this change Kongsberg U7 drops from 2 to 1 tournaments after Christmas (target 3), as the operator requested; Ringerike 1 U7 rises from 1 to 2.",
+      "severity": "major",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 2,
+      "question": "Antall hjemmeturneringer pr lag?",
+      "finding": "Kongsberg U7 and Ringerike U7 still have unresolved hosting obligations. This change does not affect hosting.",
+      "severity": "major",
+      "confidence": "high"
+    },
+    {
+      "item_id": 3,
+      "question": "Lengde på turneringer?",
+      "finding": "Only the roster of rvv-0102 changed: 8 teams, 5 rounds, 150 minutes, same date, start and arena.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 4,
+      "question": "Er det faktisk ledig tid på is?",
+      "finding": "Calendar agreement found no contradiction; 85 of 97 upcoming tournaments are confirmed and the other 12, including rvv-0102, rest on manual club confirmations. Kongsberg and Skien calendars need source review and Tonsberg is untrusted. 17 manual external-conflict records sit outside the changed tournament.",
+      "severity": "minor",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 5,
+      "question": "Deltar vertsklubben i samme turnering?",
+      "finding": "No host-participation findings recorded; host Sandefjord remains in rvv-0102.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 6,
+      "question": "Deltar hvert lag maksimalt én gang per dag?",
+      "finding": "No duplicate team days recorded.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 7,
+      "question": "Er det normalt maks 2 lag fra samme klubb, med 3 kun som synlig unntak?",
+      "finding": "13 tournaments have 3 teams from one club, none above the hard maximum and none of them changed.",
+      "severity": "minor",
+      "confidence": "high"
+    },
+    {
+      "item_id": 8,
+      "question": "Er eksportformatene konsistente?",
+      "finding": "CSV, iCal, Excel and team counts match the plan; rvv-0102 lists Ringerike 1 and not Kongsberg.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 9,
+      "question": "Ser harnesset andre materielle problemer eller manglende regler vi ikke allerede har tenkt på?",
+      "finding": "No verification violations, waivers or stale approvals. Ringerike 1 travels about 150 km to rvv-0102. Nine planning-phase unplaced tournaments remain as season debt.",
+      "severity": "minor",
+      "confidence": "medium"
+    }
+  ],
+  "artifact_type": "semantic_audit",
+  "selected_candidate_fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
+  "publication_gate_status": "operator_review_required"
+}
