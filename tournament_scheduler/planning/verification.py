@@ -13,10 +13,10 @@ from itertools import combinations
 from typing import Any, Mapping
 
 from tournament_scheduler.hosting.representation import constituent_clubs
-from tournament_scheduler.shape.guest_slots import capacity_places, guest_teams, has_open_guest_slots
+from tournament_scheduler.shape.guest_slots import capacity_places, has_open_guest_slots
 from tournament_scheduler.shape.limited_rounds import minimum_same_club_games_for_limited_rounds
 from tournament_scheduler.models import Team
-from tournament_scheduler.participation.tournament_shape import tournament_shape
+from tournament_scheduler.participation.tournament_shape import guest_field_size, tournament_shape
 from tournament_scheduler.season.exception_policy import (
     classify_candidate_violations,
     reclassify_accepted_exceptions,
@@ -89,7 +89,7 @@ def _check_games(
             registered_count=registered_count,
             configured_rounds=configured_rounds,
             parallel_game_capacity=((problem.get("parallel_games") or {}).get(age_group)),
-            field_with_guests=len(labels) if guest_teams(tournament) else 0,
+            field_with_guests=guest_field_size(tournament),
         )
         expected_limited_rounds = shape.effective_round_count
     expected = {tuple(sorted(pair)) for pair in combinations(labels, 2)}

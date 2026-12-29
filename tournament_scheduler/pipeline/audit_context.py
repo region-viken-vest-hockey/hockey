@@ -37,7 +37,7 @@ from tournament_scheduler.planning.derived_state import (
 from ..planning.contract import HARD_MAX_CLUB_TEAMS_PER_TOURNAMENT
 from tournament_scheduler.participation.shortages import club_shortages, count_by_avoidability, open_shortages
 from tournament_scheduler.participation.targets import INTRA_CLUB_DISTRIBUTION
-from tournament_scheduler.participation.tournament_shape import tournament_shape
+from tournament_scheduler.participation.tournament_shape import guest_field_size, tournament_shape
 from tournament_scheduler.season.ice_time_overrides import overrides_from_problem
 from tournament_scheduler.season.operator_identity import public_guest_slot
 from . import audit_evidence
@@ -390,6 +390,7 @@ def _collect_plan_audit_facts(
                 registered_count=registered_count_by_age_group.get(age_group, 0),
                 configured_rounds=rounds_per_tournament.get(age_group),
                 parallel_game_capacity=configured_capacity // 2 if configured_capacity else None,
+                field_with_guests=guest_field_size(tournament),
             )
             # A reservation's byes are intentional, matching the verifier.
             bye_round_count = 0 if has_open_guest_slots(tournament) else len(bye_rounds)
