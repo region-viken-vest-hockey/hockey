@@ -102,8 +102,8 @@ def _cmd_season_replace_participant(args: argparse.Namespace) -> int:
             f"[green]✓[/green] {_dry_run_label(args)} replacement in {args.tournament_id}: "
             f"{args.remove_team} -> {args.add_team}"
         )
-        if removed := (result.get("replacement") or {}).get("teams_removed"):
-            _console.print(f"  {describe_removed(removed)}. In a published season, --note must say who approved it.")
+        if (replacement := result.get("replacement") or {}).get("approval_required"):
+            _console.print(f"  {describe_removed(replacement['teams_removed'])}. --note must say who approved it.")
     blocked = (result.get("verdict") or {}).get("status") == "blocked"
     if args.dry_run and args.fail_on_blocked and blocked:
         return 3

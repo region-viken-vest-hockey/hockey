@@ -14,8 +14,21 @@ _BATCH_MOVE_FIELDS: tuple[str, ...] = ("date", "arena", "host_club", "start_time
 def _removal_reason(raw: Mapping[str, Any]) -> dict[str, str]:
     """Who approved that a team leaves a published tournament, when it was given."""
 
-    reason = str(raw.get("removal_reason") or "").strip()
-    return {"removal_reason": reason} if reason else {}
+    reason = raw.get("removal_reason")
+    if reason is None:
+        return {}
+    if not isinstance(reason, str) or not reason.strip():
+        raise SeasonStateError("removal_reason must be text that says who approved the removal")
+    return {"removal_reason": reason.strip()}
+
+
+def _flag(raw: Mapping[str, Any], name: str) -> bool:
+    """A choice that changes what a removal means, so ``"false"`` or ``1`` is refused, not guessed."""
+
+    value = raw.get(name)
+    if value is not None and not isinstance(value, bool):
+        raise SeasonStateError(f"{name} must be true or false")
+    return value is True
 
 
 def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
@@ -83,14 +96,15 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             raise SeasonStateError(
                 "A batch remove_participant operation requires tournament_id and remove_team"
             )
-        if raw.get("absent") is True and raw.get("reconcile_withdrawal"):
+        absent, withdrawal = _flag(raw, "absent"), _flag(raw, "reconcile_withdrawal")
+        if absent and withdrawal:
             raise SeasonStateError("A team is absent from one tournament or has left the age group, not both")
         return {
             "op": "remove_participant",
             "tournament_id": tournament_id,
             "remove_team": remove_team,
-            "reconcile_withdrawal": bool(raw.get("reconcile_withdrawal", False)),
-            **({"absent": True} if raw.get("absent") is True else {}),
+            "reconcile_withdrawal": withdrawal,
+            **({"absent": True} if absent else {}),
             **_removal_reason(raw),
         }
     if op in ("replace_participant", "replace-participant", "participant_replacement", "replace"):

@@ -105,6 +105,15 @@ def batch_removals(
     return removed, [f"{describe_removed(missing)}, and no removal_reason says who approved it; {NEXT_STEP}"]
 
 
+def removal_facts(
+    before_plan: Mapping[str, Any], candidate_plan: Mapping[str, Any], decisions: Mapping[str, Any]
+) -> dict[str, Any]:
+    """What a preview says about the teams that leave, and whether a person must approve it."""
+
+    removed = teams_removed(before_plan, candidate_plan)
+    return {"teams_removed": removed, "approval_required": bool(removed) and teams_have_their_schedule(decisions)}
+
+
 def require_removal_note(
     before_plan: Mapping[str, Any], candidate_plan: Mapping[str, Any], decisions: Mapping[str, Any], note: str, action: str
 ) -> None:
@@ -120,5 +129,6 @@ def require_removal_note(
 
 
 __all__ = [
-    "NEXT_STEP", "batch_removals", "describe_removed", "require_removal_note", "teams_have_their_schedule", "teams_removed",
+    "NEXT_STEP", "batch_removals", "describe_removed", "removal_facts", "require_removal_note",
+    "teams_have_their_schedule", "teams_removed",
 ]

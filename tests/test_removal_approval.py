@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.shortage_support import FIRST, SEASON, files, make_season
+from tests.shortage_support import FIRST, SEASON, SECOND, add_fifth_team, files, make_season
 from tournament_scheduler.application.canonical_season.batch import batch_maintenance
 from tournament_scheduler.application.canonical_season.removal_approval import (
     batch_removals,
@@ -25,8 +25,7 @@ def planned(tmp_path):
     return make_season(tmp_path, "E")
 
 
-@pytest.fixture
-def published(planned):
+def _publish(planned):
     snapshot = planned.load(SEASON)
     projection = projection_from_canonical_schedule(snapshot.schedule)
     planned.seal_published_season(
@@ -35,6 +34,11 @@ def published(planned):
         published_projection=projection, publication_canonical_projection=projection, materializations=[],
     )
     return planned
+
+
+@pytest.fixture
+def published(planned):
+    return _publish(planned)
 
 
 def _batch(service, operation, **options):
@@ -134,3 +138,75 @@ def test_a_cancelled_tournament_and_an_added_team_are_not_removals():
 def test_reopened_planning_does_not_take_back_the_schedules_that_teams_have():
     assert teams_have_their_schedule({"season_lifecycle": {"state": "promoted", "published_baseline": {"x": 1}}})
     assert not teams_have_their_schedule({"season_lifecycle": {"state": "promoted"}})
+
+
+def _refused_without_writing(service, call, message="ask the operator"):
+    before = files(service)
+    with pytest.raises(SeasonStateError, match=message):
+        call()
+    assert files(service) == before
+
+
+@pytest.mark.parametrize("reason", [True, 123, {"approved": False}, ["yes"], "", "  "])
+def test_an_approval_that_is_not_text_is_refused(published, reason):
+    _refused_without_writing(published, lambda: _apply(published, {**REPLACE, "removal_reason": reason}), "must be text")
+
+
+@pytest.mark.parametrize("flag", ["absent", "reconcile_withdrawal"])
+@pytest.mark.parametrize("value", ["false", "true", 1, {"x": 1}])
+def test_a_flag_that_replaces_the_approval_must_be_true_or_false(published, flag, value):
+    operation = {"op": "remove_participant", "tournament_id": FIRST, "remove_team": "X1", flag: value}
+    _refused_without_writing(published, lambda: _apply(published, operation), f"{flag} must be true or false")
+
+
+def _swap(service, **options):
+    return service.swap_participants(
+        season=SEASON, tournament_a_id=FIRST, team_a_label="Y1", tournament_b_id=SECOND, team_b_label="W1", **options)
+
+
+def _remove(service, **options):
+    return service.remove_participant(
+        season=SEASON, tournament_ids=[FIRST], remove_team_label="Y1", request_id="leave", **options)
+
+
+@pytest.mark.parametrize(("change", "part"), [(_replace, "replacement"), (_swap, "swap"), (_remove, "removal")])
+def test_each_single_command_asks_only_after_publication(tmp_path, change, part):
+    def prepared(name):
+        service = make_season(tmp_path / name, "E")
+        if part == "removal":
+            add_fifth_team(service, FIRST, "E")
+        return service
+
+    planned = prepared("planned")
+    assert change(planned, dry_run=True)[part]["approval_required"] is False
+    before = files(planned)
+    change(planned)
+    assert files(planned) != before
+
+    published = _publish(prepared("published"))
+    assert change(published, dry_run=True)[part]["approval_required"] is True
+    _refused_without_writing(published, lambda: change(published))
+    change(published, note="the operator approved it")
+    assert published.verify_sealed_reconciliation(SEASON)["ok"] is True
+
+
+def test_a_removal_followed_by_an_addition_is_refused_as_one_batch(published):
+    operations = [{"op": "remove_participant", "tournament_id": FIRST, "remove_team": "X1"},
+                  {"op": "add_participant", "tournament_id": FIRST, "add_team": "E1"}]
+    options = {"season": SEASON, "scope": [FIRST], "request_id": "chain", "actor": "tester"}
+
+    def apply(first):
+        chain = [first, operations[1]]
+        preview = batch_maintenance(published, operations=chain, dry_run=True, **options)
+        return batch_maintenance(published, operations=chain, expected_token=preview["reviewed_token"],
+                                 expected_revision=preview["before_canonical_revision"], **options)
+
+    _refused_without_writing(published, lambda: apply(operations[0]))
+    assert apply({**operations[0], **REASON})["committed"] is True
+
+
+def test_a_reopened_season_still_needs_the_approval(published):
+    published.reopen_planning(season=SEASON, reason="restructure", confirm_break_published_baseline=True, actor="tester")
+    _refused_without_writing(published, lambda: _apply(published, REPLACE))
+    _refused_without_writing(published, lambda: _swap(published))
+    assert _apply(published, {**REPLACE, **REASON})["committed"] is True

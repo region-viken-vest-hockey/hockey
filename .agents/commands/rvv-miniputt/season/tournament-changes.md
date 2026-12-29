@@ -54,7 +54,7 @@ Reapprove only when the new placement is actually confirmed/booked.
 
 ## Replace one tournament participant safely
 
-**In a published season, ask before any team leaves a tournament** (`.agents/skills/rvv/production/SKILL.md`, "Teams have their schedules"). Give the approval as `removal_reason` on the batch operation or as `--note` on `replace-participant`, `swap-participants` or `remove-participant`; without it the change is refused. `teams_removed` in the preview names the teams. Before publication no approval is needed.
+**In a published season, ask before any team leaves a tournament** (`.agents/skills/rvv/production/SKILL.md`, "Teams have their schedules"). Give the approval as `removal_reason` on the batch operation or as `--note` on `replace-participant`, `swap-participants` or `remove-participant`; without it the change is refused. `teams_removed` in the preview names the teams, and `approval_required` is true in the preview of a single command that needs it. Before publication no approval is needed.
 
 Use this for a one-tournament substitution: "replace team A with registered same-age team B in this tournament". It keeps the date, time, arena and host unchanged, regenerates games, and reports consequences for the outgoing and incoming teams.
 

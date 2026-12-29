@@ -56,7 +56,7 @@ from tournament_scheduler.planning.derived_state import reconcile_plan_derived_s
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
 
-from .removal_approval import require_removal_note, teams_removed
+from .removal_approval import removal_facts, require_removal_note
 from .removal_policy import (
     evaluate_removal_consequences,
     require_no_avoidable_underfill,
@@ -794,7 +794,7 @@ def remove_participant(
         },
         "hosting_responsibility_transfers": transfers,
         "hosting_responsibility_ok": not transfers,
-        "teams_removed": teams_removed(before_plan, plan),
+        **removal_facts(before_plan, plan, {} if reconcile_withdrawal else decisions),
         "removed_team_consequence": removed_consequence,
         "team_consequences": team_consequences,
         "participation_counts": participation_counts,
