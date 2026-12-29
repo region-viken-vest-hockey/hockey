@@ -13,6 +13,16 @@ A season whose authoritative lifecycle is published/sealed is an operational bas
 
 Start from the smallest production capability (booking, calendars, participants, constraints, placement, cancellation, audit/export or publication) and load its command procedure and focused code/tests only.
 
+## Teams have their schedules
+
+Published teams have planned for their tournaments. **Never take a team out of a tournament unless the operator approved that removal.** This covers replacement, swap and plain removal, also between two teams of the same club, and a team above its target. The team's own request to leave, passed on by the operator, is an approval. A request to add a team, a better balance or a passing preview is not.
+
+- First do the best that is possible in the current tournaments without removing anybody: open places and places that were given up.
+- If that is not enough, say what is missing. Name each team that would leave, the tournament and its count before and after, and ask. Extra tournaments are a separate decision of the operator.
+- Give the approval as `removal_reason` on the batch operation, or as `--note` on a single command. The tool refuses the change without it. Never invent one.
+
+Before the first publication this does not apply: see `../planning/SKILL.md`.
+
 ## Canonical mutation contract
 
 All production writers must preserve one revision-bound shape:

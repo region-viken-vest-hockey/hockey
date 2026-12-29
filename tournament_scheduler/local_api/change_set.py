@@ -15,10 +15,10 @@ MAX_TEXT = 200
 #: Required and optional fields of each change. Every value is text.
 CHANGE_FIELDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "move": (("tournament_id",), MOVE_DIMENSIONS),
-    "swap_participants": (("tournament_a", "team_a", "tournament_b", "team_b"), ()),
+    "swap_participants": (("tournament_a", "team_a", "tournament_b", "team_b"), ("removal_reason",)),
     "replace_participant": (("tournament_id", "remove_team", "add_team"), ("removal_reason",)),
     "add_participant": (("tournament_id", "add_team"), ()),
-    "remove_participant": (("tournament_id", "remove_team"), ()),
+    "remove_participant": (("tournament_id", "remove_team"), ("removal_reason",)),
     "cancel": (("tournament_id",), ("reason",)),
     "restore": (("tournament_id",), ("reason",)),
 }

@@ -34,7 +34,7 @@ def _cmd_season_shortage_candidates(args: argparse.Namespace) -> int:
         leaves = f", {operation['remove_team']} leaves" if "remove_team" in operation else ""
         _console.print(f"  {operation['tournament_id']}: {operation['add_team']} joins{leaves}")
     if any("remove_team" in operation for operation in result["changes"]):
-        _console.print("  Ask the operator about each team that leaves, and give the answer as its removal_reason.")
+        _console.print("  In a published season, ask the operator to approve each team that leaves, and give the answer as its removal_reason.")
     for row in result["shortages"]:
         if row["missing_after"]:
             _console.print(f"  {row['club']} {row['age_group']} {row['scope']}: {row['missing_after']} missing. "

@@ -27,8 +27,7 @@ def _batch(service, *operations, **options):
 
 
 def _replace(tournament_id, remove, add):
-    return {"op": "replace_participant", "tournament_id": tournament_id, "remove_team": remove, "add_team": add,
-            "removal_reason": f"{remove} asked to leave"}
+    return {"op": "replace_participant", "tournament_id": tournament_id, "remove_team": remove, "add_team": add}
 
 
 def _team(club):

@@ -11,6 +11,13 @@ from .batch_new_tournament import ADD_TOURNAMENT, normalize_new_tournament
 _BATCH_MOVE_FIELDS: tuple[str, ...] = ("date", "arena", "host_club", "start_time")
 
 
+def _removal_reason(raw: Mapping[str, Any]) -> dict[str, str]:
+    """Who approved that a team leaves a published tournament, when it was given."""
+
+    reason = str(raw.get("removal_reason") or "").strip()
+    return {"removal_reason": reason} if reason else {}
+
+
 def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
     """Validate and normalize one atomic-batch operation payload."""
 
@@ -47,7 +54,7 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             raise SeasonStateError(
                 "A batch swap_participants operation requires " + ", ".join(missing)
             )
-        return {"op": "swap_participants", **resolved}
+        return {"op": "swap_participants", **resolved, **_removal_reason(raw)}
     if op in ("cancel", "cancel_tournament"):
         tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
         if not tournament_id:
@@ -84,6 +91,7 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             "remove_team": remove_team,
             "reconcile_withdrawal": bool(raw.get("reconcile_withdrawal", False)),
             **({"absent": True} if raw.get("absent") is True else {}),
+            **_removal_reason(raw),
         }
     if op in ("replace_participant", "replace-participant", "participant_replacement", "replace"):
         tournament_id = str(raw.get("tournament_id") or raw.get("id") or "").strip()
@@ -93,13 +101,12 @@ def _normalize_batch_operation(raw: Any) -> dict[str, Any]:
             raise SeasonStateError(
                 "A batch replace_participant operation requires tournament_id, remove_team and add_team"
             )
-        removal_reason = str(raw.get("removal_reason") or "").strip()
         return {
             "op": "replace_participant",
             "tournament_id": tournament_id,
             "remove_team": remove_team,
             "add_team": add_team,
-            **({"removal_reason": removal_reason} if removal_reason else {}),
+            **_removal_reason(raw),
         }
     if op == "add_participant":
         tournament_id = str(raw.get("tournament_id") or "").strip()

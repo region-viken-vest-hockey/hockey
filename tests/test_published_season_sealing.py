@@ -1582,6 +1582,7 @@ def test_sealed_roster_swap_reconciles_immediately(tmp_path: Path) -> None:
         tournament_b_id="rvv-2",
         team_b_label="G-rvv-2",
         actor="tester",
+        note="the operator approved it",
     )
 
     latest = service.load("2026-2027")

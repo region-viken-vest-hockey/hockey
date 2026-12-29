@@ -50,7 +50,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_replace.add_argument("--add-team", required=True, help="Registered same-age participant label to add")
     season_replace.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
     season_replace.add_argument("--actor", default=None, help="Operator identity")
-    season_replace.add_argument("--note", default="", help="Who decided the replacement and why; required when a club loses a place")
+    season_replace.add_argument("--note", default="", help="Replacement note/reason; required in a published season: who approved it")
     season_replace.add_argument("--request-id", default=None, help="Stable source/request id recorded on automatic change protections")
     season_replace.add_argument(
         "--dry-run",
@@ -92,7 +92,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     )
     season_remove.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
     season_remove.add_argument("--actor", default=None, help="Operator identity")
-    season_remove.add_argument("--note", default="", help="Removal/withdrawal note or reason for decisions history")
+    season_remove.add_argument("--note", default="", help="Removal/withdrawal note or reason; required in a published season: who approved it")
     season_remove.add_argument(
         "--request-id",
         required=True,
@@ -161,7 +161,7 @@ def add_season_mutation_parsers(season_sub: argparse._SubParsersAction) -> None:
     season_swap.add_argument("--team-b", required=True, help="Participant label to remove from tournament B")
     season_swap.add_argument("--root", default="season", help="Canonical season-state root (default: season)")
     season_swap.add_argument("--actor", default=None, help="Operator identity")
-    season_swap.add_argument("--note", default="", help="Swap note/reason for decisions history")
+    season_swap.add_argument("--note", default="", help="Swap note/reason; required in a published season: who approved it")
     season_swap.add_argument("--request-id", default=None, help="Stable source/request id recorded on automatic change protections")
     season_swap.add_argument(
         "--dry-run",

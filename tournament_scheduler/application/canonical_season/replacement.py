@@ -33,7 +33,7 @@ from .replacement_refusals import (
     blocked_replacement_preview,
     verification_refusals,
 )
-from .places_lost import NEXT_STEP, describe_places_lost, places_lost
+from .removal_approval import require_removal_note, teams_removed
 from .replacement_regressions import replacement_regressions
 from .shared import (
     _operator_identity,
@@ -433,7 +433,6 @@ def replace_participant(
         (removed_identity, added_identity),
         resolved_problem,
     )
-    lost_places = places_lost(before_plan, plan, [removed_identity])
     protection_request_id = str(request_id or "")
     protection_created_at = _now_iso()
     new_protections = build_participant_replacement_protections(
@@ -467,7 +466,7 @@ def replace_participant(
         "hosting_responsibility_ok": not transfers,
         "team_consequences": team_consequences,
         "participation_counts": participation_counts,
-        "places_lost": lost_places,
+        "teams_removed": teams_removed(before_plan, plan),
         "consequence_acceptable": consequence_acceptable,
         "existing_change_protection_violations": existing_protection_violations,
         "change_protection_acceptable": not existing_protection_violations,
@@ -537,11 +536,7 @@ def replace_participant(
             "team's schedule: " + ", ".join(regressions)
         )
 
-    if lost_places and not note.strip():
-        raise SeasonStateError(
-            f"Refusing canonical participant replacement: {describe_places_lost(lost_places)}, "
-            f"and no note says who decided it; {NEXT_STEP}"
-        )
+    require_removal_note(before_plan, plan, decisions, note, "replacement")
 
     from .scoped_mutation import authorize_participant_replacement
 

@@ -56,6 +56,7 @@ from tournament_scheduler.planning.derived_state import reconcile_plan_derived_s
 from tournament_scheduler.planning.contract import verify_candidate
 from tournament_scheduler.season.request_constraints import compare_request_constraint_violations
 
+from .removal_approval import require_removal_note, teams_removed
 from .removal_policy import (
     evaluate_removal_consequences,
     require_no_avoidable_underfill,
@@ -439,9 +440,7 @@ def _release_withdrawals_decision_only(
         snapshot.schedule.get("plan") or {}, plan, working
     )
     if constraint_comparison["regressions"]:
-        messages = "; ".join(
-            str(item.get("message")) for item in constraint_comparison["regressions"]
-        )
+        messages = "; ".join(str(item.get("message")) for item in constraint_comparison["regressions"])
         raise SeasonStateError(
             "Refusing withdrawal release: it violates an active request constraint: " + messages
         )
@@ -795,6 +794,7 @@ def remove_participant(
         },
         "hosting_responsibility_transfers": transfers,
         "hosting_responsibility_ok": not transfers,
+        "teams_removed": teams_removed(before_plan, plan),
         "removed_team_consequence": removed_consequence,
         "team_consequences": team_consequences,
         "participation_counts": participation_counts,
@@ -840,9 +840,7 @@ def remove_participant(
         messages = "; ".join(str(item.get("message")) for item in existing_protection_violations)
         raise SeasonStateError("Refusing canonical participant removal: it would undo an accepted change: " + messages)
     if constraint_comparison["regressions"]:
-        messages = "; ".join(
-            str(item.get("message")) for item in constraint_comparison["regressions"]
-        )
+        messages = "; ".join(str(item.get("message")) for item in constraint_comparison["regressions"])
         raise SeasonStateError(
             "Refusing canonical participant removal: it violates an active request constraint: " + messages
         )
@@ -850,6 +848,8 @@ def remove_participant(
         reasons = regression_acceptance_refusals(regression_acceptance)
         raise SeasonStateError("Refusing canonical participant removal: " + "; ".join(reasons))
 
+    if not reconcile_withdrawal:
+        require_removal_note(before_plan, plan, decisions, note, "removal")
     from .scoped_mutation import authorize_participant_removal
 
     scoped_authorization = authorize_participant_removal(

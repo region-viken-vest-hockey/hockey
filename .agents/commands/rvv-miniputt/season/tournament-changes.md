@@ -54,7 +54,7 @@ Reapprove only when the new placement is actually confirmed/booked.
 
 ## Replace one tournament participant safely
 
-**Ask before a club loses a place.** A team may lose its place to another club only when its own club asked for it or the operator named that team. Otherwise ask first, and give the answer as `removal_reason` on the batch operation or as `--note` on `replace-participant`. Without it the change is refused; `places_lost` in the preview names the teams. Never invent the reason. A club that puts in another of its own teams keeps its place.
+**In a published season, ask before any team leaves a tournament** (`.agents/skills/rvv/production/SKILL.md`, "Teams have their schedules"). Give the approval as `removal_reason` on the batch operation or as `--note` on `replace-participant`, `swap-participants` or `remove-participant`; without it the change is refused. `teams_removed` in the preview names the teams. Before publication no approval is needed.
 
 Use this for a one-tournament substitution: "replace team A with registered same-age team B in this tournament". It keeps the date, time, arena and host unchanged, regenerates games, and reports consequences for the outgoing and incoming teams.
 

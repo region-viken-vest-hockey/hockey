@@ -23,6 +23,10 @@ Use the returned `DecisionContext` as authority for available actions and argume
 
 Planning candidates must be verified independently of the generator that proposed them. Preserve deterministic fingerprints/revisions and the reviewed Stage 4 handoff. Promotion is deliberate; publication is separate.
 
+## Teams may be moved before publication
+
+Until the season is published, no team has received a schedule. You may replace, swap and move teams without asking about each one, as long as the regression checks and all hard rules are run and obeyed. From the first publication on, every removal needs the operator's approval, also when planning is reopened: see `../production/SKILL.md`.
+
 ## Stage gating policy
 
 ### Stage 1

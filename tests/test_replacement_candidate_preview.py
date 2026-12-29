@@ -86,7 +86,6 @@ def test_applicable_candidate_applies_and_changes_the_schedule(tmp_path: Path) -
         tournament_id="t1",
         remove_team_label=candidate["remove_team"]["label"],
         add_team_label=candidate["add_team"]["label"],
-        note="the club asked to leave",
     )
 
     assert load_schedule(SEASON, root=root)["revision"] != revision

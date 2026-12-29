@@ -67,8 +67,7 @@ def test_the_empty_place_can_still_be_filled_but_not_by_the_absent_team(season):
 
 
 def test_a_team_that_was_brought_in_on_request_can_be_absent_too(season):
-    swap = {"op": "replace_participant", "tournament_id": FIRST, "remove_team": "X1", "add_team": "E1",
-            "removal_reason": "X asked to leave"}
+    swap = {"op": "replace_participant", "tournament_id": FIRST, "remove_team": "X1", "add_team": "E1"}
     preview = _batch(season, swap, dry_run=True)
     _batch(season, swap, expected_revision=preview["before_canonical_revision"], expected_token=preview["reviewed_token"])
     code = _absent(season, "E1", tournament_id=FIRST)["confirm"]
