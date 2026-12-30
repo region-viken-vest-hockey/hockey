@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from tests.source_trees import parsed_source
 from tournament_scheduler.participation.team_schedule_quality import compare_team_schedule_profiles
 from tournament_scheduler.repair.local_options import REPAIR_PROVIDERS
 from tournament_scheduler.rules import catalog
@@ -123,7 +124,7 @@ def _is_code(node: ast.AST) -> bool:
 def test_code_that_branches_on_a_literal_code_uses_a_registered_one() -> None:
     unknown: dict[str, str] = {}
     for path in sorted(PACKAGE.rglob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        for node in ast.walk(parsed_source(path)):
             if not isinstance(node, ast.Compare) or not any(map(_is_code, (node.left, *node.comparators))):
                 continue
             for operand in (node.left, *node.comparators):

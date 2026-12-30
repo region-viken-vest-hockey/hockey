@@ -9,6 +9,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from tests.source_trees import parsed_source
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "tournament_scheduler"
 
@@ -55,7 +57,7 @@ def _is_entry_point(node: ast.AST) -> bool:
     return isinstance(node, ast.If) and "__name__" in ast.unparse(node.test)
 
 
-def boundary_violations(source: str) -> list[str]:
+def boundary_violations(tree: ast.Module) -> list[str]:
     found: list[str] = []
 
     def visit(node: ast.AST) -> None:
@@ -67,7 +69,7 @@ def boundary_violations(source: str) -> list[str]:
                 found.append(f"{getattr(child, 'lineno', 0)}: {problem}")
             visit(child)
 
-    visit(ast.parse(source))
+    visit(tree)
     return found
 
 
@@ -77,7 +79,7 @@ def _violations_by_module() -> dict[str, list[str]]:
         relative = path.relative_to(PACKAGE).as_posix()
         if relative.startswith("cli/") or path.name == "__main__.py":
             continue
-        found = boundary_violations(path.read_text(encoding="utf-8"))
+        found = boundary_violations(parsed_source(path))
         if found:
             result[relative] = found
     return result
@@ -103,7 +105,7 @@ def test_scan_finds_each_kind_of_violation() -> None:
         "def main():\n"
         "    print('c')\n"
     )
-    assert [item.split(":")[0] for item in boundary_violations(source)] == ["2", "4", "6", "7"]
+    assert [item.split(":")[0] for item in boundary_violations(ast.parse(source))] == ["2", "4", "6", "7"]
 
 
 def test_progress_goes_to_stderr(capsys) -> None:

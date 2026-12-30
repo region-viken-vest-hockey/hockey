@@ -22,7 +22,7 @@ wrapper where they cannot move cleanly.
 
 ### Pushing
 
-Follow the local pre-push gate and the sandboxed-harness notes in [`docs/ci.md`](docs/ci.md#local-pre-push-gate-and-sandboxed-harnesses) before any `git push` or PR creation.
+Follow the local pre-push gate and the sandboxed-harness notes in [`docs/ci.md`](docs/ci.md#local-pre-push-gate-and-sandboxed-harnesses) before any `git push` or PR creation. [Which tests](docs/ci.md#which-tests-to-run-while-working).
 
 ## Source-of-truth order
 

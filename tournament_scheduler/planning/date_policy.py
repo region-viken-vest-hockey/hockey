@@ -21,6 +21,7 @@ single planner.
 from __future__ import annotations
 
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Any, Dict, Iterable, Mapping, Optional, Set
 
 import holidays as _holidays
@@ -81,7 +82,12 @@ def holiday_exclusions(
     """
     if start_date is None or end_date is None or end_date < start_date:
         return {}
+    return dict(_exclusions_in_window(start_date, end_date, country))
 
+
+@lru_cache(maxsize=256)
+def _exclusions_in_window(start_date: date, end_date: date, country: str) -> Dict[date, str]:
+    """Holidays of a window are fixed facts, and verification asks for them often."""
     calendar = _holiday_calendar(country)
 
     holiday_weeks: Set[date] = set()
