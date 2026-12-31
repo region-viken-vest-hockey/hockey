@@ -11,6 +11,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from tests.source_trees import parsed_source
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT / "tournament_scheduler"
 
@@ -55,7 +57,7 @@ STAGE3_STATE_FILE_OWNERS = {
 
 
 def _imports(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = parsed_source(path)
     imported: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -83,7 +85,7 @@ def test_no_new_authoritative_stage3_side_state_file() -> None:
     for path in SOURCE_ROOT.rglob("*.py"):
         if "__pycache__" in path.parts:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        tree = parsed_source(path)
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 value = node.value
@@ -106,7 +108,7 @@ def test_legacy_side_state_files_are_owned_only_by_the_session_facade() -> None:
     for path in SOURCE_ROOT.rglob("*.py"):
         if "__pycache__" in path.parts or path in STAGE3_STATE_FILE_OWNERS:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        tree = parsed_source(path)
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and node.value in KNOWN_STAGE3_STATE_FILES:
                 offenders.add(str(path.relative_to(ROOT)))
@@ -144,7 +146,7 @@ LIFECYCLE_MUTATIONS = ("advance_candidate", "record_history", "finalize")
 
 
 def _called_names(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = parsed_source(path)
     names: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):

@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from tests.local_api_support import SEASON, Client, make_app, make_workspace
+from tests.source_trees import parsed_source
 from tournament_scheduler.application.ports.readiness import ReadinessReason as R, ReadinessStatus
 from tournament_scheduler.local_api.readiness import LegacyGitReadiness, LocalWorkspaceReadiness
 from tournament_scheduler.local_api.tools import ToolRefused, ToolRegistry
@@ -210,8 +211,7 @@ def test_local_api_stays_an_adapter_and_application_never_imports_it():
     for path in Path("tournament_scheduler").rglob("*.py"):
         if "local_api" in path.parts:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
+        for node in ast.walk(parsed_source(path.resolve())):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else (
                 [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             assert not any(n.startswith("tournament_scheduler.local_api") for n in names), path

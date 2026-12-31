@@ -39,7 +39,7 @@ must not replace the interpreter where the locked dependencies were installed.
 |----------------------------------------------------|----------------|
 | `Tracked path portability`                          | The always-on companion workflow runs `scripts/check tracked-paths` to inspect the complete Git index and reject paths that collide after NFC normalization and case folding, independently of the runner filesystem. |
 | `Python dependency lock freshness`                  | `scripts/check dependency-lock` — recreates `requirements.lock` from `pyproject.toml` with pip-tools and fails if the committed hash-checked lock would change. |
-| `Python quick test suite`                           | `scripts/check quick` — the default `pytest` run (excludes `slow`, `integration`, `harness` and `live`-marked tests), covering the full fast unit/component suite. |
+| `Python quick test suite`                           | `scripts/check quick` — the default `pytest` run (excludes `slow`, `integration`, `harness` and `live`-marked tests), covering the fast unit/component suite except the files the `operator`, `reproducibility` and `portability` phases run themselves (listed as arrays in `scripts/check`). |
 | `Operator manifest & escalation tests`              | `scripts/check operator` — `test_run_manifest.py`, `test_capability_result.py`, `test_escalation.py`, `test_operator_run.py` specifically, as their own visible check. |
 | `Deterministic planner reproducibility`             | `scripts/check reproducibility` — `test_reproducibility.py`, where the same config/seeds must reproduce the same selected-candidate metadata and plan dates across two independent runs. |
 | `CLI integration smoke test`                        | `scripts/check cli-smoke` then `scripts/check cli-contracts` — the real-subprocess CLI smoke test plus the public CLI contract suite (every maintained top-level command: usage/exit-code/stdout-stderr and machine-parseable `--json` output). |
@@ -187,6 +187,37 @@ depends on the public upstream service.
 - **When touching a calendar source or its parser:** the hermetic tests always
   run; additionally run `scripts/check live` if you need to confirm the real
   upstream service is still reachable.
+
+## Which tests to run while working
+
+| Step | Command | Use |
+|---|---|---|
+| Focused | `make test ARGS='-n0 tests/test_x.py'` | While iterating: the tests of the code being changed. `-n0` skips worker start-up, which pays off for a few files. |
+| Component | `make test ARGS='tests/test_x.py tests/test_y_*.py'` | Before handoff: also the tests of every caller of the changed owner (`grep -rl <module> tests`). |
+| Before handoff | `scripts/check lint quick` | Every code change. Add `operator`, `reproducibility`, `portability`, `cli-smoke` or `cli-contracts` when the change touches what they cover; `quick` does not run their files. |
+| PR | `make check` and CI | All PR phases. |
+| Full | `scripts/check full` | See below. |
+
+Run `scripts/check quick operator reproducibility portability` instead of a
+focused selection when the impact is uncertain or the change touches canonical
+state, locks, verification, publication, security, persistence, `conftest.py`
+or shared test support. Targeted runs never replace CI.
+
+A code change to one of the files `quick` leaves out is verified by naming its
+phase. `pytest` run directly still selects every fast test.
+
+## Timing
+
+`scripts/check` prints the wall time of each phase, and on CI also writes it to
+the job summary. `quick` lists its 25 slowest tests and `portability` its 10.
+Installation and queue time are separate GitHub steps and are not in these
+numbers. To compare two commits, run on the same idle machine with the locked
+dependencies:
+
+```bash
+scripts/check quick                      # wall time and slowest tests
+venv/bin/python3 -m pytest --no-cov -q --durations=100 -m "not live and not harness"  # full
+```
 
 ## Recommended branch protection
 

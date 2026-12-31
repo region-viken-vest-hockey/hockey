@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Optional
 
 # Pause/bye teams are not allowed in any materialized tournament: every
@@ -91,6 +92,7 @@ def _max_unique_opponent_rounds(team_count: int) -> int:
     return team_count - 1 if team_count % 2 == 0 else team_count
 
 
+@lru_cache(maxsize=1024)
 def compute_effective_tournament_shape(
     age_group: str,
     registered_team_count: int,

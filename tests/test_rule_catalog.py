@@ -16,8 +16,10 @@ names stay the executable truth.
 from __future__ import annotations
 
 import ast
+from functools import cache
 from pathlib import Path
 
+from tests.source_trees import parsed_source
 from tournament_scheduler.rules import catalog, catalog_doc
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -42,7 +44,7 @@ _SEASON_FINDING_EMITTER = "tournament_scheduler/season/findings.py"
 def _scanned_verifier_codes() -> set[str]:
     codes: set[str] = set()
     for relative in _VIOLATION_EMITTERS:
-        tree = ast.parse((REPO_ROOT / relative).read_text(encoding="utf-8"), filename=relative)
+        tree = parsed_source(REPO_ROOT / relative)
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
@@ -58,7 +60,7 @@ def _scanned_verifier_codes() -> set[str]:
                 codes.add(candidate.value)
 
     for relative in _CODE_DICT_EMITTERS:
-        tree = ast.parse((REPO_ROOT / relative).read_text(encoding="utf-8"), filename=relative)
+        tree = parsed_source(REPO_ROOT / relative)
         for node in ast.walk(tree):
             if not isinstance(node, ast.Dict):
                 continue
@@ -139,6 +141,7 @@ _NON_SCHEDULING_DIAGNOSTIC_PREFIXES = (
 _AGGREGATE_CODES = frozenset({"hard_violations"})
 
 
+@cache
 def _all_emitted_codes_by_module() -> dict[str, set[str]]:
     """Map each emitted ``code`` string to the package modules that emit it.
 
@@ -153,7 +156,7 @@ def _all_emitted_codes_by_module() -> dict[str, set[str]]:
             continue
         if relative.startswith(_NON_SCHEDULING_DIAGNOSTIC_PREFIXES):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=relative)
+        tree = parsed_source(path)
         for node in ast.walk(tree):
             candidates: list[ast.AST] = []
             if isinstance(node, ast.Dict):
@@ -984,6 +987,7 @@ _REGISTRY_MODULES = frozenset(
 )
 
 
+@cache
 def _code_table_hits() -> dict[tuple[str, str], list[str]]:
     code_strings = {
         code
@@ -995,7 +999,7 @@ def _code_table_hits() -> dict[tuple[str, str], list[str]]:
         relative = path.relative_to(REPO_ROOT).as_posix()
         if relative in _REGISTRY_MODULES:
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=relative)
+        tree = parsed_source(path)
         for name, found in _literal_table_code_hits(tree, code_strings).items():
             hits[(relative, name)] = found
     return hits
@@ -1090,7 +1094,7 @@ def test_search_coverage_vocabulary_has_one_owner() -> None:
     for path in sorted((REPO_ROOT / "tournament_scheduler").rglob("*.py")):
         if path in exempt:
             continue
-        tree = ast.parse(path.read_text())
+        tree = parsed_source(path)
         for node in _executable_status_literals(tree):
             offenders.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno}: {node.value!r}")
     assert offenders == [], "coverage status literal outside repair.capability: " + ", ".join(offenders)

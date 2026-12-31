@@ -124,7 +124,7 @@ jobs:
           PY
 
       - name: "Kjør kanoniske raske sjekker"
-        run: scripts/check quick
+        run: scripts/check quick operator reproducibility portability
 
       - name: "Kjør kanonisk operatørvalidering (ingen publisering)"
         env:
