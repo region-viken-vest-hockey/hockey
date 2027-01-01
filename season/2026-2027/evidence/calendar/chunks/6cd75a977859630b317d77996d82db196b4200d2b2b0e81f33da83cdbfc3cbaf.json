@@ -1,0 +1,7 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U6/U7","date":"2027-02-23","end":"19:00","kind":"external","start":"18:00"},
+{"availability":"fixed_busy","calendar_event":"Pensjonisthockey","date":"2027-02-24","end":"12:30","kind":"external","start":"11:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall ([skjult])","date":"2027-02-24","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU16","date":"2027-02-24","end":"18:30","kind":"external","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-02-24","end":"18:30","kind":"external","start":"17:30"}
+]
