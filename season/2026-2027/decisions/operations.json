@@ -1,6 +1,6 @@
 {
   "actor": "claude-code",
-  "canonical_state_revision": "d11980b730ed64b2eb654b36695b42a6c4d7171142eae349fccc6e599ea643dd",
+  "canonical_state_revision": "40e016e0ba8176bc35c2d6238236cb31fc45ddaf672bdcf201cdbaceeca4ff9a",
   "created_at": "2026-09-18T19:44:06.643372+00:00",
   "decisions": {
     "mp_unplaced_placement_U11_2026_10_18_1": {
@@ -1775,30 +1775,30 @@
     }
   },
   "export_state": {
-    "calendar_fingerprint": "47e41ed6bbb559e6d809293e87ed316a98be5d7603e9ff6f22e2a1d60a5ced81",
-    "export_dir": "export/2026-12-29T1223",
-    "fresh_at": "2026-12-29T12:24:26.516176+00:00",
+    "calendar_fingerprint": "2fb7ea190e006fb6c5a0297ab1d1e3669d81356870b39a7751ee1d227bc49c64",
+    "export_dir": "export/2027-01-01T0906",
+    "fresh_at": "2027-01-01T09:08:03.310748+00:00",
     "fresh_by": "niclas-lindgren",
-    "fresh_canonical_revision": "11c8efd8d018be8332c97e7efbb298f46b47a9741f91277798ab9eae0eb0d5ef",
+    "fresh_canonical_revision": "a890b7e7ade640203128464325bf8fb791fe0c72f11f025138b6c4ac9568b4e4",
     "requires_fresh_audit": true,
     "requires_fresh_export": false,
-    "stale_at": "2026-12-29T12:19:40.595805+00:00",
+    "stale_at": "2027-01-01T09:02:52.808082+00:00",
     "stale_reason": "calendar_evidence_refreshed",
     "status": "fresh"
   },
-  "schedule_fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
+  "schedule_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
   "schema_version": 1,
   "season": "2026-2027",
   "season_lifecycle": {
     "publication_history": {
-      "$rows": "a5681cbe09354b517b553fb6fdfecce6ad610b9ecb0bc596f585659b867e8ecc"
+      "$rows": "cf3375f03c6e6e45fa18d8797cccbbdce68e2b5354749f2c23f6f09a9cd3096f"
     },
     "published_baseline": {
-      "$items": "93bc9b0e1121af336747fb86576271f14b8efff79440f05edd39afcb52c27e7a"
+      "$items": "8615c9e8d4181b39d5f8ae7d962e18cbbe8dd257325eceeb51aa1927be6aa52e"
     },
     "sealed_at": "2026-09-23T19:57:43.995590+00:00",
     "sealed_by": "niclasl",
     "state": "published_sealed"
   },
-  "updated_at": "2026-12-29T12:39:27.820812+00:00"
+  "updated_at": "2027-01-01T09:38:22.914790+00:00"
 }

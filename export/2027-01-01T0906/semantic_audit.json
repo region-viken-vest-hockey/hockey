@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "audit_id": "c7c05eb3a87c4139",
+  "generated_at": "2027-01-01T09:11:03+00:00",
+  "run_id": "legacy",
+  "export_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+  "audit_context_fingerprint": "4d1447f9dcaf1345aba4d1cff2e16ba6975a5d923d6eb364b5f33cfe3e103b00",
+  "status": "REVIEW_REQUIRED",
+  "operator_assessment": {
+    "operator_summary": "One change since the last publication: Jutul Rød U7 takes Ringerike 1 U7's place in rvv-0134 on 6 February. Older season-wide gaps remain.",
+    "remaining_actions": [
+      {
+        "title": "Tell Ringerike that the 6 February U7 place goes to Jutul",
+        "summary": "Ringerike 1 U7 keeps only 10 January."
+      }
+    ],
+    "limitations": [
+      "Review focused on the publication delta; other season-wide findings were not reviewed record by record."
+    ]
+  },
+  "checklist_findings": [
+    {
+      "item_id": 1,
+      "question": "Antall cuper pr lag?",
+      "finding": "Participation is short of target season-wide (bounded_search_exhausted). In this change Jutul Rød U7 rises from 3 to 4 tournaments (target 3) and Ringerike 1 drops from 2 to 1 (target 3), as the operator requested.",
+      "severity": "major",
+      "confidence": "high"
+    },
+    {
+      "item_id": 2,
+      "question": "Antall hjemmeturneringer pr lag?",
+      "finding": "Kongsberg U7 and Ringerike U7 still have unresolved hosting obligations. This change does not affect hosting.",
+      "severity": "major",
+      "confidence": "high"
+    },
+    {
+      "item_id": 3,
+      "question": "Lengde på turneringer?",
+      "finding": "Only the roster of rvv-0134 changed: 8 teams, 5 rounds, 13:00-14:50, same date and arena.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 4,
+      "question": "Er det faktisk ledig tid på is?",
+      "finding": "Calendar agreement found no contradiction; 85 of 97 upcoming tournaments are confirmed and 12 rest on manual club confirmations. rvv-0134 remains confirmed in the Frisk Asker calendar. Kongsberg, Skien and Tønsberg calendars are not trusted for following.",
+      "severity": "minor",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 5,
+      "question": "Deltar vertsklubben i samme turnering?",
+      "finding": "Host Frisk Asker still has a team in rvv-0134.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 6,
+      "question": "Deltar hvert lag maksimalt én gang per dag?",
+      "finding": "Jutul Rød U7 has no other U7 tournament on 6 February. No duplicate team days were seen for the changed tournament.",
+      "severity": "info",
+      "confidence": "medium"
+    },
+    {
+      "item_id": 7,
+      "question": "Er det normalt maks 2 lag fra samme klubb, med 3 kun som synlig unntak?",
+      "finding": "rvv-0134 has 3 Jar teams, unchanged by this delta and within the hard maximum of 3.",
+      "severity": "minor",
+      "confidence": "high"
+    },
+    {
+      "item_id": 8,
+      "question": "Er eksportformatene konsistente?",
+      "finding": "CSV, iCal, Excel and team counts match the plan; the diff shows only the rvv-0134 roster change in tournament data.",
+      "severity": "info",
+      "confidence": "high"
+    },
+    {
+      "item_id": 9,
+      "question": "Ser harnesset andre materielle problemer eller manglende regler vi ikke allerede har tenkt på?",
+      "finding": "No verification violations. Jutul Rød gains one gap under 14 days (6 and 14 February), accepted with the change. Older season-wide debt remains.",
+      "severity": "minor",
+      "confidence": "medium"
+    }
+  ],
+  "artifact_type": "semantic_audit",
+  "selected_candidate_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+  "publication_gate_status": "operator_review_required"
+}

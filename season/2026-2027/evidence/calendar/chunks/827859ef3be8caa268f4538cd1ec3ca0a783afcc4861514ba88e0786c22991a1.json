@@ -1,0 +1,12 @@
+[
+{"availability":"fixed_busy","calendar_event":"JU14","date":"2027-01-16","end":"16:50","kind":"external","source_event_id":"TU2230415133","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"JU16 - Viking/Bergen","date":"2027-01-16","end":"18:50","kind":"external","source_event_id":"TU2148418103","start":"17:00"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-01-16","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kunstløp","date":"2027-01-17","end":"11:50","kind":"external","source_event_id":"TU2192723995","start":"08:00"},
+{"availability":"fixed_busy","calendar_event":"JU8 Serierunde","date":"2027-01-17","end":"13:20","kind":"external","source_event_id":"TU2175040103","start":"12:00"},
+{"availability":"fixed_busy","calendar_event":"U9 Serierunde","date":"2027-01-17","end":"15:50","kind":"external","source_event_id":"TU2175040416","start":"13:30"},
+{"availability":"fixed_busy","calendar_event":"U15","date":"2027-01-17","end":"17:20","kind":"external","source_event_id":"TU2230414819","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"Regionslag JU14","date":"2027-01-17","end":"18:50","kind":"external","source_event_id":"TU2192621750","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"Stengt","date":"2027-01-17","end":"23:50","kind":"external","source_event_id":"TU1272907169","start":"19:00"},
+{"availability":"fixed_busy","calendar_event":"Kommunens tid","date":"2027-01-18","end":"13:30","kind":"external","source_event_id":"TU2229278596","start":"11:10"}
+]

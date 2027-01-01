@@ -6216,9 +6216,12 @@
       "id": "change:5cdd54d4ac4d90fa",
       "kind": "must_participate",
       "note": "Ringerike 1 tar plassen 6. februar",
+      "release_reason": "superseded by operator-request:2027-01-01:rvv-0134-jutul-u7-place",
+      "released_at": "2027-01-01T08:58:19.022678+00:00",
+      "released_by": "niclas-lindgren",
       "request_id": "club-feedback:ringerike:u7:late-registration-2026-12-28",
       "source_event": "participant_replacement",
-      "status": "active",
+      "status": "released",
       "team": {
         "age_group": "U7",
         "club": "Ringerike",
@@ -6477,6 +6480,38 @@
         "label": "Kongsberg"
       },
       "tournament_id": "rvv-0102"
+    },
+    {
+      "created_at": "2027-01-01T09:01:35.602046+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:ee134eb0249eaa13",
+      "kind": "must_participate",
+      "note": "",
+      "request_id": "operator-request:2027-01-01:rvv-0134-jutul-u7-place",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Jutul",
+        "label": "Jutul Rød"
+      },
+      "tournament_id": "rvv-0134"
+    },
+    {
+      "created_at": "2027-01-01T09:01:35.602046+00:00",
+      "created_by": "niclas-lindgren",
+      "id": "change:692fa24da5bee831",
+      "kind": "must_not_participate",
+      "note": "",
+      "request_id": "operator-request:2027-01-01:rvv-0134-jutul-u7-place",
+      "source_event": "participant_replacement",
+      "status": "active",
+      "team": {
+        "age_group": "U7",
+        "club": "Ringerike",
+        "label": "Ringerike 1"
+      },
+      "tournament_id": "rvv-0134"
     }
   ],
   "holiday_date_exceptions": [

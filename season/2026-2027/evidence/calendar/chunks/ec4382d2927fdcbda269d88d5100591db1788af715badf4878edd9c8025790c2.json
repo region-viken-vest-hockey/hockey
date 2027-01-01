@@ -1,0 +1,8 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF hockey - JU14","date":"2027-03-01","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey U12","date":"2027-03-01","end":"18:30","kind":"external","start":"17:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hochey - JU16","date":"2027-03-01","end":"19:30","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18","date":"2027-03-01","end":"19:30","kind":"external","start":"18:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U15","date":"2027-03-01","end":"20:30","kind":"external","start":"19:30"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - A-lag","date":"2027-03-01","end":"21:30","kind":"external","start":"20:30"}
+]

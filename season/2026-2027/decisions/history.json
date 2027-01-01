@@ -74707,6 +74707,245 @@
       "schedule_fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
       "tournament_fingerprint": null,
       "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2027-01-01T08:58:19.022678+00:00",
+      "details": {
+        "released_protection_ids": [
+          "change:5cdd54d4ac4d90fa"
+        ],
+        "request_id": ""
+      },
+      "event": "release_change_protection",
+      "note": "superseded by operator-request:2027-01-01:rvv-0134-jutul-u7-place",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2027-01-01T09:01:35.602046+00:00",
+      "change_evidence": {
+        "after_revision": "afa873ad2cabeb37642757a3316486e49753deb992ece4198e9e12407c601e87",
+        "before_revision": "f386dfd031a9763efb4f4f68eddb102b0f2d6bd610bb2f48accb89fa98726400",
+        "findings": {
+          "digest": "607c103d32e7e96c",
+          "introduced": [
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Jutul:Jutul Rød:U7:after_christmas"
+            },
+            {
+              "after": 1.0,
+              "id": "participation_deviation:Jutul:Jutul Rød:U7:season"
+            }
+          ],
+          "open": [
+            387,
+            389
+          ],
+          "unchanged": 415,
+          "worsened": [
+            {
+              "after": 2.0,
+              "before": 1.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U7:after_christmas"
+            },
+            {
+              "after": 2.0,
+              "before": 1.0,
+              "id": "participation_deviation:Ringerike:Ringerike 1:U7:season"
+            }
+          ]
+        },
+        "schema": "canonical-change-evidence/1",
+        "teams": [
+          {
+            "booked": [
+              "3/0/3",
+              "4/0/4"
+            ],
+            "planned": [
+              "3/0/3",
+              "4/0/4"
+            ],
+            "team": "Jutul|Jutul Rød|U7"
+          },
+          {
+            "booked": [
+              "2/0/2",
+              "1/0/1"
+            ],
+            "planned": [
+              "2/0/2",
+              "1/0/1"
+            ],
+            "team": "Ringerike|Ringerike 1|U7"
+          }
+        ],
+        "tournaments": {
+          "rvv-0134": "387ab78da51847c6"
+        },
+        "verification_ok": true
+      },
+      "details": {
+        "accepted_regressions": [
+          {
+            "age_group": "U7",
+            "club": "Jutul",
+            "code": "more_gaps_under_14_days",
+            "consequence": "Jutul|Jutul Rød|U7",
+            "reason": "Operator 2027-01-01: Jutul was to have the 6 February place; switch back from Ringerike",
+            "regression": {
+              "after": 2,
+              "before": 1,
+              "code": "more_gaps_under_14_days",
+              "delta": 1
+            },
+            "team": "Jutul Rød"
+          },
+          {
+            "age_group": "U7",
+            "club": "Ringerike",
+            "code": "temporal_coverage_materially_worse",
+            "consequence": "Ringerike|Ringerike 1|U7",
+            "reason": "Operator 2027-01-01: Jutul was to have the 6 February place; switch back from Ringerike",
+            "regression": {
+              "after": 77,
+              "before": 50,
+              "code": "temporal_coverage_materially_worse",
+              "delta": 27,
+              "threshold_days": 60
+            },
+            "team": "Ringerike 1"
+          }
+        ],
+        "additions": [],
+        "after_schedule_revision": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+        "before_canonical_revision": "f386dfd031a9763efb4f4f68eddb102b0f2d6bd610bb2f48accb89fa98726400",
+        "before_schedule_revision": "86f7694e267f1bd44e0f612b819436f2bace3a89360260e44139b80febfa2d78",
+        "cancellations": [],
+        "changed_tournament_ids": [
+          "rvv-0134"
+        ],
+        "declared_scope": [
+          "rvv-0134"
+        ],
+        "moves": [],
+        "new_tournaments": [],
+        "operational_acceptable": true,
+        "operations": [
+          {
+            "add_team": "Jutul Rød",
+            "op": "replace_participant",
+            "removal_reason": "Operator 2027-01-01: replacing Jutul with Ringerike on 6 February was a mistake; Jutul should have the place",
+            "remove_team": "Ringerike 1",
+            "tournament_id": "rvv-0134"
+          }
+        ],
+        "protections_added": [
+          "change:ee134eb0249eaa13",
+          "change:692fa24da5bee831"
+        ],
+        "removals": [],
+        "replacements": [
+          {
+            "added_identity": [
+              "Jutul",
+              "Jutul Rød",
+              "U7"
+            ],
+            "added_team": {
+              "age_group": "U7",
+              "club": "Jutul",
+              "label": "Jutul Rød"
+            },
+            "age_group": "U7",
+            "date": "2027-02-06",
+            "removed_identity": [
+              "Ringerike",
+              "Ringerike 1",
+              "U7"
+            ],
+            "removed_team": {
+              "age_group": "U7",
+              "club": "Ringerike",
+              "entry_effective_from": "2026-12-28",
+              "label": "Ringerike 1"
+            },
+            "tournament_id": "rvv-0134"
+          }
+        ],
+        "request_id": "operator-request:2027-01-01:rvv-0134-jutul-u7-place",
+        "restorations": [],
+        "reviewed_token": "rs-220f7497d2bf0adad4c60174d6966490dcc85c99d80d717c93f9959ccb08ff5c",
+        "swaps": [],
+        "verification_ok": true
+      },
+      "event": "batch_maintenance",
+      "note": "",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2027-01-01T09:02:52.808082+00:00",
+      "details": {
+        "blocked_sources": [],
+        "calendar_event_ids_recorded": 0,
+        "calendar_fingerprint": "2fb7ea190e006fb6c5a0297ab1d1e3669d81356870b39a7751ee1d227bc49c64",
+        "planned_tournament_reconciliation": {
+          "Kongsberg": {
+            "count": 8,
+            "requires_review_count": 8
+          },
+          "Ringerike": {
+            "count": 22,
+            "requires_review_count": 0
+          }
+        },
+        "previous_calendar_fingerprint": "47e41ed6bbb559e6d809293e87ed316a98be5d7603e9ff6f22e2a1d60a5ced81",
+        "previous_snapshot": {
+          "calendar_fingerprint": "47e41ed6bbb559e6d809293e87ed316a98be5d7603e9ff6f22e2a1d60a5ced81",
+          "captured_at": "2027-01-01T09:02:52.808082+00:00",
+          "had_prior_calendar_evidence": true,
+          "had_prior_source_policy": true,
+          "path": "evidence/calendar/snapshots/2d2a1cd9d8a00aed6ae09146fe04f2240901fa17f2f1c4219868e39fcd49deb8.json",
+          "sha256": "2d2a1cd9d8a00aed6ae09146fe04f2240901fa17f2f1c4219868e39fcd49deb8",
+          "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0"
+        },
+        "source_count": 9,
+        "source_policy_changes": [],
+        "source_policy_fingerprint": "2b6052db01f4b2ff6bfa0e38c170260d43ff2696f8b17de17f2822bb56d612d0",
+        "stage2_fingerprint": "1103a266863104e4371e0b8d4260e47866c932dcc018f36ecc365ffc07de1713",
+        "target_club": null
+      },
+      "event": "refresh_calendar_evidence",
+      "note": "",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
+    },
+    {
+      "actor": "niclas-lindgren",
+      "at": "2027-01-01T09:08:03.310748+00:00",
+      "details": {
+        "canonical_state_revision": "a890b7e7ade640203128464325bf8fb791fe0c72f11f025138b6c4ac9568b4e4",
+        "export_dir": "export/2027-01-01T0906",
+        "previous_export_status": "stale",
+        "previous_requires_fresh_export": true
+      },
+      "event": "mark_export_fresh",
+      "note": "canonical export",
+      "previous_fingerprint": null,
+      "schedule_fingerprint": "4a1994b284cbbac3699da1ba597eee62de253c5e4b69f0171c9fca8cbf980734",
+      "tournament_fingerprint": null,
+      "tournament_id": ""
     }
   ]
 }

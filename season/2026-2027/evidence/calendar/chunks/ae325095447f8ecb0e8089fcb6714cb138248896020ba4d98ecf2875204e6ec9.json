@@ -1,0 +1,11 @@
+[
+{"availability":"fixed_busy","calendar_event":"KIF Ishockey - Miniputt (U11)","date":"2027-01-23","end":"13:00","kind":"external","start":"10:30"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp JU16. Kongsberg vs. Sparta Sarpsborg","date":"2027-01-23","end":"17:30","kind":"external","start":"16:00"},
+{"availability":"fixed_busy","calendar_event":"KIF ishockey - Kamp Menn Senior. Kongsberg vs. Rosenhoff","date":"2027-01-24","end":"15:00","kind":"external","start":"13:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - Kamp U15. Kongsberg vs. Ullensaker","date":"2027-01-24","end":"17:00","kind":"external","start":"15:00"},
+{"availability":"fixed_busy","calendar_event":"KIF hockey - U18 kamp. Kongsberg vs. Gjøvik","date":"2027-01-24","end":"19:30","kind":"external","start":"17:15"},
+{"availability":"fixed_busy","calendar_event":"[skjult] ([skjult])","date":"2027-01-25","end":"14:45","kind":"external","start":"13:00"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall ([skjult])","date":"2027-01-25","end":"16:30","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"},
+{"availability":"fixed_busy","calendar_event":"KIF Hockeytrim","date":"2027-01-25","end":"17:30","kind":"external","start":"16:30"},
+{"availability":"movable_busy","calendar_event":"Åpen Ishall ([skjult])","date":"2027-01-26","end":"17:00","kind":"club_controlled","reason":"host-controlled open ice; may be moved or replaced for an RVV tournament, subject to Kongsberg confirmation","start":"15:30"}
+]
